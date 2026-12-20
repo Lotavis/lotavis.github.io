@@ -1,0 +1,33 @@
+name: Mise à jour quotidienne Filon
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 6 h (heure de Paris, hiver) — avant que les artisans ouvrent leurs mails
+  workflow_dispatch: {}    # lancement manuel possible depuis GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Récupérer et noter les appels d'offres
+        run: |
+          cd prototype
+          python fetch.py electricite 7
+          python fetch.py cvc 7
+          D=$(date +%F)
+          python site_gen.py out/electricite-$D.json out/cvc-$D.json
+          rm -rf ../docs && cp -r site ../docs
+      - name: Publier
+        run: |
+          git config user.name "Vigie (Filon)"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs
+          git commit -m "Mise à jour quotidienne $(date +%F)" || echo "Rien de neuf"
+          git push

@@ -1,0 +1,180 @@
+"""Filon — prototype : note chaque appel d'offres pour un métier du bâtiment (0–100).
+Métiers : voir METIERS (electricite, cvc). Le métier se lit dans le nom du fichier d'entrée.
+
+Usage : python3 score.py out/electricite-AAAA-MM-JJ.json
+Sortie : out/<même nom>-top.md (classement, meilleurs d'abord)
+
+Règles (v1, à affiner avec de vrais retours) :
+- maîtrise d'œuvre / AMO / bureau d'études, ou CPV 71 sans CPV 45 → exclu
+- code CPV 4531 (installation électrique) → bonus ; montant et qualifications lus dans `donnees`
+- l'objet parle directement d'électricité → fort bonus
+- peu de métiers dans l'avis → l'électricité pèse plus lourd
+- délai de réponse trop court (< 7 j) → pénalité, expiré → exclu
+- type TRAVAUX → bonus (cœur de métier artisan)
+"""
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+# Un métier = mots-clés (objet, noms de lots) + préfixes CPV « cœur de métier » + qualifications.
+METIERS = {
+    "electricite": {
+        "label": "électricité",
+        "keywords": ["électri", "electri", "éclairage", "eclairage", "irve", "borne", "photovolta",
+                     "courant", "cfo", "cfa", "alarme", "vidéoprotection", "videoprotection", "sssi"],
+        "cpv": ["4531"], "quals": ["qualifelec", "qualibat", "rge"],
+    },
+    "cvc": {
+        "label": "chauffage, ventilation, plomberie",
+        "keywords": ["chauffage", "plomberie", "sanitaire", "ventilation", "vmc", "cvc", "climatis",
+                     "génie climatique", "genie climatique", "chaufferie", "pompe à chaleur", "pac ",
+                     "fluides", "eau chaude"],
+        "cpv": ["4533"], "quals": ["qualibat", "qualipac", "rge", "qualigaz"],
+    },
+}
+KEYWORDS = METIERS["electricite"]["keywords"]  # compatibilité
+
+
+# Mots entiers seulement : « études » seul excluait à tort « Institut d'études… » (vrais travaux).
+EXCLUDE = re.compile(r"ma[iî]trise d['’]\s?(?:oe|œ)uvre|assistance à ma[iî]trise|\bamo\b"
+                     r"|mission de contr[oô]le|bureau d['’]\s?[ée]tudes|mission d['’]\s?[ée]tudes", re.I)
+
+
+def walk(o, keys: set, acc: list):
+    """Collect values of the given keys anywhere in the notice JSON."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in keys:
+                acc.append(v)
+            walk(v, keys, acc)
+    elif isinstance(o, list):
+        for x in o:
+            walk(x, keys, acc)
+    return acc
+
+
+def text(v) -> str:
+    return html.unescape(v.get("#text", "") if isinstance(v, dict) else str(v))
+
+
+def details(r: dict, metier: str = "electricite") -> dict:
+    """CPV codes and electrical lot names from the full notice (eForms or FNSimple)."""
+    try:
+        d = json.loads(r.get("donnees") or "{}")
+    except json.JSONDecodeError:
+        d = {}
+    cpv = {text(v)[:8] for v in walk(d, {"cbc:ItemClassificationCode", "classPrincipale"}, [])}
+    names = [text(v) for v in walk(d, {"cbc:Name", "intitule"}, [])]
+    objet = html.unescape(r.get("objet") or "").strip().lower()
+    # Avis nationaux (FNSimple) : les lots sont sous "lot" → "description" (ex. « 06 : Electricité… »)
+    for lot_list in walk(d, {"lot"}, []):
+        for lot in lot_list if isinstance(lot_list, list) else [lot_list]:
+            if isinstance(lot, dict) and lot.get("description"):
+                names.append(str(lot["description"]).split(". ")[0])
+    lots = sorted({n.strip() for n in names
+                   if len(n) < 120 and n.strip().lower() != objet
+                   and any(k in n.lower() for k in METIERS[metier]["keywords"])})
+    amounts = []
+    for v in walk(d, {"cbc:EstimatedOverallContractAmount", "estimationValeur", "valeurEstimee"}, []):
+        raw = v.get("valeur", v.get("#text")) if isinstance(v, dict) else v
+        try:
+            amounts.append(float(raw))
+        except (TypeError, ValueError):
+            pass
+    amounts = [a for a in amounts if a > 0]
+    raw = (r.get("donnees") or "").lower()
+    quals = sorted({q for q in METIERS[metier]["quals"] if re.search(rf"\b{q}\b", raw)})
+    return {"cpv": cpv, "lots": lots, "montant": max(amounts) if amounts else None, "quals": quals}
+
+
+def score(r: dict, today: dt.date, metier: str = "electricite") -> tuple[int, list[str]]:
+    m = METIERS[metier]
+    why, s = [], 40
+    objet = html.unescape(r.get("objet") or "").lower()
+    if EXCLUDE.search(objet):
+        return -1, ["prestation intellectuelle (pas pour artisan)"]
+    det = details(r, metier)
+    r["_lots"], r["_montant"], r["_quals"] = det["lots"], det["montant"], det["quals"]
+    if any(c.startswith(p) for c in det["cpv"] for p in m["cpv"]):
+        s += 15; why.append("code CPV du métier")
+    if any(c.startswith("71") for c in det["cpv"]) and not any(c.startswith("45") for c in det["cpv"]):
+        return -1, ["services d'ingénierie (pas pour artisan)"]
+    if any(k in objet for k in m["keywords"]):
+        s += 30; why.append("cœur du marché")
+    n = len(r.get("descripteur_libelle") or [])
+    if n <= 2:
+        s += 15; why.append("marché spécialisé")
+    elif n >= 5 and det["lots"]:
+        s += 10; why.append("lot séparé pour toi")
+    elif n >= 5:
+        s -= 10; why.append(f"{n} métiers mélangés, pas de lot clair")
+    if "TRAVAUX" in (r.get("type_marche") or []):
+        s += 5
+    dl = r.get("datelimitereponse")
+    if dl:
+        days = (dt.date.fromisoformat(dl[:10]) - today).days
+        if days < 0:
+            return -1, ["expiré"]
+        if days < 7:
+            s -= 25; why.append(f"délai court ({days} j)")
+        else:
+            why.append(f"{days} j pour répondre")
+    else:
+        s -= 5; why.append("date limite inconnue")
+    return max(0, min(100, s)), why
+
+
+def note_of(s: int) -> str:
+    return "🟢" if s >= 70 else "🟠" if s >= 45 else "🔴"
+
+
+def metier_of(path) -> str:
+    """Le métier se lit dans le nom du fichier : out/<métier>-<date>.json."""
+    name = Path(path).name
+    return next((k for k in METIERS if name.startswith(k)), "electricite")
+
+
+def analyse(rows: list, today: dt.date | None = None, metier: str = "electricite") -> list:
+    """Avis bruts de fetch.py → avis notés (note, score, lots_elec, raisons), exclus retirés."""
+    today = today or dt.date.today()
+    out = []
+    for r in rows:
+        s, why = score(r, today, metier)
+        if s < 0:
+            continue
+        rec = {k: v for k, v in r.items() if k != "donnees" and not k.startswith("_")}
+        lots = r.get("_lots") or []
+        objet = html.unescape(r.get("objet") or "")
+        if not lots and any(k in objet.lower() for k in METIERS[metier]["keywords"]):
+            lots = [f"Marché entier : {objet[:100]}"]
+        rec.update(score=s, note=note_of(s), raisons=why, lots_elec=lots,
+                   montant=r.get("_montant"), quals=r.get("_quals") or [])
+        out.append(rec)
+    return out
+
+
+if __name__ == "__main__":
+    src = Path(sys.argv[1])
+    rows = json.loads(src.read_text())
+    today = dt.date.today()
+    metier = metier_of(src)
+    ranked = sorted(((score(r, today, metier), r) for r in rows), key=lambda x: -x[0][0])
+    ranked = [x for x in ranked if x[0][0] >= 0]
+    lines = [f"# Filon — top {METIERS[metier]['label']} — {today}", ""]
+    for (s, why), r in ranked:
+        deps = ", ".join(r.get("code_departement") or []) or "?"
+        lines += [f"## [{s}/100] {html.unescape(r.get('objet') or '')}",
+                  f"- {html.unescape(r.get('nomacheteur') or '?')} · dép. {deps}",
+                  f"- Pourquoi : {' ; '.join(why)}",
+                  *([f"- Montant estimé : {r['_montant']:,.0f} €".replace(",", " ")] if r.get("_montant") else []),
+                  *([f"- Qualifications citées : {', '.join(r['_quals'])}"] if r.get("_quals") else []),
+                  *([f"- Lot(s) pour toi : {' | '.join(r['_lots'][:3])}"] if r.get("_lots") else []),
+                  f"- {r.get('url_avis')}", ""]
+    out = src.with_name(src.stem + "-top.md")
+    out.write_text("\n".join(lines))
+    print(f"{len(ranked)} avis classés -> {out}")
