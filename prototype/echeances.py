@@ -79,6 +79,20 @@ def main() -> None:
             "montant": round(montant), "duree_mois": duree, "notifie_le": str(notif),
             "fin_estimee": str(fin_e), "offres_recues": offres,
         })
+    # Un même marché est souvent déclaré une fois par lot ou par titulaire : on regroupe.
+    vus: dict[tuple, dict] = {}
+    for r in out:
+        cle = (r["metier"], r["dep"], r["acheteur"], r["objet"].lower())
+        if cle in vus:
+            g = vus[cle]
+            g["lots"] += 1
+            g["montant"] += r["montant"]
+            g["fin_estimee"] = min(g["fin_estimee"], r["fin_estimee"])
+            if r["offres_recues"]:
+                g["offres_recues"] = max(g["offres_recues"] or 0, r["offres_recues"])
+        else:
+            vus[cle] = {**r, "lots": 1}
+    out = list(vus.values())
     out.sort(key=lambda r: (r["metier"], r["dep"], r["fin_estimee"]))
     dest = Path(__file__).parent / "out" / "echeances.json"
     dest.parent.mkdir(exist_ok=True)
