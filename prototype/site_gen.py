@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Filon — génère la maquette statique du site public (une page par département).
+"""Lotavis — génère la maquette statique du site public (une page par département).
 
 Usage : python3 site_gen.py out/electricite-<date>.json out/cvc-<date>.json …
 Sortie : prototype/site/ (index.html + <métier>-<dep>.html)
@@ -39,10 +39,10 @@ def page(title: str, desc: str, body: str) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 <style>{CSS}</style></head><body>
-<header><a class="brand" href="index.html">Filon<span>.</span></a></header>
+<header><a class="brand" href="index.html">Lotavis<span>.</span></a></header>
 <main>{body}</main>
 <footer>Maquette — données publiques BOAMP (DILA), mises à jour le {date.today():%d/%m/%Y}.
-Filon n'est pas affilié à l'administration. Projet en test : aucune offre commerciale pour l'instant.</footer>
+Lotavis n'est pas affilié à l'administration. Projet en test : aucune offre commerciale pour l'instant.</footer>
 </body></html>"""
 
 
@@ -85,7 +85,7 @@ def main() -> None:
                     f"<p class=\"lead\">{len(items)} marché(s) public(s) ouvert(s) avec un lot {label}.</p>"
                     + "".join(card(a) for a in items) + cta)
             (out / f"{metier}-{dep}.html").write_text(page(
-                f"Appels d'offres {label} {dep} — marchés publics ouverts | Filon",
+                f"Appels d'offres {label} {dep} — marchés publics ouverts | Lotavis",
                 f"Les marchés publics ({label}) ouverts dans le département {dep}, mis à jour chaque jour.",
                 body))
         links = "".join(f'<a href="{metier}-{d}.html">Dép. {d} · {len(v)}</a>'
@@ -93,7 +93,7 @@ def main() -> None:
         sections.append(f"<h2>{label.capitalize()} — {len(aos)} marchés</h2><div class=\"grid\">{links}</div>")
         print(f"{metier} : {len(by_dep)} pages département")
     (out / "index.html").write_text(page(
-        "Filon — les marchés publics faits pour les artisans",
+        "Lotavis — les marchés publics faits pour les artisans",
         "Appels d'offres publics du bâtiment par métier et par département, triés pour les petites entreprises.",
         f"<h1>Les marchés publics faits pour votre entreprise</h1>"
         f"<p class=\"lead\">{total} appels d'offres ouverts cette semaine, triés par métier.</p>"

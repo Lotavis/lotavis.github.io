@@ -1,4 +1,4 @@
-"""Filon — prototype : note chaque appel d'offres pour un métier du bâtiment (0–100).
+"""Lotavis — prototype : note chaque appel d'offres pour un métier du bâtiment (0–100).
 Métiers : voir METIERS (electricite, cvc). Le métier se lit dans le nom du fichier d'entrée.
 
 Usage : python3 score.py out/electricite-AAAA-MM-JJ.json
@@ -165,7 +165,7 @@ if __name__ == "__main__":
     metier = metier_of(src)
     ranked = sorted(((score(r, today, metier), r) for r in rows), key=lambda x: -x[0][0])
     ranked = [x for x in ranked if x[0][0] >= 0]
-    lines = [f"# Filon — top {METIERS[metier]['label']} — {today}", ""]
+    lines = [f"# Lotavis — top {METIERS[metier]['label']} — {today}", ""]
     for (s, why), r in ranked:
         deps = ", ".join(r.get("code_departement") or []) or "?"
         lines += [f"## [{s}/100] {html.unescape(r.get('objet') or '')}",

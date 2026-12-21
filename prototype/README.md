@@ -1,4 +1,4 @@
-# Filon — prototype (une seule chaîne)
+# Lotavis — prototype (une seule chaîne)
 
 1. `python3 fetch.py electricite 7` (ou `cvc`) → `out/electricite-<date>.json` (avis BOAMP + détail `donnees`)
 2. `python3 score.py out/electricite-<date>.json` → `out/…-top.md` (classement 0–100)

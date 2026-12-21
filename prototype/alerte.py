@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Filon — produit l'alerte d'un client à partir des avis analysés.
+"""Lotavis — produit l'alerte d'un client à partir des avis analysés.
 
 Usage : python3 alerte.py profils/<client>.json out/<métier>-<date>.json
 Sortie : texte de l'alerte (Markdown) à l'écran.
@@ -61,7 +61,7 @@ def main() -> None:
     ordre = {"🟢": 0, "🟠": 1, "🔴": 2}
     sel = sorted((a for a in aos if match(a, prof)),
                  key=lambda a: (ordre[a["note"]], jours_restants(a) or 999))
-    print(f"⚡ **Filon — alerte pour {prof['nom']}** ({date.today():%d/%m/%Y})")
+    print(f"⚡ **Lotavis — alerte pour {prof['nom']}** ({date.today():%d/%m/%Y})")
     print(f"{len(sel)} marché(s) pour toi sur {len(aos)} analysés.\n")
     for a in sel:
         print(ligne(a) + "\n")

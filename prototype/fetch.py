@@ -1,4 +1,4 @@
-"""Filon — prototype : récupère les appels d'offres BOAMP ouverts pour un métier.
+"""Lotavis — prototype : récupère les appels d'offres BOAMP ouverts pour un métier.
 
 Usage : python3 fetch.py [mot-clé métier] [jours]
 Exemple : python3 fetch.py electricite 7
@@ -41,7 +41,7 @@ def fetch(metier: str, days: int) -> list[dict]:
 
 def to_md(rows: list[dict], metier: str) -> str:
     today = dt.date.today().isoformat()
-    lines = [f"# Filon — {metier} — {today}", "", f"{len(rows)} appels d'offres ouverts.", ""]
+    lines = [f"# Lotavis — {metier} — {today}", "", f"{len(rows)} appels d'offres ouverts.", ""]
     for r in rows:
         deadline = (r.get("datelimitereponse") or "?")[:10]
         deps = ", ".join(r.get("code_departement") or []) or "?"

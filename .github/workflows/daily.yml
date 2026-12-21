@@ -1,4 +1,4 @@
-name: Mise à jour quotidienne Filon
+name: Mise à jour quotidienne Lotavis
 
 on:
   schedule:
@@ -26,7 +26,7 @@ jobs:
           rm -rf ../docs && cp -r site ../docs
       - name: Publier
         run: |
-          git config user.name "Vigie (Filon)"
+          git config user.name "Vigie (Lotavis)"
           git config user.email "actions@users.noreply.github.com"
           git add docs
           git commit -m "Mise à jour quotidienne $(date +%F)" || echo "Rien de neuf"
