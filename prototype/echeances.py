@@ -36,13 +36,23 @@ RECURRENT = ("entretien", "maintenance", "exploitation", "dépannage", "depannag
              "accord-cadre", "accord cadre", "bons de commande", "vérification", "verification")
 
 
-def departement(code: str | None, type_code: str | None, defaut: str) -> str:
-    """Département du lieu d'exécution si on sait le lire, sinon celui de l'acheteur."""
+# Hors sujet pour un artisan du métier (repéré à l'audit du 21/12/2026).
+EXCLUS = {
+    "electricite": ("illumination", "décors", "decors", "communications numériques", "fibre optique",
+                    "téléphonie", "telephonie", "vidéoprotection", "videoprotection"),
+}
+
+
+def departement(code: str | None, type_code: str | None, defaut: str, objet: str = "") -> str:
+    """Département du lieu d'exécution si on sait le lire, sinon celui écrit dans l'objet, sinon l'acheteur."""
     code, t = (code or "").strip(), (type_code or "").lower()
     if re.fullmatch(r"\d{5}", code) and ("postal" in t or "commune" in t):
         return code[:3] if code.startswith("97") else code[:2]
     if "partement" in t and re.fullmatch(r"\d{2,3}|2[AB]", code):
         return code[-2:] if len(code) == 3 and code.startswith("0") else code
+    cites = set(re.findall(r"\((\d{2}|2[AB]|97\d)\)", objet or ""))   # « … Toulouse Centre (31) »
+    if len(cites) == 1:
+        return cites.pop()
     return defaut
 
 
@@ -73,10 +83,10 @@ def main() -> None:
     out = []
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville in rows:
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
-        if not metier:
+        if not metier or any(x in (objet or "").lower() for x in EXCLUS.get(metier, ())):
             continue
         out.append({
-            "metier": metier, "dep": departement(lieu, lieu_type, dep), "acheteur": ach, "objet": " ".join((objet or "").split()),
+            "metier": metier, "dep": departement(lieu, lieu_type, dep, objet), "acheteur": ach, "objet": " ".join((objet or "").split()),
             "montant": round(montant), "duree_mois": duree, "notifie_le": str(notif),
             "fin_estimee": str(fin_e), "offres_recues": offres,
             "reference": ref, "acheteur_siret": siret, "ville": ville,

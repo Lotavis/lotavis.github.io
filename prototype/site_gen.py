@@ -326,6 +326,25 @@ def liste_deps(prefixe: str, comptes: dict, mot: str) -> str:
             f'autocomplete="off"></div><ul class="deps">{items}</ul>')
 
 
+def resume_fin(items: list) -> str:
+    """Quelques chiffres propres à la page : principaux acheteurs, montant médian, mois le plus chargé."""
+    if len(items) < MIN_INDEX:
+        return ""
+    par_acheteur: dict = defaultdict(int)
+    par_mois: dict = defaultdict(int)
+    for c in items:
+        par_acheteur[nom_acheteur(c["acheteur"])] += 1
+        d = datetime.fromisoformat(c["fin_estimee"])
+        par_mois[(d.year, d.month)] += 1
+    top = sorted(par_acheteur.items(), key=lambda x: (-x[1], x[0]))[:3]
+    montants = sorted(c["montant"] for c in items)
+    mediane = montants[len(montants) // 2]
+    (an, mo), n_mois = max(par_mois.items(), key=lambda x: (x[1], -x[0][0], -x[0][1]))
+    acheteurs = ", ".join(f"{esc(a)} ({n})" for a, n in top)
+    return (f'<p class="sous">Principaux acheteurs : {acheteurs}. Montant médian : {euro(mediane)}. '
+            f"Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')}).</p>")
+
+
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
     """Maillage : même département, autres métiers et autre liste (seulement les pages qui ont des fiches)."""
     liens = []
@@ -411,6 +430,7 @@ def main() -> None:
                      f'{"se terminent" if len(items) > 1 else "se termine"} dans les 12 mois, chez '
                      f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}. Dont '
                      f'{pluriel(petits, "petit marché", "petits marchés")} de moins de {euro(PETIT_MARCHE)}.</p>'
+                     + resume_fin(items) +
                      '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
                      "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
                      'ne voie l\'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p>'
