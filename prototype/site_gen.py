@@ -82,11 +82,10 @@ def pages_fin(out: Path) -> tuple[str, int]:
     for r in rows:
         groups[(r["metier"], r["dep"])].append(r)
     html_sections = []
-    for metier in METIERS:
+    for metier, label in LABELS_FIN.items():
         deps = sorted(d for (m, d) in groups if m == metier)
         if not deps:
             continue
-        label = METIERS[metier]["label"]
         for dep in deps:
             items = sorted(groups[(metier, dep)], key=lambda r: r["fin_estimee"])
             ouverts = out / f"{metier}-{dep}.html"
@@ -112,6 +111,9 @@ def pages_fin(out: Path) -> tuple[str, int]:
     return "".join(html_sections), len(rows)
 
 
+# Métiers des pages « contrats qui se terminent » (plus large que les appels d'offres ouverts).
+LABELS_FIN = {**{k: v["label"] for k, v in METIERS.items()},
+              "couverture": "couverture, étanchéité", "peinture": "peinture", "menuiserie": "menuiserie"}
 BASE = "https://lotavis.github.io"
 CIBLE = {"electricite": "Électricien", "cvc": "Chauffagiste ou plombier"}
 

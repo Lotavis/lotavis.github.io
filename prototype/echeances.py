@@ -28,6 +28,9 @@ URL = "https://www.data.gouv.fr/api/1/datasets/r/11cea8e8-df3e-4ed1-932b-781e263
 CPV = {
     "electricite": ["4531", "50711", "50232"],  # installations électriques, maintenance élec, éclairage public
     "cvc": ["4533", "5072", "5073"],             # plomberie/chauffage, maintenance chauffage, froid/clim
+    "couverture": ["45261"],                     # charpente, couverture, étanchéité
+    "peinture": ["4544"],                        # peinture, vitrerie
+    "menuiserie": ["4542"],                      # menuiserie, charpenterie
 }
 RECURRENT = ("entretien", "maintenance", "exploitation", "dépannage", "depannage",
              "accord-cadre", "accord cadre", "bons de commande", "vérification", "verification")
