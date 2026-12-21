@@ -115,6 +115,7 @@ def pages_fin(out: Path) -> tuple[str, int]:
 LABELS_FIN = {**{k: v["label"] for k, v in METIERS.items()},
               "couverture": "couverture, étanchéité", "peinture": "peinture", "menuiserie": "menuiserie"}
 BASE = "https://lotavis.github.io"
+GOOGLE_VERIF = "google59358c8720fda28c.html"
 CIBLE = {"electricite": "Électricien", "cvc": "Chauffagiste ou plombier"}
 
 
@@ -165,6 +166,8 @@ def main() -> None:
     # Plan du site pour les moteurs de recherche.
     urls = "".join(f"<url><loc>{BASE}/{'' if f.name == 'index.html' else f.name}</loc>"
                    f"<lastmod>{date.today()}</lastmod></url>" for f in sorted(out.glob("*.html")))
+    # Fichier de vérification Google Search Console (donné par Hugo, pas un secret) : après le plan du site.
+    (out / GOOGLE_VERIF).write_text(f"google-site-verification: {GOOGLE_VERIF}")
     (out / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
