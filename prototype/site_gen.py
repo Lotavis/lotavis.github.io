@@ -91,6 +91,41 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin
 """
 
 
+GUIDE = """<p class="fil"><a href="index.html">Accueil</a></p>
+<h1>Comment se faire connaître d'un acheteur public avant l'appel d'offres</h1>
+<p class="lead">Un contrat se termine bientôt près de chez vous ? Voici quoi faire, en 5 étapes simples.</p>
+
+<h2>1. Trouvez la bonne personne</h2>
+<p>Dans une mairie ou un établissement public, deux services comptent : le <strong>service technique</strong>
+(il connaît le besoin) et le <strong>service des marchés</strong> ou « commande publique » (il lance la procédure).
+Leurs coordonnées sont sur le site de l'acheteur. Dans une petite commune, écrivez au secrétariat de mairie.</p>
+
+<h2>2. Présentez-vous en une page</h2>
+<p>Envoyez un message court avec : votre métier, votre zone d'intervention, deux ou trois chantiers comparables,
+vos qualifications (Qualibat, Qualifelec, RGE…) et votre attestation d'assurance. Dites simplement que vous
+souhaitez être informé des prochaines consultations dans votre métier.</p>
+
+<h2>3. Pensez aux petits marchés</h2>
+<p>En dessous d'un certain montant, fixé par la loi, un acheteur public peut choisir une entreprise sans publier
+d'annonce. Il consulte alors les entreprises qu'il connaît déjà. Être connu de lui, c'est avoir une chance d'être
+appelé. Les montants en vigueur sont sur
+<a href="https://entreprendre.service-public.gouv.fr/" rel="nofollow">le site officiel Entreprendre.Service-Public</a>.</p>
+
+<h2>4. Surveillez la sortie de l'annonce</h2>
+<p>Pour les marchés plus importants, l'acheteur publie une annonce sur son « profil d'acheteur » (sa plateforme
+de marchés) et souvent au BOAMP. Demandez-lui quelle plateforme il utilise et créez-y une alerte gratuite.
+Les contrats listés sur Lotavis vous disent <em>quand</em> regarder.</p>
+
+<h2>5. Restez dans les règles</h2>
+<p>Un acheteur public doit traiter toutes les entreprises de la même façon. Vous pouvez vous présenter et poser
+des questions générales. Vous ne pouvez pas demander d'information réservée ni d'avantage. Si une consultation
+est déjà lancée, posez vos questions par la plateforme, comme tout le monde.</p>
+
+<p class="aide"><strong>À savoir :</strong> la date de fin affichée sur Lotavis est une estimation. Un contrat
+peut être prolongé, ou ne pas être relancé. Un simple appel à l'acheteur permet de le vérifier.</p>
+<p class="note">Cette page donne une information générale. Elle ne remplace pas un conseil juridique.</p>"""
+
+
 def page(title: str, desc: str, body: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
@@ -194,7 +229,8 @@ def pages_fin(out: Path) -> tuple[str, int]:
                     f'{"arrivent" if len(items) > 1 else "arrive"} à terme dans les 12 mois.</p>'
                     '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
                     "l'acheteur relance un appel d'offres. Contactez-le maintenant pour vous faire connaître, "
-                    "avant que tout le monde ne voie l'annonce.</p>"
+                    "avant que tout le monde ne voie l'annonce. "
+                    '<a href="guide.html">Comment faire, en 5 étapes</a></p>'
                     + "".join(card_fin(c) for c in items) + ouverts
                     + '<p class="note">La date de fin est une estimation (date de signature + durée déclarée par '
                       "l'acheteur). Un contrat peut être prolongé ou ne pas être relancé.</p>")
@@ -273,6 +309,13 @@ def main() -> None:
     if n_ouverts:
         body += (f"<h2>Appels d'offres ouverts aujourd'hui ({n_ouverts})</h2>"
                  f'<div class="metiers">{cartes_ouverts}</div>')
+    body += ('<h2>Par où commencer ?</h2><div class="metiers"><a href="guide.html"><b>Le guide en 5 étapes</b>'
+             "<span>Comment se faire connaître d'un acheteur public avant l'appel d'offres</span></a></div>")
+    (out / "guide.html").write_text(page(
+        "Se faire connaître d'un acheteur public avant l'appel d'offres : le guide | Lotavis",
+        "Artisans : 5 étapes simples pour vous présenter à une mairie ou un établissement public "
+        "avant que son contrat d'entretien ne soit relancé.",
+        GUIDE))
     body += ('<p class="aide" style="margin-top:28px"><strong>Gratuit, sans inscription.</strong> '
              "Toutes les informations viennent de données publiques officielles, mises à jour chaque jour.</p>")
     (out / "index.html").write_text(page(
