@@ -112,6 +112,7 @@ def pages_fin(out: Path) -> tuple[str, int]:
     return "".join(html_sections), len(rows)
 
 
+BASE = "https://lotavis.github.io"
 CIBLE = {"electricite": "Électricien", "cvc": "Chauffagiste ou plombier"}
 
 
@@ -159,6 +160,12 @@ def main() -> None:
         + (f"<h1>Les contrats qui vont être relancés</h1><p class=\"lead\">{n_fin} contrats d'entretien et de "
            "maintenance se terminent dans les 12 mois. Soyez prêt avant l'appel d'offres.</p>" + sec_fin
            if n_fin else "")))
+    # Plan du site pour les moteurs de recherche.
+    urls = "".join(f"<url><loc>{BASE}/{'' if f.name == 'index.html' else f.name}</loc>"
+                   f"<lastmod>{date.today()}</lastmod></url>" for f in sorted(out.glob("*.html")))
+    (out / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     print(f"index -> {out}")
 
 
