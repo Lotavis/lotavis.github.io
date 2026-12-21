@@ -2,7 +2,7 @@ name: Mise à jour quotidienne Filon
 
 on:
   schedule:
-    - cron: "0 5 * * *"   # 6 h (heure de Paris, hiver) — avant que les artisans ouvrent leurs mails
+    - cron: "23 4 * * *"  # 5 h 23 (heure de Paris, hiver), hors heure pile : GitHub saute souvent les réveils à :00 — avant que les artisans ouvrent leurs mails
   workflow_dispatch: {}    # lancement manuel possible depuis GitHub
 
 permissions:
