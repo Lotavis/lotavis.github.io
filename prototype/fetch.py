@@ -17,7 +17,10 @@ FIELDS = "idweb,objet,nomacheteur,code_departement,dateparution,datelimiterepons
 
 
 # Un métier peut couvrir plusieurs descripteurs BOAMP (ex. cvc = chauffage + plomberie + clim + ventilation).
-SEARCH = {"cvc": ["chauffage", "plomberie", "climatisation", "ventilation"]}
+SEARCH = {"cvc": ["chauffage", "plomberie", "climatisation", "ventilation"],
+          "couverture": ["couverture", "étanchéité", "charpente"],
+          "peinture": ["peinture"],
+          "menuiserie": ["menuiserie"]}
 
 
 def fetch(metier: str, days: int) -> list[dict]:

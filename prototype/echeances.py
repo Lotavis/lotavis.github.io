@@ -58,7 +58,8 @@ def main() -> None:
                codeCPV, acheteur_nom, acheteur_departement_code, objet, montant,
                dureeMois::INT AS duree, dateNotification,
                dateNotification + (dureeMois::INT * 30) AS fin_estimee, offresRecues,
-               lieuExecution_code, lieuExecution_typeCode
+               lieuExecution_code, lieuExecution_typeCode,
+               id, acheteur_id, acheteur_commune_nom
         FROM read_parquet('{URL}')
         WHERE donneesActuelles
           AND dureeMois BETWEEN 12 AND 96
@@ -70,7 +71,7 @@ def main() -> None:
           AND dateNotification + (dureeMois::INT * 30) BETWEEN DATE '{debut}' AND DATE '{fin}'
     """).fetchall()
     out = []
-    for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type in rows:
+    for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville in rows:
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
         if not metier:
             continue
@@ -78,11 +79,15 @@ def main() -> None:
             "metier": metier, "dep": departement(lieu, lieu_type, dep), "acheteur": ach, "objet": " ".join((objet or "").split()),
             "montant": round(montant), "duree_mois": duree, "notifie_le": str(notif),
             "fin_estimee": str(fin_e), "offres_recues": offres,
+            "reference": ref, "acheteur_siret": siret, "ville": ville,
         })
     # Un même marché est souvent déclaré une fois par lot ou par titulaire : on regroupe.
     vus: dict[tuple, dict] = {}
     for r in out:
-        cle = (r["metier"], r["dep"], r["acheteur"], r["objet"].lower())
+        # Clé tolérante : mêmes mots, sans casse, ponctuation ni numéro de lot.
+        mots = re.sub(r"\blot\s*n?°?\s*\d+\b", " ", r["objet"].lower())
+        mots = " ".join(re.findall(r"[a-zà-ÿ]{3,}", mots))[:120]
+        cle = (r["metier"], r["dep"], (r["acheteur_siret"] or r["acheteur"])[:9], mots)
         if cle in vus:
             g = vus[cle]
             g["lots"] += 1

@@ -36,6 +36,21 @@ METIERS = {
                      "fluides", "eau chaude"],
         "cpv": ["4533"], "quals": ["qualibat", "qualipac", "rge", "qualigaz"],
     },
+    "couverture": {
+        "label": "couverture, étanchéité",
+        "keywords": ["couverture", "étanchéité", "etancheite", "toiture", "zinguerie", "charpente", "bardage"],
+        "cpv": ["45261"], "quals": ["qualibat", "rge"],
+    },
+    "peinture": {
+        "label": "peinture",
+        "keywords": ["peinture", "revêtement mural", "revetement mural", "ravalement", "vitrerie"],
+        "cpv": ["4544"], "quals": ["qualibat", "rge"],
+    },
+    "menuiserie": {
+        "label": "menuiserie",
+        "keywords": ["menuiserie", "huisserie", "fenêtre", "fenetre", "serrurerie", "métallerie", "metallerie"],
+        "cpv": ["4542"], "quals": ["qualibat", "rge"],
+    },
 }
 KEYWORDS = METIERS["electricite"]["keywords"]  # compatibilité
 

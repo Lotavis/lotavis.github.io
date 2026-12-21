@@ -19,12 +19,11 @@ jobs:
       - name: Récupérer et noter les appels d'offres
         run: |
           cd prototype
-          python fetch.py electricite 7
-          python fetch.py cvc 7
+          for M in electricite cvc couverture peinture menuiserie; do python fetch.py $M 7; done
           D=$(date +%F)
           pip install -q duckdb
           python echeances.py || echo "Contrats à échéance : source indisponible aujourd'hui"
-          python site_gen.py out/electricite-$D.json out/cvc-$D.json
+          python site_gen.py out/electricite-$D.json out/cvc-$D.json out/couverture-$D.json out/peinture-$D.json out/menuiserie-$D.json
           rm -rf ../docs && cp -r site ../docs
       - name: Publier
         run: |

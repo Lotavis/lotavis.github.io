@@ -1,45 +1,115 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lotavis — les contrats publics qui vont se libérer, pour les artisans</title><meta name="description" content="Contrats publics d&#x27;entretien et de maintenance qui se terminent bientôt, par métier et par département. Gratuit, données officielles.">
+<title>Lotavis : les contrats publics à renouveler, pour les artisans</title><meta name="description" content="Contrats publics d&#x27;entretien qui se terminent bientôt et appels d&#x27;offres ouverts, par métier et par département. Gratuit, données officielles.">
+<link rel="canonical" href="https://lotavis.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317202e'/%3E%3Cpath d='M20 14v36h24v-8H29V14z' fill='%23fff'/%3E%3Ccircle cx='48' cy='18' r='6' fill='%23f0a04b'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lotavis">
+<meta property="og:title" content="Lotavis : les contrats publics à renouveler, pour les artisans"><meta property="og:description" content="Contrats publics d&#x27;entretien qui se terminent bientôt et appels d&#x27;offres ouverts, par métier et par département. Gratuit, données officielles.">
+<meta property="og:url" content="https://lotavis.github.io/"><meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Lotavis", "url": "https://lotavis.github.io/", "description": "Les contrats publics d'entretien qui vont être relancés, pour les artisans du bâtiment."}</script>
 <style>
-:root{--ink:#1d2433;--muted:#5b6477;--line:#e3e6ec;--bg:#fafaf7;--accent:#c98a12;--soft:#f3efe4}
+:root{--ink:#17202e;--muted:#556070;--line:#dfe3ea;--bg:#f8f8f5;--accent:#b4570a;--accent-ink:#fff;
+--soft:#f2ecdf;--fort:#fde3ad;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--ink:#eef0f3;--muted:#a9b1bd;--line:#333a45;--bg:#14181d;
+--accent:#f0a04b;--accent-ink:#17202e;--soft:#252b33;--fort:#5a4310;--card:#1c2128}}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);
-overflow-wrap:anywhere}
-header,main,footer{max-width:820px;margin:0 auto;padding:20px}
-header{border-bottom:1px solid var(--line)}a{color:inherit}
-.brand{font-weight:700;font-size:22px;text-decoration:none}.brand span{color:var(--accent)}
-.fil{font-size:14px;color:var(--muted);margin:0 0 4px}
-h1{font-size:28px;line-height:1.2;margin:20px 0 10px}
-h2{font-size:20px;margin:32px 0 12px}
-.lead{color:var(--muted);margin:0 0 20px;font-size:18px}
-.aide{background:var(--soft);border-radius:10px;padding:14px 16px;margin:0 0 20px;font-size:16px}
-.c{border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px;margin:14px 0}
-.c .qui{font-weight:700;font-size:18px;line-height:1.3;margin:0 0 4px}
-.c .quoi{color:var(--muted);margin:0 0 12px;font-size:16px}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
+background:var(--bg);overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.saut{position:absolute;left:-999px}.saut:focus{left:8px;top:8px;background:var(--card);padding:8px 12px;z-index:9}
+header,main,footer{max-width:860px;margin:0 auto;padding:16px 20px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.01em}.brand span{color:var(--accent)}
+header nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}
+header nav a{display:inline-block;padding:8px 0;text-decoration:none;border-bottom:2px solid transparent}
+header nav a:hover{border-color:var(--accent)}
+.fil ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.fil li{padding:6px 0}.fil li+li:before{content:"›";margin:0 8px}
+h1{font-size:30px;line-height:1.18;margin:14px 0 10px;letter-spacing:-.01em}
+h2{font-size:21px;margin:34px 0 6px}
+h3{font-size:17px;margin:26px 0 4px;color:var(--muted)}h3:first-letter{text-transform:uppercase}
+.lead{color:var(--muted);margin:0 0 18px;font-size:18px}
+.sous{color:var(--muted);margin:0 0 14px;font-size:16px}
+.aide{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:16px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:700;border:0;
+border-radius:10px;padding:13px 20px;font-size:17px;text-decoration:none;cursor:pointer}
+.choix{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0 8px;
+display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.choix label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.choix select,.outil input[type=search]{width:100%;font:inherit;padding:11px 10px;border:1px solid var(--line);
+border-radius:10px;background:var(--bg);color:var(--ink)}
+ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
+.c{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
+.c .quoi{font-weight:700;font-size:18px;line-height:1.32;margin:0 0 4px}
+.c .qui{color:var(--muted);margin:0 0 12px;font-size:16px}
 .faits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
-.faits div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.faits div{background:var(--bg);border-radius:9px;padding:8px 10px}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .faits dd{margin:0;font-weight:700;font-size:17px}
-.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:99px;background:var(--soft);margin:10px 6px 0 0}
-.tag.fort{background:#fde9b8;font-weight:700}
-.c a.lien{display:inline-block;margin-top:10px;font-size:15px}
-.cta{background:var(--ink);color:#fff;border-radius:12px;padding:18px 20px;margin:28px 0}.cta a{color:#fff;font-weight:700}
-.metiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.metiers a{display:block;border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px;text-decoration:none}
-.metiers b{display:block;font-size:19px}.metiers span{color:var(--muted);font-size:15px}
-.deps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
-.deps a{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);background:#fff;
-border-radius:8px;padding:10px 12px;text-decoration:none}
+.tags{margin-top:10px}.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:99px;
+background:var(--soft);margin:0 6px 6px 0}.tag.fort{background:var(--fort);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:15px}
+.actions a{display:inline-block;padding:6px 0}
+.ref{color:var(--muted);font-size:13px;margin:6px 0 0}
+.metiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.metiers a{display:block;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;
+text-decoration:none;height:100%}.metiers a:hover,.deps a:hover,.liens a:hover{border-color:var(--accent)}
+.metiers i{font-style:normal;font-size:26px;display:block}.metiers b{display:block;font-size:17px;line-height:1.25}
+.metiers span{color:var(--muted);font-size:14px}
+.deps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.deps a{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--card);
+border-radius:10px;padding:12px;text-decoration:none}.deps b{font-variant-numeric:tabular-nums;margin-right:8px}
 .deps em{font-style:normal;color:var(--muted);white-space:nowrap}
+.outil{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 10px}
+.outil label{display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px}
+.outil input[type=checkbox]{width:22px;height:22px}
+.liens{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.liens a{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:99px;
+padding:8px 14px;text-decoration:none;font-size:15px}
+.modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
+white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
-@media(max-width:520px){h1{font-size:24px}.faits{grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
+footer a{display:inline-block;padding:6px 0;margin-right:16px}
+@media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+.c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 </style></head><body>
-<header><a class="brand" href="index.html">Lotavis<span>.</span></a></header>
-<main><h1>Artisans du bâtiment : sachez quel contrat public va se libérer près de chez vous</h1><p class="lead">Les mairies, écoles et hôpitaux relancent leurs contrats d'entretien à date fixe. Lotavis vous montre lesquels se terminent bientôt, pour vous préparer avant l'appel d'offres.</p><h2>Contrats qui se terminent dans les 12 mois (2 267)</h2><p class="note">Choisissez votre métier.</p><div class="metiers"><a href="fin-electricite.html"><b>Électricité</b><span>772 contrats · 90 départements</span></a><a href="fin-cvc.html"><b>Chauffage, plomberie</b><span>712 contrats · 93 départements</span></a><a href="fin-couverture.html"><b>Couverture</b><span>254 contrats · 69 départements</span></a><a href="fin-peinture.html"><b>Peinture</b><span>192 contrats · 61 départements</span></a><a href="fin-menuiserie.html"><b>Menuiserie</b><span>337 contrats · 69 départements</span></a></div><h2>Appels d'offres ouverts aujourd'hui (127)</h2><div class="metiers"><a href="ouverts-electricite.html"><b>Électricité</b><span>53 marchés ouverts</span></a><a href="ouverts-cvc.html"><b>Chauffage, plomberie</b><span>74 marchés ouverts</span></a></div><h2>Par où commencer ?</h2><div class="metiers"><a href="guide.html"><b>Le guide en 5 étapes</b><span>Comment se faire connaître d'un acheteur public avant l'appel d'offres</span></a></div><p class="aide" style="margin-top:28px"><strong>Gratuit, sans inscription.</strong> Toutes les informations viennent de données publiques officielles, mises à jour chaque jour.</p></main>
-<footer>Site en test, gratuit. Données publiques : BOAMP (DILA) et données essentielles de la commande publique
-(data.gouv.fr, Licence Ouverte 2.0), mises à jour le 21/12/2026.
-Lotavis n'est pas affilié à l'administration.</footer>
-</body></html>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header><a class="brand" href="./">Lotavis<span>.</span></a>
+<nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
+<a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
+<main id="contenu"><h1>Artisans : sachez quel contrat public va se libérer près de chez vous</h1><p class="lead">Mairies, écoles, hôpitaux : leurs contrats d'entretien ont une date de fin. Lotavis vous la donne, pour vous présenter avant l'appel d'offres.</p><form class="choix" id="go"><div><label for="m">Votre métier</label><select id="m"><option value="electricite">Électricité</option><option value="cvc">Chauffage et plomberie</option><option value="couverture">Couverture</option><option value="peinture">Peinture</option><option value="menuiserie">Menuiserie</option></select></div><div><label for="d">Votre département</label><select id="d"><option value="">Tous les départements</option><option value="01">01 · Ain</option><option value="02">02 · Aisne</option><option value="03">03 · Allier</option><option value="04">04 · Alpes-de-Haute-Provence</option><option value="05">05 · Hautes-Alpes</option><option value="06">06 · Alpes-Maritimes</option><option value="07">07 · Ardèche</option><option value="08">08 · Ardennes</option><option value="09">09 · Ariège</option><option value="10">10 · Aube</option><option value="11">11 · Aude</option><option value="12">12 · Aveyron</option><option value="13">13 · Bouches-du-Rhône</option><option value="14">14 · Calvados</option><option value="15">15 · Cantal</option><option value="16">16 · Charente</option><option value="17">17 · Charente-Maritime</option><option value="18">18 · Cher</option><option value="19">19 · Corrèze</option><option value="20">20 · Corse</option><option value="21">21 · Côte-d&#x27;Or</option><option value="22">22 · Côtes-d&#x27;Armor</option><option value="23">23 · Creuse</option><option value="24">24 · Dordogne</option><option value="25">25 · Doubs</option><option value="26">26 · Drôme</option><option value="27">27 · Eure</option><option value="28">28 · Eure-et-Loir</option><option value="29">29 · Finistère</option><option value="2A">2A · Corse-du-Sud</option><option value="2B">2B · Haute-Corse</option><option value="30">30 · Gard</option><option value="31">31 · Haute-Garonne</option><option value="32">32 · Gers</option><option value="33">33 · Gironde</option><option value="34">34 · Hérault</option><option value="35">35 · Ille-et-Vilaine</option><option value="36">36 · Indre</option><option value="37">37 · Indre-et-Loire</option><option value="38">38 · Isère</option><option value="39">39 · Jura</option><option value="40">40 · Landes</option><option value="41">41 · Loir-et-Cher</option><option value="42">42 · Loire</option><option value="43">43 · Haute-Loire</option><option value="44">44 · Loire-Atlantique</option><option value="45">45 · Loiret</option><option value="46">46 · Lot</option><option value="47">47 · Lot-et-Garonne</option><option value="48">48 · Lozère</option><option value="49">49 · Maine-et-Loire</option><option value="50">50 · Manche</option><option value="51">51 · Marne</option><option value="52">52 · Haute-Marne</option><option value="53">53 · Mayenne</option><option value="54">54 · Meurthe-et-Moselle</option><option value="55">55 · Meuse</option><option value="56">56 · Morbihan</option><option value="57">57 · Moselle</option><option value="58">58 · Nièvre</option><option value="59">59 · Nord</option><option value="60">60 · Oise</option><option value="61">61 · Orne</option><option value="62">62 · Pas-de-Calais</option><option value="63">63 · Puy-de-Dôme</option><option value="64">64 · Pyrénées-Atlantiques</option><option value="65">65 · Hautes-Pyrénées</option><option value="66">66 · Pyrénées-Orientales</option><option value="67">67 · Bas-Rhin</option><option value="68">68 · Haut-Rhin</option><option value="69">69 · Rhône</option><option value="71">71 · Saône-et-Loire</option><option value="72">72 · Sarthe</option><option value="73">73 · Savoie</option><option value="74">74 · Haute-Savoie</option><option value="75">75 · Paris</option><option value="76">76 · Seine-Maritime</option><option value="77">77 · Seine-et-Marne</option><option value="78">78 · Yvelines</option><option value="79">79 · Deux-Sèvres</option><option value="80">80 · Somme</option><option value="81">81 · Tarn</option><option value="82">82 · Tarn-et-Garonne</option><option value="83">83 · Var</option><option value="84">84 · Vaucluse</option><option value="85">85 · Vendée</option><option value="86">86 · Vienne</option><option value="87">87 · Haute-Vienne</option><option value="88">88 · Vosges</option><option value="89">89 · Yonne</option><option value="90">90 · Territoire de Belfort</option><option value="91">91 · Essonne</option><option value="92">92 · Hauts-de-Seine</option><option value="93">93 · Seine-Saint-Denis</option><option value="94">94 · Val-de-Marne</option><option value="95">95 · Val-d&#x27;Oise</option><option value="971">971 · Guadeloupe</option><option value="972">972 · Martinique</option><option value="973">973 · Guyane</option><option value="974">974 · La Réunion</option><option value="975">975 · Saint-Pierre-et-Miquelon</option><option value="977">977 · Saint-Barthélemy</option><option value="978">978 · Saint-Martin</option></select></div><button class="btn" type="submit">Voir les contrats</button></form><p class="note">Gratuit, sans inscription.</p><h2>Exemple : ce que vous allez trouver</h2><ul class="fiches"><li class="c" data-m="14590"><p class="quoi">Maintenance des installations électriques courants forts ddfip Manche (50)</p>
+<p class="qui">Direction Départementale Finances Publiques Manche · Saint-Lô</p>
+<dl class="faits"><div><dt>Fin prévue</dt><dd>vers 04/2027</dd></div>
+<div><dt>Montant</dt><dd>14 590 €</dd></div>
+<div><dt>Durée</dt><dd>31 mois</dd></div></dl>
+<div class="tags"><span class="tag fort">Se termine dans 4 mois</span><span class="tag">Petit marché</span><span class="tag fort">1 seule entreprise avait répondu</span></div>
+<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/recherche?whoWhat=Direction+D%C3%A9partementale+Finances+Publiques+Manche+Saint-L%C3%B4" target="_blank" rel="noopener">Trouver son contact ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13001017600019" target="_blank" rel="noopener">Son adresse officielle ↗</a>
+<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 2548205</p></li><li class="c" data-m="62925"><p class="quoi">Rénovation énergétique du réseau d&#x27;éclairage public rc-11</p>
+<p class="qui">Communauté d&#x27;Agglomération du Centre de la Martinique · Fort-de-France</p>
+<dl class="faits"><div><dt>Fin prévue</dt><dd>vers 05/2027</dd></div>
+<div><dt>Montant</dt><dd>62 925 €</dd></div>
+<div><dt>Durée</dt><dd>16 mois</dd></div></dl>
+<div class="tags"><span class="tag fort">Se termine dans 4 mois</span><span class="tag">Petit marché</span><span class="tag fort">1 seule entreprise avait répondu</span></div>
+<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/recherche?whoWhat=Communaut%C3%A9+d%27Agglom%C3%A9ration+du+Centre+de+la+Martinique+Fort-de-France" target="_blank" rel="noopener">Trouver son contact ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/24972006100103" target="_blank" rel="noopener">Son adresse officielle ↗</a>
+<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 20262505001</p></li></ul><h2 id="renouveler">Contrats à renouveler (2 082)</h2><p class="sous"><strong>À préparer.</strong> Ces contrats se terminent dans les 12 mois : l'acheteur va relancer un marché.</p><ul class="metiers"><li><a href="fin-electricite.html"><i aria-hidden="true">⚡</i><b>Électricité</b><span>723 contrats</span></a></li><li><a href="fin-cvc.html"><i aria-hidden="true">🔥</i><b>Chauffage et plomberie</b><span>655 contrats</span></a></li><li><a href="fin-couverture.html"><i aria-hidden="true">🏠</i><b>Couverture</b><span>230 contrats</span></a></li><li><a href="fin-peinture.html"><i aria-hidden="true">🎨</i><b>Peinture</b><span>173 contrats</span></a></li><li><a href="fin-menuiserie.html"><i aria-hidden="true">🚪</i><b>Menuiserie</b><span>301 contrats</span></a></li></ul><h2 id="ouverts">Appels d'offres ouverts (245)</h2><p class="sous"><strong>À répondre maintenant.</strong> Ces marchés sont publiés et attendent des offres.</p><ul class="metiers"><li><a href="ouverts-electricite.html"><i aria-hidden="true">⚡</i><b>Électricité</b><span>54 marchés ouverts</span></a></li><li><a href="ouverts-cvc.html"><i aria-hidden="true">🔥</i><b>Chauffage et plomberie</b><span>73 marchés ouverts</span></a></li><li><a href="ouverts-couverture.html"><i aria-hidden="true">🏠</i><b>Couverture</b><span>37 marchés ouverts</span></a></li><li><a href="ouverts-peinture.html"><i aria-hidden="true">🎨</i><b>Peinture</b><span>40 marchés ouverts</span></a></li><li><a href="ouverts-menuiserie.html"><i aria-hidden="true">🚪</i><b>Menuiserie</b><span>41 marchés ouverts</span></a></li></ul><h2>Vous débutez dans les marchés publics ?</h2><p><a class="btn" href="guide.html">Lire le guide en 5 étapes</a></p></main>
+<footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 21/12/2026.
+Lotavis n'est pas un service de l'administration.</p>
+<a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
+<script>
+(function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
+var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
+var p=document.getElementById('petits');if(p){var f=function(){
+document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=100000});
+document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
+h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change',f)}
+var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
+var m=document.getElementById('m').value,d=document.getElementById('d').value;
+location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+</script></body></html>

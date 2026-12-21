@@ -1,45 +1,101 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Électricité : appels d&#x27;offres ouverts par département | Lotavis</title><meta name="description" content="54 marchés publics (électricité) ouverts cette semaine. Choisissez votre département.">
+<title>Électricité : appels d&#x27;offres ouverts | Lotavis</title><meta name="description" content="Électricité : 54 marchés publics ouverts en ce moment. Choisissez votre département.">
+<link rel="canonical" href="https://lotavis.github.io/ouverts-electricite.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317202e'/%3E%3Cpath d='M20 14v36h24v-8H29V14z' fill='%23fff'/%3E%3Ccircle cx='48' cy='18' r='6' fill='%23f0a04b'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lotavis">
+<meta property="og:title" content="Électricité : appels d&#x27;offres ouverts | Lotavis"><meta property="og:description" content="Électricité : 54 marchés publics ouverts en ce moment. Choisissez votre département.">
+<meta property="og:url" content="https://lotavis.github.io/ouverts-electricite.html"><meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1d2433;--muted:#5b6477;--line:#e3e6ec;--bg:#fafaf7;--accent:#c98a12;--soft:#f3efe4}
+:root{--ink:#17202e;--muted:#556070;--line:#dfe3ea;--bg:#f8f8f5;--accent:#b4570a;--accent-ink:#fff;
+--soft:#f2ecdf;--fort:#fde3ad;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--ink:#eef0f3;--muted:#a9b1bd;--line:#333a45;--bg:#14181d;
+--accent:#f0a04b;--accent-ink:#17202e;--soft:#252b33;--fort:#5a4310;--card:#1c2128}}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);
-overflow-wrap:anywhere}
-header,main,footer{max-width:820px;margin:0 auto;padding:20px}
-header{border-bottom:1px solid var(--line)}a{color:inherit}
-.brand{font-weight:700;font-size:22px;text-decoration:none}.brand span{color:var(--accent)}
-.fil{font-size:14px;color:var(--muted);margin:0 0 4px}
-h1{font-size:28px;line-height:1.2;margin:20px 0 10px}
-h2{font-size:20px;margin:32px 0 12px}
-.lead{color:var(--muted);margin:0 0 20px;font-size:18px}
-.aide{background:var(--soft);border-radius:10px;padding:14px 16px;margin:0 0 20px;font-size:16px}
-.c{border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px;margin:14px 0}
-.c .qui{font-weight:700;font-size:18px;line-height:1.3;margin:0 0 4px}
-.c .quoi{color:var(--muted);margin:0 0 12px;font-size:16px}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
+background:var(--bg);overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.saut{position:absolute;left:-999px}.saut:focus{left:8px;top:8px;background:var(--card);padding:8px 12px;z-index:9}
+header,main,footer{max-width:860px;margin:0 auto;padding:16px 20px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.01em}.brand span{color:var(--accent)}
+header nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}
+header nav a{display:inline-block;padding:8px 0;text-decoration:none;border-bottom:2px solid transparent}
+header nav a:hover{border-color:var(--accent)}
+.fil ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.fil li{padding:6px 0}.fil li+li:before{content:"›";margin:0 8px}
+h1{font-size:30px;line-height:1.18;margin:14px 0 10px;letter-spacing:-.01em}
+h2{font-size:21px;margin:34px 0 6px}
+h3{font-size:17px;margin:26px 0 4px;color:var(--muted)}h3:first-letter{text-transform:uppercase}
+.lead{color:var(--muted);margin:0 0 18px;font-size:18px}
+.sous{color:var(--muted);margin:0 0 14px;font-size:16px}
+.aide{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:16px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:700;border:0;
+border-radius:10px;padding:13px 20px;font-size:17px;text-decoration:none;cursor:pointer}
+.choix{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0 8px;
+display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.choix label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.choix select,.outil input[type=search]{width:100%;font:inherit;padding:11px 10px;border:1px solid var(--line);
+border-radius:10px;background:var(--bg);color:var(--ink)}
+ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
+.c{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
+.c .quoi{font-weight:700;font-size:18px;line-height:1.32;margin:0 0 4px}
+.c .qui{color:var(--muted);margin:0 0 12px;font-size:16px}
 .faits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
-.faits div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.faits div{background:var(--bg);border-radius:9px;padding:8px 10px}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .faits dd{margin:0;font-weight:700;font-size:17px}
-.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:99px;background:var(--soft);margin:10px 6px 0 0}
-.tag.fort{background:#fde9b8;font-weight:700}
-.c a.lien{display:inline-block;margin-top:10px;font-size:15px}
-.cta{background:var(--ink);color:#fff;border-radius:12px;padding:18px 20px;margin:28px 0}.cta a{color:#fff;font-weight:700}
-.metiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.metiers a{display:block;border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px;text-decoration:none}
-.metiers b{display:block;font-size:19px}.metiers span{color:var(--muted);font-size:15px}
-.deps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
-.deps a{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);background:#fff;
-border-radius:8px;padding:10px 12px;text-decoration:none}
+.tags{margin-top:10px}.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:99px;
+background:var(--soft);margin:0 6px 6px 0}.tag.fort{background:var(--fort);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:15px}
+.actions a{display:inline-block;padding:6px 0}
+.ref{color:var(--muted);font-size:13px;margin:6px 0 0}
+.metiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.metiers a{display:block;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;
+text-decoration:none;height:100%}.metiers a:hover,.deps a:hover,.liens a:hover{border-color:var(--accent)}
+.metiers i{font-style:normal;font-size:26px;display:block}.metiers b{display:block;font-size:17px;line-height:1.25}
+.metiers span{color:var(--muted);font-size:14px}
+.deps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.deps a{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--card);
+border-radius:10px;padding:12px;text-decoration:none}.deps b{font-variant-numeric:tabular-nums;margin-right:8px}
 .deps em{font-style:normal;color:var(--muted);white-space:nowrap}
+.outil{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 10px}
+.outil label{display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px}
+.outil input[type=checkbox]{width:22px;height:22px}
+.liens{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.liens a{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:99px;
+padding:8px 14px;text-decoration:none;font-size:15px}
+.modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
+white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
-@media(max-width:520px){h1{font-size:24px}.faits{grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
+footer a{display:inline-block;padding:6px 0;margin-right:16px}
+@media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+.c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 </style></head><body>
-<header><a class="brand" href="index.html">Lotavis<span>.</span></a></header>
-<main><p class="fil"><a href="index.html">Accueil</a></p><h1>Électricité : appels d'offres ouverts</h1><p class="lead">54 marchés cette semaine. Choisissez votre département.</p><ul class="deps"><li><a href="electricite-01.html"><span>Ain (01)</span><em>1 marché</em></a></li><li><a href="electricite-02.html"><span>Aisne (02)</span><em>2 marchés</em></a></li><li><a href="electricite-06.html"><span>Alpes-Maritimes (06)</span><em>4 marchés</em></a></li><li><a href="electricite-04.html"><span>Alpes-de-Haute-Provence (04)</span><em>1 marché</em></a></li><li><a href="electricite-11.html"><span>Aude (11)</span><em>2 marchés</em></a></li><li><a href="electricite-67.html"><span>Bas-Rhin (67)</span><em>1 marché</em></a></li><li><a href="electricite-13.html"><span>Bouches-du-Rhône (13)</span><em>3 marchés</em></a></li><li><a href="electricite-14.html"><span>Calvados (14)</span><em>1 marché</em></a></li><li><a href="electricite-17.html"><span>Charente-Maritime (17)</span><em>1 marché</em></a></li><li><a href="electricite-22.html"><span>Côtes-d&#x27;Armor (22)</span><em>2 marchés</em></a></li><li><a href="electricite-91.html"><span>Essonne (91)</span><em>1 marché</em></a></li><li><a href="electricite-27.html"><span>Eure (27)</span><em>1 marché</em></a></li><li><a href="electricite-29.html"><span>Finistère (29)</span><em>1 marché</em></a></li><li><a href="electricite-30.html"><span>Gard (30)</span><em>3 marchés</em></a></li><li><a href="electricite-32.html"><span>Gers (32)</span><em>1 marché</em></a></li><li><a href="electricite-33.html"><span>Gironde (33)</span><em>3 marchés</em></a></li><li><a href="electricite-68.html"><span>Haut-Rhin (68)</span><em>1 marché</em></a></li><li><a href="electricite-31.html"><span>Haute-Garonne (31)</span><em>2 marchés</em></a></li><li><a href="electricite-52.html"><span>Haute-Marne (52)</span><em>1 marché</em></a></li><li><a href="electricite-74.html"><span>Haute-Savoie (74)</span><em>1 marché</em></a></li><li><a href="electricite-87.html"><span>Haute-Vienne (87)</span><em>1 marché</em></a></li><li><a href="electricite-05.html"><span>Hautes-Alpes (05)</span><em>2 marchés</em></a></li><li><a href="electricite-92.html"><span>Hauts-de-Seine (92)</span><em>2 marchés</em></a></li><li><a href="electricite-34.html"><span>Hérault (34)</span><em>2 marchés</em></a></li><li><a href="electricite-35.html"><span>Ille-et-Vilaine (35)</span><em>2 marchés</em></a></li><li><a href="electricite-37.html"><span>Indre-et-Loire (37)</span><em>1 marché</em></a></li><li><a href="electricite-38.html"><span>Isère (38)</span><em>3 marchés</em></a></li><li><a href="electricite-44.html"><span>Loire-Atlantique (44)</span><em>5 marchés</em></a></li><li><a href="electricite-48.html"><span>Lozère (48)</span><em>1 marché</em></a></li><li><a href="electricite-51.html"><span>Marne (51)</span><em>1 marché</em></a></li><li><a href="electricite-976.html"><span>Mayotte (976)</span><em>1 marché</em></a></li><li><a href="electricite-54.html"><span>Meurthe-et-Moselle (54)</span><em>3 marchés</em></a></li><li><a href="electricite-55.html"><span>Meuse (55)</span><em>3 marchés</em></a></li><li><a href="electricite-56.html"><span>Morbihan (56)</span><em>1 marché</em></a></li><li><a href="electricite-57.html"><span>Moselle (57)</span><em>2 marchés</em></a></li><li><a href="electricite-59.html"><span>Nord (59)</span><em>3 marchés</em></a></li><li><a href="electricite-60.html"><span>Oise (60)</span><em>3 marchés</em></a></li><li><a href="electricite-75.html"><span>Paris (75)</span><em>4 marchés</em></a></li><li><a href="electricite-62.html"><span>Pas-de-Calais (62)</span><em>1 marché</em></a></li><li><a href="electricite-66.html"><span>Pyrénées-Orientales (66)</span><em>4 marchés</em></a></li><li><a href="electricite-69.html"><span>Rhône (69)</span><em>4 marchés</em></a></li><li><a href="electricite-72.html"><span>Sarthe (72)</span><em>1 marché</em></a></li><li><a href="electricite-73.html"><span>Savoie (73)</span><em>1 marché</em></a></li><li><a href="electricite-71.html"><span>Saône-et-Loire (71)</span><em>1 marché</em></a></li><li><a href="electricite-76.html"><span>Seine-Maritime (76)</span><em>2 marchés</em></a></li><li><a href="electricite-93.html"><span>Seine-Saint-Denis (93)</span><em>1 marché</em></a></li><li><a href="electricite-77.html"><span>Seine-et-Marne (77)</span><em>3 marchés</em></a></li><li><a href="electricite-80.html"><span>Somme (80)</span><em>3 marchés</em></a></li><li><a href="electricite-81.html"><span>Tarn (81)</span><em>1 marché</em></a></li><li><a href="electricite-95.html"><span>Val-d&#x27;Oise (95)</span><em>2 marchés</em></a></li><li><a href="electricite-83.html"><span>Var (83)</span><em>2 marchés</em></a></li><li><a href="electricite-84.html"><span>Vaucluse (84)</span><em>2 marchés</em></a></li><li><a href="electricite-85.html"><span>Vendée (85)</span><em>1 marché</em></a></li><li><a href="electricite-88.html"><span>Vosges (88)</span><em>2 marchés</em></a></li><li><a href="electricite-78.html"><span>Yvelines (78)</span><em>2 marchés</em></a></li></ul></main>
-<footer>Site en test, gratuit. Données publiques : BOAMP (DILA) et données essentielles de la commande publique
-(data.gouv.fr, Licence Ouverte 2.0), mises à jour le 21/12/2026.
-Lotavis n'est pas affilié à l'administration.</footer>
-</body></html>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header><a class="brand" href="./">Lotavis<span>.</span></a>
+<nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
+<a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
+<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li aria-current="page">Électricité</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Électricité"}]}</script><h1>Électricité : appels d'offres ouverts</h1><p class="lead">54 marchés ouverts en ce moment. Un même marché peut couvrir plusieurs départements.</p><div class="outil"><label for="q" class="saut">Chercher un département</label><input id="q" type="search" placeholder="Tapez un numéro ou un nom de département" autocomplete="off"></div><ul class="deps"><li data-k="01 ain"><a href="electricite-01.html"><span><b>01</b>Ain</span><em>1 marché</em></a></li><li data-k="02 aisne"><a href="electricite-02.html"><span><b>02</b>Aisne</span><em>2 marchés</em></a></li><li data-k="04 alpes-de-haute-provence"><a href="electricite-04.html"><span><b>04</b>Alpes-de-Haute-Provence</span><em>1 marché</em></a></li><li data-k="05 hautes-alpes"><a href="electricite-05.html"><span><b>05</b>Hautes-Alpes</span><em>2 marchés</em></a></li><li data-k="06 alpes-maritimes"><a href="electricite-06.html"><span><b>06</b>Alpes-Maritimes</span><em>4 marchés</em></a></li><li data-k="11 aude"><a href="electricite-11.html"><span><b>11</b>Aude</span><em>2 marchés</em></a></li><li data-k="13 bouches-du-rhone"><a href="electricite-13.html"><span><b>13</b>Bouches-du-Rhône</span><em>3 marchés</em></a></li><li data-k="14 calvados"><a href="electricite-14.html"><span><b>14</b>Calvados</span><em>1 marché</em></a></li><li data-k="17 charente-maritime"><a href="electricite-17.html"><span><b>17</b>Charente-Maritime</span><em>1 marché</em></a></li><li data-k="22 cotes-d&#x27;armor"><a href="electricite-22.html"><span><b>22</b>Côtes-d&#x27;Armor</span><em>2 marchés</em></a></li><li data-k="27 eure"><a href="electricite-27.html"><span><b>27</b>Eure</span><em>1 marché</em></a></li><li data-k="29 finistere"><a href="electricite-29.html"><span><b>29</b>Finistère</span><em>1 marché</em></a></li><li data-k="30 gard"><a href="electricite-30.html"><span><b>30</b>Gard</span><em>3 marchés</em></a></li><li data-k="31 haute-garonne"><a href="electricite-31.html"><span><b>31</b>Haute-Garonne</span><em>2 marchés</em></a></li><li data-k="32 gers"><a href="electricite-32.html"><span><b>32</b>Gers</span><em>1 marché</em></a></li><li data-k="33 gironde"><a href="electricite-33.html"><span><b>33</b>Gironde</span><em>3 marchés</em></a></li><li data-k="34 herault"><a href="electricite-34.html"><span><b>34</b>Hérault</span><em>2 marchés</em></a></li><li data-k="35 ille-et-vilaine"><a href="electricite-35.html"><span><b>35</b>Ille-et-Vilaine</span><em>2 marchés</em></a></li><li data-k="37 indre-et-loire"><a href="electricite-37.html"><span><b>37</b>Indre-et-Loire</span><em>1 marché</em></a></li><li data-k="38 isere"><a href="electricite-38.html"><span><b>38</b>Isère</span><em>3 marchés</em></a></li><li data-k="44 loire-atlantique"><a href="electricite-44.html"><span><b>44</b>Loire-Atlantique</span><em>5 marchés</em></a></li><li data-k="48 lozere"><a href="electricite-48.html"><span><b>48</b>Lozère</span><em>1 marché</em></a></li><li data-k="51 marne"><a href="electricite-51.html"><span><b>51</b>Marne</span><em>1 marché</em></a></li><li data-k="52 haute-marne"><a href="electricite-52.html"><span><b>52</b>Haute-Marne</span><em>1 marché</em></a></li><li data-k="54 meurthe-et-moselle"><a href="electricite-54.html"><span><b>54</b>Meurthe-et-Moselle</span><em>3 marchés</em></a></li><li data-k="55 meuse"><a href="electricite-55.html"><span><b>55</b>Meuse</span><em>3 marchés</em></a></li><li data-k="56 morbihan"><a href="electricite-56.html"><span><b>56</b>Morbihan</span><em>1 marché</em></a></li><li data-k="57 moselle"><a href="electricite-57.html"><span><b>57</b>Moselle</span><em>2 marchés</em></a></li><li data-k="59 nord"><a href="electricite-59.html"><span><b>59</b>Nord</span><em>3 marchés</em></a></li><li data-k="60 oise"><a href="electricite-60.html"><span><b>60</b>Oise</span><em>3 marchés</em></a></li><li data-k="62 pas-de-calais"><a href="electricite-62.html"><span><b>62</b>Pas-de-Calais</span><em>1 marché</em></a></li><li data-k="66 pyrenees-orientales"><a href="electricite-66.html"><span><b>66</b>Pyrénées-Orientales</span><em>4 marchés</em></a></li><li data-k="67 bas-rhin"><a href="electricite-67.html"><span><b>67</b>Bas-Rhin</span><em>1 marché</em></a></li><li data-k="68 haut-rhin"><a href="electricite-68.html"><span><b>68</b>Haut-Rhin</span><em>1 marché</em></a></li><li data-k="69 rhone"><a href="electricite-69.html"><span><b>69</b>Rhône</span><em>4 marchés</em></a></li><li data-k="71 saone-et-loire"><a href="electricite-71.html"><span><b>71</b>Saône-et-Loire</span><em>1 marché</em></a></li><li data-k="72 sarthe"><a href="electricite-72.html"><span><b>72</b>Sarthe</span><em>1 marché</em></a></li><li data-k="73 savoie"><a href="electricite-73.html"><span><b>73</b>Savoie</span><em>1 marché</em></a></li><li data-k="74 haute-savoie"><a href="electricite-74.html"><span><b>74</b>Haute-Savoie</span><em>1 marché</em></a></li><li data-k="75 paris"><a href="electricite-75.html"><span><b>75</b>Paris</span><em>4 marchés</em></a></li><li data-k="76 seine-maritime"><a href="electricite-76.html"><span><b>76</b>Seine-Maritime</span><em>2 marchés</em></a></li><li data-k="77 seine-et-marne"><a href="electricite-77.html"><span><b>77</b>Seine-et-Marne</span><em>3 marchés</em></a></li><li data-k="78 yvelines"><a href="electricite-78.html"><span><b>78</b>Yvelines</span><em>2 marchés</em></a></li><li data-k="80 somme"><a href="electricite-80.html"><span><b>80</b>Somme</span><em>3 marchés</em></a></li><li data-k="81 tarn"><a href="electricite-81.html"><span><b>81</b>Tarn</span><em>1 marché</em></a></li><li data-k="83 var"><a href="electricite-83.html"><span><b>83</b>Var</span><em>2 marchés</em></a></li><li data-k="84 vaucluse"><a href="electricite-84.html"><span><b>84</b>Vaucluse</span><em>2 marchés</em></a></li><li data-k="85 vendee"><a href="electricite-85.html"><span><b>85</b>Vendée</span><em>1 marché</em></a></li><li data-k="87 haute-vienne"><a href="electricite-87.html"><span><b>87</b>Haute-Vienne</span><em>1 marché</em></a></li><li data-k="88 vosges"><a href="electricite-88.html"><span><b>88</b>Vosges</span><em>2 marchés</em></a></li><li data-k="91 essonne"><a href="electricite-91.html"><span><b>91</b>Essonne</span><em>1 marché</em></a></li><li data-k="92 hauts-de-seine"><a href="electricite-92.html"><span><b>92</b>Hauts-de-Seine</span><em>2 marchés</em></a></li><li data-k="93 seine-saint-denis"><a href="electricite-93.html"><span><b>93</b>Seine-Saint-Denis</span><em>1 marché</em></a></li><li data-k="95 val-d&#x27;oise"><a href="electricite-95.html"><span><b>95</b>Val-d&#x27;Oise</span><em>2 marchés</em></a></li><li data-k="976 mayotte"><a href="electricite-976.html"><span><b>976</b>Mayotte</span><em>1 marché</em></a></li></ul><p style="margin-top:22px"><a href="fin-electricite.html">Électricité : voir aussi les contrats à renouveler</a></p></main>
+<footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 21/12/2026.
+Lotavis n'est pas un service de l'administration.</p>
+<a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
+<script>
+(function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
+var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
+var p=document.getElementById('petits');if(p){var f=function(){
+document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=100000});
+document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
+h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change',f)}
+var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
+var m=document.getElementById('m').value,d=document.getElementById('d').value;
+location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+</script></body></html>

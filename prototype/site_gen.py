@@ -1,35 +1,43 @@
 #!/usr/bin/env python3
 """Lotavis — génère le site public statique.
 
-Deux familles de pages :
-- « contrats qui se terminent bientôt » (out/echeances.json, produit par echeances.py) :
-  fin-<métier>.html (liste des départements) et fin-<métier>-<dép>.html ;
-- appels d'offres ouverts (out/<métier>-<date>.json, produits par fetch.py) :
-  ouverts-<métier>.html et <métier>-<dép>.html.
+Deux listes par métier et par département :
+- « contrats à renouveler » (out/echeances.json, produit par echeances.py) → fin-<métier>-<dép>.html
+- « appels d'offres ouverts » (out/<métier>-<date>.json, produits par fetch.py) → <métier>-<dép>.html
+Pages métier : fin-<métier>.html et ouverts-<métier>.html. Plus : index, guide, a-propos, 404.
 
 Usage : python3 site_gen.py out/electricite-<date>.json out/cvc-<date>.json …
 Sortie : prototype/site/
+
+Règles tirées de l'audit du 21/12/2026 (memoire/journal.md) :
+- tous les compteurs viennent des fiches réellement affichées (une seule source de calcul) ;
+- pas de préposition devant un nom de département (« en Ain » est faux) : on écrit « — Ain (01) » ;
+- une page avec moins de MIN_INDEX fiches est en noindex et hors du plan du site ;
+- le plan du site est écrit en dernier, à partir des fichiers produits.
 """
 from __future__ import annotations
 
 import html
 import json
+import re
 import sys
+import unicodedata
+import urllib.parse
 from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
-from score import METIERS, analyse, metier_of
+from score import analyse, metier_of
 
 BASE = "https://lotavis.github.io"
 GOOGLE_VERIF = "google59358c8720fda28c.html"
+MIN_INDEX = 3           # en dessous : page utile au visiteur, mais pas proposée à Google
+PETIT_MARCHE = 100_000  # « à taille d'artisan »
 
-# Métiers des pages « contrats qui se terminent » (plus large que les appels d'offres ouverts).
-LABELS_FIN = {**{k: v["label"] for k, v in METIERS.items()},
-              "couverture": "couverture, étanchéité", "peinture": "peinture", "menuiserie": "menuiserie"}
-COURT = {"electricite": "Électricité", "cvc": "Chauffage, plomberie", "couverture": "Couverture",
+# Un seul nom par métier, partout.
+COURT = {"electricite": "Électricité", "cvc": "Chauffage et plomberie", "couverture": "Couverture",
          "peinture": "Peinture", "menuiserie": "Menuiserie"}
-CIBLE = {"electricite": "Électricien", "cvc": "Chauffagiste ou plombier"}
+ICONE = {"electricite": "⚡", "cvc": "🔥", "couverture": "🏠", "peinture": "🎨", "menuiserie": "🚪"}
 
 DEPS = {
     "01": "Ain", "02": "Aisne", "03": "Allier", "04": "Alpes-de-Haute-Provence", "05": "Hautes-Alpes",
@@ -51,70 +59,536 @@ DEPS = {
     "84": "Vaucluse", "85": "Vendée", "86": "Vienne", "87": "Haute-Vienne", "88": "Vosges", "89": "Yonne",
     "90": "Territoire de Belfort", "91": "Essonne", "92": "Hauts-de-Seine", "93": "Seine-Saint-Denis",
     "94": "Val-de-Marne", "95": "Val-d'Oise", "971": "Guadeloupe", "972": "Martinique", "973": "Guyane",
-    "974": "La Réunion", "976": "Mayotte",
+    "974": "La Réunion", "975": "Saint-Pierre-et-Miquelon", "976": "Mayotte", "977": "Saint-Barthélemy",
+    "978": "Saint-Martin", "986": "Wallis-et-Futuna", "987": "Polynésie française", "988": "Nouvelle-Calédonie",
 }
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+        "novembre", "décembre"]
 
 CSS = """
-:root{--ink:#1d2433;--muted:#5b6477;--line:#e3e6ec;--bg:#fafaf7;--accent:#c98a12;--soft:#f3efe4}
+:root{--ink:#17202e;--muted:#556070;--line:#dfe3ea;--bg:#f8f8f5;--accent:#b4570a;--accent-ink:#fff;
+--soft:#f2ecdf;--fort:#fde3ad;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--ink:#eef0f3;--muted:#a9b1bd;--line:#333a45;--bg:#14181d;
+--accent:#f0a04b;--accent-ink:#17202e;--soft:#252b33;--fort:#5a4310;--card:#1c2128}}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);
-overflow-wrap:anywhere}
-header,main,footer{max-width:820px;margin:0 auto;padding:20px}
-header{border-bottom:1px solid var(--line)}a{color:inherit}
-.brand{font-weight:700;font-size:22px;text-decoration:none}.brand span{color:var(--accent)}
-.fil{font-size:14px;color:var(--muted);margin:0 0 4px}
-h1{font-size:28px;line-height:1.2;margin:20px 0 10px}
-h2{font-size:20px;margin:32px 0 12px}
-.lead{color:var(--muted);margin:0 0 20px;font-size:18px}
-.aide{background:var(--soft);border-radius:10px;padding:14px 16px;margin:0 0 20px;font-size:16px}
-.c{border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px;margin:14px 0}
-.c .qui{font-weight:700;font-size:18px;line-height:1.3;margin:0 0 4px}
-.c .quoi{color:var(--muted);margin:0 0 12px;font-size:16px}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
+background:var(--bg);overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.saut{position:absolute;left:-999px}.saut:focus{left:8px;top:8px;background:var(--card);padding:8px 12px;z-index:9}
+header,main,footer{max-width:860px;margin:0 auto;padding:16px 20px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.01em}.brand span{color:var(--accent)}
+header nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}
+header nav a{display:inline-block;padding:8px 0;text-decoration:none;border-bottom:2px solid transparent}
+header nav a:hover{border-color:var(--accent)}
+.fil ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.fil li{padding:6px 0}.fil li+li:before{content:"›";margin:0 8px}
+h1{font-size:30px;line-height:1.18;margin:14px 0 10px;letter-spacing:-.01em}
+h2{font-size:21px;margin:34px 0 6px}
+h3{font-size:17px;margin:26px 0 4px;color:var(--muted)}h3:first-letter{text-transform:uppercase}
+.lead{color:var(--muted);margin:0 0 18px;font-size:18px}
+.sous{color:var(--muted);margin:0 0 14px;font-size:16px}
+.aide{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:16px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:700;border:0;
+border-radius:10px;padding:13px 20px;font-size:17px;text-decoration:none;cursor:pointer}
+.choix{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0 8px;
+display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.choix label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.choix select,.outil input[type=search]{width:100%;font:inherit;padding:11px 10px;border:1px solid var(--line);
+border-radius:10px;background:var(--bg);color:var(--ink)}
+ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
+.c{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
+.c .quoi{font-weight:700;font-size:18px;line-height:1.32;margin:0 0 4px}
+.c .qui{color:var(--muted);margin:0 0 12px;font-size:16px}
 .faits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
-.faits div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.faits div{background:var(--bg);border-radius:9px;padding:8px 10px}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .faits dd{margin:0;font-weight:700;font-size:17px}
-.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:99px;background:var(--soft);margin:10px 6px 0 0}
-.tag.fort{background:#fde9b8;font-weight:700}
-.c a.lien{display:inline-block;margin-top:10px;font-size:15px}
-.cta{background:var(--ink);color:#fff;border-radius:12px;padding:18px 20px;margin:28px 0}.cta a{color:#fff;font-weight:700}
-.metiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.metiers a{display:block;border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px;text-decoration:none}
-.metiers b{display:block;font-size:19px}.metiers span{color:var(--muted);font-size:15px}
-.deps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
-.deps a{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);background:#fff;
-border-radius:8px;padding:10px 12px;text-decoration:none}
+.tags{margin-top:10px}.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:99px;
+background:var(--soft);margin:0 6px 6px 0}.tag.fort{background:var(--fort);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:15px}
+.actions a{display:inline-block;padding:6px 0}
+.ref{color:var(--muted);font-size:13px;margin:6px 0 0}
+.metiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.metiers a{display:block;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;
+text-decoration:none;height:100%}.metiers a:hover,.deps a:hover,.liens a:hover{border-color:var(--accent)}
+.metiers i{font-style:normal;font-size:26px;display:block}.metiers b{display:block;font-size:17px;line-height:1.25}
+.metiers span{color:var(--muted);font-size:14px}
+.deps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.deps a{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--card);
+border-radius:10px;padding:12px;text-decoration:none}.deps b{font-variant-numeric:tabular-nums;margin-right:8px}
 .deps em{font-style:normal;color:var(--muted);white-space:nowrap}
+.outil{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 10px}
+.outil label{display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px}
+.outil input[type=checkbox]{width:22px;height:22px}
+.liens{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.liens a{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:99px;
+padding:8px 14px;text-decoration:none;font-size:15px}
+.modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
+white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
-@media(max-width:520px){h1{font-size:24px}.faits{grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
+footer a{display:inline-block;padding:6px 0;margin-right:16px}
+@media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+.c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 """
 
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+           "%3Crect width='64' height='64' rx='14' fill='%2317202e'/%3E"
+           "%3Cpath d='M20 14v36h24v-8H29V14z' fill='%23fff'/%3E"
+           "%3Ccircle cx='48' cy='18' r='6' fill='%23f0a04b'/%3E%3C/svg%3E")
 
-GUIDE = """<p class="fil"><a href="index.html">Accueil</a></p>
+# Petits outils sans dépendance : recherche de département, « seulement les petits marchés », choix de l'accueil.
+JS = """<script>
+(function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
+var v=q.value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
+var p=document.getElementById('petits');if(p){var f=function(){
+document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=SEUIL});
+document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
+h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change',f)}
+var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
+var m=document.getElementById('m').value,d=document.getElementById('d').value;
+location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+</script>""".replace("SEUIL", str(PETIT_MARCHE))
+
+
+def esc(t: object) -> str:
+    return html.escape(str(t), quote=True)
+
+
+def espace(n: int) -> str:
+    """2267 → « 2 267 »."""
+    return f"{n:,}".replace(",", " ")
+
+
+def euro(n: int) -> str:
+    return espace(n) + " €"
+
+
+def pluriel(n: int, mot: str, mot_pluriel: str | None = None) -> str:
+    return f"{espace(n)} {mot if n < 2 else (mot_pluriel or mot + 's')}"
+
+
+def dep_nom(dep: str) -> str:
+    return f"{DEPS[dep]} ({dep})" if dep in DEPS else f"Département {dep}"
+
+
+def dep_tri(dep: str) -> tuple:
+    return (len(dep), dep)  # 01…95, puis 971…
+
+
+def sans_accent(t: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+
+
+def propre(texte: str, maxi: int = 170) -> str:
+    """Rend un intitulé administratif lisible : plus de MAJUSCULES ni de tirets bas, coupé au mot."""
+    t = "".join("'" if unicodedata.category(c) in ("Cc", "Cf") and c not in "\n\t" else c for c in (texte or ""))
+    t = " ".join(t.replace("_", " ").split())
+    lettres = [c for c in t if c.isalpha()]
+    if lettres and sum(c.isupper() for c in lettres) / len(lettres) > 0.6:
+        t = t.capitalize()
+    else:  # texte mixte : on baisse seulement les mots longs écrits en capitales (les sigles courts restent)
+        t = re.sub(r"\b[A-ZÀ-Ý]{5,}\b", lambda m: m.group(0).lower(), t)
+        t = t[:1].upper() + t[1:]
+    if len(t) > maxi:
+        t = t[:maxi].rsplit(" ", 1)[0].rstrip(" ,;:-–'’") + "…"
+    return t
+
+
+def nom_acheteur(nom: str) -> str:
+    t = " ".join((nom or "").split())
+    lettres = [c for c in t if c.isalpha()]
+    if lettres and sum(c.isupper() for c in lettres) / len(lettres) > 0.6:
+        t = t.title()
+        t = re.sub(r"\b(De|Du|Des|La|Le|Les|Et|En|Sur|Sous|D|L)\b", lambda m: m.group(1).lower(), t)
+        t = t[:1].upper() + t[1:]
+    t = re.sub(r"\b[dD] ([AEIOUYÉHaeiouyéh])", r"d'\1", t)   # « Côte D Azur » → « Côte d'Azur »
+    t = re.sub(r"\s*\((Mairie)\)$", "", t)
+    return t if len(t) <= 90 else t[:90].rsplit(" ", 1)[0] + "…"
+
+
+def lot_lisible(lot: str) -> str:
+    """« 05 : Plomberie - Cvc » → « Lot 5 : plomberie, CVC »."""
+    t = propre(lot, 80)
+    m = re.match(r"^(?:lot\s*)?n?°?\s*0*(\d{1,3})\s*[:\-–.]+\s*(.+)$", t, re.I)
+    if m:
+        t = f"Lot {m.group(1)} : {m.group(2)[0].lower()}{m.group(2)[1:]}"
+    t = re.sub(r"\s+[-/]\s+", ", ", t)
+    return re.sub(r"\b(cvc|cfo|cfa|vmc|ssi)\b", lambda x: x.group(1).upper(), t, flags=re.I)
+
+
+def mois_restants(fin: str) -> int:
+    return max(0, round((datetime.fromisoformat(fin).date() - date.today()).days / 30))
+
+
+def fil(*etapes: tuple) -> str:
+    items = "".join(f'<li><a href="{h}">{esc(t)}</a></li>' if h else f'<li aria-current="page">{esc(t)}</li>'
+                    for t, h in etapes)
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": t,
+         **({"item": f"{BASE}/{'' if h == './' else h}"} if h else {})}
+        for i, (t, h) in enumerate(etapes)]}
+    return (f'<nav class="fil" aria-label="Fil d\'Ariane"><ol>{items}</ol></nav>'
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+
+
+def page(fichier: str, title: str, desc: str, body: str, index: bool = True, extra_head: str = "") -> str:
+    url = f"{BASE}/{'' if fichier == 'index.html' else fichier}"
+    robots = "" if index else '<meta name="robots" content="noindex,follow">'
+    return f"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{url}">{robots}
+<link rel="icon" href="{FAVICON}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lotavis">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}"><meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary">{extra_head}
+<style>{CSS}</style></head><body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header><a class="brand" href="./">Lotavis<span>.</span></a>
+<nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
+<a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
+<main id="contenu">{body}</main>
+<footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : {date.today():%d/%m/%Y}.
+Lotavis n'est pas un service de l'administration.</p>
+<a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
+{JS}</body></html>"""
+
+
+# ---------- fiches ----------
+
+def liens_acheteur(nom: str, ville: str | None, siret: str | None) -> str:
+    quoi = urllib.parse.quote_plus(" ".join(x for x in (nom, ville) if x))
+    out = (f'<a href="https://lannuaire.service-public.gouv.fr/recherche?whoWhat={quoi}" target="_blank" '
+           'rel="noopener">Trouver son contact ↗</a>')
+    if siret and re.fullmatch(r"\d{14}", siret):
+        out += (f'<a href="https://annuaire-entreprises.data.gouv.fr/etablissement/{siret}" target="_blank" '
+                'rel="noopener">Son adresse officielle ↗</a>')
+    return out
+
+
+def card_fin(c: dict) -> str:
+    d = datetime.fromisoformat(c["fin_estimee"])
+    reste = mois_restants(c["fin_estimee"])
+    tags = ""
+    if reste <= 4:
+        tags += f'<span class="tag fort">Se termine dans {reste} mois</span>'
+    if c["montant"] < PETIT_MARCHE:
+        tags += '<span class="tag">Petit marché</span>'
+    offres = c.get("offres_recues")
+    if offres == 1:
+        tags += '<span class="tag fort">1 seule entreprise avait répondu</span>'
+    elif offres:
+        tags += f'<span class="tag">{offres} entreprises avaient répondu</span>'
+    if c.get("lots", 1) > 1:
+        tags += f'<span class="tag">{c["lots"]} lots</span>'
+    acheteur = nom_acheteur(c["acheteur"])
+    ville = f" · {esc(c['ville'])}" if c.get("ville") and c["ville"].lower() not in acheteur.lower() else ""
+    ref = f'<p class="ref">Référence du marché à citer : {esc(c["reference"])}</p>' if c.get("reference") else ""
+    return f"""<li class="c" data-m="{c['montant']}"><p class="quoi">{esc(propre(c['objet']))}</p>
+<p class="qui">{esc(acheteur)}{ville}</p>
+<dl class="faits"><div><dt>Fin prévue</dt><dd>vers {d:%m/%Y}</dd></div>
+<div><dt>Montant</dt><dd>{euro(c['montant'])}</dd></div>
+<div><dt>Durée</dt><dd>{c['duree_mois']} mois</dd></div></dl>
+<div class="tags">{tags}</div>
+<div class="actions">{liens_acheteur(acheteur, c.get('ville'), c.get('acheteur_siret'))}
+<a href="guide.html#message">Modèle de message</a></div>{ref}</li>"""
+
+
+def card_ouvert(ao: dict) -> str:
+    lim = ao.get("datelimitereponse")
+    lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
+    lots = "".join(f'<span class="tag">{esc(lot_lisible(l))}</span>' for l in ao["lots_elec"][:3]
+                   if not l.startswith("Marché entier"))
+    return f"""<li class="c"><p class="quoi">{esc(propre(html.unescape(ao['objet'])))}</p>
+<p class="qui">{esc(nom_acheteur(html.unescape(ao.get('nomacheteur') or '')))}</p>
+<dl class="faits"><div><dt>Répondre avant le</dt><dd>{lim_txt}</dd></div></dl>
+<div class="tags">{lots}</div>
+<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li>"""
+
+
+def liste_deps(prefixe: str, comptes: dict, mot: str) -> str:
+    items = "".join(
+        f'<li data-k="{esc(d.lower() + " " + sans_accent(DEPS.get(d, "")).lower())}">'
+        f'<a href="{prefixe}-{d}.html"><span><b>{d}</b>{esc(DEPS.get(d, "Département " + d))}</span>'
+        f'<em>{pluriel(n, mot)}</em></a></li>'
+        for d, n in sorted(comptes.items(), key=lambda x: dep_tri(x[0])))
+    return ('<div class="outil"><label for="q" class="saut">Chercher un département</label>'
+            '<input id="q" type="search" placeholder="Tapez un numéro ou un nom de département" '
+            f'autocomplete="off"></div><ul class="deps">{items}</ul>')
+
+
+def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
+    """Maillage : même département, autres métiers et autre liste (seulement les pages qui ont des fiches)."""
+    liens = []
+    for m, nom in COURT.items():
+        for f, data, mot in ((f"fin-{m}-{dep}.html", fin, "contrats à renouveler"),
+                             (f"{m}-{dep}.html", ouv, "appels d'offres ouverts")):
+            n = len(data.get((m, dep), []))
+            if f != courant and n:
+                liens.append(f'<li><a href="{f}">{nom} : {mot} ({n})</a></li>')
+    return f"<h2>Aussi dans ce département</h2><ul class=\"liens\">{''.join(liens)}</ul>" if liens else ""
+
+
+# ---------- données ----------
+
+def charger_fin() -> dict:
+    src = Path(__file__).parent / "out" / "echeances.json"
+    groups: dict = defaultdict(list)
+    if src.exists():
+        for r in json.loads(src.read_text()):
+            if r["metier"] in COURT:
+                groups[(r["metier"], r["dep"])].append(r)
+    for v in groups.values():
+        v.sort(key=lambda r: r["fin_estimee"])
+    return groups
+
+
+def charger_ouverts(sources: list) -> dict:
+    groups: dict = defaultdict(list)
+    for src in sources:
+        metier = metier_of(src)
+        if metier not in COURT:
+            continue
+        aos = json.loads(Path(src).read_text())
+        if aos and "note" not in aos[0]:  # avis bruts de fetch.py → on les note
+            aos = analyse(aos, metier=metier)
+        vus = set()
+        for a in aos:
+            if not a["lots_elec"] or a.get("idweb") in vus:
+                continue
+            vus.add(a.get("idweb"))
+            for d in sorted({str(x).zfill(2) for x in (a.get("code_departement") or [])}):
+                groups[(metier, d)].append(a)
+    for v in groups.values():
+        v.sort(key=lambda a: a.get("datelimitereponse") or "9999")
+    return groups
+
+
+# ---------- construction ----------
+
+def main() -> None:
+    out = Path(__file__).parent / "site"
+    out.mkdir(exist_ok=True)
+    for old in [*out.glob("*.html"), *out.glob("*.xml"), *out.glob("*.txt")]:
+        old.unlink()
+    fin, ouv = charger_fin(), charger_ouverts(sys.argv[1:])
+    # Une page département existe dès qu'une des deux listes a une fiche : adresses stables, liens croisés.
+    paires = sorted(set(fin) | set(ouv))
+    indexables: list = []
+
+    def ecrire(fichier: str, title: str, desc: str, body: str, index: bool = True, extra: str = "") -> None:
+        (out / fichier).write_text(page(fichier, title, desc, body, index, extra))
+        if index:
+            indexables.append(fichier)
+
+    for metier, dep in paires:
+        nom, m = dep_nom(dep), COURT[metier]
+        # --- contrats à renouveler ---
+        items, f = fin.get((metier, dep), []), f"fin-{metier}-{dep}.html"
+        if items:
+            petits = sum(c["montant"] < PETIT_MARCHE for c in items)
+            acheteurs = len({c["acheteur"] for c in items})
+            blocs, courant = [], None
+            for c in items:
+                d = datetime.fromisoformat(c["fin_estimee"])
+                if (d.year, d.month) != courant:
+                    if courant:
+                        blocs.append("</ul>")
+                    courant = (d.year, d.month)
+                    blocs.append(f'<h3 data-mois>{MOIS[d.month - 1]} {d.year}</h3><ul class="fiches">')
+                blocs.append(card_fin(c))
+            blocs.append("</ul>")
+            corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
+                     f'{"se terminent" if len(items) > 1 else "se termine"} dans les 12 mois, chez '
+                     f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}. Dont '
+                     f'{pluriel(petits, "petit marché", "petits marchés")} de moins de {euro(PETIT_MARCHE)}.</p>'
+                     '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
+                     "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
+                     'ne voie l\'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p>'
+                     '<div class="outil"><label><input type="checkbox" id="petits"> '
+                     f"Afficher seulement les petits marchés (moins de {euro(PETIT_MARCHE)})</label></div>"
+                     + "".join(blocs)
+                     + '<p class="note">La date de fin est une estimation : date de signature + durée déclarée par '
+                       "l'acheteur. Un contrat peut être prolongé ou ne pas être relancé. Un appel à l'acheteur "
+                       "permet de le vérifier.</p>")
+        else:
+            corps = ('<p class="lead">Aucun contrat repéré pour ce métier dans ce département en ce moment.</p>'
+                     f'<p><a class="btn" href="fin-{metier}.html">Voir les autres départements</a></p>')
+        ecrire(f, f"{m}, {nom} : contrats à renouveler | Lotavis",
+               f"{m} — {nom} : {pluriel(len(items), 'contrat public', 'contrats publics')} d'entretien à "
+               "renouveler dans les 12 mois. Acheteur, montant, date de fin, contact.",
+               fil(("Accueil", "./"), (m, f"fin-{metier}.html"), (nom, None))
+               + f"<h1>{m} : contrats publics à renouveler — {esc(nom)}</h1>" + corps
+               + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
+        # --- appels d'offres ouverts ---
+        items, f = ouv.get((metier, dep), []), f"{metier}-{dep}.html"
+        if items:
+            corps = (f'<p class="lead">{pluriel(len(items), "marché public", "marchés publics")} '
+                     f'{"auxquels" if len(items) > 1 else "auquel"} votre entreprise peut répondre maintenant.</p>'
+                     '<ul class="fiches">' + "".join(card_ouvert(a) for a in items) + "</ul>")
+        else:
+            corps = ('<p class="lead">Aucun appel d\'offres ouvert aujourd\'hui pour ce métier dans ce département. '
+                     "La liste est mise à jour chaque matin.</p>"
+                     + (f'<p><a class="btn" href="fin-{metier}-{dep}.html">Voir les contrats à renouveler</a></p>'
+                        if fin.get((metier, dep)) else ""))
+        ecrire(f, f"{m}, {nom} : appels d'offres ouverts | Lotavis",
+               f"{m} — {nom} : {pluriel(len(items), 'marché public ouvert', 'marchés publics ouverts')}, "
+               "mis à jour chaque matin. Date limite et lien vers l'avis officiel.",
+               fil(("Accueil", "./"), (m, f"ouverts-{metier}.html"), (nom, None))
+               + f"<h1>{m} : appels d'offres ouverts — {esc(nom)}</h1>" + corps
+               + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
+
+    # --- pages métier + cartes d'accueil (compteurs = fiches réellement affichées) ---
+    cartes_fin, cartes_ouv, tot_fin, tot_ouv = [], [], 0, 0
+    for metier, m in COURT.items():
+        cf = {d: len(v) for (mm, d), v in fin.items() if mm == metier}
+        co = {d: len(v) for (mm, d), v in ouv.items() if mm == metier}
+        uniques = len({a.get("idweb") for (mm, _), v in ouv.items() if mm == metier for a in v})
+        n_fin = sum(cf.values())
+        tot_fin += n_fin
+        tot_ouv += uniques
+        ecrire(f"fin-{metier}.html", f"{m} : contrats publics à renouveler | Lotavis",
+               f"{m} : {pluriel(n_fin, 'contrat public', 'contrats publics')} d'entretien à renouveler dans les "
+               "12 mois. Choisissez votre département.",
+               fil(("Accueil", "./"), (m, None))
+               + f"<h1>{m} : contrats publics à renouveler</h1>"
+               f'<p class="lead">{pluriel(n_fin, "contrat")} se {"terminent" if n_fin > 1 else "termine"} dans les '
+               "12 mois. Choisissez votre département.</p>"
+               + (liste_deps(f"fin-{metier}", cf, "contrat") if cf else "<p>Aucun contrat repéré en ce moment.</p>")
+               + f'<p style="margin-top:22px"><a href="ouverts-{metier}.html">{m} : voir aussi les appels '
+                 "d'offres ouverts</a></p>")
+        ecrire(f"ouverts-{metier}.html", f"{m} : appels d'offres ouverts | Lotavis",
+               f"{m} : {pluriel(uniques, 'marché public ouvert', 'marchés publics ouverts')} en ce moment. "
+               "Choisissez votre département.",
+               fil(("Accueil", "./"), (m, None))
+               + f"<h1>{m} : appels d'offres ouverts</h1>"
+               f'<p class="lead">{pluriel(uniques, "marché ouvert", "marchés ouverts")} en ce moment. '
+               "Un même marché peut couvrir plusieurs départements.</p>"
+               + (liste_deps(metier, co, "marché") if co else
+                  "<p>Aucun appel d'offres ouvert aujourd'hui. La liste est mise à jour chaque matin.</p>")
+               + f'<p style="margin-top:22px"><a href="fin-{metier}.html">{m} : voir aussi les contrats à '
+                 "renouveler</a></p>")
+        cartes_fin.append(f'<li><a href="fin-{metier}.html"><i aria-hidden="true">{ICONE[metier]}</i><b>{m}</b>'
+                          f'<span>{pluriel(n_fin, "contrat")}</span></a></li>')
+        cartes_ouv.append(f'<li><a href="ouverts-{metier}.html"><i aria-hidden="true">{ICONE[metier]}</i><b>{m}</b>'
+                          f'<span>{pluriel(uniques, "marché ouvert", "marchés ouverts")}</span></a></li>')
+        print(f"{metier} : à renouveler {n_fin} ({len(cf)} dép.), ouverts {uniques} ({len(co)} dép.)")
+
+    # --- accueil ---
+    exemples = sorted((c for v in fin.values() for c in v
+                       if c["montant"] < PETIT_MARCHE and c.get("offres_recues") == 1
+                       and 30 < len(c["objet"]) < 130 and mois_restants(c["fin_estimee"]) >= 3),
+                      key=lambda c: c["fin_estimee"])[:2]
+    deps_opts = "".join(f'<option value="{d}">{d} · {esc(DEPS.get(d, d))}</option>'
+                        for d in sorted({d for _, d in fin}, key=dep_tri))
+    met_opts = "".join(f'<option value="{k}">{v}</option>' for k, v in COURT.items())
+    ld_site = {"@context": "https://schema.org", "@type": "WebSite", "name": "Lotavis", "url": BASE + "/",
+               "description": "Les contrats publics d'entretien qui vont être relancés, pour les artisans du bâtiment."}
+    body = ("<h1>Artisans : sachez quel contrat public va se libérer près de chez vous</h1>"
+            '<p class="lead">Mairies, écoles, hôpitaux : leurs contrats d\'entretien ont une date de fin. '
+            "Lotavis vous la donne, pour vous présenter avant l'appel d'offres.</p>"
+            '<form class="choix" id="go"><div><label for="m">Votre métier</label>'
+            f'<select id="m">{met_opts}</select></div><div><label for="d">Votre département</label>'
+            f'<select id="d"><option value="">Tous les départements</option>{deps_opts}</select></div>'
+            '<button class="btn" type="submit">Voir les contrats</button></form>'
+            '<p class="note">Gratuit, sans inscription.</p>')
+    if exemples:
+        body += ('<h2>Exemple : ce que vous allez trouver</h2><ul class="fiches">'
+                 + "".join(card_fin(c) for c in exemples) + "</ul>")
+    body += (f'<h2 id="renouveler">Contrats à renouveler ({espace(tot_fin)})</h2>'
+             '<p class="sous"><strong>À préparer.</strong> Ces contrats se terminent dans les 12 mois : '
+             "l'acheteur va relancer un marché.</p>"
+             f'<ul class="metiers">{"".join(cartes_fin)}</ul>'
+             f'<h2 id="ouverts">Appels d\'offres ouverts ({espace(tot_ouv)})</h2>'
+             '<p class="sous"><strong>À répondre maintenant.</strong> Ces marchés sont publiés et attendent '
+             "des offres.</p>"
+             f'<ul class="metiers">{"".join(cartes_ouv)}</ul>'
+             "<h2>Vous débutez dans les marchés publics ?</h2>"
+             '<p><a class="btn" href="guide.html">Lire le guide en 5 étapes</a></p>')
+    ecrire("index.html", "Lotavis : les contrats publics à renouveler, pour les artisans",
+           "Contrats publics d'entretien qui se terminent bientôt et appels d'offres ouverts, par métier et par "
+           "département. Gratuit, données officielles.", body,
+           extra=f'<script type="application/ld+json">{json.dumps(ld_site, ensure_ascii=False)}</script>')
+
+    # --- pages fixes ---
+    ecrire("guide.html", "Se faire connaître d'un acheteur public : le guide | Lotavis",
+           "Artisans : 5 étapes simples et un modèle de message pour vous présenter à une mairie ou un "
+           "établissement public avant que son contrat ne soit relancé.",
+           fil(("Accueil", "./"), ("Guide", None)) + GUIDE)
+    ecrire("a-propos.html", "À propos de Lotavis",
+           "Qui fait Lotavis, d'où viennent les données et comment elles sont traitées.",
+           fil(("Accueil", "./"), ("À propos", None)) + A_PROPOS)
+    p404 = page("404.html", "Page introuvable | Lotavis", "Cette page n'existe pas ou plus.",
+                "<h1>Cette page n'existe pas, ou plus</h1>"
+                '<p class="lead">Les listes changent chaque jour : un marché clôturé disparaît.</p>'
+                '<p><a class="btn" href="/">Revenir à l\'accueil</a></p>', index=False)
+    for rel in ('href="./#', 'href="./"', 'href="guide.html"', 'href="a-propos.html"'):
+        p404 = p404.replace(rel, rel.replace('href="./', 'href="/').replace('href="g', 'href="/g')
+                            .replace('href="a-', 'href="/a-'))
+    (out / "404.html").write_text(p404)
+
+    # --- plan du site : en dernier, à partir des fichiers réellement produits ---
+    presents = [f for f in indexables if (out / f).exists()]
+    urls = "".join(f"<url><loc>{BASE}/{'' if f == 'index.html' else f}</loc></url>" for f in presents)
+    (out / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+    # Fichier de vérification Google Search Console (donné par Hugo, pas un secret).
+    (out / GOOGLE_VERIF).write_text(f"google-site-verification: {GOOGLE_VERIF}")
+    print(f"{len(list(out.glob('*.html')))} pages, dont {len(presents)} dans le plan du site -> {out}")
+
+
+GUIDE = """
 <h1>Comment se faire connaître d'un acheteur public avant l'appel d'offres</h1>
 <p class="lead">Un contrat se termine bientôt près de chez vous ? Voici quoi faire, en 5 étapes simples.</p>
 
 <h2>1. Trouvez la bonne personne</h2>
 <p>Dans une mairie ou un établissement public, deux services comptent : le <strong>service technique</strong>
-(il connaît le besoin) et le <strong>service des marchés</strong> ou « commande publique » (il lance la procédure).
-Leurs coordonnées sont sur le site de l'acheteur. Dans une petite commune, écrivez au secrétariat de mairie.</p>
+(il connaît le besoin) et le <strong>service des marchés</strong>, parfois appelé « commande publique »
+(il lance la procédure). Sur chaque fiche Lotavis, le lien « Trouver son contact » ouvre l'annuaire officiel
+de l'administration. Dans une petite commune, écrivez au secrétariat de mairie.</p>
 
 <h2>2. Présentez-vous en une page</h2>
 <p>Envoyez un message court avec : votre métier, votre zone d'intervention, deux ou trois chantiers comparables,
-vos qualifications (Qualibat, Qualifelec, RGE…) et votre attestation d'assurance. Dites simplement que vous
-souhaitez être informé des prochaines consultations dans votre métier.</p>
+vos qualifications (Qualibat, Qualifelec, RGE…) et votre attestation d'assurance.</p>
+
+<h2 id="message">Modèle de message à copier</h2>
+<p class="modele">Objet : Présentation de notre entreprise de [votre métier] à [votre ville]
+
+Bonjour,
+
+Nous sommes une entreprise de [votre métier] installée à [ville]. Nous intervenons dans un rayon de [X] km.
+
+Votre contrat « [objet du contrat] » (référence [référence du marché]) arrive bientôt à son terme.
+Nous aimerions être informés de la prochaine consultation.
+
+Quelques chantiers comparables : [chantier 1], [chantier 2].
+Nos qualifications : [Qualibat, Qualifelec, RGE…]. Attestation d'assurance jointe.
+
+Pouvez-vous nous indiquer sur quelle plateforme vous publiez vos marchés ?
+
+Cordialement,
+[Nom, entreprise, téléphone]</p>
 
 <h2>3. Pensez aux petits marchés</h2>
 <p>En dessous d'un certain montant, fixé par la loi, un acheteur public peut choisir une entreprise sans publier
 d'annonce. Il consulte alors les entreprises qu'il connaît déjà. Être connu de lui, c'est avoir une chance d'être
 appelé. Les montants en vigueur sont sur
-<a href="https://entreprendre.service-public.gouv.fr/" rel="nofollow">le site officiel Entreprendre.Service-Public</a>.</p>
+<a href="https://entreprendre.service-public.gouv.fr/">le site officiel Entreprendre.Service-Public</a>.</p>
 
 <h2>4. Surveillez la sortie de l'annonce</h2>
 <p>Pour les marchés plus importants, l'acheteur publie une annonce sur son « profil d'acheteur » (sa plateforme
 de marchés) et souvent au BOAMP. Demandez-lui quelle plateforme il utilise et créez-y une alerte gratuite.
-Les contrats listés sur Lotavis vous disent <em>quand</em> regarder.</p>
+La date de fin affichée sur Lotavis vous dit <em>quand</em> regarder.</p>
 
 <h2>5. Restez dans les règles</h2>
 <p>Un acheteur public doit traiter toutes les entreprises de la même façon. Vous pouvez vous présenter et poser
@@ -123,215 +597,30 @@ est déjà lancée, posez vos questions par la plateforme, comme tout le monde.<
 
 <p class="aide"><strong>À savoir :</strong> la date de fin affichée sur Lotavis est une estimation. Un contrat
 peut être prolongé, ou ne pas être relancé. Un simple appel à l'acheteur permet de le vérifier.</p>
-<p class="note">Cette page donne une information générale. Elle ne remplace pas un conseil juridique.</p>"""
+<p class="note">Cette page donne une information générale. Elle ne remplace pas un conseil juridique.</p>
+<p><a class="btn" href="./#renouveler">Voir les contrats à renouveler</a></p>"""
 
-
-def page(title: str, desc: str, body: str) -> str:
-    return f"""<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
-<style>{CSS}</style></head><body>
-<header><a class="brand" href="index.html">Lotavis<span>.</span></a></header>
-<main>{body}</main>
-<footer>Site en test, gratuit. Données publiques : BOAMP (DILA) et données essentielles de la commande publique
-(data.gouv.fr, Licence Ouverte 2.0), mises à jour le {date.today():%d/%m/%Y}.
-Lotavis n'est pas affilié à l'administration.</footer>
-</body></html>"""
-
-
-def dep_nom(dep: str) -> str:
-    return f"{DEPS[dep]} ({dep})" if dep in DEPS else f"Département {dep}"
-
-
-def propre(texte: str, maxi: int = 150) -> str:
-    """Rend un intitulé administratif lisible : plus de MAJUSCULES ni de tirets bas, coupé au mot."""
-    t = " ".join((texte or "").replace("_", " ").split())
-    lettres = [c for c in t if c.isalpha()]
-    if lettres and sum(c.isupper() for c in lettres) / len(lettres) > 0.6:
-        t = t.capitalize()
-    elif t:
-        t = t[0].upper() + t[1:]
-    if len(t) > maxi:
-        t = t[:maxi].rsplit(" ", 1)[0].rstrip(" ,;:-–") + "…"
-    return t
-
-
-def euro(n: int) -> str:
-    return f"{n:,}".replace(",", " ") + " €"
-
-
-def espace(n: int) -> str:
-    """2267 → « 2 267 »."""
-    return f"{n:,}".replace(",", " ")
-
-
-def pluriel(n: int, mot: str) -> str:
-    return f"{n} {mot}{'s' if n > 1 else ''}"
-
-
-def card_fin(c: dict) -> str:
-    fin = datetime.fromisoformat(c["fin_estimee"]).strftime("%m/%Y")
-    offres = c.get("offres_recues")
-    tags = ""
-    if offres == 1:
-        tags += '<span class="tag fort">1 seule entreprise avait répondu</span>'
-    elif offres:
-        tags += f'<span class="tag">{offres} entreprises avaient répondu</span>'
-    if c.get("lots", 1) > 1:
-        tags += f'<span class="tag">{c["lots"]} lots</span>'
-    return f"""<article class="c"><p class="qui">{html.escape(propre(c['acheteur'], 90))}</p>
-<p class="quoi">{html.escape(propre(c['objet']))}</p>
-<dl class="faits"><div><dt>Fin prévue</dt><dd>{fin}</dd></div>
-<div><dt>Montant</dt><dd>{euro(c['montant'])}</dd></div>
-<div><dt>Durée</dt><dd>{c['duree_mois']} mois</dd></div></dl>{tags}</article>"""
-
-
-def card_ouvert(ao: dict) -> str:
-    lim = ao.get("datelimitereponse")
-    lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
-    lots = "".join(f'<span class="tag">{html.escape(propre(l, 70))}</span>' for l in ao["lots_elec"][:3])
-    return f"""<article class="c"><p class="qui">{html.escape(propre(ao.get('nomacheteur') or '', 90))}</p>
-<p class="quoi">{html.escape(propre(ao['objet']))}</p>
-<dl class="faits"><div><dt>Répondre avant le</dt><dd>{lim_txt}</dd></div></dl>{lots}
-<a class="lien" href="{html.escape(ao.get('url_avis', ''))}" rel="nofollow">Voir l'avis officiel</a></article>"""
-
-
-def liste_deps(prefixe: str, comptes: dict[str, int], mot: str) -> str:
-    items = "".join(f'<li><a href="{prefixe}-{d}.html"><span>{html.escape(dep_nom(d))}</span>'
-                    f'<em>{pluriel(n, mot)}</em></a></li>'
-                    for d, n in sorted(comptes.items(), key=lambda x: dep_nom(x[0])))
-    return f'<ul class="deps">{items}</ul>'
-
-
-def pages_fin(out: Path) -> tuple[str, int]:
-    """out/echeances.json → pages fin-<métier>.html et fin-<métier>-<dép>.html. Renvoie (cartes d'accueil, total)."""
-    src = Path(__file__).parent / "out" / "echeances.json"
-    if not src.exists():
-        return "", 0
-    rows = json.loads(src.read_text())
-    groups: dict[tuple[str, str], list] = defaultdict(list)
-    for r in rows:
-        groups[(r["metier"], r["dep"])].append(r)
-    cartes = []
-    for metier, label in LABELS_FIN.items():
-        comptes = {d: len(v) for (m, d), v in groups.items() if m == metier}
-        if not comptes:
-            continue
-        total = sum(comptes.values())
-        for dep in comptes:
-            items = sorted(groups[(metier, dep)], key=lambda r: r["fin_estimee"])
-            ouverts = (f'<p><a href="{metier}-{dep}.html">Voir aussi les appels d\'offres ouverts aujourd\'hui</a></p>'
-                       if (out / f"{metier}-{dep}.html").exists() else "")
-            body = (f'<p class="fil"><a href="index.html">Accueil</a> › <a href="fin-{metier}.html">{COURT[metier]}</a></p>'
-                    f"<h1>{COURT[metier]} : contrats publics qui se terminent bientôt — {html.escape(dep_nom(dep))}</h1>"
-                    f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
-                    f'{"arrivent" if len(items) > 1 else "arrive"} à terme dans les 12 mois.</p>'
-                    '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
-                    "l'acheteur relance un appel d'offres. Contactez-le maintenant pour vous faire connaître, "
-                    "avant que tout le monde ne voie l'annonce. "
-                    '<a href="guide.html">Comment faire, en 5 étapes</a></p>'
-                    + "".join(card_fin(c) for c in items) + ouverts
-                    + '<p class="note">La date de fin est une estimation (date de signature + durée déclarée par '
-                      "l'acheteur). Un contrat peut être prolongé ou ne pas être relancé.</p>")
-            (out / f"fin-{metier}-{dep}.html").write_text(page(
-                f"{COURT[metier]} : contrats publics à renouveler, {dep_nom(dep)} | Lotavis",
-                f"Les contrats publics ({label}) qui arrivent à échéance en {dep_nom(dep)} : "
-                "acheteur, montant, durée, nombre d'entreprises qui avaient répondu.",
-                body))
-        (out / f"fin-{metier}.html").write_text(page(
-            f"{COURT[metier]} : contrats publics qui se terminent bientôt, par département | Lotavis",
-            f"{total} contrats publics ({label}) arrivent à échéance dans les 12 mois. Choisissez votre département.",
-            f'<p class="fil"><a href="index.html">Accueil</a></p>'
-            f"<h1>{COURT[metier]} : contrats publics qui se terminent bientôt</h1>"
-            f'<p class="lead">{pluriel(total, "contrat")} dans les 12 mois. Choisissez votre département.</p>'
-            + liste_deps(f"fin-{metier}", comptes, "contrat")))
-        cartes.append(f'<a href="fin-{metier}.html"><b>{COURT[metier]}</b>'
-                      f'<span>{pluriel(total, "contrat")} · {pluriel(len(comptes), "département")}</span></a>')
-        print(f"fin-{metier} : {len(comptes)} pages département")
-    return "".join(cartes), len(rows)
-
-
-def pages_ouverts(out: Path, sources: list[str]) -> tuple[str, int]:
-    """out/<métier>-<date>.json → pages ouverts-<métier>.html et <métier>-<dép>.html."""
-    cartes, total = [], 0
-    for src in sources:
-        metier = metier_of(src)
-        label = METIERS[metier]["label"]
-        aos = json.loads(Path(src).read_text())
-        if aos and "note" not in aos[0]:  # avis bruts de fetch.py → on les note
-            aos = analyse(aos, metier=metier)
-        aos = [a for a in aos if a["lots_elec"]]
-        total += len(aos)
-        by_dep: dict[str, list] = defaultdict(list)
-        for a in aos:
-            for d in a.get("code_departement") or []:
-                by_dep[d.zfill(2)].append(a)
-        for dep, items in by_dep.items():
-            items.sort(key=lambda a: a.get("datelimitereponse") or "9999")
-            body = (f'<p class="fil"><a href="index.html">Accueil</a> › '
-                    f'<a href="ouverts-{metier}.html">{COURT[metier]}</a></p>'
-                    f"<h1>{COURT[metier]} : appels d'offres ouverts — {html.escape(dep_nom(dep))}</h1>"
-                    f'<p class="lead">{pluriel(len(items), "marché")} public{"s" if len(items) > 1 else ""} '
-                    f'auquel une entreprise de {label} peut répondre aujourd\'hui.</p>'
-                    + "".join(card_ouvert(a) for a in items))
-            (out / f"{metier}-{dep}.html").write_text(page(
-                f"Appels d'offres {label}, {dep_nom(dep)} — marchés publics ouverts | Lotavis",
-                f"Les marchés publics ({label}) ouverts en {dep_nom(dep)}, mis à jour chaque jour.",
-                body))
-        comptes = {d: len(v) for d, v in by_dep.items()}
-        (out / f"ouverts-{metier}.html").write_text(page(
-            f"{COURT[metier]} : appels d'offres ouverts par département | Lotavis",
-            f"{len(aos)} marchés publics ({label}) ouverts cette semaine. Choisissez votre département.",
-            f'<p class="fil"><a href="index.html">Accueil</a></p>'
-            f"<h1>{COURT[metier]} : appels d'offres ouverts</h1>"
-            f'<p class="lead">{pluriel(len(aos), "marché")} cette semaine. Choisissez votre département.</p>'
-            + liste_deps(metier, comptes, "marché")))
-        cartes.append(f'<a href="ouverts-{metier}.html"><b>{COURT[metier]}</b>'
-                      f'<span>{pluriel(len(aos), "marché")} ouvert{"s" if len(aos) > 1 else ""}</span></a>')
-        print(f"{metier} : {len(by_dep)} pages département")
-    return "".join(cartes), total
-
-
-def main() -> None:
-    out = Path(__file__).parent / "site"
-    out.mkdir(exist_ok=True)
-    for old in out.glob("*.html"):  # pages de l'ancien passage (départements disparus)
-        old.unlink()
-    cartes_ouverts, n_ouverts = pages_ouverts(out, sys.argv[1:])  # avant pages_fin : liens croisés
-    cartes_fin, n_fin = pages_fin(out)
-    body = ("<h1>Artisans du bâtiment : sachez quel contrat public va se libérer près de chez vous</h1>"
-            '<p class="lead">Les mairies, écoles et hôpitaux relancent leurs contrats d\'entretien à date fixe. '
-            "Lotavis vous montre lesquels se terminent bientôt, pour vous préparer avant l'appel d'offres.</p>")
-    if n_fin:
-        body += (f"<h2>Contrats qui se terminent dans les 12 mois ({espace(n_fin)})</h2>"
-                 f'<p class="note">Choisissez votre métier.</p><div class="metiers">{cartes_fin}</div>')
-    if n_ouverts:
-        body += (f"<h2>Appels d'offres ouverts aujourd'hui ({n_ouverts})</h2>"
-                 f'<div class="metiers">{cartes_ouverts}</div>')
-    body += ('<h2>Par où commencer ?</h2><div class="metiers"><a href="guide.html"><b>Le guide en 5 étapes</b>'
-             "<span>Comment se faire connaître d'un acheteur public avant l'appel d'offres</span></a></div>")
-    (out / "guide.html").write_text(page(
-        "Se faire connaître d'un acheteur public avant l'appel d'offres : le guide | Lotavis",
-        "Artisans : 5 étapes simples pour vous présenter à une mairie ou un établissement public "
-        "avant que son contrat d'entretien ne soit relancé.",
-        GUIDE))
-    body += ('<p class="aide" style="margin-top:28px"><strong>Gratuit, sans inscription.</strong> '
-             "Toutes les informations viennent de données publiques officielles, mises à jour chaque jour.</p>")
-    (out / "index.html").write_text(page(
-        "Lotavis — les contrats publics qui vont se libérer, pour les artisans",
-        "Contrats publics d'entretien et de maintenance qui se terminent bientôt, par métier et par département. "
-        "Gratuit, données officielles.",
-        body))
-    # Plan du site pour les moteurs de recherche.
-    urls = "".join(f"<url><loc>{BASE}/{'' if f.name == 'index.html' else f.name}</loc>"
-                   f"<lastmod>{date.today()}</lastmod></url>" for f in sorted(out.glob("*.html")))
-    (out / "sitemap.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
-    # Fichier de vérification Google Search Console (donné par Hugo, pas un secret) : après le plan du site.
-    (out / GOOGLE_VERIF).write_text(f"google-site-verification: {GOOGLE_VERIF}")
-    print(f"index -> {out}")
+A_PROPOS = """
+<h1>À propos de Lotavis</h1>
+<p class="lead">Lotavis aide les artisans du bâtiment à repérer les contrats publics d'entretien qui vont être
+relancés près de chez eux.</p>
+<h2>D'où viennent les informations</h2>
+<p>Toutes les données sont publiques et officielles :</p>
+<ul><li>les <strong>contrats à renouveler</strong> viennent des « données essentielles de la commande publique »,
+publiées par les acheteurs publics et regroupées sur data.gouv.fr (Licence Ouverte 2.0) ;</li>
+<li>les <strong>appels d'offres ouverts</strong> viennent du BOAMP, le bulletin officiel des annonces de marchés
+publics (DILA).</li></ul>
+<p>Le site est mis à jour chaque matin, automatiquement.</p>
+<h2>Ce que Lotavis calcule</h2>
+<p>La date de fin d'un contrat est une <strong>estimation</strong> : date de signature + durée déclarée par
+l'acheteur. Nous ne gardons que les contrats d'entretien, de maintenance et les accords-cadres, car un chantier
+ponctuel n'est pas relancé. Les données d'origine peuvent contenir des erreurs de saisie des acheteurs.</p>
+<h2>Ce que Lotavis n'est pas</h2>
+<p>Lotavis n'est pas un service de l'administration et ne dépose aucune offre à votre place. Le site ne pose
+aucun cookie et ne collecte aucune donnée sur ses visiteurs.</p>
+<h2>Qui fait Lotavis</h2>
+<p>Lotavis est un projet indépendant en cours de lancement. Les mentions légales complètes (éditeur, contact)
+seront publiées ici avant toute offre commerciale.</p>"""
 
 
 if __name__ == "__main__":
