@@ -41,7 +41,7 @@ def page(title: str, desc: str, body: str) -> str:
 <style>{CSS}</style></head><body>
 <header><a class="brand" href="index.html">Lotavis<span>.</span></a></header>
 <main>{body}</main>
-<footer>Maquette — données publiques BOAMP (DILA), mises à jour le {date.today():%d/%m/%Y}.
+<footer>Maquette — données publiques : BOAMP (DILA) et données essentielles de la commande publique (data.gouv.fr, Licence Ouverte 2.0), mises à jour le {date.today():%d/%m/%Y}.
 Lotavis n'est pas affilié à l'administration. Projet en test : aucune offre commerciale pour l'instant.</footer>
 </body></html>"""
 
@@ -53,6 +53,63 @@ def card(ao: dict) -> str:
     return f"""<article class="ao"><h2>{html.escape(ao['objet'][:140])}</h2>
 <div class="meta">{html.escape(ao.get('nomacheteur') or '')} · date limite : {lim_txt} ·
 <a href="{html.escape(ao.get('url_avis', ''))}" rel="nofollow">avis officiel</a></div>{lots}</article>"""
+
+
+def euro(n: int) -> str:
+    return f"{n:,}".replace(",", " ") + " €"
+
+
+def card_fin(c: dict) -> str:
+    fin = datetime.fromisoformat(c["fin_estimee"]).strftime("%m/%Y")
+    offres = c.get("offres_recues")
+    tag = ""
+    if offres == 1:
+        tag = '<span class="tag">1 seule offre reçue la dernière fois</span>'
+    elif offres:
+        tag = f'<span class="tag">{offres} offres reçues la dernière fois</span>'
+    return f"""<article class="ao"><h2>{html.escape(c['objet'][:140])}</h2>
+<div class="meta">{html.escape(c['acheteur'])} · fin estimée : {fin} · montant : {euro(c['montant'])} ·
+durée : {c['duree_mois']} mois</div>{tag}</article>"""
+
+
+def pages_fin(out: Path) -> tuple[str, int]:
+    """out/echeances.json (echeances.py) → pages fin-<métier>-<dép>.html. Renvoie (section d'index, total)."""
+    src = Path(__file__).parent / "out" / "echeances.json"
+    if not src.exists():
+        return "", 0
+    rows = json.loads(src.read_text())
+    groups: dict[tuple[str, str], list] = defaultdict(list)
+    for r in rows:
+        groups[(r["metier"], r["dep"])].append(r)
+    html_sections = []
+    for metier in METIERS:
+        deps = sorted(d for (m, d) in groups if m == metier)
+        if not deps:
+            continue
+        label = METIERS[metier]["label"]
+        for dep in deps:
+            items = sorted(groups[(metier, dep)], key=lambda r: r["fin_estimee"])
+            ouverts = out / f"{metier}-{dep}.html"
+            lien = (f'<p><a href="{metier}-{dep}.html">Voir aussi les appels d\'offres {label} ouverts '
+                    f'dans le {dep}</a></p>') if ouverts.exists() else ""
+            body = (f"<h1>Contrats {label} qui se terminent bientôt — département {dep}</h1>"
+                    f"<p class=\"lead\">{len(items)} contrat(s) public(s) d'entretien ou de maintenance arrivent "
+                    "à leur terme dans les 12 mois. L'acheteur devra relancer un marché : "
+                    "c'est le moment de se faire connaître.</p>"
+                    + "".join(card_fin(c) for c in items) + lien
+                    + "<p class=\"meta\">Date de fin estimée à partir de la date de notification et de la durée "
+                      "déclarées par l'acheteur. Un contrat peut être prolongé ou ne pas être relancé.</p>")
+            (out / f"fin-{metier}-{dep}.html").write_text(page(
+                f"Contrats {label} à renouveler {dep} — marchés publics qui se terminent | Lotavis",
+                f"Les contrats publics ({label}) qui arrivent à échéance dans le département {dep} : "
+                "acheteur, montant, durée, nombre d'offres reçues.",
+                body))
+        links = "".join(f'<a href="fin-{metier}-{d}.html">Dép. {d} · {len(groups[(metier, d)])}</a>' for d in deps)
+        n = sum(len(groups[(metier, d)]) for d in deps)
+        html_sections.append(f"<h2>{label.capitalize()} — {n} contrats qui se terminent</h2>"
+                             f"<div class=\"grid\">{links}</div>")
+        print(f"fin-{metier} : {len(deps)} pages département")
+    return "".join(html_sections), len(rows)
 
 
 CIBLE = {"electricite": "Électricien", "cvc": "Chauffagiste ou plombier"}
@@ -92,12 +149,16 @@ def main() -> None:
                         for d, v in sorted(by_dep.items()))
         sections.append(f"<h2>{label.capitalize()} — {len(aos)} marchés</h2><div class=\"grid\">{links}</div>")
         print(f"{metier} : {len(by_dep)} pages département")
+    sec_fin, n_fin = pages_fin(out)
     (out / "index.html").write_text(page(
         "Lotavis — les marchés publics faits pour les artisans",
         "Appels d'offres publics du bâtiment par métier et par département, triés pour les petites entreprises.",
         f"<h1>Les marchés publics faits pour votre entreprise</h1>"
         f"<p class=\"lead\">{total} appels d'offres ouverts cette semaine, triés par métier.</p>"
-        + "".join(sections)))
+        + "".join(sections)
+        + (f"<h1>Les contrats qui vont être relancés</h1><p class=\"lead\">{n_fin} contrats d'entretien et de "
+           "maintenance se terminent dans les 12 mois. Soyez prêt avant l'appel d'offres.</p>" + sec_fin
+           if n_fin else "")))
     print(f"index -> {out}")
 
 

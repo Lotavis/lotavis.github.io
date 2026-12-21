@@ -22,6 +22,8 @@ jobs:
           python fetch.py electricite 7
           python fetch.py cvc 7
           D=$(date +%F)
+          pip install -q duckdb
+          python echeances.py || echo "Contrats à échéance : source indisponible aujourd'hui"
           python site_gen.py out/electricite-$D.json out/cvc-$D.json
           rm -rf ../docs && cp -r site ../docs
       - name: Publier
