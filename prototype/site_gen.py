@@ -126,6 +126,11 @@ def euro(n: int) -> str:
     return f"{n:,}".replace(",", " ") + " €"
 
 
+def espace(n: int) -> str:
+    """2267 → « 2 267 »."""
+    return f"{n:,}".replace(",", " ")
+
+
 def pluriel(n: int, mot: str) -> str:
     return f"{n} {mot}{'s' if n > 1 else ''}"
 
@@ -263,7 +268,7 @@ def main() -> None:
             '<p class="lead">Les mairies, écoles et hôpitaux relancent leurs contrats d\'entretien à date fixe. '
             "Lotavis vous montre lesquels se terminent bientôt, pour vous préparer avant l'appel d'offres.</p>")
     if n_fin:
-        body += (f"<h2>Contrats qui se terminent dans les 12 mois ({n_fin:,})</h2>".replace(",", " ")
+        body += (f"<h2>Contrats qui se terminent dans les 12 mois ({espace(n_fin)})</h2>"
                  f'<p class="note">Choisissez votre métier.</p><div class="metiers">{cartes_fin}</div>')
     if n_ouverts:
         body += (f"<h2>Appels d'offres ouverts aujourd'hui ({n_ouverts})</h2>"
