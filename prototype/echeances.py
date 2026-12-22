@@ -28,6 +28,34 @@ from lieux import dep_cp
 DEPS_CONNUS = set(json.loads((Path(__file__).parent / "deps.json").read_text()))
 from metiers import controle_seul, MOTS_METIER, du_metier, hors_metier, plat as _plat
 
+_MOTS_SOCIETE = {"sarl", "sas", "sasu", "eurl", "societe", "entreprise", "etablissements", "groupe", "france",
+                 "travaux", "services", "solutions", "energie", "energies", "electricite", "peinture", "batiment",
+                 "maintenance", "exterieure", "exterieur", "exterieure", "infrastructures", "normandie", "agence",
+                 "region", "regional", "compagnie", "construction", "chauffage", "genie", "climatique", "thermique",
+                 "reseaux", "industrie", "industries", "atlantique", "business", "nord", "ouest",
+                 "menuiserie", "menuiseries", "plomberie", "couverture", "charpente", "etancheite", "carrelage",
+                 "electrique", "metallerie", "serrurerie", "toiture", "toitures", "climatisation", "ventilation",
+                 "platrerie", "maconnerie", "fermetures", "revetements", "decoration", "elec", "energy"}
+
+
+def meme_entreprise(nom: str, autres: list) -> bool:
+    """Contrôle n° 35 : « C.A.P.R (Travaux de Peinture Extérieure) » arrivé par avenant à côté de « LUC Depetris
+    (C.A.P.R) », « Ineo Infrastructures IDF Normandie (Equans) » à côté de « Ineo Normandie (Engie Solutions) » :
+    la même entreprise sous un autre SIREN, pas un 2e titulaire. Un mot distinctif commun (hors formes juridiques,
+    métiers et régions) suffit ; « Pierre Goncalves » à côté de « SARL Jourdas » reste un cotraitant."""
+    # Mot commun seul trop large (contrôle avant publication : « Menuiserie Lefevre » et « Steiner Menuiserie »,
+    # « Eiffage … Loire Océan » et « Cegelec Loire Océan ») : il faut que le PREMIER mot distinctif d'un des deux
+    # noms se retrouve dans l'autre (« C.A.P.R » dans « LUC Depetris (C.A.P.R) », « Ineo » dans « Ineo … »).
+    def mots(n):
+        return [w for w in re.findall(r"[a-z0-9]+", _plat(re.sub(r"\.", "", n or "")))
+                if len(w) >= 4 and w not in _MOTS_SOCIETE]
+    m = mots(nom)
+    for a in autres:
+        ma = mots(a)
+        if m and ma and (m[0] in ma or ma[0] in m):
+            return True
+    return False
+
 URL = "https://www.data.gouv.fr/api/1/datasets/r/11cea8e8-df3e-4ed1-932b-781e2635e432"
 
 # Codes CPV par métier (préfixes).
@@ -40,7 +68,7 @@ CPV = {
 }
 # Codes trop larges pour le métier (contrôle qualité n° 2 du 21/12/2026) : ascenseurs, câblage informatique,
 # stores, faux plafonds, vitrerie.
-CPV_EXCLUS = ("453131", "4531432", "45421143", "45421146", "45441")
+CPV_ECLUS = ("453131", "4531432", "45421143", "45421146", "45441")
 # « exploitation d… » (des installations, de chauffage) et non « exploitation » seul, qui attrapait
 # « bâtiment C exploitation » (contrôle qualité du 21/12/2026).
 RECURRENT = ("entretien", "maintenance", "exploitation d", "dépannage", "depannage",
@@ -92,7 +120,7 @@ def _sigle_de(code: str, mot: str) -> bool:
 
 def _meme_lot_de_site(objet: str, lots) -> bool:
     """Objet qui finit par « - NCK-Electricité-CFO-CFA » (code de site, puis le lot) et lot d'avis
-    « TVX Entretien Hôpital NECKER - Electricité CFO-CFA SSI » : même site et deux mots du lot en commun.
+    « TV Entretien Hôpital NECKER - Electricité CFO-CFA SSI » : même site et deux mots du lot en commun.
     Contrôle n° 21 : les relances AP-HP Necker-Cochin (avis 26-94319) ne se voyaient qu'au niveau des lots."""
     m = re.search(r"\s-\s*([A-Z]{2,4})-(.+)$", objet or "")
     if not m:
@@ -297,10 +325,20 @@ def main() -> None:
         premiere AS (
             SELECT uid, min(modification_id) AS m0 FROM read_parquet('{URL}') GROUP BY uid
         ),
+        origine AS (
+            -- titulaires (SIREN), montant et objet de la première version : contrôle n° 35
+            SELECT t.uid, list(DISTINCT left(titulaire_id, 9)) FILTER (WHERE titulaire_id IS NOT NULL) AS sirs0,
+                   min(montant) AS montant0, min(objet) AS objet0
+            FROM read_parquet('{URL}') t JOIN premiere p ON t.uid = p.uid AND t.modification_id = p.m0
+            GROUP BY t.uid
+        ),
         lignes AS (
             SELECT t.*, coalesce(list_contains(c.sirs, left(t.titulaire_id, 9)), false) AS du_courant,
-                   t.modification_id = p.m0 AS v0
+                   t.modification_id = p.m0 AS v0,
+                   coalesce(list_contains(o.sirs0, left(t.titulaire_id, 9)), false) AS d_origine,
+                   (t.montant IS NOT DISTINCT FROM o.montant0 AND t.objet IS NOT DISTINCT FROM o.objet0) AS meme_marche
             FROM read_parquet('{URL}') t LEFT JOIN courant c USING (uid) LEFT JOIN premiere p USING (uid)
+                 LEFT JOIN origine o USING (uid)
         ),
         signature AS (
             SELECT uid,
@@ -315,7 +353,13 @@ def main() -> None:
                    -- comptait pour deux (contrôle n° 22 : Blondel, SIRET …026 et …034, « Tenu par 2 »)
                    count(DISTINCT CASE WHEN titulaire_typeIdentifiant = 'SIRET' AND length(titulaire_id) >= 9
                                        THEN left(titulaire_id, 9) ELSE titulaire_nom END)
-                       FILTER (WHERE donneesActuelles) AS titulaires
+                       FILTER (WHERE donneesActuelles) AS titulaires,
+                   -- contrôle n° 35 : entreprise en place arrivée par avenant, à montant et objet inchangés, à côté
+                   -- d'un titulaire d'origine resté. Reprise (même nom : C.A.P.R, Ineo) ou cotraitant ajouté : tranché
+                   -- en Python sur le nom.
+                   list(DISTINCT titulaire_nom) FILTER (WHERE donneesActuelles AND titulaire_id IS NOT NULL
+                                                        AND NOT d_origine AND meme_marche) AS arrives,
+                   list(DISTINCT titulaire_nom) FILTER (WHERE donneesActuelles AND d_origine) AS restes
             FROM lignes
             WHERE dateNotification IS NOT NULL AND ({cpv_sql})
             GROUP BY uid
@@ -326,7 +370,8 @@ def main() -> None:
                (s.signe + to_months(dureeMois::INT))::DATE AS fin_estimee, offresRecues,
                lieuExecution_code, lieuExecution_typeCode,
                id, acheteur_id, acheteur_commune_nom, titulaire_nom, s.derniere, s.titulaires, nature, procedure,
-               CASE WHEN titulaire_typeIdentifiant = 'SIRET' AND length(titulaire_id) >= 9 THEN left(titulaire_id, 9) END
+               CASE WHEN titulaire_typeIdentifiant = 'SIRET' AND length(titulaire_id) >= 9 THEN left(titulaire_id, 9) END,
+               s.arrives, s.restes
         FROM read_parquet('{URL}') t JOIN signature s USING (uid)
         WHERE donneesActuelles
           AND dureeMois BETWEEN 1 AND 120
@@ -339,7 +384,7 @@ def main() -> None:
           AND coalesce(lower(nature), '') NOT LIKE '%subs%'
           AND (idAccordCadre IS NULL OR idAccordCadre = '' OR idAccordCadre = id)
           AND NOT regexp_matches(coalesce(lower(lieuExecution_typeCode), ''), 'r[ée]gion|pays')
-          AND NOT ({" OR ".join(f"codeCPV LIKE '{p}%'" for p in CPV_EXCLUS)})
+          AND NOT ({" OR ".join(f"codeCPV LIKE '{p}%'" for p in CPV_ECLUS)})
           AND (s.signe + to_months(dureeMois::INT))::DATE >= DATE '{date.today() - timedelta(days=1500)}'
         -- sans ORDER BY, DISTINCT ON garde une ligne au hasard parmi les versions du marché
         ORDER BY t.uid, titulaire_nom, objet, montant
@@ -351,7 +396,8 @@ def main() -> None:
     out = []
     reserves = 0
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
-            titulaire, derniere, nb_tit, nature, procedure, tit_siren in rows:
+            titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes in rows:
+        nb_tit = (nb_tit or 1) - sum(1 for n in (arrives or []) if restes and meme_entreprise(n, restes))
         objet = sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
         if not metier or hors_metier(metier, objet) or ponctuel(objet) or controle_seul(objet):
@@ -380,6 +426,7 @@ def main() -> None:
             # Champs de travail, retirés avant l'écriture (le nom du titulaire n'est pas publié).
             "_tit": tit_siren or re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), "_derniere": str(derniere), "_nb": nb_tit or 1,
             "_mots": " ".join(re.findall(r"[a-z0-9]+", _plat(objet))),
+            "_noms": {(tit_siren or re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), titulaire or "")},
             "_qui": (siret or "")[:9] or (ach or ""),
             "_accord": "accord" in (nature or "").lower(),
             # colonne `procedure` des DECP : « Marché passé sans publicité ni mise en concurrence préalable »
@@ -627,10 +674,11 @@ def main() -> None:
         k = (f["metier"], f["dep"], f["_qui"], f["_mots"], f["fin_estimee"], f["montant"])
         if k in unis:
             unis[k]["_tits"].add(f["_tit"])
+            unis[k]["_noms"] |= f["_noms"]
             if f["offres_recues"]:
                 unis[k]["offres_recues"] = max(unis[k]["offres_recues"] or 0, f["offres_recues"])
         else:
-            unis[k] = {**f, "_tits": {f["_tit"]}}
+            unis[k] = {**f, "_tits": {f["_tit"]}, "_noms": set(f["_noms"])}
         unis[k]["_nb"] = max(unis[k]["_nb"], f["_nb"])
     # D. Le même accord-cadre attribué à plusieurs entreprises à des dates ou des montants différents
     #    (contrôle n° 5 : deux fiches identiques, deux dates de fin). Même acheteur, même objet mot pour mot :
@@ -653,6 +701,7 @@ def main() -> None:
                                                           "duree_mois", "fin_estimee")} | {"tits": sorted(g["_tits"])}
                               for k2, g in (("garde", memes[k]), ("retire", f))})
             memes[k]["_tits"] |= f["_tits"]
+            memes[k]["_noms"] |= f["_noms"]
             memes[k]["_nb"] = max(memes[k]["_nb"], f["_nb"])
         else:
             memes[k] = f
@@ -682,6 +731,7 @@ def main() -> None:
         if tete and k[-1]:
             garde_avant = tete["objet"]
             tete["_tits"] |= f["_tits"]
+            tete["_noms"] |= f["_noms"]
             tete["_nb"] = max(tete["_nb"], f["_nb"])
             plusieurs += 1
             # l'objet le plus court est celui sans nom d'entreprise (« … zinguerie - LALANNE ») : c'est lui qu'on garde
@@ -727,6 +777,7 @@ def main() -> None:
                                   "fusionnee": f["reference"], "objet_fusionne": f["objet"],
                                   "acheteur": f["acheteur"], "montant": f["montant"]})
                 tete["_tits"] |= f["_tits"]
+                tete["_noms"] |= f["_noms"]
                 tete["_nb"] = max(tete["_nb"], f["_nb"])
                 tete["offres_recues"] = max(tete["offres_recues"] or 0, f["offres_recues"] or 0) or None
             else:
@@ -757,7 +808,17 @@ def main() -> None:
     out, ecartes = [], []
     for g in groupes.values():
         for f in g:
-            f["attributaires"] = max(len(f["_tits"]), f["_nb"])
+            # contrôle n° 35 : deux déclarations du même marché, l'une au nom de l'entreprise qui l'a repris
+            # (« C.A.P.R » après « LUC Depetris (C.A.P.R) ») : une seule entreprise.
+            # Entreprises : même SIREN, ou un mot distinctif commun dans le nom (regroupement de proche en proche).
+            paquets: list = []
+            for tit, nom in sorted(f["_noms"]):
+                lies = [p_ for p_ in paquets if tit in p_["t"] or (nom and meme_entreprise(nom, p_["n"]))]
+                neuf = {"t": {tit}, "n": [nom] if nom else []}
+                for p_ in lies:
+                    neuf["t"] |= p_["t"]; neuf["n"] += p_["n"]; paquets.remove(p_)
+                paquets.append(neuf)
+            f["attributaires"] = max(min(len(f["_tits"]), len(paquets) or 1), f["_nb"])
             fiche = {k: v for k, v in f.items() if not k.startswith("_")}
             raison = ("durée de 12 mois ou moins" if f["duree_mois"] <= 12 else
                       # « Travaux de gros entretien gymnase Coubertin », marché simple de 15 mois : un chantier sur un
