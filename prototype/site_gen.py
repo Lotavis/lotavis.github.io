@@ -1099,7 +1099,9 @@ def charger_fin() -> dict:
                 r["acheteur_lisible"] = ville_dans_nom(nom_acheteur(corriger(r["acheteur"], table)), r.get("ville"))
                 groups[(r["metier"], r["dep"])].append(r)
     for v in groups.values():
-        v.sort(key=lambda r: r["fin_estimee"])
+        # par mois de fin, puis du plus petit au plus grand montant : un 1 M€ ne passe plus devant les petits du même
+        # mois (regard extérieur, 22/12 : « les petits marchés, ceux qui me concernent, sont en bas »)
+        v.sort(key=lambda r: (r["fin_estimee"][:7], r["montant"], r["fin_estimee"], r.get("reference") or ""))
     return groups
 
 
