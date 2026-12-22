@@ -143,7 +143,8 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-.tel{margin:10px 0 0;font-weight:600}.tel a{padding:6px 0;display:inline-block}.tel small{font-weight:400;color:var(--muted)}
+.actions .joindre{padding:10px 14px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none}
+.source{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
 .msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
 background:var(--card);color:inherit;cursor:pointer}
@@ -151,7 +152,7 @@ background:var(--card);color:inherit;cursor:pointer}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 @media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
-@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions:not(.contact){display:none}
 .c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 """
 
@@ -277,7 +278,7 @@ def texte_message(c: dict) -> str:
 
 def message_pret(c: dict) -> str:
     texte = texte_message(c)
-    return (f'<details class="msg"><summary>Message prêt à envoyer</summary>'
+    return (f'<details class="msg"><summary>Lire ou copier le message prêt</summary>'
             f'<p class="modele">{esc(texte)}</p>'
             f'<button type="button" class="copier">Copier le message</button> '
             f'<a href="guide.html#message">Conseils</a></details>')
@@ -776,38 +777,68 @@ def etat_acheteur(siret: str | None) -> tuple:
     return "actif", None
 
 
-def liens_acheteur(nom_source: str, ville: str | None, siret: str | None) -> str:
-    out = ""
-    fiche = contact_verifie(nom_source, ville)
-    if fiche and fiche.startswith("https://lannuaire.service-public.gouv.fr/"):
-        out += f'<a href="{esc(fiche)}" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a>'
+def lien_adresse(siret: str | None) -> str:
     etat, _ = etat_acheteur(siret)
-    if siret and re.fullmatch(r"\d{14}", siret) and etat != "dissous":
-        # établissement fermé, organisme actif : la fiche de l'organisme donne l'adresse du siège actuel
-        url = (f"https://annuaire-entreprises.data.gouv.fr/entreprise/{siret[:9]}" if etat == "déménagé"
-               else f"https://annuaire-entreprises.data.gouv.fr/etablissement/{siret}")
-        out += f'<a href="{url}" target="_blank" rel="noopener">Adresse postale de l\'acheteur ↗</a>'
-    return out
-
-
-def ligne_coordonnees(c: dict) -> str:
-    """Regard extérieur (22/12, couvreur) : « pas de numéro sur la fiche ». Le téléphone de l'annuaire officiel, et
-    un e-mail qui s'ouvre avec le message de la fiche déjà écrit."""
-    co = coordonnees_contrat(c)
-    if not co or not (co.get("telephone") or co.get("courriel")):
+    if not siret or not re.fullmatch(r"\d{14}", siret) or etat == "dissous":
         return ""
-    morceaux = []
-    if co.get("telephone"):
-        morceaux.append(f'Tél. <a href="tel:{co["telephone"].replace(" ", "")}">{esc(co["telephone"])}</a>')
-    if co.get("courriel") and re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[a-z]{2,}", co["courriel"], flags=re.I):
-        texte = texte_message(c)
-        sujet, corps = texte.split("\n\n", 1)
-        lien = (f'mailto:{co["courriel"]}?subject={urllib.parse.quote(sujet.removeprefix("Objet : "))}'
+    # établissement fermé, organisme actif : la fiche de l'organisme donne l'adresse du siège actuel
+    url = (f"https://annuaire-entreprises.data.gouv.fr/entreprise/{siret[:9]}" if etat == "déménagé"
+           else f"https://annuaire-entreprises.data.gouv.fr/etablissement/{siret}")
+    return f'<a href="{url}" target="_blank" rel="noopener">Adresse postale de l\'acheteur ↗</a>'
+
+
+def bloc_contact(c: dict) -> str:
+    """Un seul endroit pour joindre l'acheteur : appeler, écrire, puis la source et l'adresse. Le numéro de
+    l'annuaire est celui de l'accueil : la fiche dit quel service demander."""
+    co = coordonnees_contrat(c) or {}
+    fiche = contact_verifie(c["acheteur"], c.get("ville")) or ""
+    if not fiche.startswith("https://lannuaire.service-public.gouv.fr/"):
+        fiche = ""
+    tel, courriel = co.get("telephone"), co.get("courriel") or ""
+    # une adresse de la communication, de l'état civil… n'est pas l'accueil : le message s'y perdrait (regard
+    # extérieur du 23/12 : communication@ville-vaulx-en-velin.fr)
+    if (not re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[a-z]{2,}", courriel, flags=re.I)
+            or re.match(r"(communication|presse|etat-?civil|urbanisme|webmaster)\b", courriel, flags=re.I)):
+        courriel = ""
+    boutons = ""
+    if tel:
+        boutons += f'<a class="joindre" href="tel:{tel.replace(" ", "")}">Appeler le {esc(tel)}</a>'
+    if courriel:
+        sujet, corps = texte_message(c).split("\n\n", 1)
+        lien = (f'mailto:{courriel}?subject={urllib.parse.quote(sujet.removeprefix("Objet : "))}'
                 f'&body={urllib.parse.quote(corps)}')
-        morceaux.append(f'<a href="{esc(lien)}">Écrire avec le message prêt</a>')
-    quand = f", fiche du {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
-    return (f'<p class="tel">{" · ".join(morceaux)} '
-            f'<small>(annuaire de l\'administration{quand})</small></p>')
+        boutons += f'<a class="joindre" href="{esc(lien)}">Écrire un e-mail déjà rédigé</a>'
+    out = f'<div class="actions contact">{boutons}</div>' if boutons else ""
+    if boutons:
+        quoi = "Numéro et e-mail de l'accueil" if tel and courriel else "Numéro de l'accueil" if tel else "E-mail de l'accueil"
+        source = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">annuaire officiel ↗</a>' if fiche
+                  else "annuaire officiel")
+        quand = f", fiche mise à jour le {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
+        out += (f'<p class="source">{quoi} : demandez le service des marchés publics. '
+                f'Source : {source}{quand}.</p>')
+        liens = lien_adresse(c.get("acheteur_siret"))
+    else:
+        liens = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">Coordonnées (annuaire officiel) ↗</a>'
+                 if fiche else "") + lien_adresse(c.get("acheteur_siret"))
+    return out + (f'<div class="actions">{liens}</div>' if liens else "")
+
+
+_MEMES_TITRES: dict | None = None
+
+
+def memes_titres(c: dict) -> int:
+    """Nombre de contrats du même acheteur au même intitulé (lots que la source ne nomme pas). Regard extérieur du
+    23/12 : « Caluire apparaît deux fois. Erreur, ou deux contrats ? » Deux : Idex et Engie."""
+    global _MEMES_TITRES
+    def cle_titre(x):
+        return (x.get("acheteur_siret"), plat_titre(x["objet"]))
+    def plat_titre(t):
+        return " ".join(re.findall(r"\w+", t.lower()))
+    if _MEMES_TITRES is None:
+        _MEMES_TITRES = defaultdict(int)
+        for x in json.loads((Path(__file__).parent / "out" / "echeances.json").read_text()):
+            _MEMES_TITRES[cle_titre(x)] += 1
+    return _MEMES_TITRES.get(cle_titre(c), 1)
 
 
 def card_fin(c: dict) -> str:
@@ -843,10 +874,17 @@ def card_fin(c: dict) -> str:
         tags += (f'<span class="tag">Un seul titulaire pour {len(zone)} départements : '
                  f'{esc(", ".join(DEPS.get(d, d) for d in zone))}</span>')
     offres = c.get("offres_recues")
+    if c.get("sans_concurrence") and (offres or 0) > 1:
+        # regard extérieur (23/12) : « sans concurrence, mais deux ont répondu ? » La source se contredit (hôpital de
+        # Villefranche, 2 fiches) : on garde l'avertissement, pas le nombre.
+        offres = None
     if offres == 1:
         tags += '<span class="tag fort">1 seule entreprise avait répondu</span>'
     elif offres:
         tags += f'<span class="tag">{offres} entreprises avaient répondu</span>'
+    if memes_titres(c) > 1:
+        tags += (f'<span class="tag">{memes_titres(c)} contrats distincts portent ce titre chez cet acheteur : '
+                 'citez la référence</span>')
     if c.get("lots", 1) > 1:
         tags += f'<span class="tag">{c["lots"]} lots</span>'
     if c.get("attributaires", 1) > 1:
@@ -870,8 +908,7 @@ def card_fin(c: dict) -> str:
 <div><dt>Montant, toute la durée</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']} mois</dd></div></dl>
 <div class="tags">{tags}</div>
-<div class="actions">{liens_acheteur(c['acheteur'], c.get('ville'), c.get('acheteur_siret'))}
-</div>{ligne_coordonnees(c)}{message_pret(c)}{ref}</li>"""
+{bloc_contact(c)}{message_pret(c)}{ref}</li>"""
 
 
 TABLE_ACCENTS = apprendre([])   # table apprise sur toute la source (accents_table.json)
@@ -1898,8 +1935,8 @@ GUIDE = """
 <h2>1. Trouvez la bonne personne</h2>
 <p>Dans une mairie ou un établissement public, deux services comptent : le <strong>service technique</strong>
 (il connaît le besoin) et le <strong>service des marchés</strong>, parfois appelé « commande publique »
-(il lance la procédure). Sur chaque fiche Lotavis, le lien « Trouver son contact » ouvre l'annuaire officiel
-de l'administration. Dans une petite commune, écrivez au secrétariat de mairie.</p>
+(il lance la procédure). Sur chaque fiche Lotavis, vous avez le téléphone et l'e-mail de l'accueil quand
+l'annuaire officiel de l'administration les donne : demandez l'un de ces deux services. Dans une petite commune, écrivez au secrétariat de mairie.</p>
 
 <h2>2. Présentez-vous en une page</h2>
 <p>Envoyez un message court avec : votre métier, votre zone d'intervention, deux ou trois chantiers comparables,

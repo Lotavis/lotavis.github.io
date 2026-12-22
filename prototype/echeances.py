@@ -57,6 +57,27 @@ RELANCES_LUES = {
                          "CVC, traitement d'eau et groupe électrogène pour le SDIS 30"),
 }
 
+# Un même contrat publié par deux portails sous deux références (regard extérieur du 23/12/2026 : « erreur, ou deux
+# contrats ? »). Paires lues dans la source : même acheteur, même entreprise (SIREN), même date, même durée, même
+# prestation. {référence retirée: référence gardée} ; rien n'est retiré si la fiche gardée n'est pas là.
+DOUBLONS_LUS = {
+    "2022S00107": "2022088",                # Pyrénées-Atlantiques, secteur Ouest : 291 900 € à la signature des deux
+    "2023OcJy5mY1Jb00": "2023ACBC01101",    # Roussillon Conflent, chauffage/climatisation : 120 000 €
+    "2022c-Or6PLUUl00": "2022AOBAT0",       # Cœur d'Essonne, hors piscines : 2 064 798 € à la signature des deux
+    "2023050000000000": "2023-0500",        # Colombier-Saugnieu : 153 771 € et 213 771 €, « CPV » pour « CVC »
+    "20230011101": "202300111",             # Vaucresson, génie climatique P2 : 189 711 € à la signature des deux
+    "202223MP050200": "2023MP0500000002",   # Biot, lot 2 plomberie : 100 000 € (par an) et 400 000 € (4 ans)
+    "202223MP050300": "2023MP0500000003",   # Biot, lot 3 peinture : idem
+}
+# Paires lues et gardées toutes les deux (23/12/2026) : lots, secteurs ou prestations distincts.
+DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
+    ("2023K23022", "2023K2302101"), ("202309ACTVX1", "2023T00009"),       # lots 1 et 2 ; menuiserie alu et bois
+    ("202300112", "20230011301"), ("202300112", "20230011400"),           # Vaucresson : P3, P3O, bons de commande
+    ("202316_L01", "202316_L0300"), ("202222374", "20222237300"),         # lots 1 et 3 ; communes différentes
+    ("2023S23772", "20232023S2377000"), ("2023S23772", "20232023S2375200"),   # Lille : Littoral, Bassin minier, Métropole
+    ("2023230074", "23"),   # Hautes-Pyrénées : 615 838 € (lot 1) et 463 310 € (lot non écrit) : doute, gardées
+)}
+
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
     ("20232023T3058400", "26-78477"), ("20232023T3056600", "26-78477"), ("20232023T3056900", "26-78477"),  # GHT 44 Est
@@ -101,6 +122,25 @@ def a_lire_attribution(contrats: list) -> None:
     print(f"{len(a_lire)} avis d'attribution à relire -> out/attributions_a_lire.json")
     for x in a_lire:   # le dossier out/ n'est pas gardé par GitHub : la liste se lit dans le journal de la mise à jour
         print(f"  à relire : contrat {x['reference']} / avis {x['avis']} {x['url']}")
+
+
+def doublons_possibles(fiches: list) -> None:
+    """Même acheteur, même entreprise, même date et même durée, mais deux portails : sans doute un seul contrat
+    déclaré deux fois. Écrit « à relire » dans le journal de la mise à jour ; rien n'est retiré sans lecture."""
+    par: dict = {}
+    for f in fiches:
+        par.setdefault((f["_qui"], f["notifie_le"], f["duree_mois"]), []).append(f)
+    n = 0
+    for g in par.values():
+        for i, a in enumerate(g):
+            for b in g[i + 1:]:
+                if frozenset((a["reference"], b["reference"])) in DOUBLONS_ECARTES:
+                    continue
+                if a["_portail"] != b["_portail"] and (a["_tits"] - {""}) & (b["_tits"] - {""}):
+                    n += 1
+                    print(f"  à relire : doublon possible {a['reference']} ({a['montant']} €) {a['objet'][:90]!r} / "
+                          f"{b['reference']} ({b['montant']} €) {b['objet'][:90]!r}")
+    print(f"{n} doublons possibles à relire")
 
 
 _MOTS_SOCIETE = {"sarl", "sas", "sasu", "eurl", "societe", "entreprise", "etablissements", "groupe", "france",
@@ -446,7 +486,7 @@ def main() -> None:
                lieuExecution_code, lieuExecution_typeCode,
                id, acheteur_id, acheteur_commune_nom, titulaire_nom, s.derniere, s.titulaires, nature, procedure,
                CASE WHEN titulaire_typeIdentifiant = 'SIRET' AND length(titulaire_id) >= 9 THEN left(titulaire_id, 9) END,
-               s.arrives, s.restes
+               s.arrives, s.restes, sourceDataset
         FROM read_parquet('{URL}') t JOIN signature s USING (uid)
         WHERE donneesActuelles
           AND dureeMois BETWEEN 1 AND 120
@@ -462,7 +502,7 @@ def main() -> None:
           AND NOT ({" OR ".join(f"codeCPV LIKE '{p}%'" for p in CPV_ECLUS)})
           AND (s.signe + to_months(dureeMois::INT))::DATE >= DATE '{date.today() - timedelta(days=1500)}'
         -- sans ORDER BY, DISTINCT ON garde une ligne au hasard parmi les versions du marché
-        ORDER BY t.uid, titulaire_nom, objet, montant
+        ORDER BY t.uid, titulaire_nom, objet, montant, sourceDataset
     """).fetchall()
     # DuckDB rend les lignes dans un ordre qui change d'un jour à l'autre ; les fusions (A bis, E) gardent la
     # première fiche vue : sans tri, la « référence à citer » d'un même contrat changeait entre deux mises à jour
@@ -471,7 +511,7 @@ def main() -> None:
     out = []
     reserves = 0
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
-            titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes in rows:
+            titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes, portail in rows:
         nb_tit = (nb_tit or 1) - sum(1 for n in (arrives or []) if restes and meme_entreprise(n, restes))
         objet = sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
@@ -502,7 +542,7 @@ def main() -> None:
             "_tit": tit_siren or re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), "_derniere": str(derniere), "_nb": nb_tit or 1,
             "_mots": " ".join(re.findall(r"[a-z0-9]+", _plat(objet))),
             "_noms": {(tit_siren or re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), titulaire or "")},
-            "_qui": (siret or "")[:9] or (ach or ""),
+            "_qui": (siret or "")[:9] or (ach or ""), "_portail": portail or "",
             "_accord": "accord" in (nature or "").lower(),
             # colonne `procedure` des DECP : « Marché passé sans publicité ni mise en concurrence préalable »
             # (contrôle n° 17 : CCAS de Lannion). Dit sur la fiche : l'acheteur peut reprendre le titulaire.
@@ -883,6 +923,7 @@ def main() -> None:
     #    commande »… ; et la durée déclarée doit dépasser 12 mois, car « 12 mois » est le plus souvent la première
     #    année d'un contrat reconductible, dont la vraie fin est inconnue (contrôle n° 8 : Roannais, fin 2030).
     out, ecartes = [], []
+    gardees: list = []
     for g in groupes.values():
         for f in g:
             # contrôle n° 35 : deux déclarations du même marché, l'une au nom de l'entreprise qui l'a repris
@@ -909,7 +950,13 @@ def main() -> None:
             if raison:
                 ecartes.append({"raison": raison, **fiche})
             else:
-                out.append(fiche)
+                gardees.append((f, fiche))
+    # après le filtre : un doublon n'est retiré que si l'autre fiche est vraiment publiée
+    presentes = {(f["_qui"], f["reference"]) for f, _ in gardees}
+    gardees = [(f, x) for f, x in gardees if not (f["reference"] in DOUBLONS_LUS
+                                                  and (f["_qui"], DOUBLONS_LUS[f["reference"]]) in presentes)]
+    out = [x for _, x in gardees]
+    doublons_possibles([f for f, _ in gardees])
     (Path(__file__).parent / "out" / "ecartes.json").write_text(json.dumps(ecartes, ensure_ascii=False, indent=1))
     print(f"{len(ecartes)} contrats écartés par le resserrement -> out/ecartes.json")
     print(f"{lus} lignes lues : {versions} versions anciennes, {hors} hors fenêtre, "
