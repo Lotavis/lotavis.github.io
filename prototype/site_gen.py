@@ -113,6 +113,9 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .c{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
 .c .quoi{font-weight:700;font-size:18px;line-height:1.32;margin:0 0 4px}
 .c .qui{color:var(--muted);margin:0 0 12px;font-size:16px}
+.lots>details>summary{cursor:pointer;list-style:none}.lots>details>summary::-webkit-details-marker{display:none}
+.lots .ouvrir{display:inline-block;margin-top:8px;text-decoration:underline}.lots details[open] .ouvrir{display:none}
+.lots ul.fiches .c{margin:10px 0 0;border-style:dashed}
 .faits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
 .faits div{background:var(--bg);border-radius:9px;padding:8px 10px}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -376,15 +379,21 @@ _ABREV_SURES = [(r"\bmaint\b\.?", "maintenance"), (r"\b(trx|tvx|trv)\b\.?", "tra
                 (r"\bexploit(?= et\b)", "exploitation"), (r"\bequip(?= scolaires)", "équipements"),
                 (r"\btx(?= d[e'’])", "travaux"), (r"(?<=[ée]quipements )elec\b", "électriques"),
                 # SYANE (contrôle n° 30) : « maintenance et GER EP » = gros entretien et renouvellement de l'éclairage public
-                (r"\bGER EP\b", "gros entretien et renouvellement de l'éclairage public")]
+                (r"\bGER EP\b", "gros entretien et renouvellement de l'éclairage public"),
+                # regard extérieur 22/12 : « ECS », « G.E.R. » non compris (39 et 1 objets ; tous en chauffage)
+                (r"\bECS\b", "eau chaude sanitaire"), (r"\bG\.E\.R\.?(?=\W|$)", "gros entretien et renouvellement")]
 
 
 def abreviations_sures(t: str) -> str:
     """« Prest entretien maint et modif … régul trafic » (contrôle n° 29, 12 fiches) : abréviations qui ne veulent
     rien dire d'autre. « BAT A0 », « MOE », « EXPLOIT-MARCHE » restent (bâtiment A0, maîtrise d'œuvre, code)."""
     t = re.sub(r",(?=[A-Za-zÀ-ÿ]{3})", ", ", t)                       # « entretien,travaux »
+    # en capitales seulement si tout l'objet l'est : « chauffage, d'ECS » → « d'eau chaude sanitaire », pas « d'EAU »
+    tout_cap = t.isupper()
+    t = re.sub(r"(?i)(eau chaude sanitaire)\s*\(\s*ECS\s*\)", r"\1", t)      # « eau chaude sanitaire (ECS) »
+    t = re.sub(r"(?i)(renouvellement)\s*\(\s*G\.?E\.?R\.?\s*\)", r"\1", t)  # « gros entretien renouvellement (G.E.R.) »
     for motif, mot in _ABREV_SURES:
-        t = re.sub(motif, lambda m: mot.upper() if m.group(0).isupper() and len(m.group(0)) > 1 else mot, t, flags=re.I)
+        t = re.sub(motif, lambda m: mot.upper() if tout_cap and len(m.group(0)) > 1 else mot, t, flags=re.I)
     return t
 
 
@@ -722,10 +731,13 @@ def card_fin(c: dict) -> str:
            (f'<p class="ref">Référence « {esc(c["reference"])} », trop courte pour désigner ce seul marché : citez aussi '
             if (c.get("reference") or "").strip() else '<p class="ref">Référence non publiée par l\'acheteur : citez ')
            + f'l\'objet et la date de signature ({datetime.fromisoformat(c["notifie_le"]):%d/%m/%Y}).</p>')
+    # regard extérieur 22/12 : « 1 000 000 € sur 48 mois, ça fait combien par an ? »
+    par_an = (f'<br><small>soit {euro(round(c["montant"] * 12 / c["duree_mois"]))} par an</small>'
+              if (c.get("duree_mois") or 0) > 12 else "")
     return f"""<li class="c" data-m="{c['montant']}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>{euro(c['montant'])}</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']} mois</dd></div></dl>
 <div class="tags">{tags}</div>
 <div class="actions">{liens_acheteur(c['acheteur'], c.get('ville'), c.get('acheteur_siret'))}
@@ -945,6 +957,48 @@ def estime_metier(ao: dict, montants: list) -> tuple | None:
     return round(m), m / ans, len(set(vus)) > 1     # plusieurs lots du métier : pas de montant affiché
 
 
+def _tronc_lots(objet: str) -> str:
+    """Objet sans le numéro de lot ni ce qui suit : « Conduite des installations … LOT 01 » → clé commune."""
+    o = plat(objet)
+    o = re.sub(r"\blots?\s*(n\s*°?\s*)?\d+[a-z]?\b.*$", "", o)
+    return o.strip(" -:,(")
+
+
+def fiches_fin(liste: list) -> str:
+    """Fiches de contrats ; 3 lots ou plus d'un même marché (même acheteur, même signature, même objet hors numéro
+    de lot) sont rangés sous une fiche repliée (regard extérieur, 22/12 : 9 fiches SDIS 34 presque identiques).
+    Rien n'est fusionné : chaque lot garde sa fiche, ses chiffres et sa référence ; les compteurs ne changent pas."""
+    groupes, ordre = {}, []
+    for c in liste:
+        k = ((c.get("acheteur_siret") or c["acheteur"])[:9], c["notifie_le"], _tronc_lots(c["objet"]))
+        if k not in groupes:
+            groupes[k] = []
+            ordre.append(k)
+        groupes[k].append(c)
+    out = []
+    for k in ordre:
+        g = groupes[k]
+        if len(g) < 3 or not k[2]:
+            out += [card_fin(c) for c in g]
+            continue
+        num = [re.search(r"(?i)\blots?\s*(?:n\s*°?\s*)?(\d+)", c["objet"]) for c in g]
+        if all(num):   # LOT 01, 02, 10, 11, 3 → 1, 2, 3, 10, 11
+            g = [c for _, c in sorted(zip((int(m.group(1)) for m in num), g), key=lambda x: x[0])]
+        # sans numéro de lot dans l'objet (Orne Habitat, 3 contrats au même objet), on ne parle pas de lots
+        quoi = "lots de ce même marché" if all(num) else "contrats signés le même jour pour ce même objet"
+        voir = "lots" if all(num) else "contrats"
+        mins, maxs = min(c["montant"] for c in g), max(c["montant"] for c in g)
+        montants = euro(mins) if mins == maxs else f"de {euro(mins)} à {euro(maxs)}"
+        titre = re.sub(r"(?i)[\s(:,-]*\blots?\s*(n\s*°?\s*)?\d+[a-z]?\b.*$", "",
+                       g[0].get("objet_lisible") or propre(g[0]["objet"])).strip(" -:,(")
+        out.append(f'<li class="c lots" data-m="{mins}"><details><summary><p class="quoi">{esc(titre)}</p>'
+                   f'<p class="qui">{esc(g[0].get("acheteur_lisible") or nom_acheteur(g[0]["acheteur"]))}</p>'
+                   f'<p>{len(g)} {quoi}, {montants} chacun.</p>'
+                   f'<span class="ouvrir">Voir les {len(g)} {voir}</span></summary>'
+                   f'<ul class="fiches">{"".join(card_fin(c) for c in g)}</ul></details></li>')
+    return "".join(out)
+
+
 def card_ouvert(ao: dict) -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
@@ -1005,7 +1059,7 @@ def resume_fin(items: list) -> str:
     acheteurs = ", ".join(f"{esc(a)} ({n})" for a, n in top)
     # « Mois le plus chargé (1 contrat) » ne dit rien quand chaque mois n'en a qu'un (contrôle n° 23)
     charge = f" Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')})." if n_mois > 1 else ""
-    return f'<p class="sous">Principaux acheteurs : {acheteurs}. La moitié des contrats valent moins de {euro(mediane)}.{charge}</p>'
+    return f'<p class="sous">Principaux acheteurs : {acheteurs}. {charge}</p>'
 
 
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
@@ -1484,14 +1538,16 @@ def main() -> None:
                         blocs.append("</ul>")
                     courant = (d.year, d.month)
                     blocs.append(f'<h3 data-mois>{MOIS[d.month - 1]} {d.year}</h3><ul class="fiches">')
-                blocs.append(card_fin(c))
+                    blocs.append([])
+                blocs[-1].append(c)
             if courant:
                 blocs.append("</ul>")
+            blocs = [fiches_fin(b) if isinstance(b, list) else b for b in blocs]
             if grands:
                 blocs.append(f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2><p class="aide">Plus de '
                              f"{euro(GROS_MARCHE)} par an et par entreprise. Difficile à prendre seul : à viser en "
                              'groupement ou en sous-traitance.</p><ul class="fiches">'
-                             + "".join(card_fin(c) for c in grands) + "</ul>")
+                             + fiches_fin(grands) + "</ul>")
             corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
                      f'{"se terminent" if len(items) > 1 else "se termine"} dans les 12 mois, chez '
                      f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}.'

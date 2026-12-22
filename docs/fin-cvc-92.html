@@ -44,6 +44,9 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .c{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
 .c .quoi{font-weight:700;font-size:18px;line-height:1.32;margin:0 0 4px}
 .c .qui{color:var(--muted);margin:0 0 12px;font-size:16px}
+.lots>details>summary{cursor:pointer;list-style:none}.lots>details>summary::-webkit-details-marker{display:none}
+.lots .ouvrir{display:inline-block;margin-top:8px;text-decoration:underline}.lots details[open] .ouvrir{display:none}
+.lots ul.fiches .c{margin:10px 0 0;border-style:dashed}
 .faits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
 .faits div{background:var(--bg);border-radius:9px;padding:8px 10px}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -82,115 +85,115 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <header><a class="brand" href="./">Lotavis<span>.</span></a>
 <nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
 <a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
-<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="fin-cvc.html">Chauffage et plomberie</a></li><li aria-current="page">Hauts-de-Seine (92)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Chauffage et plomberie", "item": "https://lotavis.github.io/fin-cvc.html"}, {"@type": "ListItem", "position": 3, "name": "Hauts-de-Seine (92)"}]}</script><h1>Chauffage et plomberie : contrats publics à renouveler — Hauts-de-Seine (92)</h1><p class="lead">16 contrats d'entretien ou de maintenance se terminent dans les 12 mois, chez 7 acheteurs publics. Dont 2 petits marchés de moins de 100 000 €. Dont 6 gros marchés, rangés <a href="#gros">en bas de page</a>.</p><p class="sous">Principaux acheteurs : Commune de Vaucresson (5), Commune de Malakoff (4), Seqens société Anonyme d&#x27;Habitations à loyer modéré (3). La moitié des contrats valent moins de 575 495 €. Mois le plus chargé : juin 2027 (8 contrats).</p><p class="aide"><strong>Pourquoi c'est utile :</strong> quand un contrat se termine, l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde ne voie l'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p><div class="outil"><label><input type="checkbox" id="petits"> Afficher seulement les petits marchés (moins de 100 000 €)</label></div><h3 data-mois>juin 2027</h3><ul class="fiches"><li class="c" data-m="550990"><p class="quoi">DD 20 Direction Déléguée des Hauts-de-Seine (92) et DD 50 Direction Déléguée Paris Est (75, 77, 94) - contrat d’exploitation d’installations de chauffage collectif, d’ECS, de VMC et annexes</p>
+<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="fin-cvc.html">Chauffage et plomberie</a></li><li aria-current="page">Hauts-de-Seine (92)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Chauffage et plomberie", "item": "https://lotavis.github.io/fin-cvc.html"}, {"@type": "ListItem", "position": 3, "name": "Hauts-de-Seine (92)"}]}</script><h1>Chauffage et plomberie : contrats publics à renouveler — Hauts-de-Seine (92)</h1><p class="lead">16 contrats d'entretien ou de maintenance se terminent dans les 12 mois, chez 7 acheteurs publics. Dont 2 petits marchés de moins de 100 000 €. Dont 6 gros marchés, rangés <a href="#gros">en bas de page</a>.</p><p class="sous">Principaux acheteurs : Commune de Vaucresson (5), Commune de Malakoff (4), Seqens société Anonyme d&#x27;Habitations à loyer modéré (3).  Mois le plus chargé : juin 2027 (8 contrats).</p><p class="aide"><strong>Pourquoi c'est utile :</strong> quand un contrat se termine, l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde ne voie l'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p><div class="outil"><label><input type="checkbox" id="petits"> Afficher seulement les petits marchés (moins de 100 000 €)</label></div><h3 data-mois>juin 2027</h3><ul class="fiches"><li class="c" data-m="550990"><p class="quoi">DD 20 Direction Déléguée des Hauts-de-Seine (92) et DD 50 Direction Déléguée Paris Est (75, 77, 94) - contrat d’exploitation d’installations de chauffage collectif, d’eau chaude sanitaire, de VMC et annexes</p>
 <p class="qui">Seqens société Anonyme d&#x27;Habitations à loyer modéré · Levallois-Perret</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>550 990 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>550 990 €<br><small>soit 275 495 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>24 mois</dd></div></dl>
 <div class="tags"><span class="tag">2 entreprises avaient répondu</span></div>
 <div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/entreprise/582142816" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
-<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 2025EXP001000003</p></li><li class="c" data-m="460581"><p class="quoi">DD 30 Direction Déléguée du Val d’Oise (95) et DD 40 Direction Déléguée de Seine-Saint-Denis (93) - contrat d’exploitation d’installations de chauffage collectif, d’ECS, de VMC et annexes</p>
+<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 2025EXP001000003</p></li><li class="c" data-m="460581"><p class="quoi">DD 30 Direction Déléguée du Val d’Oise (95) et DD 40 Direction Déléguée de Seine-Saint-Denis (93) - contrat d’exploitation d’installations de chauffage collectif, d’eau chaude sanitaire, de VMC et annexes</p>
 <p class="qui">Seqens société Anonyme d&#x27;Habitations à loyer modéré · Levallois-Perret</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>460 581 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>460 581 €<br><small>soit 230 290 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>24 mois</dd></div></dl>
 <div class="tags"><span class="tag">3 entreprises avaient répondu</span></div>
 <div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/entreprise/582142816" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 2025EXP001000002</p></li><li class="c" data-m="202211"><p class="quoi">Exploitation et maintenance équipements génie climatique - P2 conduite-entretien des installations</p>
 <p class="qui">Commune de Vaucresson</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>202 211 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>202 211 €<br><small>soit 50 553 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">3 entreprises avaient répondu</span><span class="tag">Tenu par 2 entreprises</span></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/15df4db2-2080-4827-92ae-d9056823fa7a" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920076300015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
-<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 202300111</p></li><li class="c" data-m="68200"><p class="quoi">Exploitation et maintenance équipements génie climatique - P3 Rplct-réparation installations garantie totale</p>
+<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 202300111</p></li><li class="c" data-m="189711"><p class="quoi">Exploitation et maintenance équipements génie climatique - P2 conduite-entretien des installations</p>
 <p class="qui">Commune de Vaucresson</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>68 200 €</dd></div>
-<div><dt>Durée</dt><dd>48 mois</dd></div></dl>
-<div class="tags"><span class="tag">Petit marché</span><span class="tag">3 entreprises avaient répondu</span></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/15df4db2-2080-4827-92ae-d9056823fa7a" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920076300015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
-<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 202300112</p></li><li class="c" data-m="189711"><p class="quoi">Exploitation et maintenance équipements génie climatique - P2 conduite-entretien des installations</p>
-<p class="qui">Commune de Vaucresson</p>
-<dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>189 711 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>189 711 €<br><small>soit 47 428 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/15df4db2-2080-4827-92ae-d9056823fa7a" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920076300015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
-<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 20230011101</p></li><li class="c" data-m="147054"><p class="quoi">Exploitation et maintenance équipements génie climatique - P3O travaux obligatoires</p>
+<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 20230011101</p></li><li class="c" data-m="68200"><p class="quoi">Exploitation et maintenance équipements génie climatique - P3 Rplct-réparation installations garantie totale</p>
 <p class="qui">Commune de Vaucresson</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>147 054 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>68 200 €<br><small>soit 17 050 € par an</small></dd></div>
+<div><dt>Durée</dt><dd>48 mois</dd></div></dl>
+<div class="tags"><span class="tag">Petit marché</span><span class="tag">3 entreprises avaient répondu</span></div>
+<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/15df4db2-2080-4827-92ae-d9056823fa7a" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920076300015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
+<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 202300112</p></li><li class="c" data-m="147054"><p class="quoi">Exploitation et maintenance équipements génie climatique - P3O travaux obligatoires</p>
+<p class="qui">Commune de Vaucresson</p>
+<dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>147 054 €<br><small>soit 36 764 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/15df4db2-2080-4827-92ae-d9056823fa7a" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920076300015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 20230011301</p></li><li class="c" data-m="800000"><p class="quoi">Exploitation et maintenance équipements génie climatique - prestations à bons de commande</p>
 <p class="qui">Commune de Vaucresson</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>800 000 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>800 000 €<br><small>soit 200 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/15df4db2-2080-4827-92ae-d9056823fa7a" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920076300015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 20230011400</p></li></ul><h3 data-mois>juillet 2027</h3><ul class="fiches"><li class="c" data-m="200000"><p class="quoi">Maintenance-exploitation des installations de chauffage-ventilation-climatisation (CVC) et détection de gaz-hors systèmes de filtration d’air- du site de Sèvres et des équipements contribuant à leur bon fonctionnement - Sèvres -manufacture et musée nation…</p>
 <p class="qui">Établissement public Cité de la céramique-Sèvres et Limoges</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 07/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>200 000 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>200 000 €<br><small>soit 50 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag fort">Cet acheteur a cessé d'exister le 01/01/2025 : le contrat a pu passer à l'organisme qui l'a repris</span></div>
 <div class="actions">
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 20232023S1396600</p></li></ul><h3 data-mois>octobre 2027</h3><ul class="fiches"><li class="c" data-m="16498"><p class="quoi">Marché d’exploitation-maintenance des installations de Chauffage-Climatisation-Ventilation des bâtiments communaux: Lot 3: Maintenance-exploitation des chaudières murales</p>
 <p class="qui">Commune de Malakoff</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 10/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>16 498 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>16 498 €<br><small>soit 4 124 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/151b1221-0b86-40f5-bdfc-adbf02139b26" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920046600015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 202397233300</p></li></ul><h3 data-mois>décembre 2027</h3><ul class="fiches"><li class="c" data-m="600000"><p class="quoi">AOO n° 11/2023-Gestion et maintenance d’équipements thermiques de ventilation et de climatisation de la Caisse d’Allocations Familiales des Hauts-de-Seine.</p>
 <p class="qui">Caisse allocations familiales des Hauts-de-Seine · Nanterre</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 12/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>600 000 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>600 000 €<br><small>soit 150 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/38105099600010" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
-<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 2023fYrABFKqhU00</p></li></ul><h2 id="gros">Gros marchés (6)</h2><p class="aide">Plus de 300 000 € par an et par entreprise. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c" data-m="705084"><p class="quoi">DD 10 Direction Déléguée des Yvelines (78) et DD 60 Direction Déléguée Essonne (91) - contrat d’exploitation d’installations de chauffage collectif, d’ECS, de VMC et annexes</p>
+<a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 2023fYrABFKqhU00</p></li></ul><h2 id="gros">Gros marchés (6)</h2><p class="aide">Plus de 300 000 € par an et par entreprise. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c" data-m="705084"><p class="quoi">DD 10 Direction Déléguée des Yvelines (78) et DD 60 Direction Déléguée Essonne (91) - contrat d’exploitation d’installations de chauffage collectif, d’eau chaude sanitaire, de VMC et annexes</p>
 <p class="qui">Seqens société Anonyme d&#x27;Habitations à loyer modéré · Levallois-Perret</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 06/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>705 084 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>705 084 €<br><small>soit 352 542 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>24 mois</dd></div></dl>
 <div class="tags"><span class="tag">5 entreprises avaient répondu</span></div>
 <div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/entreprise/582142816" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 2025EXP001000001</p></li><li class="c" data-m="2400000"><p class="quoi">Accord cadre mono attributaire pour des travaux d’entretien et d’aménagements pour les bâtiments communaux de la ville de Malakoff: Lot 4: Plomberie</p>
 <p class="qui">Commune de Malakoff</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 09/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>2 400 000 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>2 400 000 €<br><small>soit 600 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/151b1221-0b86-40f5-bdfc-adbf02139b26" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920046600015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 202396661300</p></li><li class="c" data-m="1536965"><p class="quoi">Marché d’exploitation-maintenance des installations de Chauffage-Climatisation-Ventilation des bâtiments communaux: Lot 1: Maintenance-exploitation des installations de chauffage</p>
 <p class="qui">Commune de Malakoff</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 10/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>1 536 965 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>1 536 965 €<br><small>soit 384 241 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/151b1221-0b86-40f5-bdfc-adbf02139b26" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920046600015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 202397233000</p></li><li class="c" data-m="1464176"><p class="quoi">Marché d’exploitation-maintenance des installations de Chauffage-Climatisation-Ventilation des bâtiments communaux: Lot 2: Maintenance-exploitation des installations de ventilation-climatisation</p>
 <p class="qui">Commune de Malakoff</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 10/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>1 464 176 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>1 464 176 €<br><small>soit 366 044 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/151b1221-0b86-40f5-bdfc-adbf02139b26" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920046600015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence du marché à citer : 202397233100</p></li><li class="c" data-m="601510"><p class="quoi">Exploitation maintenance préventive corrective multi technique du musée Albert Kahn à Boulogne-Billancourt</p>
 <p class="qui">Département des Hauts-de-Seine · Nanterre</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 11/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>601 510 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>601 510 €<br><small>soit 300 755 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>24 mois</dd></div></dl>
 <div class="tags"><span class="tag">4 entreprises avaient répondu</span></div>
 <div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/68ae9287-fc9e-48b6-a8d6-8e9b669ff131" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/22920050600611" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
 <a href="guide.html#message">Modèle de message</a></div><p class="ref">Référence « 2024 », trop courte pour désigner ce seul marché : citez aussi l'objet et la date de signature (06/11/2025).</p></li><li class="c" data-m="2126676"><p class="quoi">Exploitation des installations de chauffage et d’eau chaude sanitaire collectives et travaux annexes</p>
 <p class="qui">Société d&#x27;Économie mixte Seine Ouest Habitat et patrimoine · Issy-les-Moulineaux</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 12/2027</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>2 126 676 €</dd></div>
+<div><dt>Montant, toute la durée</dt><dd>2 126 676 €<br><small>soit 472 595 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>54 mois</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/99864030400015" target="_blank" rel="noopener">Adresse de l'acheteur ↗</a>
