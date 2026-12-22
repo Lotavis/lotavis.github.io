@@ -231,6 +231,25 @@ def _baisser(mot: str) -> str:
 NOMS_PROPRES_COMPOSES = ("Monte Cristo", "Deux Rives", "Porte Océane", "Porte de DrômArdèche", "Convergence Garonne")
 
 
+def deps_contrat(c: dict) -> list:
+    """Départements d'un contrat. Contrôle n° 33 : « départements de l'Isère (38) de la Savoie (73) et de la
+    Haute-Savoie (74) » n'était rangé qu'en 69 (siège du SGAMI) ; « Ain (01) et Rhône (69) » qu'en 69. Seuls les
+    codes écrits entre parenthèses comptent : derrière le nom du département qui leur correspond (« Isère (38) »),
+    ou en liste d'au moins deux (« Paris Est (75, 77, 94) »). Un nom seul (« Nord », « Loire ») ne compte pas.
+    Sans code lisible, le département de la source."""
+    o = (c.get("objet") or "").replace("’", "'")
+    trouves = []
+    for m in re.finditer(r"\(((?:\d{2}|2A|2B|97\d)(?:\s*,\s*(?:\d{2}|2A|2B|97\d))*)\)", o):
+        codes = re.findall(r"\d{2,3}|2A|2B", m.group(1))
+        if len(codes) == 1:
+            avant = sans_accent(o[max(0, m.start() - 30):m.start()]).lower().replace("-", " ")
+            nom = sans_accent(DEPS.get(codes[0], "")).lower().replace("-", " ")
+            if not nom or nom not in avant:
+                continue
+        trouves += [x for x in codes if x in DEPS and x not in trouves]
+    return trouves or [c["dep"]]
+
+
 def propre(texte: str, maxi: int = 300) -> str:
     """Rend un intitulé administratif lisible : plus de MAJUSCULES ni de tirets bas, coupé au mot."""
     # \x91, \x92, \x19 : apostrophes mal encodées. Les autres caractères invisibles (trait d'union
@@ -735,6 +754,10 @@ def card_fin(c: dict) -> str:
                  "l'organisme qui l'a repris</span>")
     if c["montant"] < PETIT_MARCHE:
         tags += '<span class="tag">Petit marché</span>'
+    zone = deps_contrat(c)
+    if len(zone) > 1:   # regard extérieur : un lot de 3 départements, le même titulaire doit couvrir les trois
+        tags += (f'<span class="tag">Un seul titulaire pour {len(zone)} départements : '
+                 f'{esc(", ".join(DEPS.get(d, d) for d in zone))}</span>')
     offres = c.get("offres_recues")
     if offres == 1:
         tags += '<span class="tag fort">1 seule entreprise avait répondu</span>'
@@ -1137,7 +1160,8 @@ def charger_fin() -> dict:
                 if r["objet"][-30:] in coupes and not r["objet_lisible"].endswith("…"):
                     r["objet_lisible"] = r["objet_lisible"].rstrip(" ,;:-–/'’") + "…"
                 r["acheteur_lisible"] = ville_dans_nom(nom_acheteur(corriger(r["acheteur"], table)), r.get("ville"))
-                groups[(r["metier"], r["dep"])].append(r)
+                for d in deps_contrat(r):
+                    groups[(r["metier"], d)].append(r)
     for v in groups.values():
         # par mois de fin, puis du plus petit au plus grand montant : un 1 M€ ne passe plus devant les petits du même
         # mois (regard extérieur, 22/12 : « les petits marchés, ceux qui me concernent, sont en bas »)
@@ -1683,7 +1707,8 @@ def main() -> None:
         cf = {d: len(v) for (mm, d), v in fin.items() if mm == metier}
         co = {d: len(v) for (mm, d), v in ouv.items() if mm == metier}
         uniques = len({a.get("idweb") for (mm, _), v in ouv.items() if mm == metier for a in v})
-        n_fin = sum(cf.values())
+        # un contrat de plusieurs départements est sur plusieurs pages : on compte les contrats, pas les fiches
+        n_fin = len({id(c) for (mm, _), v in fin.items() if mm == metier for c in v})
         tot_fin += n_fin
         ecrire(f"fin-{metier}.html", f"{m} : contrats publics à renouveler | Lotavis",
                f"{m} : {pluriel(n_fin, 'contrat public', 'contrats publics')} d'entretien à renouveler dans les "
@@ -1692,6 +1717,8 @@ def main() -> None:
                + f"<h1>{m} : contrats publics à renouveler</h1>"
                f'<p class="lead">{pluriel(n_fin, "contrat")} se {"terminent" if n_fin > 1 else "termine"} dans les '
                "12 mois. Choisissez votre département.</p>"
+               + ('<p class="aide">Un même contrat peut couvrir plusieurs départements : il est alors sur chaque '
+                  'page.</p>' if sum(cf.values()) > n_fin else "")
                + (liste_deps(f"fin-{metier}", cf, "contrat") if cf else "<p>Aucun contrat repéré en ce moment.</p>")
                + f'<p style="margin-top:22px"><a href="ouverts-{metier}.html">{m} : voir aussi les appels '
                  "d'offres ouverts</a></p>")
@@ -1713,7 +1740,7 @@ def main() -> None:
         print(f"{metier} : à renouveler {n_fin} ({len(cf)} dép.), ouverts {uniques} ({len(co)} dép.)")
 
     # --- accueil ---
-    exemples = sorted((c for v in fin.values() for c in v
+    exemples = sorted((c for c in {id(c): c for v in fin.values() for c in v}.values()
                        if c["montant"] < PETIT_MARCHE and c.get("offres_recues") == 1
                        and 30 < len(c["objet"]) < 130 and mois_restants(c["fin_estimee"]) >= 3),
                       key=lambda c: c["fin_estimee"])[:2]
