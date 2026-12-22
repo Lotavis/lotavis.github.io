@@ -751,13 +751,13 @@ def liens_acheteur(nom_source: str, ville: str | None, siret: str | None) -> str
     out = ""
     fiche = contact_verifie(nom_source, ville)
     if fiche and fiche.startswith("https://lannuaire.service-public.gouv.fr/"):
-        out += f'<a href="{esc(fiche)}" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a>'
+        out += f'<a href="{esc(fiche)}" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a>'
     etat, _ = etat_acheteur(siret)
     if siret and re.fullmatch(r"\d{14}", siret) and etat != "dissous":
         # établissement fermé, organisme actif : la fiche de l'organisme donne l'adresse du siège actuel
         url = (f"https://annuaire-entreprises.data.gouv.fr/entreprise/{siret[:9]}" if etat == "déménagé"
                else f"https://annuaire-entreprises.data.gouv.fr/etablissement/{siret}")
-        out += f'<a href="{url}" target="_blank" rel="noopener">Adresse de l\'acheteur ↗</a>'
+        out += f'<a href="{url}" target="_blank" rel="noopener">Adresse postale de l\'acheteur ↗</a>'
     return out
 
 
