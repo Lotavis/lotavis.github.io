@@ -29,6 +29,33 @@ def identifiant(url: str | None) -> str | None:
     return m.group(1) if m else None
 
 
+# Relus le 22/12/2026 : la fiche de l'annuaire porte le SIRET de l'acheteur mais n'est pas le service qui achète.
+SIRET_ECARTES = {
+    "17750460200075",  # DRAC Île-de-France -> « Unité départementale de l'architecture »
+    "24720068600100",  # CC du Perche Émeraude -> fiche « Pays de l'Huisne Sarthoise »
+}
+
+
+def telephone(tels: list[str]) -> str | None:
+    """Premier numéro à 10 chiffres, écrit « 02 31 81 88 00 » ; « +33296374368 » est remis sous cette forme.
+    Un numéro court (« 39 75 ») ou un texte n'est pas affiché."""
+    for t in tels:
+        n = re.sub(r"[\s.]", "", t or "")
+        n = "0" + n[3:] if n.startswith("+33") else n
+        if re.fullmatch(r"0\d{9}", n):
+            return " ".join(n[i:i + 2] for i in range(0, 10, 2))
+    return None
+
+
+def fiche(x: dict) -> dict:
+    try:
+        tels = [t.get("valeur") for t in json.loads(x.get("telephone") or "[]") if t.get("valeur")]
+    except (ValueError, AttributeError):
+        tels = []
+    return {"telephone": telephone(tels), "courriel": x.get("adresse_courriel") or None,
+            "mis_a_jour": (x.get("date_modification") or "")[:10] or None}
+
+
 def main() -> None:
     contacts = json.loads((ICI / "contacts.json").read_text())
     ids = sorted({i for i in (identifiant(v) for v in contacts.values() if isinstance(v, str)) if i})
@@ -41,17 +68,29 @@ def main() -> None:
         req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "Mozilla/5.0 (verification de liens)"})
         with urllib.request.urlopen(req, timeout=60) as r:
             for x in json.load(r).get("results", []):
-                try:
-                    tels = [t.get("valeur") for t in json.loads(x.get("telephone") or "[]") if t.get("valeur")]
-                except (ValueError, AttributeError):
-                    tels = []
-                # un numéro à 10 chiffres seulement : « 02 31 81 88 00 » ; le reste (texte, numéro court) n'est pas affiché
-                tel = next((t for t in tels if re.fullmatch(r"0\d(?: ?\d\d){4}", t.strip())), None)
-                out[x["id"]] = {"telephone": tel, "courriel": x.get("adresse_courriel") or None,
-                                "mis_a_jour": (x.get("date_modification") or "")[:10] or None}
+                out[x["id"]] = fiche(x)
         time.sleep(0.5)
+    # Acheteurs sans fiche trouvée par leur nom : on cherche par leur SIRET (champ « siret » de l'annuaire,
+    # lu le 22/12/2026). Les 83 paires trouvées ont été relues une à une ; gardées seulement si toutes les fiches
+    # du SIRET donnent le même numéro (CCAS de Calais : 3 fiches, 3 numéros, écarté).
+    sirets = sorted({c["acheteur_siret"] for c in json.loads((ICI / "out" / "echeances.json").read_text())
+                     if c.get("acheteur_siret") and re.fullmatch(r"\d{14}", c["acheteur_siret"])
+                     and c["acheteur_siret"] not in SIRET_ECARTES})
+    par_siret: dict[str, list] = {}
+    for k in range(0, len(sirets), 50):
+        lot = sirets[k:k + 50]
+        q = urllib.parse.urlencode({"where": "siret IN (" + ",".join(f'"{i}"' for i in lot) + ")", "limit": 100,
+                                    "select": "id,siret,telephone,adresse_courriel,date_modification"})
+        req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "Mozilla/5.0 (verification de liens)"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            for x in json.load(r).get("results", []):
+                par_siret.setdefault(x["siret"], []).append(fiche(x))
+        time.sleep(0.5)
+    for siret, fs in par_siret.items():
+        if len({f["telephone"] for f in fs}) == 1 and len({f["courriel"] for f in fs}) == 1:
+            out["siret:" + siret] = fs[0]
     (ICI / "out" / "annuaire.json").write_text(json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True))
-    print(f"{len(out)} fiches de l'annuaire lues sur {len(ids)}, "
+    print(f"{len(ids)} fiches trouvées par le nom, {sum(1 for k in out if k.startswith('siret:'))} acheteurs par le SIRET, "
           f"{sum(1 for v in out.values() if v['telephone'])} avec un téléphone -> out/annuaire.json")
 
 

@@ -736,6 +736,15 @@ def coordonnees(nom_source: str, ville: str | None) -> dict | None:
     return _ANNUAIRE.get(m.group(1)) if m else None
 
 
+def coordonnees_contrat(c: dict) -> dict | None:
+    """La fiche trouvée par le nom d'abord ; sinon celle qui porte le SIRET de l'acheteur (annuaire.py)."""
+    co = coordonnees(c["acheteur"], c.get("ville"))
+    if co is None:
+        _ = coordonnees("", None)  # charge le fichier
+        co = (_ANNUAIRE or {}).get(f"siret:{c.get('acheteur_siret')}")
+    return co
+
+
 def contact_verifie(nom_source: str, ville: str | None) -> str | None:
     """Adresse de la fiche de CET acheteur dans l'annuaire de l'administration, ou None.
     Vérifié une fois par acheteur par contacts.py ; None si l'acheteur n'a pas encore été vérifié ou si
@@ -784,7 +793,7 @@ def liens_acheteur(nom_source: str, ville: str | None, siret: str | None) -> str
 def ligne_coordonnees(c: dict) -> str:
     """Regard extérieur (22/12, couvreur) : « pas de numéro sur la fiche ». Le téléphone de l'annuaire officiel, et
     un e-mail qui s'ouvre avec le message de la fiche déjà écrit."""
-    co = coordonnees(c["acheteur"], c.get("ville"))
+    co = coordonnees_contrat(c)
     if not co or not (co.get("telephone") or co.get("courriel")):
         return ""
     morceaux = []
