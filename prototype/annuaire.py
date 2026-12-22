@@ -18,6 +18,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from contacts import cle
+
 ICI = Path(__file__).parent
 API = ("https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/"
        "api-lannuaire-administration/records")
@@ -71,22 +73,33 @@ def main() -> None:
                 out[x["id"]] = fiche(x)
         time.sleep(0.5)
     # Acheteurs sans fiche trouvée par leur nom : on cherche par leur SIRET (champ « siret » de l'annuaire,
-    # lu le 22/12/2026). Les 83 paires trouvées ont été relues une à une ; gardées seulement si toutes les fiches
-    # du SIRET donnent le même numéro (CCAS de Calais : 3 fiches, 3 numéros, écarté).
-    sirets = sorted({c["acheteur_siret"] for c in json.loads((ICI / "out" / "echeances.json").read_text())
-                     if c.get("acheteur_siret") and re.fullmatch(r"\d{14}", c["acheteur_siret"])
-                     and c["acheteur_siret"] not in SIRET_ECARTES})
+    # lu le 22/12/2026). Une paire SIRET -> fiche n'est affichée qu'après relecture (siret_relus.json) : une paire
+    # nouvelle, ou dont la fiche a changé, est écrite « à relire » dans le journal et reste sans téléphone.
+    # Gardée seulement si toutes les fiches du SIRET donnent le même numéro (CCAS de Calais : 3 numéros, écarté).
+    relus = json.loads((ICI / "siret_relus.json").read_text())
+    sans_nom = {}
+    for c in json.loads((ICI / "out" / "echeances.json").read_text()):
+        siret = c.get("acheteur_siret") or ""
+        if (re.fullmatch(r"\d{14}", siret) and siret not in SIRET_ECARTES
+                and identifiant(contacts.get(cle(c["acheteur"], c.get("ville")))) not in out):
+            sans_nom[siret] = c["acheteur"]
+    sirets = sorted(sans_nom)
     par_siret: dict[str, list] = {}
     for k in range(0, len(sirets), 50):
         lot = sirets[k:k + 50]
         q = urllib.parse.urlencode({"where": "siret IN (" + ",".join(f'"{i}"' for i in lot) + ")", "limit": 100,
-                                    "select": "id,siret,telephone,adresse_courriel,date_modification"})
+                                    "select": "id,nom,siret,telephone,adresse_courriel,date_modification"})
         req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "Mozilla/5.0 (verification de liens)"})
         with urllib.request.urlopen(req, timeout=60) as r:
             for x in json.load(r).get("results", []):
-                par_siret.setdefault(x["siret"], []).append(fiche(x))
+                par_siret.setdefault(x["siret"], []).append((x, fiche(x)))
         time.sleep(0.5)
-    for siret, fs in par_siret.items():
+    for siret, paires in sorted(par_siret.items()):
+        if sorted(x["id"] for x, _ in paires) != (relus.get(siret) or {}).get("fiches"):
+            print(f"  à relire : SIRET {siret} {sans_nom[siret]} / annuaire "
+                  + " ; ".join(f"{x['nom']} ({x['id']})" for x, _ in paires))
+            continue
+        fs = [f for _, f in paires]
         if len({f["telephone"] for f in fs}) == 1 and len({f["courriel"] for f in fs}) == 1:
             out["siret:" + siret] = fs[0]
     (ICI / "out" / "annuaire.json").write_text(json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True))
