@@ -85,11 +85,11 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-peinture.html">Peinture</a></li><li aria-current="page">Martinique (972)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Peinture", "item": "https://lotavis.github.io/ouverts-peinture.html"}, {"@type": "ListItem", "position": 3, "name": "Martinique (972)"}]}</script><h1>Peinture : appels d'offres ouverts — Martinique (972)</h1><p class="lead">3 marchés publics auxquels votre entreprise peut répondre maintenant.</p><ul class="fiches"><li class="c"><p class="quoi">Rénovation lourde énergétique du bâtiment Sciences (S) du Campus de Schoelcher en Martinique - Programme 348 : Te2024-4633</p>
 <p class="qui">Université des Antilles</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 5 : aménagement intérieur, Cloison, Faux plafond, Peinture, Revêtement de…</span></div>
+<div class="tags"><span class="tag">Lot 5 : aménagement intérieur, Cloison, Faux plafond, Peinture, Revêtement de sols</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-117820" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux de réhabilitation du bâtiment &quot;urgence&quot; Ex hôpital en pôle sécurité - Lot N°2 et Lot N°11</p>
 <p class="qui">Mairie du Lamentin</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div><div><dt>Montant estimé</dt><dd>220 000 €</dd></div></dl>
-<div class="tags"><span class="tag">Lot 2 : (Lot n° 11) : Peinture</span></div>
+<div class="tags"><span class="tag">Lot 11 : peinture</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122317" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux de peinture des façades des bâtiments A1 &amp; A2 du Centre hospitalier Intercommunal Sud Caraïbe (Chisc)</p>
 <p class="qui">CHU de Martinique</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>29/01/2027</dd></div></dl>
@@ -110,4 +110,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

@@ -130,4 +130,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

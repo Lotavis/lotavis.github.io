@@ -90,7 +90,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <p class="qui">Sarthe Habitat</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>14/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 2 : électricité</span></div>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-119810" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Marché Public Global de Performance pour la conception, la réalisation et la maintenance d&#x27;une centrale photovoltaïque, ainsi que la fourniture, l&#x27;installation et la…</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-119810" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Marché Public Global de Performance pour la conception, la réalisation et la maintenance d&#x27;une centrale photovoltaïque, ainsi que la fourniture, l&#x27;installation et la maintenance d&#x27;une borne de recharge en libre accès pour véhicules électriques</p>
 <p class="qui">Communauté de communes de la Champagne Conlinoise et du Pays de Sillé (4CPS)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div></dl>
 <div class="tags"></div>
@@ -114,4 +114,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

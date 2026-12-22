@@ -87,7 +87,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>23/12/2026</dd></div></dl>
 <div class="tags"><span class="tag">Lot 3 : plomberie, électricité</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-117107" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Base de défense de Cherbourg (départements 50 et 14) - Accord cadre à bons de commande pour des travaux de plomberie-sanitaire</p>
-<p class="qui">SID Nord-Ouest</p>
+<p class="qui">Ministère des Armées (SID Nord-Ouest)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>14/01/2027</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-111564" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Entretien et réparation des équipements de plomberie, sanitaire, chauffage et ventilation dans les collèges et les bâtiments départementaux de la Manche</p>
@@ -110,4 +110,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

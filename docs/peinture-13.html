@@ -90,7 +90,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <p class="qui">Commune de Miramas</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>12/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 6 : peinture, Nettoyage</span></div>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-111209" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Accord-cadre à bons de commande - travaux courants d&#x27;entretien, de grosses réparations et d&#x27;investissement dans les bâtiments et sites divers de la… lots N° 1 à 9</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-111209" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Accord-cadre à bons de commande - travaux courants d&#x27;entretien, de grosses réparations et d&#x27;investissement dans les bâtiments et sites divers de la commune - lots N° 1 à 9</p>
 <p class="qui">Ville de Gardanne</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>20/01/2027</dd></div><div><dt>Montant estimé</dt><dd>800 000 €</dd></div></dl>
 <div class="tags"><span class="tag">Revêtements intérieurs et peintures</span></div>
@@ -114,4 +114,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

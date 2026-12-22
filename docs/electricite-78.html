@@ -119,7 +119,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Électricité</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-118225" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux de mise en conformité des installations électriques et de sécurité incendie du château de Saint-Germain-en-Laye. Lot n°4 : Protection incendie</p>
-<p class="qui">Oppic</p>
+<p class="qui">Opérateur du patrimoine et des projets immobiliers de la culture (OPPIC)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>27/01/2027</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-121680" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux de restructuration, rénovation et extension du groupe scolaire Henri Wallon à Trappes</p>
@@ -142,4 +142,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

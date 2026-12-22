@@ -87,7 +87,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>08/01/2027</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-118407" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Marché public de travaux pour une opération d&#x27;économie d&#x27;énergie pour le Centre Éducatif Fermé de Saint-Pierre-du-Mont</p>
-<p class="qui">DI Bordeaux</p>
+<p class="qui">Ministère de la Justice (DI Bordeaux)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>30/04/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 3 : consolidation de la charpente et reprise faux plafond/plâtrerie</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122039" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="electricite-40.html">Électricité : appels d'offres ouverts (1)</a></li><li><a href="cvc-40.html">Chauffage et plomberie : appels d'offres ouverts (1)</a></li></ul></main>
@@ -106,4 +106,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

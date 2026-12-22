@@ -87,7 +87,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 6 : étanchéité toiture terrasse</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-123306" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Ensemble des travaux nécessaires à la réhabilitation de la résidence La Plaine à Laragne-Montéglin (05300)</p>
-<p class="qui">OPH 05</p>
+<p class="qui">Office public de l&#x27;Habitat des Hautes-Alpes (Oph 05)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>26/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 25 : étanchéité</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-119356" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 € par an pour le plus petit lot, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c"><p class="quoi">Étape 1 des travaux de réhabilitation du siège de la CCSS des Hautes-Alpes</p>
@@ -110,4 +110,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

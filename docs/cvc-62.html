@@ -99,17 +99,17 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>14/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 5 : ventilation, chauffage, plomberie sanitaire</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-116805" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Prestations de maintien en condition opérationnelle des bâtiments du SDIS du Pas-de-Calais</p>
-<p class="qui">SDIS 62</p>
+<p class="qui">Service départemental incendie et secours (SDIS 62)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div><div><dt>Montant estimé</dt><dd>92 000 €</dd></div></dl>
 <div class="tags"><span class="tag">Maintien en condition opérationnelle des installations sanitaires et plomberie</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-118291" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Marché d’exploitation et de maintenance des installations de CVC, de production ECS et de traitement d’eau pour le multi campus</p>
 <p class="qui">Université de Lille</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>08/02/2027</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-102749" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 € par an pour le plus petit lot, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c"><p class="quoi">Accord-cadre à bons de commande mono-attributaire et à marchés subséquents multi-attributaires relatif aux travaux de bâtiments de la Communauté Urbaine d&#x27;Arras… 4 lots</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-102749" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 € par an pour le plus petit lot, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c"><p class="quoi">Accord-cadre à bons de commande mono-attributaire et à marchés subséquents multi-attributaires relatif aux travaux de bâtiments de la Communauté Urbaine d&#x27;Arras (relance - 4 lots)</p>
 <p class="qui">Communauté Urbaine d&#x27;Arras</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>06/01/2027</dd></div><div><dt>Montant estimé</dt><dd>1 615 000 €</dd></div></dl>
-<div class="tags"><span class="tag">Travaux de plomberie, de chauffage et de ventilation dans les bâtiments de la…</span></div>
+<div class="tags"><span class="tag">Travaux de plomberie, de chauffage et de ventilation dans les bâtiments de la Communauté Urbaine d&#x27;Arras</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-115924" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-62.html">Électricité : contrats à renouveler (7)</a></li><li><a href="electricite-62.html">Électricité : appels d'offres ouverts (5)</a></li><li><a href="fin-cvc-62.html">Chauffage et plomberie : contrats à renouveler (6)</a></li><li><a href="fin-couverture-62.html">Couverture : contrats à renouveler (4)</a></li><li><a href="couverture-62.html">Couverture : appels d'offres ouverts (5)</a></li><li><a href="peinture-62.html">Peinture : appels d'offres ouverts (2)</a></li><li><a href="menuiserie-62.html">Menuiserie : appels d'offres ouverts (2)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
@@ -126,4 +126,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

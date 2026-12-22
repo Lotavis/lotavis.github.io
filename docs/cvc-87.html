@@ -85,11 +85,11 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-cvc.html">Chauffage et plomberie</a></li><li aria-current="page">Haute-Vienne (87)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Chauffage et plomberie", "item": "https://lotavis.github.io/ouverts-cvc.html"}, {"@type": "ListItem", "position": 3, "name": "Haute-Vienne (87)"}]}</script><h1>Chauffage et plomberie : appels d'offres ouverts — Haute-Vienne (87)</h1><p class="lead">6 marchés publics auxquels votre entreprise peut répondre maintenant.</p><ul class="fiches"><li class="c"><p class="quoi">Rafraîchissement des bâtiments communaux de la Ville d&#x27;Isle (87) : écoles, espace petite enfance, Centre culturel, Centre technique municipal et mairie</p>
 <p class="qui">Mairie d&#x27;Isle</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>04/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 1 : installations de blocs autonomes de climatisation des écoles : école…</span><span class="tag">Lot 2 : installations de climatiseurs réversibles espace petite enfance : Les…</span><span class="tag">Lot 4 : installation de climatiseurs réversibles dans la salle de repos du…</span></div>
+<div class="tags"><span class="tag">Lot 1 : installations de blocs autonomes de climatisation des écoles : école maternelle du Château et Groupe scolaire Saint-Exupéry</span><span class="tag">Lot 2 : installations de climatiseurs réversibles espace petite enfance : Les Pious-Pious, Les Bamb&#x27;Islois et Relais Petite Enfance</span><span class="tag">Lot 4 : installation de climatiseurs réversibles dans la salle de repos du Centre Technique Municipal et dans les bureaux non équipés du premier étage de la…</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-119759" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux tous corps d’état au sein des ensembles immobiliers publics et privés de la Ville de Montreuil et de son CCAS</p>
 <p class="qui">Mairie de Montreuil</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>11/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Chauffage – VMC – climatisation</span><span class="tag">Entretien VMC, hottes et maintenance des réseaux de distribution de chauffage…</span></div>
+<div class="tags"><span class="tag">Chauffage – VMC – climatisation</span><span class="tag">Entretien VMC, hottes et maintenance des réseaux de distribution de chauffage (hors locaux chaufferies)</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-112464" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Extension de la maison de santé pluridisciplinaire</p>
 <p class="qui">Commune de Saint-Just le Martel</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div></dl>
@@ -122,4 +122,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

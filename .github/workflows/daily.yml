@@ -27,6 +27,7 @@ jobs:
           python echeances.py || echo "Contrats à échéance : source indisponible aujourd'hui"
           python contacts.py 60 || echo "Liens de contact : annuaire indisponible aujourd'hui"
           python etat_siret.py || echo "État des acheteurs : API indisponible aujourd'hui"
+          python noms_acheteurs.py || echo "Noms des acheteurs : API indisponible aujourd'hui"
           python site_gen.py out/electricite-$D.json out/cvc-$D.json out/couverture-$D.json out/peinture-$D.json out/menuiserie-$D.json
           rm -rf ../docs && cp -r site ../docs
       - name: Publier

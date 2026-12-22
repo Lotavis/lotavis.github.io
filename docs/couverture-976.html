@@ -87,21 +87,21 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>24/12/2026</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-117040" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Accord-cadre Travaux d&#x27;entretien et de rénovation pour le SDIS de Mayotte Relance</p>
-<p class="qui">SDIS (976)</p>
+<p class="qui">Service départemental d&#x27;Incendie et de secours de Mayotte (SDIS 976)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>28/12/2026</dd></div></dl>
 <div class="tags"><span class="tag">Charpente</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-116825" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux de mise aux normes et sécurisation post-Chido de l’école élémentaire Poroani 1</p>
 <p class="qui">Ville de Chirongui (976)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>28/12/2026</dd></div></dl>
 <div class="tags"><span class="tag">Lot 2 : charpente Couverture</span></div>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-112774" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Remise en état de la nouvelle caserne de Pamandzi suite au passage du cyclone Chido</p>
-<p class="qui">SDIS (976)</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-112774" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Remise en état de la nouvelle caserne de Pamandzi suite au passage du cyclone Chido- Tranche 2</p>
+<p class="qui">Service départemental d&#x27;Incendie et de secours de Mayotte (SDIS 976)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 1 : structure-Charpente-Couverture</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-119527" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux urgents dans les écoles</p>
 <p class="qui">Ville de Tsingoni (976)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 1 Charpente – couverture (Combani I) – couverture, gouttières et faux…</span><span class="tag">Lot 2 Charpente – couverture (Mirereni)</span></div>
+<div class="tags"><span class="tag">Lot 1 Charpente – couverture (Combani I) – couverture, gouttières et faux plafonds (Mroalé)</span><span class="tag">Lot 2 Charpente – couverture (Mirereni)</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-121191" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Construction de la PMI de Vahibé, relance 3 des lots 2 et 13</p>
 <p class="qui">Département de Mayotte</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>21/01/2027</dd></div></dl>
@@ -130,4 +130,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

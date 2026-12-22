@@ -95,15 +95,15 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>01/02/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 6 : électricité</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-123638" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Marché public de travaux pour une opération au palais de justice de Libourne (33)</p>
-<p class="qui">DI Bordeaux</p>
+<p class="qui">Ministère de la Justice (DI Bordeaux)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>05/02/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 6 : éclairage intérieur et extérieur, Alimentation prises de courant et…</span><span class="tag">Lot 9 : dépose et pose de portail, de main courante, révision de portail…</span></div>
+<div class="tags"><span class="tag">Lot 6 : éclairage intérieur et extérieur, Alimentation prises de courant et informatique, chauffage</span><span class="tag">Lot 9 : dépose et pose de portail, de main courante, révision de portail existant et grilles</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-121989" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Aménagement de la maison du Département des Solidarités (MDS) de Bordeaux Lac aux Aubiers</p>
 <p class="qui">Conseil Départemental de la Gironde</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>25/02/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 4 : électricité, courants forts et faibles</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122127" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 € par an pour le plus petit lot, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c"><p class="quoi">Travaux de rénovation et de remise aux normes du CSMR Les Lauriers phase 2</p>
-<p class="qui">UG 02</p>
+<p class="qui">UGECAM d&#x27;Aquitaine (UG 02)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>03/02/2027</dd></div><div><dt>Montant estimé</dt><dd>502 051 €</dd></div></dl>
 <div class="tags"><span class="tag">9 Électricité</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122674" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-33.html">Électricité : contrats à renouveler (1)</a></li><li><a href="fin-cvc-33.html">Chauffage et plomberie : contrats à renouveler (1)</a></li><li><a href="cvc-33.html">Chauffage et plomberie : appels d'offres ouverts (10)</a></li><li><a href="fin-couverture-33.html">Couverture : contrats à renouveler (1)</a></li><li><a href="couverture-33.html">Couverture : appels d'offres ouverts (3)</a></li><li><a href="fin-peinture-33.html">Peinture : contrats à renouveler (4)</a></li><li><a href="peinture-33.html">Peinture : appels d'offres ouverts (6)</a></li><li><a href="fin-menuiserie-33.html">Menuiserie : contrats à renouveler (3)</a></li><li><a href="menuiserie-33.html">Menuiserie : appels d'offres ouverts (7)</a></li></ul></main>
@@ -122,4 +122,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

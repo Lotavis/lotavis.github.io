@@ -105,7 +105,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-120259" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux d’aménagement du bâtiment 400 du site INRAE de Jouy-en-Josas</p>
 <p class="qui">INRAE Centre IDF Jouy-en-Josas-Antony</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>21/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Travaux de gros œuvre, étanchéité, menuiserie extérieure, aménagements…</span></div>
+<div class="tags"><span class="tag">Travaux de gros œuvre, étanchéité, menuiserie extérieure, aménagements intérieurs</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-117638" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Marché public de travaux de rénovation de l&#x27;École et la mairie pour la commune de Grosrouvre (78)</p>
 <p class="qui">Mairie de Grosrouvre</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div></dl>
@@ -138,4 +138,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

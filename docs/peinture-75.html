@@ -98,14 +98,14 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <p class="qui">GHU Paris Psychiatrie et Neurosciences</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>29/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">LOT 02 Nord Peinture-Sol</span><span class="tag">LOT 02 SUD Peinture-Sol</span></div>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-121536" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Peinture décorative - décors et dorure - opération de restauration de la salle des Pas perdus</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-121536" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Peinture décorative - décors et dorure - opération de restauration de la salle des Pas perdus du Palais-Bourbon</p>
 <p class="qui">Assemblée nationale</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>29/01/2027</dd></div></dl>
 <div class="tags"></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-121824" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 € par an pour le plus petit lot, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c"><p class="quoi">Opération de rénovation du restaurant administratif Sieyes</p>
-<p class="qui">Bamac</p>
+<p class="qui">Secrétariat général des ministères économiques et financiers (BAMAC)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 3 : le présent lot a pour objet la réalisation de travaux de : peinture…</span></div>
+<div class="tags"><span class="tag">Lot 3 : le présent lot a pour objet la réalisation de travaux de : peinture – sols souples – carrelage, faïence</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-123196" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-75.html">Électricité : contrats à renouveler (5)</a></li><li><a href="electricite-75.html">Électricité : appels d'offres ouverts (10)</a></li><li><a href="fin-cvc-75.html">Chauffage et plomberie : contrats à renouveler (5)</a></li><li><a href="cvc-75.html">Chauffage et plomberie : appels d'offres ouverts (14)</a></li><li><a href="fin-couverture-75.html">Couverture : contrats à renouveler (2)</a></li><li><a href="couverture-75.html">Couverture : appels d'offres ouverts (2)</a></li><li><a href="fin-peinture-75.html">Peinture : contrats à renouveler (1)</a></li><li><a href="fin-menuiserie-75.html">Menuiserie : contrats à renouveler (3)</a></li><li><a href="menuiserie-75.html">Menuiserie : appels d'offres ouverts (6)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
@@ -122,4 +122,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

@@ -89,15 +89,15 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-117071" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Réhabilitation de la résidence Anne Frank à les-Clayes-sous-bois (78)</p>
 <p class="qui">Les résidences société Anonyme d&#x27;Habitations A loyer modéré</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 1 : installation de chantier, curage gros oeuvre, façades, revêtements … peinture</span></div>
+<div class="tags"><span class="tag">Lot 1 : installation de chantier, curage gros oeuvre, façades, revêtements peinture</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-120124" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Réhabilitation de la résidence Jacques Duclos à les-Clayes-sous-bois (78)</p>
 <p class="qui">Les résidences société Anonyme d&#x27;Habitations A loyer modéré</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 1 : installation de chantier, curage gros oeuvre, façades, revêtements … peinture</span></div>
+<div class="tags"><span class="tag">Lot 1 : installation de chantier, curage gros oeuvre, façades, revêtements peinture</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-120125" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Marché public de travaux de réhabilitation d&#x27;un logement en bureau du directeur du périscolaire pour la commune d&#x27;Arnouville-les-Mantes (78)</p>
 <p class="qui">Commune d&#x27;Arnouville les Mantes</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>18/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 1 : installation de chantier, Démolitions/ terrassement VRD, gros oeuvre … Ravalement</span><span class="tag">Lot 7 : carrelage, Peinture</span></div>
+<div class="tags"><span class="tag">Lot 1 : installation de chantier, Démolitions/ terrassement VRD, gros oeuvre, Ravalement</span><span class="tag">Lot 7 : carrelage, Peinture</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-120259" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Marché public de travaux de rénovation de l&#x27;École et la mairie pour la commune de Grosrouvre (78)</p>
 <p class="qui">Mairie de Grosrouvre</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div></dl>
@@ -126,4 +126,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

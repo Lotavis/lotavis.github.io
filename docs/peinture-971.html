@@ -86,7 +86,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <p class="qui">Commune de Vieux-habitants</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>23/12/2026</dd></div></dl>
 <div class="tags"><span class="tag">Menuiserie aluminium/serrurerie/vitrerie</span><span class="tag">Peinture/Signalitique</span></div>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-115350" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Relance de la consultation n° Stfr/BAD/CP/2026-08. travaux de rénovation et d&#x27;aménagement de l&#x27;Hôtel de police municipale de Saint-François, place de l&#x27;Église, 97118…</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-115350" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Relance de la consultation n° Stfr/BAD/CP/2026-08. Travaux de rénovation et d&#x27;aménagement de l&#x27;Hôtel de Police Municipale de Saint-François, Place de l&#x27;Église, 97118 Saint-François (ERP type W, 5e catégorie). Les travaux comprennent l&#x27;aménagement de l&#x27;espace du Centre de supervision urbaine (CSU)…</p>
 <p class="qui">Ville de Saint-François</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>29/12/2026</dd></div></dl>
 <div class="tags"><span class="tag">Peintures</span></div>
@@ -114,4 +114,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

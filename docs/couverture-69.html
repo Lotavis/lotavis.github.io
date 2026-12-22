@@ -98,7 +98,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <p class="qui">Métropole de Lyon</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>23/12/2026</dd></div><div><dt>Montant estimé</dt><dd>1 400 000 €</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-112770" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-69.html">Électricité : contrats à renouveler (18)</a></li><li><a href="electricite-69.html">Électricité : appels d'offres ouverts (8)</a></li><li><a href="fin-cvc-69.html">Chauffage et plomberie : contrats à renouveler (12)</a></li><li><a href="cvc-69.html">Chauffage et plomberie : appels d'offres ouverts (12)</a></li><li><a href="fin-couverture-69.html">Couverture : contrats à renouveler (3)</a></li><li><a href="fin-peinture-69.html">Peinture : contrats à renouveler (2)</a></li><li><a href="peinture-69.html">Peinture : appels d'offres ouverts (6)</a></li><li><a href="fin-menuiserie-69.html">Menuiserie : contrats à renouveler (4)</a></li><li><a href="menuiserie-69.html">Menuiserie : appels d'offres ouverts (8)</a></li></ul></main>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-112770" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-69.html">Électricité : contrats à renouveler (18)</a></li><li><a href="electricite-69.html">Électricité : appels d'offres ouverts (8)</a></li><li><a href="fin-cvc-69.html">Chauffage et plomberie : contrats à renouveler (13)</a></li><li><a href="cvc-69.html">Chauffage et plomberie : appels d'offres ouverts (12)</a></li><li><a href="fin-couverture-69.html">Couverture : contrats à renouveler (3)</a></li><li><a href="fin-peinture-69.html">Peinture : contrats à renouveler (2)</a></li><li><a href="peinture-69.html">Peinture : appels d'offres ouverts (6)</a></li><li><a href="fin-menuiserie-69.html">Menuiserie : contrats à renouveler (4)</a></li><li><a href="menuiserie-69.html">Menuiserie : appels d'offres ouverts (8)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
 Lotavis n'est pas un service de l'administration.</p>
@@ -114,4 +114,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

@@ -89,9 +89,9 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-114622" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux de Rénovation énergétique et d&#x27;aménagement extérieur de l&#x27;école maternelle Paul Emile Victor</p>
 <p class="qui">Ville de Gap</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Lot 10 : lot électricité courants forts et faibles</span></div>
+<div class="tags"><span class="tag">Lot 10 : électricité courants forts et faibles</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-123306" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Ensemble des travaux nécessaires à la réhabilitation de la résidence La Plaine à Laragne-Montéglin (05300)</p>
-<p class="qui">OPH 05</p>
+<p class="qui">Office public de l&#x27;Habitat des Hautes-Alpes (Oph 05)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>26/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 7 : électricité Courants Faibles</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-119356" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-05.html">Électricité : contrats à renouveler (2)</a></li><li><a href="fin-cvc-05.html">Chauffage et plomberie : contrats à renouveler (7)</a></li><li><a href="cvc-05.html">Chauffage et plomberie : appels d'offres ouverts (4)</a></li><li><a href="couverture-05.html">Couverture : appels d'offres ouverts (3)</a></li><li><a href="peinture-05.html">Peinture : appels d'offres ouverts (3)</a></li><li><a href="menuiserie-05.html">Menuiserie : appels d'offres ouverts (4)</a></li></ul></main>
@@ -110,4 +110,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

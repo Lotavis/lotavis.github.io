@@ -26,7 +26,7 @@ import duckdb
 from lieux import dep_cp
 
 DEPS_CONNUS = set(json.loads((Path(__file__).parent / "deps.json").read_text()))
-from metiers import MOTS_METIER, du_metier, hors_metier, plat as _plat
+from metiers import controle_seul, MOTS_METIER, du_metier, hors_metier, plat as _plat
 
 URL = "https://www.data.gouv.fr/api/1/datasets/r/11cea8e8-df3e-4ed1-932b-781e2635e432"
 
@@ -253,14 +253,39 @@ def main() -> None:
     # `dateNotification` d'une ligne d'avenant est la date de l'avenant. La fin se calcule donc depuis la
     # PREMIÈRE date du marché (constat du contrôle qualité du 21/12/2026 : 10 % de contrats déjà finis affichés).
     rows = con.execute(f"""
-        WITH signature AS (
-            SELECT uid, min(dateNotification) AS signe, max(dateNotification) AS derniere,
+        WITH courant AS (
+            -- titulaire de la version en vigueur. Contrôle n° 25 : un lot relancé et réattribué à une autre
+            -- entreprise est déclaré comme une version du même uid ; la fin se compte depuis SA signature.
+            -- Par SIREN : Dalkia change d'établissement (SIRET) sans changer de contrat (Savoie 2022022). Et seulement si
+            -- le montant ou l'objet change aussi : Ineo Atlantique devenu Ineo Réseaux, 2MCR devenu Robinet = transferts.
+            -- Version 0 sans titulaire (date de remplissage « 2022-01-01 ») : on prend la première vraie attribution.
+            -- Ensemble des SIREN en vigueur (un lot peut avoir plusieurs titulaires) : déterministe (revue de code).
+            SELECT uid, list(DISTINCT left(titulaire_id, 9)) FILTER (WHERE titulaire_id IS NOT NULL) AS sirs
+            FROM read_parquet('{URL}') WHERE donneesActuelles GROUP BY uid
+        ),
+        premiere AS (
+            SELECT uid, min(modification_id) AS m0 FROM read_parquet('{URL}') GROUP BY uid
+        ),
+        lignes AS (
+            SELECT t.*, coalesce(list_contains(c.sirs, left(t.titulaire_id, 9)), false) AS du_courant,
+                   t.modification_id = p.m0 AS v0
+            FROM read_parquet('{URL}') t LEFT JOIN courant c USING (uid) LEFT JOIN premiere p USING (uid)
+        ),
+        signature AS (
+            SELECT uid,
+                   CASE WHEN count(titulaire_id) FILTER (WHERE v0) = 0
+                          OR (count(*) FILTER (WHERE v0 AND du_courant) = 0
+                              AND (min(montant) FILTER (WHERE v0) IS DISTINCT FROM min(montant) FILTER (WHERE du_courant)
+                                   OR min(objet) FILTER (WHERE v0) IS DISTINCT FROM min(objet) FILTER (WHERE du_courant)))
+                        THEN coalesce(min(dateNotification) FILTER (WHERE du_courant), min(dateNotification))
+                        ELSE min(dateNotification) END AS signe,
+                   max(dateNotification) AS derniere,
                    -- par SIREN : un même titulaire déclaré sous deux établissements ou deux graphies du nom
                    -- comptait pour deux (contrôle n° 22 : Blondel, SIRET …026 et …034, « Tenu par 2 »)
                    count(DISTINCT CASE WHEN titulaire_typeIdentifiant = 'SIRET' AND length(titulaire_id) >= 9
                                        THEN left(titulaire_id, 9) ELSE titulaire_nom END)
                        FILTER (WHERE donneesActuelles) AS titulaires
-            FROM read_parquet('{URL}')
+            FROM lignes
             WHERE dateNotification IS NOT NULL AND ({cpv_sql})
             GROUP BY uid
         )
@@ -298,7 +323,7 @@ def main() -> None:
             titulaire, derniere, nb_tit, nature, procedure, tit_siren in rows:
         objet = sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
-        if not metier or hors_metier(metier, objet) or ponctuel(objet):
+        if not metier or hors_metier(metier, objet) or ponctuel(objet) or controle_seul(objet):
             continue
         if len(re.findall(r"[a-zà-ÿ]{4,}", (objet or "").lower())) < 1:   # objet vide ou réduit à un code
             continue
@@ -578,13 +603,27 @@ def main() -> None:
     #    (contrôle n° 5 : deux fiches identiques, deux dates de fin). Même acheteur, même objet mot pour mot :
     #    une fiche, celle qui finit en premier.
     memes: dict[tuple, dict] = {}
+    fusions_d = []   # contrôle n° 29 : cette fusion était silencieuse (lot 6 plomberie caché sous le lot 1 au Havre)
+    def _lot_ref(f: dict) -> str:
+        m = re.search(r"lot0*(\d+)", (f.get("reference") or "").lower())
+        return m.group(1) if m else ""
+
     for f in sorted(unis.values(), key=lambda f: f["fin_estimee"]):
-        k = (f["metier"], f["dep"], f["_qui"], f["_mots"])
+        # Contrôle n° 29 : 28 fusions relues. Même objet et autre montant = un autre lot (LOT300 / LOT500, lot 6
+        # plomberie / lot 1 maçonnerie au Havre) : on ne fusionne plus. Même montant, mais deux numéros de lot dans
+        # la référence (248242Lot01 / Lot0200) : deux lots aussi.
+        k = (f["metier"], f["dep"], f["_qui"], f["_mots"], f["montant"])
+        if k in memes and _lot_ref(memes[k]) and _lot_ref(f) and _lot_ref(memes[k]) != _lot_ref(f):
+            k = k + (f["reference"],)
         if k in memes:
+            fusions_d.append({k2: {c: g.get(c) for c in ("reference", "acheteur", "objet", "montant", "notifie_le",
+                                                          "duree_mois", "fin_estimee")} | {"tits": sorted(g["_tits"])}
+                              for k2, g in (("garde", memes[k]), ("retire", f))})
             memes[k]["_tits"] |= f["_tits"]
             memes[k]["_nb"] = max(memes[k]["_nb"], f["_nb"])
         else:
             memes[k] = f
+    (Path(__file__).parent / "out" / "fusions_d.json").write_text(json.dumps(fusions_d, ensure_ascii=False, indent=1))
     # E. Un accord-cadre à plusieurs titulaires, déclaré une fois par titulaire avec un objet qui change
     #    (« Lot 08 électricité - INEO », « LOT 08 ELectricité ») : même acheteur, même montant, même durée, même
     #    numéro de lot (ou mêmes trois premiers mots), fins à 7 jours près. Une fiche (contrôle n° 8).
@@ -662,6 +701,22 @@ def main() -> None:
         groupes[k] = gardes
     (Path(__file__).parent / "out" / "fusions_g.json").write_text(json.dumps(fusions_g, ensure_ascii=False, indent=1))
     print(f"{len(fusions_g)} contrats déclarés deux fois retirés -> out/fusions_g.json")
+    # H. Contrôle n° 29 : au Havre, le lot 6 plomberie et le lot 1 maçonnerie portent tous deux le code « peinture »
+    #    de l'accord-cadre, avec le même objet, qui ne nomme aucun métier. Même acheteur, même objet, même jour,
+    #    montants différents, aucun mot du métier dans l'objet : le code est celui de l'accord-cadre, pas du lot.
+    #    3 groupes, 7 fiches au 22/12/2026 ; écrits dans out/metier_incertain.json.
+    tous = [f for g_ in groupes.values() for f in g_]
+    lots_meme_objet: dict[tuple, list] = {}
+    for f in tous:
+        lots_meme_objet.setdefault((f["metier"], (f.get("acheteur_siret") or "")[:9], _plat(f["objet"]),
+                                    f["notifie_le"]), []).append(f)
+    incertains = {id(f) for k_, v in lots_meme_objet.items()
+                  if len(v) >= 2 and len({f["montant"] for f in v}) > 1 and not du_metier(k_[0], k_[2]) for f in v}
+    (Path(__file__).parent / "out" / "metier_incertain.json").write_text(json.dumps(
+        [{c: f.get(c) for c in ("reference", "metier", "acheteur", "objet", "montant", "notifie_le")}
+         for f in tous if id(f) in incertains], ensure_ascii=False, indent=1))
+    groupes = {k_: [f for f in v if id(f) not in incertains] for k_, v in groupes.items()}
+    print(f"{len(incertains)} contrats au métier incertain retirés -> out/metier_incertain.json")
     # F. Liste resserrée (décision de Hugo du 21/12/2026, après quatre contrôles entre 7 et 9 fausses sur 20) :
     #    on ne garde que ce qui revient à coup sûr. L'objet doit dire « entretien », « maintenance », « bons de
     #    commande »… ; et la durée déclarée doit dépasser 12 mois, car « 12 mois » est le plus souvent la première

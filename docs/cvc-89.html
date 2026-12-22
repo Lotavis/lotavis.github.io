@@ -85,7 +85,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-cvc.html">Chauffage et plomberie</a></li><li aria-current="page">Yonne (89)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Chauffage et plomberie", "item": "https://lotavis.github.io/ouverts-cvc.html"}, {"@type": "ListItem", "position": 3, "name": "Yonne (89)"}]}</script><h1>Chauffage et plomberie : appels d'offres ouverts — Yonne (89)</h1><p class="lead">2 marchés publics auxquels votre entreprise peut répondre maintenant.</p><ul class="fiches"><li class="c"><p class="quoi">Travaux tous corps d’état au sein des ensembles immobiliers publics et privés de la Ville de Montreuil et de son CCAS</p>
 <p class="qui">Mairie de Montreuil</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>11/01/2027</dd></div></dl>
-<div class="tags"><span class="tag">Chauffage – VMC – climatisation</span><span class="tag">Entretien VMC, hottes et maintenance des réseaux de distribution de chauffage…</span></div>
+<div class="tags"><span class="tag">Chauffage – VMC – climatisation</span><span class="tag">Entretien VMC, hottes et maintenance des réseaux de distribution de chauffage (hors locaux chaufferies)</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-112464" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Extension section des Carapattes sur terrasse existante</p>
 <p class="qui">GCS crèche Interhospitalière</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>11/01/2027</dd></div></dl>
@@ -106,4 +106,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

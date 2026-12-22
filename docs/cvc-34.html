@@ -115,7 +115,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>29/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 1 : génie climatique et GTC</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122988" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Maintenance, réparation et fourniture des équipements CVC</p>
-<p class="qui">CNRS - DR13</p>
+<p class="qui">Centre national de la recherche scientifique (CNRS - DR13)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>29/01/2027</dd></div><div><dt>Montant estimé</dt><dd>250 000 €</dd></div></dl>
 <div class="tags"><span class="tag">Maintenance, fourniture et réparation des équipement CVC</span><span class="tag">Maintenance, fourniture et réparation des équipements CVC</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-120048" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux de remplacement du système de climatisation réversible de bâtiments de la Communauté d&#x27;agglomération Béziers Méditerranée</p>
@@ -146,4 +146,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

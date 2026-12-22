@@ -91,7 +91,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 2 : travaux d&#x27;électricité</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-123397" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Travaux de création d’un nouvel espace EFS réactifs au sein du bâtiment du site Nancy Lobau de l’EFS Grand Est</p>
-<p class="qui">Établissement français du sang Gest</p>
+<p class="qui">Établissement français du sang Grand Est</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 11 : travaux de Courants forts-Courants faibles</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-120752" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Restauration et restructuration de l&#x27;ancienne Porte de Metz à Toul en vue de la création de logements</p>
@@ -114,4 +114,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>

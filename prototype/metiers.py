@@ -18,7 +18,8 @@ HORS_METIER = {
     "peinture": (("peint",), ("signalisation horizontale", "marquage", "faux plafond", "faux-plafond", "cloison",
                               "platrerie", "plaquiste")),
     "cvc": ((), ("branchements plomb", "branchement plomb", "branchements en plomb")),
-    "electricite": ((), ("signalisation horizontale", "ascenseur")),
+    # contrôle n° 27 : « tranchées communes pour la viabilisation électrique et gaz » = travaux publics (1 avis)
+    "electricite": ((), ("signalisation horizontale", "ascenseur", "tranchee")),
     # Le code « charpente » couvre aussi la charpente métallique et la chaudronnerie (contrôle n° 5).
     # contrôle n° 22 : « Lot 3 : enveloppe, façade ossature bois, paille, menuiseries extérieures … bardage » en
     # couverture. Le bardage cité dans un lot de façade ne garde plus la fiche ; un lot « bardage métallique » reste.
@@ -55,6 +56,21 @@ def hors_metier(metier: str, texte: str) -> bool:
     o = plat(texte)
     if any(re.search(rf"\b{m}\b", o) for m in EXCLUS.get(metier, ())):
         return True
+    # contrôle n° 28 : « réfection d'étanchéité du sol » de restaurants universitaires en couverture (1 avis)
+    if metier == "couverture" and re.search(r"\betancheite (du|des|de la|de) (sols?|dalles?|bassins?|cuvelages?|parkings?)\b", o) \
+            and not re.search(r"\b(toit|toits|toiture|toitures|couverture|terrasses?)\b", o):
+        return True
+    # contrôle n° 31 : « Lot n°5 maçonnerie – VRD – sols durs – faïences – étanchéité » (Péone) : l'étanchéité d'un lot
+    # de maçon ou de gros œuvre n'est pas un travail de couvreur (3 lots sur les pages couverture).
+    if metier == "couverture" and re.search(r"etanch", o) \
+            and re.search(r"\b(maconnerie|gros.oeuvre|demolition|curage|vrd)\b", o) \
+            and not re.search(r"couv|toit|zing|charpent", o):
+        return True
+    # contrôle n° 30 : « Peinture, isolation par l'extérieur, ravalement, bardage, sols souples » (Lattes, lot 6) en
+    # couverture par le seul mot « bardage ». Un lot de bardage seul reste (11 lots, métier de couvreur-bardeur).
+    if metier == "couverture" and re.search(r"\b(peinture|ravalement)", o) \
+            and not re.search(r"couv|toit|etanch|charpent|zinc|zingu", o):
+        return True
     garde, mots = HORS_METIER.get(metier, ((), ()))
     if any(m in o for m in mots) and not any(re.search(rf"\b{g}", o) for g in garde):
         return True
@@ -65,3 +81,39 @@ def hors_metier(metier: str, texte: str) -> bool:
 
 def du_metier(metier: str, texte_plat: str) -> bool:
     return any(re.search(rf"\b{w}", texte_plat) for w in MOTS_METIER[metier])
+
+
+def controle_seul(texte: str) -> bool:
+    """« Contrôle annuel des SSI et vérifications périodiques » : un organisme agréé (Apave, Socotec), pas un
+    artisan (contrôle n° 25). Gardé s'il y a aussi de l'entretien, de la maintenance ou des travaux."""
+    o = plat(texte)
+    return bool(re.search(r"\bverifications?\b|\bcontroles? (reglementaires?|periodiques?|annuels?)\b", o)) \
+        and not re.search(r"\b(entretien|maintenance|travaux|depannage|reparations?)\b", o)
+
+
+def lot_electricien(metier: str, lot: str) -> bool:
+    """« Électricité, VMC », « électricité, chauffage électrique » : un lot d'électricien, où un plombier-chauffagiste
+    ne peut pas répondre seul (contrôle n° 26, 26-120369). Seulement si l'électricité vient en premier et si la
+    part CVC n'est que de la ventilation ou du chauffage électrique."""
+    if metier != "cvc":
+        return False
+    o = re.sub(r"^\W*(lot\s*n?°?\s*\d+\s*[:\-–]?\s*)?", "", plat(lot))
+    if not o.startswith("electri"):
+        return False
+    reste = re.sub(r"\b(vmc|ventilation|chauffage electrique|chauffages electriques)\b", " ", o)
+    return not any(re.search(rf"\b{w}", reste) for w in MOTS_METIER["cvc"])
+
+
+_CORPS = ("curage", "demolition", "maconnerie", "gros oeuvre", "menuiserie", "serrurerie", "metallerie", "platrerie",
+          "plaquiste", "cloison", "faux plafond", "faux-plafond", "peinture", "plomberie", "electricite", "chauffage",
+          "ventilation", "carrelage", "revetement", "sols", "couverture", "charpente", "etancheite", "vrd",
+          "terrassement", "facade", "isolation", "ascenseur")
+
+
+def lot_tous_corps(lot: str) -> bool:
+    """« Lot 1 : curage, maçonnerie, menuiseries, serrurerie, plâtrerie, faux plafonds, … peinture, plomberie » :
+    un lot tous corps d'état, pour une entreprise générale, pas pour un artisan seul (contrôle n° 28, 26-120225).
+    Six corps d'état nommés ou plus ; à cinq, on trouve encore de vrais lots de second œuvre (« plâtrerie,
+    isolation, menuiseries intérieures, peinture, carrelage »), gardés."""
+    o = plat(lot)
+    return len({c for c in _CORPS if c in o}) >= 6

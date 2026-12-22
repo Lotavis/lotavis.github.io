@@ -107,14 +107,14 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>29/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 4 : menuiseries extérieures bois</span><span class="tag">Lot 6 : menuiseries intérieures bois</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122419" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2 id="gros">Gros marchés (2)</h2><p class="aide">Plus de 300 000 € par an pour le plus petit lot, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c"><p class="quoi">Poleymieux (69) - BA942 – Ré-aménagement du PFB</p>
-<p class="qui">SID Sud-Est</p>
+<p class="qui">Ministère des Armées (SID Sud-Est)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>15/01/2027</dd></div><div><dt>Montant estimé</dt><dd>600 000 €</dd></div></dl>
 <div class="tags"><span class="tag">LOT 3 Menuiseries et portes blindées, portails sécurisés et clôtures</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-110350" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Accord-cadre de travaux tous corps d&#x27;état (TCE) - Lots complémentaires (7 et 8)</p>
 <p class="qui">Ville de Décines-Charpieu</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>20/01/2027</dd></div><div><dt>Montant estimé</dt><dd>312 000 €</dd></div></dl>
 <div class="tags"><span class="tag">Menuiseries extérieures</span></div>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122131" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-69.html">Électricité : contrats à renouveler (18)</a></li><li><a href="electricite-69.html">Électricité : appels d'offres ouverts (8)</a></li><li><a href="fin-cvc-69.html">Chauffage et plomberie : contrats à renouveler (12)</a></li><li><a href="cvc-69.html">Chauffage et plomberie : appels d'offres ouverts (12)</a></li><li><a href="fin-couverture-69.html">Couverture : contrats à renouveler (3)</a></li><li><a href="couverture-69.html">Couverture : appels d'offres ouverts (4)</a></li><li><a href="fin-peinture-69.html">Peinture : contrats à renouveler (2)</a></li><li><a href="peinture-69.html">Peinture : appels d'offres ouverts (6)</a></li><li><a href="fin-menuiserie-69.html">Menuiserie : contrats à renouveler (4)</a></li></ul></main>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122131" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-69.html">Électricité : contrats à renouveler (18)</a></li><li><a href="electricite-69.html">Électricité : appels d'offres ouverts (8)</a></li><li><a href="fin-cvc-69.html">Chauffage et plomberie : contrats à renouveler (13)</a></li><li><a href="cvc-69.html">Chauffage et plomberie : appels d'offres ouverts (12)</a></li><li><a href="fin-couverture-69.html">Couverture : contrats à renouveler (3)</a></li><li><a href="couverture-69.html">Couverture : appels d'offres ouverts (4)</a></li><li><a href="fin-peinture-69.html">Peinture : contrats à renouveler (2)</a></li><li><a href="peinture-69.html">Peinture : appels d'offres ouverts (6)</a></li><li><a href="fin-menuiserie-69.html">Menuiserie : contrats à renouveler (4)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
 Lotavis n'est pas un service de l'administration.</p>
@@ -130,4 +130,6 @@ h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change'
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
+li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 </script></body></html>
