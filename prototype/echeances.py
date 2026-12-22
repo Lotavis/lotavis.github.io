@@ -37,6 +37,24 @@ RELANCES_LUES = {
     "20232023S2039900": ("26-75659", "2026-06-01",
                          "Maintenance préventive et corrective des groupes électrogènes des services de l'État "
                          "en Auvergne-Rhône-Alpes (AC_GROUPES_ELEC_ARA_2026)"),
+    # Mesure du 22/12/2026 : 2 976 avis d'attribution (400 jours) croisés par SIREN de l'acheteur et mots de la
+    # prestation, 37 rapprochements, lus un par un (lots et zones). 6 retenus ; écartés : autre zone (GHT 44 Ouest,
+    # FILIERIS Ardèche-Gard-Hérault, Alsace secteur Nord), autre lot (CD 06 courants forts / courants faibles), même
+    # contrat (Pitié 13A), Hôtel d'Alsace du Haut-Rhin dans « secteur Sud » : douteux, gardé.
+    # 26-78477 : GHT 44 partie EST, 14 lots dont « Chauffage Ventilation Climatisation (Lot 502) » et « Peinture (lot 9) ».
+    "20232023T3053600": ("26-78477", "2026-08-07", "Accords-cadres de travaux d'entretien et d'améliorations courantes "
+                         "des hôpitaux et immeubles du GHT 44 pour sa partie EST, lot 502 CVC"),
+    "20232023T3053500": ("26-78477", "2026-08-07", "Accords-cadres de travaux d'entretien et d'améliorations courantes "
+                         "des hôpitaux et immeubles du GHT 44 pour sa partie EST, lot 9 Peinture"),
+    # 26-52432 : même titre mot pour mot, même SEM, Dalkia, « débutera le 01/08/2026 jusqu'au 31 juillet 2027 ».
+    "2023iM4hh2OIvT00": ("26-52432", "2026-05-29", "Contrat d'exploitation des installations de chauffage et d'eau "
+                         "chaude sanitaire collectives et travaux annexes"),
+    # 26-107797 : exploitation CVC, ECS, traitement d'eau et groupe électrogène de tout le SDIS 30 (« plusieurs lieux »),
+    # qui reprend les deux groupements territoriaux de 2021.
+    "202121F400000000": ("26-107797", "2026-11-07", "Marché d'exploitation et maintenance des installations ECS / "
+                         "CVC, traitement d'eau et groupe électrogène pour le SDIS 30"),
+    "202121F410000000": ("26-107797", "2026-11-07", "Marché d'exploitation et maintenance des installations ECS / "
+                         "CVC, traitement d'eau et groupe électrogène pour le SDIS 30"),
 }
 
 _MOTS_SOCIETE = {"sarl", "sas", "sasu", "eurl", "societe", "entreprise", "etablissements", "groupe", "france",
