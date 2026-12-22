@@ -441,6 +441,11 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
                r" (?=(?:Relance|Travaux|Marché|Accord-cadre|Réfection)\b(?! [A-ZÀ-Ý]))", " - ", t)
     # « AO/PA N°26126 : », « AOO n° 11/2023-Gestion… », « PA N°26165 : » : numéro de procédure en tête (n° 33)
     t = re.sub(r"^\s*(?:AO|AOO|AOR|AO/PA|PA|MAPA)\s*n\s*°\s*[\d/.-]*\d\s*[:–-]?\s*", "", t, flags=re.I)
+    # regard extérieur (22/12) : « D 6 - Petits travaux… », « Lot 19 - E4 - Maintenance… », « … - Lot 20 – E6 » :
+    # code interne de l'acheteur (une lettre et un chiffre) qui ne dit rien à l'artisan. Le numéro de lot reste.
+    t = re.sub(r"^((?i:Lot)\s*\d+)\s*[-–]\s*[A-H]\s?\d\s*[-–:]\s*", r"\1 : ", t)
+    t = re.sub(r"^[A-H]\s?\d\s*[-–]\s+(?=[A-ZÀ-Ý][A-Za-zà-ÿ]{3})", "", t)
+    t = re.sub(r"(\b(?i:Lot)\s*\d+)\s*[-–]\s*[A-H]\s?\d\s*(?:[-–]\s*)?$", r"\1", t)
     t = abreviations(t)
     t = abreviations_sures(t)
     # « d entretien » → « d'entretien », mais pas « Bâtiment D et E » ni « Lot L Électricité »
@@ -490,6 +495,7 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
         t = re.sub(r"\s+[a-zà-ÿ]{1,2}$", "", t)     # « Le lot 2 c » (contrôle n° 28) : un reste de mot, sans sens
         t = t.rstrip(" ,;:-–/'’") + "…"
     t = re.sub(r"(?<=\b[dlDL]['’])Une?\b", lambda m: m.group(0).lower(), t)   # « modification d'Un bâtiment »
+    t = re.sub(r"^[A-H]\s?\d\s*[-–]\s+(?=[A-ZÀ-Ý][A-Za-zà-ÿ]{3})", "", t)   # « 16 - D 6 - Petits… » : « 16 - » retiré plus haut
     t = couper(t, maxi)
     if t.count(")") > t.count("("):                    # la coupe a laissé une parenthèse fermante seule
         t = t[::-1].replace(")", "", t.count(")") - t.count("("))[::-1].rstrip(" -–:,;")
