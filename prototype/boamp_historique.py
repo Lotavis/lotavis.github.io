@@ -48,6 +48,10 @@ def court(r: dict) -> dict:
         elif re.search(r"(ProcurementProjectLot/cac:ProcurementProject/cbc:Name(/#text)?|lots/lot/(intitule|description))$",
                        chemin):
             lots.append(v[:200])
+        elif re.search(r"ProcurementProjectLot/cac:ProcurementProject/cbc:Description(/#text)?$", chemin) and lots:
+            # contrôle n° 33 : 6 lots au même nom (SGAR AURA, 26-98653) ; la zone n'est que dans la description
+            # (« Départements : 38, 73, 74 »). Elle est collée au nom du lot qu'elle suit.
+            lots[-1] = f"{lots[-1]} | {v[:200]}"
     return {"idweb": r.get("idweb"), "objet": r.get("objet"), "acheteur": r.get("nomacheteur"),
             "sirens": sorted(sirets), "lots": lots, "parution": r.get("dateparution"),
             "date_limite": r.get("datelimitereponse"), "url": r.get("url_avis")}

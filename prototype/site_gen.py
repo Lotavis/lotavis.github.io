@@ -403,6 +403,12 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     t = re.sub(r"<[^>]{0,20}>", " ", t)
     t = re.sub(r"(?:&|(?<=[ldLD])et)?#8217[,;]?", "'", t)              # « let#8217,agence » = « l&#8217;agence »
     t = re.sub(r"(?<=[A-Za-zÀ-ÿ])\?(?=[A-Za-zÀ-ÿ])", "'", t)          # « D?ENTRETIEN »
+    # contrôle n° 33 : « terrassesAccord-cadre », « d'AzurTravaux », « DrômArdèche » (retour à la ligne perdu).
+    # Pas dans un code (« 2021-MaintClim-00 », « BAMAC-2026-353-TravauxChevaleret ») : précédé d'un tiret, on laisse.
+    t = re.sub(r"(?<![\w-])(?!DrômArdèche)([A-Za-zÀ-ÿ]*[a-zà-ÿ]{3})(?=[A-ZÀ-Ý][a-zà-ÿ]{3,})", r"\1 ", t)  # nom officiel
+    t = re.sub(r"(?i)^(.{20,}?)\s+\1$", r"\1", t.strip())      # « … Côte d'Azur Travaux … Côte d'Azur » (Nice, répété)
+    # « AO/PA N°26126 : », « AOO n° 11/2023-Gestion… », « PA N°26165 : » : numéro de procédure en tête (n° 33)
+    t = re.sub(r"^\s*(?:AO|AOO|AOR|AO/PA|PA|MAPA)\s*n\s*°\s*[\d/.-]*\d\s*[:–-]?\s*", "", t, flags=re.I)
     t = abreviations(t)
     t = abreviations_sures(t)
     # « d entretien » → « d'entretien », mais pas « Bâtiment D et E » ni « Lot L Électricité »
@@ -444,7 +450,11 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     # Et à 100 caractères tout juste (« … ET D’AME », « SUR LE PATRI », contrôle n° 26) : 9 objets, au moins 4 coupés.
     # Seulement pour les contrats (DECP) : un objet BOAMP de 100 caractères n'est pas coupé (« … - 2 Lots », contrôle
     # n° 31), et un objet BOAMP coupé est déjà remplacé par l'intitulé complet (`_objet_complet`).
-    if decp and (len((texte or "").encode()) >= 250 or len(texte or "") == 100) and not re.search(r"[.)!»…]\s*$", t):
+    # Et à 196 octets, sur « … terrassesAccord-cadre à » (Trets, contrôle n° 33) : un objet qui finit sur un mot
+    # outil est coupé, quelle que soit sa longueur (1 objet de plus sur tout le fichier).
+    if decp and (len((texte or "").encode()) >= 250 or len(texte or "") == 100
+                 or re.search(r"(?i)\s(à|de|du|des|la|le|les|et|pour|en|sur|aux|au|par|avec)$", (texte or "").strip())) \
+            and not re.search(r"[.)!»…]\s*$", t):
         t = re.sub(r"\s+[a-zà-ÿ]{1,2}$", "", t)     # « Le lot 2 c » (contrôle n° 28) : un reste de mot, sans sens
         t = t.rstrip(" ,;:-–/'’") + "…"
     t = re.sub(r"(?<=\b[dlDL]['’])Une?\b", lambda m: m.group(0).lower(), t)   # « modification d'Un bâtiment »
@@ -865,6 +875,9 @@ def estime_avis(ao: dict) -> tuple:
     except ValueError:
         return None, None, False
     par_lot, global_, mois, lots = [], [], [], 0
+    # contrôle n° 33 : Université de Lille, 35 M€ en 4 lots sur 8 ans, sans « EstimatedOverallContractAmount » :
+    # seul le plafond de l'accord-cadre est donné. Il ne sert que s'il n'y a aucune estimation.
+    plafond_lot, plafond, recond = [], [], []
     for chemin, v in _feuilles(d):
         try:
             x = float(str(v).replace(",", ".").replace(" ", ""))
@@ -876,6 +889,10 @@ def estime_avis(ao: dict) -> tuple:
         elif chemin.endswith("RequestedTenderTotal/cbc:EstimatedOverallContractAmount/#text") \
                 or chemin.endswith("natureMarche/valeurEstimee/valeur") or chemin.endswith("valeurEstimee/fourchette/valeurBasse"):
             global_.append(x)
+        elif chemin.endswith("efbc:FrameworkMaximumAmount/#text"):
+            (plafond_lot if "ProcurementProjectLot" in chemin else plafond).append(x)
+        elif chemin.endswith("ContractExtension/cbc:MaximumNumberNumeric"):
+            recond.append(x)
         elif chemin.endswith("PlannedPeriod/cbc:DurationMeasure/#text") or chemin.endswith("natureMarche/dureeMois") \
                 or chemin.endswith("duree/nbMois"):
             mois.append(x)
@@ -888,6 +905,10 @@ def estime_avis(ao: dict) -> tuple:
     # Sous 1 000 €, un montant d'avis de travaux n'est pas une estimation : on n'affiche rien.
     par_lot = [x for x in par_lot if x and x >= 1000]
     global_ = [x for x in global_ if x and x >= 1000]
+    sur_plafond = not par_lot and not global_
+    if sur_plafond:
+        par_lot = [x for x in plafond_lot if x and x >= 1000]
+        global_ = [x for x in plafond if x and x >= 1000]
     if par_lot:
         montant = min(par_lot)
     elif global_:
@@ -900,6 +921,12 @@ def estime_avis(ao: dict) -> tuple:
     # Un chantier unique se juge sur son montant total : 3,3 M€ de CVC sur 4 ans n'est pas à la portée d'un
     # artisan seul (contrôle n° 18, Béziers). La division par an ne vaut que pour un contrat qui revient.
     ans = max((max([m for m in mois if m] or [48]) / 12), 1) if recurrent else 1
+    if sur_plafond:
+        # Un plafond d'accord-cadre vaut pour toute sa durée, reconductions comprises (CROUS Lorraine : 1 M€,
+        # 1 an reconductible 3 fois). Pas de division par « MaximumOperatorQuantity » : souvent une valeur de
+        # forme (Université de Lille tombait à 63 € par an).
+        ans = max(max([m for m in mois if m] or [48]) / 12 * (1 + max([r for r in recond if r] or [0])), 1)
+        return round(montant), montant / ans, lots > 1
     return round(montant), montant / ans, lots > 1
 
 
@@ -1345,6 +1372,24 @@ def _objet_complet(a: dict) -> str | None:
     return None
 
 
+def heure_limite_paris(r: dict) -> str | None:
+    """`datelimitereponse` en ISO avec le vrai décalage. eForms : l'API convertit bien (12:00+01:00 → 11:00+00:00).
+    FNSimple et MAPA : l'heure du texte est celle de Paris, l'API y colle « +00:00 » (ou la source « Z ») ;
+    on garde l'heure et on lui donne le fuseau de Paris. Une date qui porte déjà un autre décalage (rectificatif lu
+    dans le texte, `_iso_paris`) reste telle quelle. Appliquée deux fois, elle ne change plus rien."""
+    lim = r.get("datelimitereponse")
+    if not lim or len(lim) < 16 or not re.search(r"(Z|\+00:00)$", lim):
+        return lim
+    d = r.get("donnees")
+    d = d if isinstance(d, str) else json.dumps(d or {})
+    if '"EFORMS"' in d:
+        return lim
+    try:
+        return datetime.fromisoformat(lim[:19]).replace(tzinfo=ZoneInfo("Europe/Paris")).isoformat()
+    except ValueError:
+        return lim
+
+
 def _clos(a: dict, maintenant: datetime) -> bool:
     """Date limite passée, à l'heure près : un marché clos à midi n'est plus « ouvert » l'après-midi."""
     lim = a.get("datelimitereponse")
@@ -1413,6 +1458,11 @@ def charger_ouverts(sources: list) -> dict:
         if aos and "note" in aos[0]:
             sys.exit(f"ARRÊT : {src} est un fichier déjà noté, sans le texte des avis : le lieu des travaux "
                      "ne peut plus être lu. Donner les fichiers bruts de fetch.py.")
+        # Contrôle n° 34 : l'heure limite d'un avis FNSimple ou MAPA est l'heure de Paris, mais l'API la marque
+        # « +00:00 » (« dateReceptionOffres » : 2026-12-22T12:00:00, boamp.fr : 12h00, Lotavis : 13h00).
+        # Normalisée une fois ici, pour tout ce qui la lit ensuite (fiche, « clos », « fermé aujourd'hui »).
+        for r in list(aos) + RECTIFICATIFS:
+            r["datelimitereponse"] = heure_limite_paris(r)
         # La date rectifiée d'abord, le tri « clos » ensuite : un avis prolongé reste ouvert.
         for r in RECTIFICATIFS:
             lie = r.get("annonce_lie") or []

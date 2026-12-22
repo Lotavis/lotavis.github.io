@@ -108,6 +108,37 @@ def _meme_lot_de_site(objet: str, lots) -> bool:
 _ZONES = r"\b(?:zone|secteur|territoire|agence|direction)\s+(nord|sud|est|ouest|centre)\b"
 
 
+_NOMS_DEPS = sorted(((_plat(n).replace("-", " "), c) for c, n in
+                     json.loads((Path(__file__).parent / "deps.json").read_text()).items()
+                     if c != "46"),   # « Lot » : le mot du lot (« Lot 6 : B3 »), pas le département
+                    key=lambda x: -len(x[0]))
+
+
+def _deps_nommes(objet: str) -> set:
+    """« Étanchéités Alpes : Isère, Savoie, Haute-Savoie » → {38, 73, 74}. Les noms longs d'abord : « Haute-Savoie »
+    est retiré avant « Savoie »."""
+    t = " " + re.sub(r"[^a-z0-9]+", " ", _plat(objet or "").replace("-", " ")) + " "
+    trouves = set()
+    for nom, code in _NOMS_DEPS:
+        if f" {nom} " in t:
+            trouves.add(code)
+            t = t.replace(f" {nom} ", " ")
+    return trouves
+
+
+def _lot_par_deps(objet: str, lots) -> bool:
+    """Contrôle n° 33 : contrat « Lot 6 : B3 - Étanchéités Alpes : Isère, Savoie, Haute-Savoie », relancé par
+    l'avis 26-98653 dont le lot 6 dit « Départements : 38, 73, 74 ». Même liste de départements, exactement."""
+    nos = _deps_nommes(objet)
+    if len(nos) < 2:
+        return False
+    for nom in lots:
+        m = re.search(r"(?i)d[ée]partements?\s*:\s*([0-9AB ,et]+)", nom)
+        if m and set(re.findall(r"\b(\d{2,3}|2A|2B)\b", m.group(1))) == nos:
+            return True
+    return False
+
+
 def _zone_contraire(objet: str, avis: dict) -> bool:
     """Le contrat dit « Zone Ouest », l'avis dit « zone Est » : ce n'est pas la même relance."""
     a = set(re.findall(_ZONES, _plat(objet or "")))
@@ -546,7 +577,9 @@ def main() -> None:
         candidats = [h for h in sorted(avis_par_siren.get(siren, ()), key=lambda h: h["idweb"])
                      if h.get("parution") and date.fromisoformat(h["parution"][:10]) >= seuil
                      and rec_boamp.search(_plat(h["objet"]))]
-        sur, avis = True, next((h for h in candidats if _meme_lot_de_site(f["objet"], h.get("lots") or ())), None)
+        sur, avis = True, next((h for h in candidats if _meme_lot_de_site(f["objet"], h.get("lots") or ())
+                                or (du_metier(f["metier"], _plat(h["objet"]))
+                                    and _lot_par_deps(f["objet"], h.get("lots") or ()))), None)
         if not avis:
             # Relu le 22/12 : GHT 44 « Zone Ouest - Etanchéité » rapproché à tort de la zone Est et du seul lot
             # couverture. Une zone contraire écarte l'avis ; le lot du contrat doit se retrouver dans ceux de l'avis.
