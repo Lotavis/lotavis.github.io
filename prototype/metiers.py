@@ -13,14 +13,18 @@ def plat(t: str | None) -> str:
 # (mots qui gardent la fiche, mots qui la sortent) : « menuiserie et serrurerie » reste, « serrurerie » seule sort.
 HORS_METIER = {
     # contrôle n° 15 : « charpente – couverture – zinguerie » en menuiserie, « faux plafond et cloisons » en peinture
-    "menuiserie": (("menuis",), ("cloture", "portail", "serrurerie", "metallerie", "couverture", "zinguerie")),
+    "menuiserie": (("menuis",), ("cloture", "portail", "serrurerie", "metallerie", "couverture", "zinguerie",
+                                       "cuisine", "froid")),   # contrôle n° 19 : matériel de cuisine des collèges
     "peinture": (("peint",), ("signalisation horizontale", "marquage", "faux plafond", "faux-plafond", "cloison",
                               "platrerie", "plaquiste")),
     "cvc": ((), ("branchements plomb", "branchement plomb", "branchements en plomb")),
     "electricite": ((), ("signalisation horizontale", "ascenseur")),
     # Le code « charpente » couvre aussi la charpente métallique et la chaudronnerie (contrôle n° 5).
-    "couverture": (("couvert", "toit", "etanch", "zingu", "bardage"),
-                   ("charpente metallique", "chaudronnerie", "serrurerie", "tuyauterie", "metallerie")),
+    # contrôle n° 22 : « Lot 3 : enveloppe, façade ossature bois, paille, menuiseries extérieures … bardage » en
+    # couverture. Le bardage cité dans un lot de façade ne garde plus la fiche ; un lot « bardage métallique » reste.
+    # « ossature » essayé puis retiré : il sortait « Ossatures, couverture, bardage » et « Ossatures- Charpente- Bardage ».
+    "couverture": (("couvert", "toit", "etanch", "zingu"),
+                   ("charpente metallique", "chaudronnerie", "serrurerie", "tuyauterie", "metallerie", "facade")),
 }
 # Le code CPV est saisi par l'acheteur, parfois pour tout le marché et pas pour le lot : « lot 1 peinture »
 # rangé en couverture (contrôle n° 4). Si l'objet nomme un autre métier et pas le sien, la fiche sort.

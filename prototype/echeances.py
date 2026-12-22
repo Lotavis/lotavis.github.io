@@ -78,6 +78,54 @@ _BANALS = frozenset("""secteur batiments batiment entretien maintenance communau
     subsequents mono attributaire fourniture pose gros locatif administratif administratifs""".split())
 
 
+def _sigle_de(code: str, mot: str) -> bool:
+    """« NCK » se lit dans « NECKER », « CCH » dans « COCHIN » : même première lettre, lettres dans l'ordre."""
+    code, mot = code.lower(), mot.lower()
+    if len(mot) < 5 or not code or code[0] != mot[0]:
+        return False
+    i = 0
+    for c in mot:
+        if i < len(code) and c == code[i]:
+            i += 1
+    return i == len(code)
+
+
+def _meme_lot_de_site(objet: str, lots) -> bool:
+    """Objet qui finit par « - NCK-Electricité-CFO-CFA » (code de site, puis le lot) et lot d'avis
+    « TVX Entretien Hôpital NECKER - Electricité CFO-CFA SSI » : même site et deux mots du lot en commun.
+    Contrôle n° 21 : les relances AP-HP Necker-Cochin (avis 26-94319) ne se voyaient qu'au niveau des lots."""
+    m = re.search(r"\s-\s*([A-Z]{2,4})-(.+)$", objet or "")
+    if not m:
+        return False
+    code, lot = m.group(1), {w for w in _jetons(m.group(2)) if len(w) >= 3}
+    for nom in lots:
+        mots = re.findall(r"[A-Za-zÀ-ÿ]+", nom)
+        if any(_sigle_de(code, w) for w in mots if w.isupper()) and len(lot & set(_jetons(nom))) >= 2:
+            return True
+    return False
+
+
+_ZONES = r"\b(?:zone|secteur|territoire|agence|direction)\s+(nord|sud|est|ouest|centre)\b"
+
+
+def _zone_contraire(objet: str, avis: dict) -> bool:
+    """Le contrat dit « Zone Ouest », l'avis dit « zone Est » : ce n'est pas la même relance."""
+    a = set(re.findall(_ZONES, _plat(objet or "")))
+    b = set(re.findall(_ZONES, _plat(avis.get("objet") or "")))
+    return bool(a and b and not a & b)
+
+
+def _lot_present(objet: str, lots) -> bool:
+    """Si l'objet du contrat finit par un nom de lot (« … - Etanchéité - Toitures terrasses ») et que l'avis
+    liste ses lots, l'un d'eux doit partager un mot propre avec ce nom."""
+    morceaux = [m.strip() for m in re.split(r"\s+-\s+", objet or "") if m.strip()]
+    if len(morceaux) < 2 or not lots:
+        return True
+    fin = {w for w in _jetons(" ".join(morceaux[-2:]) if len(morceaux[-1]) < 25 else morceaux[-1])
+           if not _banal(w) and len(w) >= 4}
+    return not fin or any(fin & set(_jetons(l)) for l in lots)
+
+
 def _banal(mot: str) -> bool:
     return mot.isdigit() or mot in _BANALS \
         or any(mot.startswith(p) for ps in MOTS_METIER.values() for p in ps)
@@ -207,7 +255,11 @@ def main() -> None:
     rows = con.execute(f"""
         WITH signature AS (
             SELECT uid, min(dateNotification) AS signe, max(dateNotification) AS derniere,
-                   count(DISTINCT titulaire_nom) FILTER (WHERE donneesActuelles) AS titulaires
+                   -- par SIREN : un même titulaire déclaré sous deux établissements ou deux graphies du nom
+                   -- comptait pour deux (contrôle n° 22 : Blondel, SIRET …026 et …034, « Tenu par 2 »)
+                   count(DISTINCT CASE WHEN titulaire_typeIdentifiant = 'SIRET' AND length(titulaire_id) >= 9
+                                       THEN left(titulaire_id, 9) ELSE titulaire_nom END)
+                       FILTER (WHERE donneesActuelles) AS titulaires
             FROM read_parquet('{URL}')
             WHERE dateNotification IS NOT NULL AND ({cpv_sql})
             GROUP BY uid
@@ -217,7 +269,8 @@ def main() -> None:
                dureeMois::INT AS duree, s.signe,
                (s.signe + to_months(dureeMois::INT))::DATE AS fin_estimee, offresRecues,
                lieuExecution_code, lieuExecution_typeCode,
-               id, acheteur_id, acheteur_commune_nom, titulaire_nom, s.derniere, s.titulaires, nature, procedure
+               id, acheteur_id, acheteur_commune_nom, titulaire_nom, s.derniere, s.titulaires, nature, procedure,
+               CASE WHEN titulaire_typeIdentifiant = 'SIRET' AND length(titulaire_id) >= 9 THEN left(titulaire_id, 9) END
         FROM read_parquet('{URL}') t JOIN signature s USING (uid)
         WHERE donneesActuelles
           AND dureeMois BETWEEN 1 AND 120
@@ -242,7 +295,7 @@ def main() -> None:
     out = []
     reserves = 0
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
-            titulaire, derniere, nb_tit, nature, procedure in rows:
+            titulaire, derniere, nb_tit, nature, procedure, tit_siren in rows:
         objet = sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
         if not metier or hors_metier(metier, objet) or ponctuel(objet):
@@ -269,7 +322,7 @@ def main() -> None:
             "fin_estimee": str(fin_e), "offres_recues": offres,
             "reference": ref, "acheteur_siret": siret, "ville": ville,
             # Champs de travail, retirés avant l'écriture (le nom du titulaire n'est pas publié).
-            "_tit": re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), "_derniere": str(derniere), "_nb": nb_tit or 1,
+            "_tit": tit_siren or re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), "_derniere": str(derniere), "_nb": nb_tit or 1,
             "_mots": " ".join(re.findall(r"[a-z0-9]+", _plat(objet))),
             "_qui": (siret or "")[:9] or (ach or ""),
             "_accord": "accord" in (nature or "").lower(),
@@ -442,6 +495,55 @@ def main() -> None:
         else:
             reste.append(f)
     garde_ = reste
+    # R ter. Relance déjà publiée au BOAMP mais pas encore signée (les DECP ne la verront qu'à la signature).
+    #    Même SIREN, avis paru après la mi-vie du contrat, objet récurrent de notre métier, deux mots propres
+    #    en commun (hors nom de l'acheteur). Clos : retiré. Ouvert : lien vers l'avis sur la fiche.
+    #    Mesure du 22/12/2026, relue sur les LOTS des avis : 4 retirés (AP-HP Necker-Cochin ×3, Région IdF génie
+    #    climatique), 2 signalés « à vérifier ». Une première version, relue sur les seuls titres, en retirait 7 à tort
+    #    (GHT 44 zone Ouest, Université de Lille Littoral / Bassin minier, Lot 11 menuiserie) : d'où zone et lot.
+    hist = Path(__file__).parent / "out" / "boamp_historique.json"
+    avis_par_siren: dict = {}
+    if not hist.exists():
+        print("ATTENTION : out/boamp_historique.json absent, les relances déjà publiées au BOAMP ne sont pas retirées")
+    for h in (json.loads(hist.read_text()) if hist.exists() else []):
+        for s_ in h.get("sirens") or []:
+            avis_par_siren.setdefault(s_, []).append(h)
+    vides = {"objet", "autres", "petits", "annexes", "gestion", "centre", "cite", "universite", "ghu", "ght", "contrat",
+             "air", "groupe", "zone", "secteur"}
+    rec_boamp = re.compile(r"entretien|maintenance|exploitation|depannage|accord.cadre|bons? de commande|"
+                           r"travaux courants|multi.?technique")
+    reste, aujourdhui = [], date.today().isoformat()
+    for f in garde_:
+        siren = (f.get("acheteur_siret") or "")[:9]
+        seuil = date.fromisoformat(f["notifie_le"]) + timedelta(days=max(365, 0.45 * 30.4 * f["duree_mois"]))
+        nos = {w for w in _jetons(f["objet"]) if not _banal(w) and w not in vides and not w.isdigit()} \
+            - set(_jetons(f["acheteur"]))
+        candidats = [h for h in sorted(avis_par_siren.get(siren, ()), key=lambda h: h["idweb"])
+                     if h.get("parution") and date.fromisoformat(h["parution"][:10]) >= seuil
+                     and rec_boamp.search(_plat(h["objet"]))]
+        sur, avis = True, next((h for h in candidats if _meme_lot_de_site(f["objet"], h.get("lots") or ())), None)
+        if not avis:
+            # Relu le 22/12 : GHT 44 « Zone Ouest - Etanchéité » rapproché à tort de la zone Est et du seul lot
+            # couverture. Une zone contraire écarte l'avis ; le lot du contrat doit se retrouver dans ceux de l'avis.
+            ok = [(len(nos & set(_jetons(h["objet"]))), h) for h in candidats
+                  if du_metier(f["metier"], _plat(h["objet"])) and not _zone_contraire(f["objet"], h)
+                  and _lot_present(f["objet"], h.get("lots") or ())]
+            ok = [(n, h) for n, h in ok if n >= 2]
+            if ok:
+                n, avis = max(ok, key=lambda x: (x[0], x[1]["idweb"]))
+                sur = n >= 3  # deux mots en commun : on signale l'avis sans retirer la fiche
+        if avis and sur and (avis.get("date_limite") or "9")[:10] < aujourdhui:
+            journal_relances.append({"reference": f["reference"], "acheteur": f["acheteur"], "objet": f["objet"],
+                                     "fin_estimee": f["fin_estimee"], "relance_reference": avis["idweb"],
+                                     "relance_signee_le": None, "relance_objet": avis["objet"],
+                                     "relance_boamp_close_le": avis["date_limite"][:10]})
+            continue
+        if avis:
+            f["appel_ouvert"] = {"idweb": avis["idweb"], "date_limite": avis.get("date_limite"),
+                                 "url": avis.get("url"), "objet": avis["objet"], "sur": sur,
+                                 "parution": avis.get("parution")}
+        reste.append(f)
+    garde_ = reste
     for x in journal_relances:
         x.pop("_qui", None)
     relances = len(journal_relances)
@@ -521,6 +623,45 @@ def main() -> None:
     (Path(__file__).parent / "out" / "fusions.json").write_text(
         json.dumps([{"etape": "E", **x} for x in fusions] + fusions_abis, ensure_ascii=False, indent=1))
     print(f"{plusieurs} fiches en double pour un accord-cadre à plusieurs titulaires retirées -> out/fusions.json")
+    # G. Même contrat déclaré deux fois sous deux références et deux libellés (contrôle n° 21 : Cenon
+    #    « LOT 3 MENUISERIE ALU ACIER VITRERIE » et « … ville de Cenon - Menuiserie alu, acier, vitrerie »).
+    #    Même acheteur, métier, signature, montant et durée ; même titulaire (SIREN) ou titulaire non déclaré ;
+    #    pas deux numéros de lot ni deux zones différents ; deux mots propres en commun hors nom de l'acheteur.
+    def _propres(f: dict) -> set:
+        return {w for w in _jetons(f["objet"]) if not _banal(w) and len(w) >= 3} - set(_jetons(f["acheteur"]))
+
+    def _zone(f: dict) -> set:
+        o = _plat(f["objet"])
+        z = set(re.findall(r"\b(?:zones?|secteurs?|sites?|compagnies?|agences?)\s+([a-z0-9]+(?:\s+(?:et\s+)?[a-z0-9]+){0,4})", o))
+        tete = re.match(r"^\W*(?:lot\s*)?(\d{1,3})\s*[-–:]", o)   # « 13 - D5 - Petits travaux… » : lot 13
+        return z | ({"lot " + tete.group(1)} if tete else set())
+
+    fusions_g, par_g = [], {}
+    for f in (f for g_ in groupes.values() for f in g_):
+        par_g.setdefault((f["metier"], f["dep"], f["_qui"], f["notifie_le"], f["montant"], f["duree_mois"]), []).append(f)
+    groupes = par_g
+    for k in list(groupes):
+        g = sorted(groupes[k], key=lambda f: (f["fin_estimee"], f["reference"] or ""))
+        gardes = []
+        for f in g:
+            tete = next((t for t in gardes
+                         if (t["notifie_le"], t["montant"], t["duree_mois"]) == (f["notifie_le"], f["montant"], f["duree_mois"])
+                         and ((t["_tits"] & f["_tits"]) or not (t["_tits"] - {""}) or not (f["_tits"] - {""}))
+                         and (not _lot(t) or not _lot(f) or _lot(t) == _lot(f))
+                         and (not _zone(t) or not _zone(f) or _zone(t) == _zone(f))
+                         and len(_propres(t) & _propres(f)) >= 2), None)
+            if tete:
+                fusions_g.append({"etape": "G", "gardee": tete["reference"], "objet_garde": tete["objet"],
+                                  "fusionnee": f["reference"], "objet_fusionne": f["objet"],
+                                  "acheteur": f["acheteur"], "montant": f["montant"]})
+                tete["_tits"] |= f["_tits"]
+                tete["_nb"] = max(tete["_nb"], f["_nb"])
+                tete["offres_recues"] = max(tete["offres_recues"] or 0, f["offres_recues"] or 0) or None
+            else:
+                gardes.append(f)
+        groupes[k] = gardes
+    (Path(__file__).parent / "out" / "fusions_g.json").write_text(json.dumps(fusions_g, ensure_ascii=False, indent=1))
+    print(f"{len(fusions_g)} contrats déclarés deux fois retirés -> out/fusions_g.json")
     # F. Liste resserrée (décision de Hugo du 21/12/2026, après quatre contrôles entre 7 et 9 fausses sur 20) :
     #    on ne garde que ce qui revient à coup sûr. L'objet doit dire « entretien », « maintenance », « bons de
     #    commande »… ; et la durée déclarée doit dépasser 12 mois, car « 12 mois » est le plus souvent la première

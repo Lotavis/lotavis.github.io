@@ -23,6 +23,7 @@ jobs:
           python fetch.py rectificatifs 60 || echo "Rectificatifs : indisponibles aujourd'hui"
           D=$(date +%F)
           pip install -q duckdb
+          python boamp_historique.py 400 || echo "Historique BOAMP : indisponible aujourd'hui"
           python echeances.py || echo "Contrats à échéance : source indisponible aujourd'hui"
           python contacts.py 60 || echo "Liens de contact : annuaire indisponible aujourd'hui"
           python etat_siret.py || echo "État des acheteurs : API indisponible aujourd'hui"

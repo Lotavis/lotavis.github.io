@@ -348,12 +348,33 @@ def a_accent(t: str) -> str:
     return re.sub(r"(?<=[a-zà-ÿ0-9)] )[aA](?= (?!et |ou |pour |été |lieu |fait |pu |dû |vocation |[a-zA-Z]\b)[A-Za-zÀ-ÿ0-9])", un, t)
 
 
+_ABREV = {"trv": "travaux", "tvx": "travaux", "entre": "entretien", "entr": "entretien", "maint": "maintenance",
+          "renovat": "rénovation", "renov": "rénovation", "amenag": "aménagement", "ens": "ensembles",
+          "ouvr": "ouvrages", "batis": "bâtis", "bat": "bâtiments", "inst": "installations", "equip": "équipements"}
+
+
+def abreviations(t: str) -> str:
+    """« TRV ENTRE.DE MAINT.RENOVAT.AMENAG.ENS. » (contrôle n° 21, une fiche sur 828) → mots entiers.
+    Seulement si l'objet aligne au moins deux abréviations collées par un point : ailleurs « bat » ou « ens »
+    peuvent être autre chose."""
+    if len(re.findall(r"\b[A-Za-zÀ-ÿ]{2,}\.(?=[A-Za-zÀ-ÿ])", t)) < 2:
+        return t
+    def mot(m):
+        cle = plat(m.group(1))
+        return _ABREV.get(cle, m.group(1))
+    t = re.sub(r"\b([A-Za-zÀ-ÿ]{2,})\b", mot, t)
+    t = re.sub(r"\s*\.\s*(?=[A-Za-zÀ-ÿ])", ", ", t.lower()).rstrip(". ")
+    t = re.sub(r"\bentretien, de\b", "d'entretien, de", t)
+    return t[:1].upper() + t[1:]
+
+
 def objet_lisible(texte: str, table: dict, maxi: int = 170) -> str:
     """Objet relu : entités et balises HTML retirées, apostrophes réparées, accents remis, sigles en capitales."""
     t = html.unescape(html.unescape(texte or ""))
     t = re.sub(r"<[^>]{0,20}>", " ", t)
     t = re.sub(r"(?:&|(?<=[ldLD])et)?#8217[,;]?", "'", t)              # « let#8217,agence » = « l&#8217;agence »
     t = re.sub(r"(?<=[A-Za-zÀ-ÿ])\?(?=[A-Za-zÀ-ÿ])", "'", t)          # « D?ENTRETIEN »
+    t = abreviations(t)
     # « d entretien » → « d'entretien », mais pas « Bâtiment D et E » ni « Lot L Électricité »
     majuscules = t.upper() == t
     t = re.sub(r"\b([dl]|[DL](?=.)) (?!(?:et|ou|ET|OU)\b)(?=[aeiouyéèêhAEIOUYÉÈH])",
@@ -385,6 +406,7 @@ def objet_lisible(texte: str, table: dict, maxi: int = 170) -> str:
     t = re.sub(r"^.{0,30}?(?:\b\d{2}[A-Z]\d{3}\b\s*-?\s*){2,}", "", t).lstrip(" -–:")
     t = re.sub(r"(?<=\d) \? (?=[a-zà-ÿ])", " - ", t)                 # « lot 29 ? plomberie »
     t = noms_lieux(casse(t))
+    t = a_grave(t)
     t = couper(t, maxi)
     if t.count(")") > t.count("("):                    # la coupe a laissé une parenthèse fermante seule
         t = t[::-1].replace(")", "", t.count(")") - t.count("("))[::-1].rstrip(" -–:,;")
@@ -453,12 +475,23 @@ def nom_acheteur(nom: str) -> str:
     return t if len(t) <= 90 else t[:90].rsplit(" ", 1)[0] + "…"
 
 
+_PAS_A = r"(?<!\bbâtiment)(?<!\bbatiment)(?<!\bbloc)(?<!\baile)(?<!\blot)(?<!\btranche)(?<!\bzone)(?<!\bniveau)"
+
+
+def a_grave(t: str) -> str:
+    """« relatif A l'entretien » → « relatif à l'entretien » (source en capitales remise en minuscules : l'accent
+    de « à » manquait, contrôle n° 21) ; « etancheité » → « étanchéité ». « Bâtiment A de la CCI » reste."""
+    t = re.sub(rf"(?<=[a-zà-ÿ]){_PAS_A} A (?=l['’]|la |le |les |des |un |une |\w+er\b)", " à ", t)
+    return re.sub(r"\b([Ee])tanch[eé]it[eé]", lambda m: ("É" if m.group(1) == "E" else "é") + "tanchéité", t)
+
+
 def lot_lisible(lot: str, metier: str | None = None) -> str:
     """« 05 : Plomberie - Cvc » → « Lot 5 : plomberie, CVC ».
     Coupé à 80 caractères ; si la coupure cache le mot du métier, on le remet après « … » (contrôle n° 16 :
     « … prises de courant et… » affiché en chauffage, « chauffage » était caché)."""
     t = a_accent(casse(propre(corriger(html.unescape(lot or ""), TABLE_ACCENTS), 10_000)))
-    t = re.sub(r"\s+é\s+(?=[A-ZÀ-Ý])", ", ", t)                     # puce perdue : « extérieur é Alimentation »
+    t = re.sub(r"\s+é\s+(?=[A-ZÀ-Ý])", ", ", t)
+    t = a_grave(t)                     # puce perdue : « extérieur é Alimentation »
     m = re.match(r"^(?:lot\s*)?n?°?\s*0*(\d{1,3})\s*[:\-–.]+\s*(.+)$", t, re.I)
     if m:
         reste = re.sub(r"^lot\s*n?°?\s*0*%s\s*[:\-–.]*\s*" % m.group(1), "", m.group(2), flags=re.I) or m.group(2)
@@ -577,6 +610,18 @@ def card_fin(c: dict) -> str:
     tags = ""
     if reste <= 4:
         tags += f'<span class="tag fort">Se termine dans {reste} mois</span>'
+    ao_ = c.get("appel_ouvert")
+    if ao_ and not ao_.get("sur", True):
+        paru = datetime.fromisoformat(ao_["parution"][:10]).strftime("%d/%m/%Y") if ao_.get("parution") else ""
+        clos = ao_.get("date_limite") and ao_["date_limite"][:10] < date.today().isoformat()
+        tags += (f'<span class="tag">Un appel d\'offres proche de cet acheteur est paru le {paru}'
+                 f'{" (clos)" if clos else ""} : il remplace peut-être ce contrat. '
+                 f'<a href="{esc(ao_.get("url") or "")}" target="_blank" rel="noopener">Vérifier l\'avis ↗</a></span>')
+    elif ao_:
+        quand = (f" avant le {datetime.fromisoformat(ao_['date_limite']).astimezone(ZoneInfo('Europe/Paris')):%d/%m/%Y}"
+                 if ao_.get("date_limite") else "")
+        tags += (f'<span class="tag fort">Déjà remis en concurrence : l\'appel d\'offres est ouvert, répondez{quand}. '
+                 f'<a href="{esc(ao_.get("url") or "")}" target="_blank" rel="noopener">Voir l\'avis ↗</a></span>')
     if c.get("sans_concurrence"):
         tags += ('<span class="tag fort">Attribué la dernière fois sans mise en concurrence : l\'acheteur peut '
                  "reprendre la même entreprise. Demandez-lui s'il lancera une consultation.</span>")
@@ -669,8 +714,10 @@ def estime_avis(ao: dict) -> tuple:
         # un lot = un identifiant eForms, ou une description de lot (FNSimple, MAPA)
         if re.search(r"ProcurementProjectLot/cbc:ID/#text$|lots/lot/description$", chemin):
             lots += 1
-    par_lot = [x for x in par_lot if x and x > 0]
-    global_ = [x for x in global_ if x and x > 0]
+    # contrôle n° 23 : « Montant estimé : 1 € » (SGAMI Sud-Ouest), l'acheteur met 1 pour ne rien dire.
+    # Sous 1 000 €, un montant d'avis de travaux n'est pas une estimation : on n'affiche rien.
+    par_lot = [x for x in par_lot if x and x >= 1000]
+    global_ = [x for x in global_ if x and x >= 1000]
     if par_lot:
         montant = min(par_lot)
     elif global_:
@@ -795,8 +842,9 @@ def resume_fin(items: list) -> str:
     mediane = round(statistics.median(montants))
     (an, mo), n_mois = max(par_mois.items(), key=lambda x: (x[1], -x[0][0], -x[0][1]))
     acheteurs = ", ".join(f"{esc(a)} ({n})" for a, n in top)
-    return (f'<p class="sous">Principaux acheteurs : {acheteurs}. Montant médian : {euro(mediane)}. '
-            f"Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')}).</p>")
+    # « Mois le plus chargé (1 contrat) » ne dit rien quand chaque mois n'en a qu'un (contrôle n° 23)
+    charge = f" Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')})." if n_mois > 1 else ""
+    return f'<p class="sous">Principaux acheteurs : {acheteurs}. Montant médian : {euro(mediane)}.{charge}</p>'
 
 
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
@@ -1181,6 +1229,11 @@ def charger_ouverts(sources: list) -> dict:
                          re.sub(r"[^a-z0-9]+", " ", plat(html.unescape(a.get("objet") or "")))):
                 continue
             a["_metier"] = metier
+            # une étiquette de lot exclue du métier ne s'affiche pas (contrôle n° 19 : « Charpente métallique »
+            # en couverture, « Serrurerie » seule en menuiserie)
+            a["lots_elec"] = [l for l in a["lots_elec"] if l.startswith("Marché entier") or not hors_metier(metier, l)]
+            if not a["lots_elec"]:
+                continue
             noms = [l for l in a["lots_elec"] if not l.startswith("Marché entier")]
             if hors_metier(metier, " ".join(noms) or a.get("objet") or ""):
                 continue
@@ -1267,8 +1320,14 @@ def main() -> None:
                        "l'acheteur. Un contrat peut être prolongé ou ne pas être relancé. Un appel à l'acheteur "
                        "permet de le vérifier.</p>")
         else:
-            corps = ('<p class="lead">Aucun contrat repéré pour ce métier dans ce département en ce moment.</p>'
-                     f'<p><a class="btn" href="fin-{metier}.html">Voir les autres départements</a></p>')
+            # regard extérieur du 22/12 (couvreur, Dordogne) : page vide, il partait sans voir les 2 appels
+            # d'offres ouverts du département, cités tout en bas. On les met en premier.
+            n_ouv = len(ouv.get((metier, dep), []))
+            OUV1, OUVN = "appel d'offres ouvert", "appels d'offres ouverts"
+            corps = ('<p class="lead">Aucun contrat à renouveler repéré pour ce métier dans ce département en ce moment.</p>'
+                     + (f'<p><a class="btn" href="{metier}-{dep}.html">Voir {pluriel(n_ouv, OUV1, OUVN)} '
+                        f'ici, auxquels vous pouvez répondre maintenant</a></p>' if n_ouv else "")
+                     + f'<p><a class="{"" if n_ouv else "btn"}" href="fin-{metier}.html">Voir les autres départements</a></p>')
         ecrire(f, f"{m}, {nom} : contrats à renouveler | Lotavis",
                f"{m} — {nom} : {pluriel(len(items), 'contrat public', 'contrats publics')} d'entretien à "
                "renouveler dans les 12 mois. Acheteur, montant, date de fin, contact.",

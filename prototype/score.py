@@ -77,6 +77,17 @@ def text(v) -> str:
     return html.unescape(v.get("#text", "") if isinstance(v, dict) else str(v))
 
 
+def _sans_accent(t: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+def a_cle(metier: str, texte: str) -> bool:
+    """Mot-clé du métier dans le texte, accents ignorés des deux côtés : « Etanchéité » (sans accent sur le E)
+    ne contenait ni « étanchéité » ni « etancheite » (contrôle n° 19 : 2 lots d'étanchéité oubliés)."""
+    t = _sans_accent(texte)
+    return any(_sans_accent(k) in t for k in METIERS[metier]["keywords"])
+
 def details(r: dict, metier: str = "electricite") -> dict:
     """CPV codes and electrical lot names from the full notice (eForms or FNSimple)."""
     try:
@@ -92,8 +103,13 @@ def details(r: dict, metier: str = "electricite") -> dict:
             if isinstance(lot, dict) and lot.get("description"):
                 names.append(str(lot["description"]).split(". ")[0])
     lots = sorted({n.strip() for n in names
-                   if len(n) < 120 and n.strip().lower() != objet
-                   and any(k in n.lower() for k in METIERS[metier]["keywords"])})
+                   # 200 : « Lot n°17 Electricité courant fort (CFO) et courants faibles (Cfa), système de… »
+                   # faisait 130 caractères et le lot disparaissait (contrôle n° 19, CHU Dijon)
+                   # … mais seulement pour un intitulé de lot, pas une description (« Le présent lot prévoit… »)
+                   if (len(n) < 120 or (len(n) < 200 and re.match(r"(?i)\s*(lot|n°|\d)", n)
+                                        and not re.search(r"(?i)pr[ée]sent|entreprise sera|:\s*•", n)))
+                   and n.strip().lower() != objet
+                   and a_cle(metier, n)})
     amounts = []
     for v in walk(d, {"cbc:EstimatedOverallContractAmount", "estimationValeur", "valeurEstimee"}, []):
         raw = v.get("valeur", v.get("#text")) if isinstance(v, dict) else v
@@ -119,7 +135,7 @@ def score(r: dict, today: dt.date, metier: str = "electricite") -> tuple[int, li
         s += 15; why.append("code CPV du métier")
     if any(c.startswith("71") for c in det["cpv"]) and not any(c.startswith("45") for c in det["cpv"]):
         return -1, ["services d'ingénierie (pas pour artisan)"]
-    if any(k in objet for k in m["keywords"]):
+    if a_cle(metier, objet):
         s += 30; why.append("cœur du marché")
     n = len(r.get("descripteur_libelle") or [])
     if n <= 2:
@@ -165,7 +181,7 @@ def analyse(rows: list, today: dt.date | None = None, metier: str = "electricite
         rec = {k: v for k, v in r.items() if k != "donnees" and not k.startswith("_")}
         lots = r.get("_lots") or []
         objet = html.unescape(r.get("objet") or "")
-        if not lots and any(k in objet.lower() for k in METIERS[metier]["keywords"]):
+        if not lots and a_cle(metier, objet):
             lots = [f"Marché entier : {objet[:100]}"]
         rec.update(score=s, note=note_of(s), raisons=why, lots_elec=lots,
                    montant=r.get("_montant"), quals=r.get("_quals") or [])
