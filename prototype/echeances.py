@@ -17,10 +17,16 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
 import duckdb
+
+from lieux import dep_cp
+
+DEPS_CONNUS = set(json.loads((Path(__file__).parent / "deps.json").read_text()))
+from metiers import MOTS_METIER, du_metier, hors_metier, plat as _plat
 
 URL = "https://www.data.gouv.fr/api/1/datasets/r/11cea8e8-df3e-4ed1-932b-781e2635e432"
 
@@ -32,88 +38,522 @@ CPV = {
     "peinture": ["4544"],                        # peinture, vitrerie
     "menuiserie": ["4542"],                      # menuiserie, charpenterie
 }
-RECURRENT = ("entretien", "maintenance", "exploitation", "dépannage", "depannage",
+# Codes trop larges pour le métier (contrôle qualité n° 2 du 21/12/2026) : ascenseurs, câblage informatique,
+# stores, faux plafonds, vitrerie.
+CPV_EXCLUS = ("453131", "4531432", "45421143", "45421146", "45441")
+# « exploitation d… » (des installations, de chauffage) et non « exploitation » seul, qui attrapait
+# « bâtiment C exploitation » (contrôle qualité du 21/12/2026).
+RECURRENT = ("entretien", "maintenance", "exploitation d", "dépannage", "depannage",
              "accord-cadre", "accord cadre", "bons de commande", "vérification", "verification")
 
 
+# Ce qui fait d'un contrat un contrat qui revient (étape F). Comparé sur le texte sans accent, par mot.
+SUR = re.compile(r"\b(entretien|maintenance|maint\b|exploitation (d|chauffage|cvc)|conduite d|acbc\b|depannage|verifications?|bons? de commande|"
+                 r"accords?.cadres?|marche a commandes|petits travaux|travaux courants|multi.?technique)")
+
+COURANT = re.compile(r"\b(maintenance|maint\b|exploitation|conduite d|depannage|verifications?|bons? de commande|"
+                     r"entretien (courant|preventif|curatif|et (de )?(la )?(maintenance|reparation|depannage))|"
+                     r"contrat d.entretien|petits travaux|travaux courants|multi.?technique|p2|p3)")
+
 # Hors sujet pour un artisan du métier (repéré à l'audit du 21/12/2026).
-EXCLUS = {
-    "electricite": ("illumination", "décors", "decors", "communications numériques", "fibre optique",
-                    "téléphonie", "telephonie", "vidéoprotection", "videoprotection"),
-}
+
+
+_MS = re.compile(r"marches? subsequents?")
+_CADRE = re.compile(r"(\ba|avec|passation de|lieu a|lieu a des)\s*$")
+
+
+_VIDES = {"les", "des", "pour", "sur", "dans", "par", "avec", "aux", "une", "est", "lot", "marche", "travaux",
+          "accord", "cadre", "relatif", "relative", "prestations", "prestation"}
+
+
+def _jetons(objet: str | None) -> list:
+    """Mots et nombres qui portent le sens d'un objet : « lot 18 charpente et couverture » → 18, charpente, couverture."""
+    return [w.lstrip("0") or "0" for w in re.findall(r"[a-z]{3,}|\d+", _plat(objet)) if w not in _VIDES]
+
+
+_BANALS = frozenset("""secteur batiments batiment entretien maintenance communaux installations installation travaux
+    marche marches accord cadre bons commande commandes prestations prestation lot lots ville commune departement
+    sites site patrimoine divers services service etablissements equipements exploitation conduite reparation
+    reparations renovation courant programme preventive corrective techniques realisation relatifs operations
+    subsequents mono attributaire fourniture pose gros locatif administratif administratifs""".split())
+
+
+def _banal(mot: str) -> bool:
+    return mot.isdigit() or mot in _BANALS \
+        or any(mot.startswith(p) for ps in MOTS_METIER.values() for p in ps)
+
+
+def _meme_ref(a: str | None, b: str | None) -> bool:
+    """« 202323A0061L04 » et « 202323A0061L0400 » : la même référence, à un suffixe près."""
+    a, b = (re.sub(r"[^A-Z0-9]", "", (x or "").upper()) for x in (a, b))
+    court, long_ = sorted((a, b), key=len)
+    return bool(court) and (long_.startswith(court) or (len(court) >= 8 and court[:8] == long_[:8]))
+
+
+def ponctuel(objet: str | None) -> bool:
+    """Un chantier unique n'est pas un contrat qui revient : « restructuration et rénovation du centre
+    d'entretien routier » passait à cause du mot « entretien » (contrôle n° 5)."""
+    o = _plat(objet)
+    # Seul un marché à bons de commande excuse ces mots : « maintenance » ou « accord-cadre » dans l'objet
+    # ne font pas d'un lot de réhabilitation un contrat qui revient (contrôle n° 7 : Élysée, faculté d'Angers).
+    if re.search(r"bons? de commande|multi.?technique|contrat d.(entretien|exploitation|maintenance)", o):
+        return False
+    return bool(re.search(r"restructuration|rehabilitation|reconstruction|construction d|extension d|"
+                          r"amenagement d|renovation d|creation d|demolition|restauration d|mise en securite|"
+                          r"monuments? historiques?|desamiantage|mise en accessibilite", o))
+
+
+def sans_titulaire(objet: str | None, titulaire: str | None) -> str | None:
+    """« LOT 05 Menuiserie alu - LAND ALU » → « LOT 05 Menuiserie alu ». Certains acheteurs finissent l'objet
+    par le nom de l'entreprise retenue. Ce nom n'aide pas l'artisan et n'est pas gardé dans nos données."""
+    if not objet or not titulaire:
+        return objet
+    # « … plomberie sanitaires entreprise Tonon » pour « TONON SIMONETTI » : pas de tiret (contrôle n° 10)
+    m = re.search(r"\s+(?:entreprise|soci[ée]t[ée]|ets|sarl|sas|eurl)\s+(\S+(?:\s+\S+)?)\s*$", objet, re.I)
+    if m and len(m.group(1)) >= 4 and re.sub(r"[^A-Z0-9]", "", _plat(m.group(1)).upper()) in re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()):
+        return objet[:m.start()].rstrip(" -–:,")
+    if "-" not in objet:
+        return objet
+    tete, _, queue = objet.rpartition("-")
+    nu = lambda t: re.sub(r"[^A-Z0-9]", "", _plat(t).upper())
+    q, t = nu(queue), nu(titulaire)
+    # La fin doit être le nom lui-même (ou presque tout le nom) : « - Électricité » devant le titulaire
+    # « SARL ELECTRICITE MARTIN » est le nom du lot, pas celui de l'entreprise.
+    # (un nom court comme « ISS » se trouve dans « assainissement » : il doit être toute la fin)
+    if any(q.lower().startswith(w) for ws in MOTS_METIER.values() for w in ws if len(w) >= 5):
+        return objet          # « - Couverture » devant « COUVERTURE DUPONT » : le nom du lot (revue de code n° 9)
+    if t and len(q) >= 3 and len(tete.strip()) >= 12 and (
+            (t in q if len(t) >= 5 else q == t) or (q in t and len(q) >= 0.6 * len(t))
+            or (len(q) >= 5 and t.startswith(q))):           # « -Despons » pour « DESPONS SAS »
+        return tete.rstrip(" -–")
+    return objet
+
+
+def reserve(objet: str) -> bool:
+    """Vrai si le contrat est un « marché subséquent » : il est passé entre les seules entreprises déjà
+    retenues dans un accord-cadre. Un artisan extérieur ne peut pas y répondre.
+    L'accord-cadre lui-même (« accord-cadre à marchés subséquents ») est gardé : lui sera remis en concurrence.
+    Règle écrite après lecture des 98 objets concernés le 21/12/2026 (accord de Hugo le même jour)."""
+    o = "".join(c for c in unicodedata.normalize("NFD", (objet or "").lower()) if unicodedata.category(c) != "Mn")
+    if "consulter le titulaire" in o or re.match(r"\s*mso?\s?\d", o):
+        return True
+    return any(not _CADRE.search(o[max(0, m.start() - 25):m.start()]) for m in _MS.finditer(o))
+
+
+_COMMUNES = json.loads((Path(__file__).parent / "communes.json").read_text())
+# noms de communes qui sont aussi des mots courants des objets
+_MOTS_COMMUNS = {"courant", "faux", "marches", "bois", "feux", "sales", "chateau", "grand", "sens", "loire", "paris"}
+RECURRENT_RE = re.compile(r"\b(entretien|maintenance|exploitation|depannage|non programmes|bons? de commande|accord.cadre|ger\b)")
+
+
+def site_nomme(objet: str) -> str | None:
+    """« … - Site du Cned de Lille » : le site des travaux, écrit en fin d'objet, quand la source ne donne comme
+    lieu que le département du siège (contrôle n° 11 : six sites du CNED rangés dans la Vienne). Seulement une
+    commune sans homonyme ; le nom le plus long d'abord (« Saint Louis » avant « Saint »)."""
+    # « campus ENSAM d'ANGERS - » aussi (contrôle n° 12) ; ponctuation de fin tolérée
+    fin_objet = re.sub(r"[\s\-–.,;:]+$", "", objet or "")
+    m = re.search(r"\b(?:site|campus) (?:du |de la |de l'|des )?(?:[A-Za-zÀ-ÿ'’-]+ )?d[eu'’]\s*([A-ZÀ-Ý][\wÀ-ÿ'’ -]{2,40})$", fin_objet, re.I) \
+        or re.search(r"\b(?:site|campus) d[eu'’]\s*([A-ZÀ-Ý][\wÀ-ÿ'’ -]{2,40})$", fin_objet, re.I)
+    if not m:
+        return None
+    mots = m.group(1).replace("-", " ").split()
+    for n in range(min(len(mots), 5), 0, -1):
+        nom = " ".join(re.sub(r"[^a-z0-9]+", " ", _plat(" ".join(mots[:n]))).split())
+        if len(nom) >= 4 and nom in _COMMUNES:
+            return _COMMUNES[nom]
+    return None
 
 
 def departement(code: str | None, type_code: str | None, defaut: str, objet: str = "") -> str:
     """Département du lieu d'exécution si on sait le lire, sinon celui écrit dans l'objet, sinon l'acheteur."""
     code, t = (code or "").strip(), (type_code or "").lower()
-    if re.fullmatch(r"\d{5}", code) and ("postal" in t or "commune" in t):
-        return code[:3] if code.startswith("97") else code[:2]
+    if "partement" in t:
+        site = site_nomme(objet)
+        if site and site in DEPS_CONNUS:
+            return site
+    if re.fullmatch(r"\d{5}", code) and "postal" in t:
+        return dep_cp(code)
+    if re.fullmatch(r"\d[\dAB]\d{3}", code) and "commune" in t:   # code INSEE : pas les règles du code postal
+        return code[:3] if code.startswith(("97", "98")) else code[:2]
     if "partement" in t and re.fullmatch(r"\d{2,3}|2[AB]", code):
         return code[-2:] if len(code) == 3 and code.startswith("0") else code
-    cites = set(re.findall(r"\((\d{2}|2[AB]|97\d)\)", objet or ""))   # « … Toulouse Centre (31) »
+    # « 90 ET 70 » (contrôle n° 18 : Néolia, Belfort et Haute-Saône affiché dans le Doubs de l'acheteur) :
+    # plusieurs départements nommés ; celui de l'acheteur s'il en fait partie, sinon le premier.
+    plusieurs = re.fullmatch(r"(?i)(\d{2}|2[AB])(?:\s*(?:et|,|/|-|;)\s*(?:\d{2}|2[AB]))+", code)
+    if plusieurs:
+        deps = [d.upper() for d in re.findall(r"(?i)\b(\d{2}|2[AB])\b", code) if d.upper() in DEPS_CONNUS]
+        if deps:
+            return defaut if defaut in deps else deps[0]
+    # « … Toulouse Centre (31) », mais pas « douze (12) mois » ni « (20) lots »
+    cites = set(re.findall(r"\((\d{2}|2[AB]|97\d)\)(?!\s*(?:mois|ans?|ann[ée]es?|jours|lots?|sites?)\b)", objet or "", re.I))
+    cites = {c.upper() for c in cites if c.upper() in DEPS_CONNUS}        # « (2a) » et « (2A) » : la Corse-du-Sud
+    cites.discard("20")
     if len(cites) == 1:
         return cites.pop()
     return defaut
 
 
 def main() -> None:
+    (Path(__file__).parent / "out").mkdir(exist_ok=True)
     debut = date.today() + timedelta(days=60)
     fin = date.today() + timedelta(days=365)
     con = duckdb.connect()
     con.execute("INSTALL httpfs; LOAD httpfs;")
     cpv_sql = " OR ".join(f"codeCPV LIKE '{p}%'" for ps in CPV.values() for p in ps)
     rec_sql = " OR ".join(f"lower(objet) LIKE '%{m}%'" for m in RECURRENT)
+    # Dans la source, une ligne par version du marché : `modification_id` 0 = signature, 1, 2… = avenants.
+    # `dateNotification` d'une ligne d'avenant est la date de l'avenant. La fin se calcule donc depuis la
+    # PREMIÈRE date du marché (constat du contrôle qualité du 21/12/2026 : 10 % de contrats déjà finis affichés).
     rows = con.execute(f"""
-        SELECT DISTINCT ON (uid)
+        WITH signature AS (
+            SELECT uid, min(dateNotification) AS signe, max(dateNotification) AS derniere,
+                   count(DISTINCT titulaire_nom) FILTER (WHERE donneesActuelles) AS titulaires
+            FROM read_parquet('{URL}')
+            WHERE dateNotification IS NOT NULL AND ({cpv_sql})
+            GROUP BY uid
+        )
+        SELECT DISTINCT ON (t.uid)
                codeCPV, acheteur_nom, acheteur_departement_code, objet, montant,
-               dureeMois::INT AS duree, dateNotification,
-               dateNotification + (dureeMois::INT * 30) AS fin_estimee, offresRecues,
+               dureeMois::INT AS duree, s.signe,
+               (s.signe + to_months(dureeMois::INT))::DATE AS fin_estimee, offresRecues,
                lieuExecution_code, lieuExecution_typeCode,
-               id, acheteur_id, acheteur_commune_nom
-        FROM read_parquet('{URL}')
+               id, acheteur_id, acheteur_commune_nom, titulaire_nom, s.derniere, s.titulaires, nature, procedure
+        FROM read_parquet('{URL}') t JOIN signature s USING (uid)
         WHERE donneesActuelles
-          AND dureeMois BETWEEN 12 AND 96
-          AND dateNotification IS NOT NULL
+          AND dureeMois BETWEEN 1 AND 120
           AND acheteur_departement_code IS NOT NULL
           AND montant BETWEEN 1000 AND 5000000
+          -- montant que la source elle-même juge suspect ou aberrant par rapport aux marchés comparables
+          AND montant_anomalie IS NULL
           AND ({cpv_sql})
           AND ({rec_sql} OR lower(nature) LIKE 'accord%' OR codeCPV LIKE '507%' OR codeCPV LIKE '50232%')
-          AND dateNotification + (dureeMois::INT * 30) BETWEEN DATE '{debut}' AND DATE '{fin}'
+          AND coalesce(lower(nature), '') NOT LIKE '%subs%'
+          AND (idAccordCadre IS NULL OR idAccordCadre = '' OR idAccordCadre = id)
+          AND NOT regexp_matches(coalesce(lower(lieuExecution_typeCode), ''), 'r[ée]gion|pays')
+          AND NOT ({" OR ".join(f"codeCPV LIKE '{p}%'" for p in CPV_EXCLUS)})
+          AND (s.signe + to_months(dureeMois::INT))::DATE >= DATE '{date.today() - timedelta(days=1500)}'
+        -- sans ORDER BY, DISTINCT ON garde une ligne au hasard parmi les versions du marché
+        ORDER BY t.uid, titulaire_nom, objet, montant
     """).fetchall()
+    # DuckDB rend les lignes dans un ordre qui change d'un jour à l'autre ; les fusions (A bis, E) gardent la
+    # première fiche vue : sans tri, la « référence à citer » d'un même contrat changeait entre deux mises à jour
+    # (52 contrats sur 851 entre deux passages du 22/12/2026).
+    rows.sort(key=lambda r: tuple("" if x is None else str(x) for x in r))
     out = []
-    for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville in rows:
+    reserves = 0
+    for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
+            titulaire, derniere, nb_tit, nature, procedure in rows:
+        objet = sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
-        if not metier or any(x in (objet or "").lower() for x in EXCLUS.get(metier, ())):
+        if not metier or hors_metier(metier, objet) or ponctuel(objet):
             continue
+        if len(re.findall(r"[a-zà-ÿ]{4,}", (objet or "").lower())) < 1:   # objet vide ou réduit à un code
+            continue
+        # « Maintenance Balneides » en couverture : deux mots, aucun du métier. On ne sait pas ce que c'est.
+        if len(_jetons(objet)) < 3 and not du_metier(metier, _plat(objet)):
+            continue
+        if reserve(objet):
+            reserves += 1
+            continue
+        objet = " ".join((objet or "").split())
+        lieu_dep = departement(lieu, lieu_type, dep, objet)
+        # Une commune entretient ses propres bâtiments : son département l'emporte sur un code lieu contraire
+        # (contrôle n° 12 : Genay (69) rangée en 92, Harnes (62) en 59). Seulement une commune sans homonyme.
+        if re.match(r"(?i)(commune|ville|mairie)\b", ach or ""):
+            chez_elle = _COMMUNES.get(" ".join(re.sub(r"[^a-z0-9]+", " ", _plat(ville or "")).split()))
+            if chez_elle in DEPS_CONNUS:
+                lieu_dep = chez_elle
         out.append({
-            "metier": metier, "dep": departement(lieu, lieu_type, dep, objet), "acheteur": ach, "objet": " ".join((objet or "").split()),
+            "metier": metier, "dep": lieu_dep, "dep_acheteur": dep, "acheteur": ach, "objet": objet,
             "montant": round(montant), "duree_mois": duree, "notifie_le": str(notif),
             "fin_estimee": str(fin_e), "offres_recues": offres,
             "reference": ref, "acheteur_siret": siret, "ville": ville,
+            # Champs de travail, retirés avant l'écriture (le nom du titulaire n'est pas publié).
+            "_tit": re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), "_derniere": str(derniere), "_nb": nb_tit or 1,
+            "_mots": " ".join(re.findall(r"[a-z0-9]+", _plat(objet))),
+            "_qui": (siret or "")[:9] or (ach or ""),
+            "_accord": "accord" in (nature or "").lower(),
+            # colonne `procedure` des DECP : « Marché passé sans publicité ni mise en concurrence préalable »
+            # (contrôle n° 17 : CCAS de Lannion). Dit sur la fiche : l'acheteur peut reprendre le titulaire.
+            "sans_concurrence": bool(re.search(r"sans publicit", procedure or "", re.I)),
         })
-    # Un même marché est souvent déclaré une fois par lot ou par titulaire : on regroupe.
-    vus: dict[tuple, dict] = {}
-    for r in out:
-        # Clé tolérante : mêmes mots, sans casse, ponctuation ni numéro de lot.
-        mots = re.sub(r"\blot\s*n?°?\s*\d+\b", " ", r["objet"].lower())
-        mots = " ".join(re.findall(r"[a-zà-ÿ]{3,}", mots))[:120]
-        cle = (r["metier"], r["dep"], (r["acheteur_siret"] or r["acheteur"])[:9], mots)
-        if cle in vus:
-            g = vus[cle]
-            g["lots"] += 1
-            g["montant"] += r["montant"]
-            g["fin_estimee"] = min(g["fin_estimee"], r["fin_estimee"])
-            if r["offres_recues"]:
-                g["offres_recues"] = max(g["offres_recues"] or 0, r["offres_recues"])
+    lus = len(out)
+
+    def garder(fiches: list, cle, mieux) -> list:
+        """Une fiche par clé ; `mieux(a, b)` dit si a remplace b."""
+        vus: dict = {}
+        for f in fiches:
+            k = cle(f)
+            if k not in vus or mieux(f, vus[k]):
+                vus[k] = f
+        return list(vus.values())
+
+    # A. Un même contrat revient sous plusieurs références (suffixe de version 00, 01, 02…) : même acheteur,
+    #    même titulaire, mêmes mots. On garde la version modifiée le plus récemment.
+    out = garder(out, lambda f: (f["metier"], f["dep"], f["_qui"], f["_tit"], f["_mots"]),
+                 lambda a, b: a["_derniere"] > b["_derniere"])
+    # A bis. Le même contrat saisi deux fois avec un objet rédigé autrement (contrôle n° 3 : Pornichet) :
+    #    même acheteur, même titulaire, même montant, même durée, même fin.
+    #    … et un objet contenu dans l'autre : sans cela, deux lots voisins du même titulaire au même plafond
+    #    (« Agence Ouest », « Agence Nord ») étaient fusionnés en silence et l'un disparaissait (contrôle n° 10).
+    fusions_abis, par_cle = [], {}
+    for f in sorted(out, key=lambda f: f["_derniere"], reverse=True):
+        k = (f["metier"], f["dep"], f["_qui"], f["_tit"], f["montant"], f["duree_mois"], f["fin_estimee"]) \
+            if f["_tit"] else (id(f),)
+        # tous les mots, même courts : « Lot 5 C » et « Lot 5 D », « zone Est » et « zone Ouest » sont des lots
+        # voisins (lu dans out/fusions.json : la comparaison sans les petits mots en fusionnait une quinzaine)
+        tous = lambda x: set(re.findall(r"[a-z0-9]+", _plat(x["objet"])))
+        mots = tous(f)
+        # … et pas deux numéros de lot différents sous une même fiche : un objet qui énumère tous les lots
+        # (« Lot Sud / Lot Nord / … : Lot 4 : Mainvilliers ») contient les mots de chacun
+        lots = re.findall(r"\blot\s*(?:n\s*°?\s*|no\s*)?(?:lot\s*)?(\d+\s?[a-z]?|[a-z])\b", _plat(f["objet"]))
+        f["_lots"] = {lots[-1].replace(" ", "").lstrip("0")} if lots else set()
+        meme = next((g for g in par_cle.get(k, ()) if (mots <= tous(g) or tous(g) <= mots)
+                     and len(g["_lots"] | f["_lots"]) <= 1), None)
+        if meme:
+            meme["_lots"] |= f["_lots"]
+            fusions_abis.append({"etape": "A bis", "gardee": meme["reference"], "objet_garde": meme["objet"],
+                                 "fusionnee": f["reference"], "objet_fusionne": f["objet"],
+                                 "acheteur": f["acheteur"], "montant": f["montant"]})
         else:
-            vus[cle] = {**r, "lots": 1}
-    out = list(vus.values())
+            par_cle.setdefault(k, []).append(f)
+    out = [f for g in par_cle.values() for f in g]
+    versions = lus - len(out)
+    # La fenêtre (fin dans 60 à 365 jours, durée de 12 à 96 mois) s'applique APRÈS : sinon une vieille version
+    # du contrat, dont la fin tombe dans la fenêtre, remplaçait la version à jour qui n'y tombe plus.
+    out = [f for f in out if str(debut) <= f["fin_estimee"] <= str(fin) and 12 <= f["duree_mois"] <= 96]
+    hors = lus - versions - len(out)
+    # A ter. Même contrat sous deux références proches (« 20220800 » et « 2022_800 ») : même acheteur, même
+    #    montant au centime (pas un plafond rond), fins à moins de deux mois.
+    vus_m: dict = {}
+    garde_ = []
+    for f in sorted(out, key=lambda f: f["fin_estimee"]):
+        k = (f["metier"], f["dep"], f["_qui"], f["montant"])
+        autre = vus_m.get(k)
+        if f["montant"] % 1000 and autre and (date.fromisoformat(f["fin_estimee"])
+                                              - date.fromisoformat(autre["fin_estimee"])).days <= 62:
+            continue
+        vus_m[k] = f
+        garde_.append(f)
+    out = garde_
+    # R. Le contrat a-t-il déjà été relancé ? On cherche, chez le même acheteur et dans le même métier, un
+    #    contrat signé au moins 6 mois APRÈS le nôtre dont l'objet reprend nos mots (contrôle n° 6 : 2 fiches
+    #    sur 10 étaient déjà réattribuées). Dans le doute on retire : mieux vaut une fiche en moins qu'un
+    #    artisan qui appelle pour un marché déjà donné.
+    recents = con.execute(f"""
+        -- un même identifiant peut couvrir plusieurs lots aux objets différents (Rouen 2026C260) : une ligne par
+        -- objet. `any_value` en tirait un au hasard, et la relance du lot 7 apparaissait un passage sur deux.
+        SELECT left(acheteur_id, 9), id, objet, min(dateNotification), min(codeCPV)
+        FROM read_parquet('{URL}')
+        -- aussi les services d'entretien et de réparation (CPV 50…) : une maintenance de chauffage classée
+        -- « travaux » en 2023 est relancée en « services » en 2026 (contrôle n° 8 : parc olympique de Méribel)
+        WHERE ({cpv_sql}) OR codeCPV LIKE '507%' OR codeCPV LIKE '505%' OR codeCPV LIKE '5000%'
+        GROUP BY 1, 2, 3
+        -- la PREMIÈRE signature doit être récente : un vieux contrat avec un avenant récent n'est pas une relance
+        HAVING min(dateNotification) >= DATE '{date.today() - timedelta(days=1100)}'
+    """).fetchall()
+    par_acheteur: dict = {}
+    for qui, ref2, objet2, signe2, cpv2 in sorted(recents, key=lambda r: tuple(str(x) for x in r)):
+        m2 = next((m for m, ps in CPV.items() if any((cpv2 or "").startswith(p) for p in ps)), None)
+        par_acheteur.setdefault((qui, m2), []).append((ref2, set(_jetons(objet2)), signe2, objet2))
+    journal_relances, garde_ = [], []
+    for f in out:
+        nos = set(_jetons(f["objet"]))
+        # le nom de l'acheteur dans l'objet ne prouve rien (« patrimoine de Terres de Loire Habitat » : une
+        # maintenance de portes automatiques passait pour la relance de l'électricité, 22/12/2026)
+        propre = lambda w, _a=set(_jetons(f["acheteur"])): not _banal(w) and w not in _a
+        signe = date.fromisoformat(f["notifie_le"])
+        deja = next(((ref2, str(signe2), objet2)
+                     for ref2, mots2, signe2, objet2 in (*par_acheteur.get((f["_qui"], f["metier"]), ()),
+                                                         *(c for c in par_acheteur.get((f["_qui"], None), ())
+                                                           if du_metier(f["metier"], _plat(c[3]))))
+                     if len(nos) >= 2 and signe2 and not _meme_ref(ref2, f["reference"])
+                     # signé après la mi-vie du nôtre, et au moins un an plus tard : avant, c'est le même
+                     # marché déclaré une seconde fois (autre titulaire, avenant), pas une relance
+                     and (signe2 - signe).days >= max(365, 0.45 * 30.4 * f["duree_mois"])
+                     and len(nos & mots2) >= max(2, 0.7 * len(nos))
+                     # au moins un mot propre à ce marché : « lot 8 électricité » se retrouve partout
+                     # (deux si l'objet n'est repris qu'aux deux tiers : « parc olympique » réécrit et alloti)
+                     # … ou alors tout l'objet, numéro de lot compris (« lot 18 charpente et couverture »)
+                     and ((len(nos & mots2) >= 0.8 * len(nos) and any(propre(w) for w in nos & mots2)
+                           # si notre objet nomme le métier, la relance aussi (« électricité … patrimoine de Terres
+                           # de Loire Habitat » n'est pas relancé par « fermetures automatiques … Terres de Loire Habitat »)
+                           and (not du_metier(f["metier"], _plat(f["objet"])) or du_metier(f["metier"], _plat(objet2))))
+                          # là, l'autre objet doit aussi parler de notre métier : une maintenance de chauffage
+                          # n'est pas relancée par une maintenance de portes automatiques
+                          or (sum(propre(w) for w in nos & mots2) >= 2 and du_metier(f["metier"], _plat(objet2))
+                              and len(nos & mots2) >= 0.7 * len(nos))
+                          # … sans que l'autre objet soit bien plus long : « lot 6 menuiserie intérieure bois »
+                          # se retrouve dans la liste des lots d'un chantier de musée, qui n'est pas une relance
+                          or (len(nos) >= 3 and nos <= mots2 and len(mots2) <= 2 * len(nos) + 3))), None)
+        if not deja:
+            # Relance possible, pas prouvée : même acheteur, même métier, signé plus tard, objet en partie repris
+            # (contrôle n° 14 : Région Grand Est relance ses secteurs sous un titre réécrit). Mesure seulement.
+            proches = [(len(nos & mots2) / max(len(nos), 1), ref2, str(signe2), objet2)
+                       for ref2, mots2, signe2, objet2 in par_acheteur.get((f["_qui"], f["metier"]), ())
+                       if signe2 and not _meme_ref(ref2, f["reference"])
+                       and (signe2 - signe).days >= max(365, 0.45 * 30.4 * f["duree_mois"])
+                       and any(not _banal(w) for w in nos & mots2)]
+            # Pas une preuve : on le DIT sur la fiche au lieu de la retirer (retirer à tort cache un contrat).
+            # Signal retenu après lecture des 323 cas : le nouveau marché est un contrat récurrent de notre
+            # métier, et reprend l'objet à 40 % ou nomme la même commune (49 cas, en majorité de vraies relances).
+            for score, ref2, signe2, objet2 in sorted(proches, reverse=True):
+                o2 = _plat(objet2)
+                lieu_commun = {w for w in re.findall(r"[a-z]{4,}", _plat(f["objet"]))
+                               if w in _COMMUNES and w not in _MOTS_COMMUNS} & set(re.findall(r"[a-z]{4,}", o2))
+                if RECURRENT_RE.search(o2) and (du_metier(f["metier"], o2) or "non programmes" in o2) \
+                        and (score >= 0.4 or lieu_commun):
+                    f["_relance_possible"] = {"signee_le": signe2, "objet": " ".join(objet2.split())}
+                    break
+        secteur = re.match(r"secteur ([a-z]+)", _plat(f["objet"]).replace("saint", "st"))
+        if not deja and secteur:
+            # Un accord-cadre par secteur, relancé en bloc sous un titre neuf qui nomme le même secteur : « SECTEUR
+            # CHARLEVILLE - … LOT3 » → « … Maison de la Région CHARLEVILLE-MEZIERES - Lot 12 » (contrôle n° 14,
+            # Région Grand Est : relance prouvée lot par lot sur l'avis d'attribution 26-117266).
+            deja = next(((ref2, str(signe2), objet2)
+                         for ref2, _, signe2, objet2 in par_acheteur.get((f["_qui"], f["metier"]), ())
+                         if signe2 and (signe2 - signe).days >= 365 and re.search(
+                             rf"maison de (la )?region {secteur.group(1)}|maison de {secteur.group(1)}",
+                             _plat(objet2).replace("saint", "st").replace("-", " "))), None)
+        if deja:
+            # Gardé à part : c'est le début du compte « prévisions justes ou fausses » (le titulaire n'y est pas).
+            journal_relances.append({"_qui": f["_qui"], "reference": f["reference"], "acheteur": f["acheteur"],
+                                     "objet": f["objet"],
+                                     "fin_estimee": f["fin_estimee"], "relance_reference": deja[0],
+                                     "relance_signee_le": deja[1], "relance_objet": deja[2]})
+        else:
+            garde_.append(f)
+    # R bis. Une consultation relancée l'est en bloc : si un lot de « 2022039… » a été relancé sous « 2025022… »,
+    #    ses autres lots le sont aussi dès que la nouvelle consultation reprend leur objet (« lot 13 peinture »).
+    blocs = {(x["_qui"], x["reference"][:7]): x["relance_reference"][:7] for x in journal_relances
+             if len(x["reference"] or "") >= 9 and len(x["relance_reference"] or "") >= 9}
+    reste = []
+    for f in garde_:
+        nouveau = blocs.get((f["_qui"], (f["reference"] or "")[:7]))
+        nos = set(_jetons(f["objet"]))
+        deja = nouveau and nos and next(
+            ((ref2, str(signe2), objet2) for ref2, mots2, signe2, objet2 in par_acheteur.get((f["_qui"], f["metier"]), ())
+             if (ref2 or "")[:7] == nouveau and nos <= mots2 and len(mots2) <= 2 * len(nos) + 3), None)
+        if deja:
+            journal_relances.append({"_qui": f["_qui"], "reference": f["reference"], "acheteur": f["acheteur"],
+                                     "objet": f["objet"], "fin_estimee": f["fin_estimee"],
+                                     "relance_reference": deja[0], "relance_signee_le": deja[1],
+                                     "relance_objet": deja[2], "par_bloc": True})
+        else:
+            reste.append(f)
+    garde_ = reste
+    for x in journal_relances:
+        x.pop("_qui", None)
+    relances = len(journal_relances)
+    (Path(__file__).parent / "out" / "relances.json").write_text(
+        json.dumps(journal_relances, ensure_ascii=False, indent=1))
+    out = garde_
+    print(f"{relances} contrats déjà relancés retirés")
+    # Contrôle n° 16 : l'étiquette « Déjà relancé ? » se trompait une fois sur deux à la relecture du texte entier
+    # (autre région, autre lot, autre hôpital). Elle n'est plus affichée ; la liste reste à relire à la main.
+    (Path(__file__).parent / "out" / "relances_possibles.json").write_text(json.dumps(
+        [{"reference": f["reference"], "acheteur": f["acheteur"], "objet": f["objet"], **f["_relance_possible"]}
+         for f in out if f.get("_relance_possible")], ensure_ascii=False, indent=1))
+    # B. Groupement de commandes : chaque membre déclare le même marché, avec la même référence et le même
+    #    titulaire. Une seule fiche.
+    avant = len(out)
+    out = garder(out, lambda f: (f["metier"], f["dep"], f["reference"], f["_tit"]) if len(f["reference"] or "") >= 6
+                 else (id(f),), lambda a, b: False)
+    groupements = avant - len(out)
+    # C. Un lot attribué à plusieurs entreprises : même acheteur, mêmes mots, même fin, même montant,
+    #    titulaires différents. Une fiche, avec le nombre d'entreprises réellement différentes.
+    unis: dict[tuple, dict] = {}
+    for f in out:
+        k = (f["metier"], f["dep"], f["_qui"], f["_mots"], f["fin_estimee"], f["montant"])
+        if k in unis:
+            unis[k]["_tits"].add(f["_tit"])
+            if f["offres_recues"]:
+                unis[k]["offres_recues"] = max(unis[k]["offres_recues"] or 0, f["offres_recues"])
+        else:
+            unis[k] = {**f, "_tits": {f["_tit"]}}
+        unis[k]["_nb"] = max(unis[k]["_nb"], f["_nb"])
+    # D. Le même accord-cadre attribué à plusieurs entreprises à des dates ou des montants différents
+    #    (contrôle n° 5 : deux fiches identiques, deux dates de fin). Même acheteur, même objet mot pour mot :
+    #    une fiche, celle qui finit en premier.
+    memes: dict[tuple, dict] = {}
+    for f in sorted(unis.values(), key=lambda f: f["fin_estimee"]):
+        k = (f["metier"], f["dep"], f["_qui"], f["_mots"])
+        if k in memes:
+            memes[k]["_tits"] |= f["_tits"]
+            memes[k]["_nb"] = max(memes[k]["_nb"], f["_nb"])
+        else:
+            memes[k] = f
+    # E. Un accord-cadre à plusieurs titulaires, déclaré une fois par titulaire avec un objet qui change
+    #    (« Lot 08 électricité - INEO », « LOT 08 ELectricité ») : même acheteur, même montant, même durée, même
+    #    numéro de lot (ou mêmes trois premiers mots), fins à 7 jours près. Une fiche (contrôle n° 8).
+    def _lot(f: dict) -> tuple:
+        # la lettre compte : « Lot n° 01A » et « Lot n° 01B » sont deux lots (lu dans out/fusions.json)
+        m = re.search(r"\blot\s*(?:n\s*°?|no)?\s*0*(\d+\s?[a-z]?)\b", _plat(f["objet"]))
+        return ("lot", m.group(1).replace(" ", "")) if m else ()
+
+    def _meme_lot(a: dict, b: dict) -> bool:
+        """L'un des deux objets est l'autre plus un nom d'entreprise : 3 mots de plus au maximum.
+        « zone Ouest » et « zone Est » sont deux lots, pas deux titulaires (contrôle n° 9)."""
+        # tous les mots : « est » est un mot vide pour `_jetons`, et « secteur Est » / « secteur Ouest » fusionnaient
+        x, y = (set(re.findall(r"[a-z0-9]+", _plat(o["objet"]))) for o in (a, b))
+        return (x <= y or y <= x) and len(x ^ y) <= 3
+
+    groupes: dict[tuple, list] = {}
+    plusieurs, fusions = 0, []
+    for f in sorted(memes.values(), key=lambda f: f["fin_estimee"]):
+        k = (f["metier"], f["dep"], f["_qui"], f["montant"], f["duree_mois"], _lot(f))
+        tete = next((g for g in groupes.get(k, ()) if
+                     (date.fromisoformat(f["fin_estimee"]) - date.fromisoformat(g["fin_estimee"])).days <= 7
+                     and _meme_lot(f, g)), None)
+        if tete and k[-1]:
+            garde_avant = tete["objet"]
+            tete["_tits"] |= f["_tits"]
+            tete["_nb"] = max(tete["_nb"], f["_nb"])
+            plusieurs += 1
+            # l'objet le plus court est celui sans nom d'entreprise (« … zinguerie - LALANNE ») : c'est lui qu'on garde
+            if len(_jetons(f["objet"])) < len(_jetons(tete["objet"])):
+                tete["objet"] = f["objet"]
+            # chaque fusion est écrite pour être relue : fusionner à tort cache un contrat (contrôle n° 9)
+            fusions.append({"gardee": tete["reference"], "objet_garde": garde_avant, "fusionnee": f["reference"],
+                            "objet_fusionne": f["objet"], "acheteur": f["acheteur"], "montant": f["montant"]})
+        else:
+            groupes.setdefault(k, []).append(f)
+    (Path(__file__).parent / "out" / "fusions.json").write_text(
+        json.dumps([{"etape": "E", **x} for x in fusions] + fusions_abis, ensure_ascii=False, indent=1))
+    print(f"{plusieurs} fiches en double pour un accord-cadre à plusieurs titulaires retirées -> out/fusions.json")
+    # F. Liste resserrée (décision de Hugo du 21/12/2026, après quatre contrôles entre 7 et 9 fausses sur 20) :
+    #    on ne garde que ce qui revient à coup sûr. L'objet doit dire « entretien », « maintenance », « bons de
+    #    commande »… ; et la durée déclarée doit dépasser 12 mois, car « 12 mois » est le plus souvent la première
+    #    année d'un contrat reconductible, dont la vraie fin est inconnue (contrôle n° 8 : Roannais, fin 2030).
+    out, ecartes = [], []
+    for g in groupes.values():
+        for f in g:
+            f["attributaires"] = max(len(f["_tits"]), f["_nb"])
+            fiche = {k: v for k, v in f.items() if not k.startswith("_")}
+            raison = ("durée de 12 mois ou moins" if f["duree_mois"] <= 12 else
+                      # « Travaux de gros entretien gymnase Coubertin », marché simple de 15 mois : un chantier sur un
+                      # bâtiment, pas un contrat qui revient (contrôle n° 11). Un essai plus large (tout marché simple
+                      # sans mot d'entretien courant) écartait 203 contrats, dont une majorité d'entretiens réels : abandonné,
+                      # la colonne `nature` dit « Marché » pour beaucoup de contrats d'entretien.
+                      "gros entretien d'un bâtiment, marché simple" if not f["_accord"] and f["duree_mois"] <= 24
+                      and re.search(r"gros entretien", _plat(f["objet"]))
+                      and not re.search(r"accord|bons? de commande|patrimoine|logements|batiments", _plat(f["objet"])) else
+                      "objet sans mot de contrat récurrent" if not SUR.search(_plat(f["objet"])) else None)
+            if raison:
+                ecartes.append({"raison": raison, **fiche})
+            else:
+                out.append(fiche)
+    (Path(__file__).parent / "out" / "ecartes.json").write_text(json.dumps(ecartes, ensure_ascii=False, indent=1))
+    print(f"{len(ecartes)} contrats écartés par le resserrement -> out/ecartes.json")
+    print(f"{lus} lignes lues : {versions} versions anciennes, {hors} hors fenêtre, "
+          f"{groupements} doublons de groupement retirés")
     out.sort(key=lambda r: (r["metier"], r["dep"], r["fin_estimee"]))
     dest = Path(__file__).parent / "out" / "echeances.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=1))
     par = {m: sum(r["metier"] == m for r in out) for m in CPV}
     print(f"{len(out)} contrats à échéance ({par}) -> {dest}")
+    print(f"{reserves} marchés subséquents retirés (réservés aux entreprises déjà retenues)")
 
 
 if __name__ == "__main__":

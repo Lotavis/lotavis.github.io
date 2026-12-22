@@ -17,22 +17,34 @@ Règles tirées de l'audit du 21/12/2026 (memoire/journal.md) :
 """
 from __future__ import annotations
 
+import copy
 import html
 import json
 import re
+import statistics
 import sys
 import unicodedata
 import urllib.parse
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from score import analyse, metier_of
+from accents import apprendre, corriger, ville_dans_nom
+from lieux import dep_cp
+from metiers import hors_metier, plat
+from score import METIERS, analyse, metier_of
 
 BASE = "https://lotavis.github.io"
 GOOGLE_VERIF = "google59358c8720fda28c.html"
 MIN_INDEX = 3           # en dessous : page utile au visiteur, mais pas proposée à Google
 PETIT_MARCHE = 100_000  # « à taille d'artisan »
+GROS_MARCHE = 300_000   # par an et par entreprise : au-delà, rangé en bas de page (décision de Hugo, 21/12/2026)
+
+
+def gros(c: dict) -> bool:
+    """Plus de 300 000 € par an et par entreprise titulaire."""
+    return c["montant"] / max(c["duree_mois"] / 12, 1) / max(c.get("attributaires") or 1, 1) > GROS_MARCHE
 
 # Un seul nom par métier, partout.
 COURT = {"electricite": "Électricité", "cvc": "Chauffage et plomberie", "couverture": "Couverture",
@@ -44,7 +56,7 @@ DEPS = {
     "06": "Alpes-Maritimes", "07": "Ardèche", "08": "Ardennes", "09": "Ariège", "10": "Aube", "11": "Aude",
     "12": "Aveyron", "13": "Bouches-du-Rhône", "14": "Calvados", "15": "Cantal", "16": "Charente",
     "17": "Charente-Maritime", "18": "Cher", "19": "Corrèze", "2A": "Corse-du-Sud", "2B": "Haute-Corse",
-    "20": "Corse", "21": "Côte-d'Or", "22": "Côtes-d'Armor", "23": "Creuse", "24": "Dordogne", "25": "Doubs",
+    "21": "Côte-d'Or", "22": "Côtes-d'Armor", "23": "Creuse", "24": "Dordogne", "25": "Doubs",
     "26": "Drôme", "27": "Eure", "28": "Eure-et-Loir", "29": "Finistère", "30": "Gard", "31": "Haute-Garonne",
     "32": "Gers", "33": "Gironde", "34": "Hérault", "35": "Ille-et-Vilaine", "36": "Indre",
     "37": "Indre-et-Loire", "38": "Isère", "39": "Jura", "40": "Landes", "41": "Loir-et-Cher", "42": "Loire",
@@ -162,11 +174,11 @@ def esc(t: object) -> str:
 
 def espace(n: int) -> str:
     """2267 → « 2 267 »."""
-    return f"{n:,}".replace(",", " ")
+    return f"{n:,}".replace(",", "\u202f")     # espace fine insécable : « 920 000 € » ne se coupe pas
 
 
 def euro(n: int) -> str:
-    return espace(n) + " €"
+    return espace(n) + "\u00a0€"
 
 
 def pluriel(n: int, mot: str, mot_pluriel: str | None = None) -> str:
@@ -185,41 +197,287 @@ def sans_accent(t: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
 
 
+_COMMUNS = None
+PETITS_MOTS = {"de", "du", "la", "le", "et", "en", "au", "un", "ou", "a", "d", "l", "y", "se", "sa", "ce", "ne",
+               "si", "il", "on", "par", "sur", "des", "les", "aux", "une"}
+
+
+def _baisser(mot: str) -> str:
+    """Un mot écrit en capitales dans la source : sigle, nom propre ou mot commun ?
+    Sigle ou nom propre connu → sa forme apprise (casse_table.json). Mot commun (communs.json) → minuscules.
+    Ni l'un ni l'autre → nom propre probable (« NEYRAT »), majuscule initiale."""
+    global _COMMUNS, _CASSE
+    if _COMMUNS is None:
+        f = Path(__file__).parent / "communs.json"
+        _COMMUNS = set(json.loads(f.read_text())) if f.exists() else set()
+        f = Path(__file__).parent / "casse_table.json"
+        _CASSE = json.loads(f.read_text()) if f.exists() else {}
+    cle = sans_accent(mot).lower()
+    if cle in _CASSE:
+        forme = _CASSE[cle]
+        return forme if forme.isupper() else mot[:1].upper() + mot[1:].lower()
+    if len(mot) < 3:      # « DE », « AU » en minuscules ; « AM », « PF » restent des sigles
+        return mot.lower() if cle in PETITS_MOTS else mot
+    if cle in _COMMUNS or not _COMMUNS:
+        return mot.lower()
+    return mot[:1].upper() + mot[1:].lower()
+
+
 def propre(texte: str, maxi: int = 170) -> str:
     """Rend un intitulé administratif lisible : plus de MAJUSCULES ni de tirets bas, coupé au mot."""
-    t = "".join("'" if unicodedata.category(c) in ("Cc", "Cf") and c not in "\n\t" else c for c in (texte or ""))
+    # \x91, \x92, \x19 : apostrophes mal encodées. Les autres caractères invisibles (trait d'union
+    # conditionnel, espace sans chasse) sont retirés, pas changés en apostrophe.
+    t = "".join("'" if c in "\x91\x92\x19" else " " if c in "\n\t\r" else ""
+                if unicodedata.category(c) in ("Cc", "Cf") else c for c in (texte or ""))
     t = " ".join(t.replace("_", " ").split())
     lettres = [c for c in t if c.isalpha()]
-    if lettres and sum(c.isupper() for c in lettres) / len(lettres) > 0.6:
-        t = t.capitalize()
-    else:  # texte mixte : on baisse seulement les mots longs écrits en capitales (les sigles courts restent)
-        t = re.sub(r"\b[A-ZÀ-Ý]{5,}\b", lambda m: m.group(0).lower(), t)
+    tout = bool(lettres) and sum(c.isupper() for c in lettres) / len(lettres) > 0.6
+    # Texte tout en capitales : chaque mot est relu. Texte mixte : seuls les mots de 4 lettres ou plus
+    # écrits en capitales le sont (les sigles courts restent).
+    t = re.sub(r"[A-ZÀ-Ý]{2,}" if tout else r"(?<![A-Za-zÀ-ÿ])[A-ZÀ-Ý]{4,}(?![A-Za-zÀ-ÿ])",
+               lambda m: _baisser(m.group(0)), t)
+    if tout:
+        t = re.sub(r"(?<![A-Za-zÀ-ÿ])([DLNSJ])(?=['’])", lambda m: m.group(1).lower(), t)
+    else:
+        t = re.sub(r"\b([DL])(?=['’][a-zà-ÿ])", lambda m: m.group(1).lower(), t)
+        t = re.sub(r"(?<=\s)(ET|OU|DE|DES|DU|LA|LE|LES|AU|AUX|EN|SUR|POUR|PAR|UN|UNE)(?=\s)", lambda m: m.group(0).lower(), t)
+    mots = re.findall(r"[A-Za-zÀ-ÿ]{4,}", t)
+    if len(mots) >= 4 and sum(w[0].isupper() for w in mots) / len(mots) > 0.7:
+        # « Marché Public De Travaux De Rénovation » : les mots communs et les petits mots redescendent
+        _baisser("x")
+        t = re.sub(r"(?<![A-Za-zÀ-ÿ'’])[A-ZÀ-Ý][a-zà-ÿ]+", lambda m: m.group(0).lower()
+                   if sans_accent(m.group(0)).lower() in _COMMUNS | PETITS_MOTS and sans_accent(m.group(0)).lower() not in _CASSE
+                   else m.group(0), t)
+        t = re.sub(r"\b([DL])(?=['’])", lambda m: m.group(1).lower(), t)
+    t = t[:1].upper() + t[1:]
+    return couper(t, maxi)
+
+
+def couper(t: str, maxi: int) -> str:
+    """Raccourcit sans perdre la fin : dans un objet long, le lot et le lieu sont écrits en dernier
+    (« … en Occitanie - Gard : Étanchéité »). On garde le début, puis « … », puis ce dernier morceau."""
+    if len(t) <= maxi:
+        return t
+    morceaux = list(re.finditer(r"\s[-–/:]\s|\s*/\s*(?=lot\b)|[,.;]?\s+(?=lot\s*n?°?\s*\d)", t, re.I))
+    queues = [q for q in (t[m.end():].strip(" -–/:,;") for m in reversed(morceaux)) if 4 <= len(q) <= maxi // 2]
+    # De préférence le morceau qui commence par « Lot » ; sinon le plus court qui dise quelque chose.
+    fin = next((q for q in queues if re.match(r"lot\b", q, re.I)), "") \
+        or next((q for q in queues if len(q) >= 12), "") or (queues[0] if queues else "")
+    # La source répète parfois le début à la fin (« LOT 1 : Secteur X - … LOT 1 : Secteur X ») : la fin
+    # n'apprend alors rien, on garde plus de début.
+    if fin and sans_accent(fin).lower()[:15] in sans_accent(t[:maxi]).lower():
+        fin = ""
+    if len(set(re.findall(r"lot\s*n?°?\s*0*(\d+)", t, re.I))) > 1:   # une liste de lots : la fin n'est qu'un lot parmi d'autres
+        fin = ""
+    tete = t[:maxi - len(fin) - (2 if fin else 0)].rsplit(" ", 1)[0].rstrip(" ,;:-–/'’")
+    return f"{tete}… {fin}" if fin else tete + "…"
+
+
+REGIONS = ["Auvergne-Rhône-Alpes", "Bourgogne-Franche-Comté", "Bretagne", "Centre-Val de Loire", "Grand Est",
+           "Hauts-de-France", "Île-de-France", "Normandie", "Nouvelle-Aquitaine", "Occitanie", "Pays de la Loire",
+           "Provence-Alpes-Côte d'Azur", "La Réunion", "Guadeloupe", "Martinique", "Guyane", "Mayotte"]
+# Régions, et départements dont le nom a plusieurs mots (« Puy-de-Dôme ») : aucun risque de nom commun.
+_LIEUX = {re.sub(r"[\s-]+", " ", sans_accent(n).lower()): n
+          for n in REGIONS + [d for d in DEPS.values() if re.search(r"[\s-]", d)]}
+_NOMS_LIEUX = re.compile(r"(?<![a-z])(?:" + "|".join(
+    r"[\s-]+".join(re.escape(x) for x in k.split()) for k in sorted(_LIEUX, key=len, reverse=True)) + r")(?![a-z])")
+
+
+def noms_lieux(t: str) -> str:
+    """« puy de dôme » → « Puy-de-Dôme », « grand est » → « Grand Est »."""
+    plat = sans_accent(t).lower()
+    if len(plat) != len(t):
+        return t
+    out, i = [], 0
+    for m in _NOMS_LIEUX.finditer(plat):
+        out += [t[i:m.start()], _LIEUX[re.sub(r"[\s-]+", " ", m.group(0))]]
+        i = m.end()
+    return "".join(out) + t[i:]
+_CASSE = None
+
+
+def casse(t: str) -> str:
+    """Rend leur majuscule aux noms propres et leurs capitales aux sigles (table apprise par casse_source.py).
+    Ne touche qu'aux mots écrits tout en minuscules, ou aux sigles écrits « Sdis »."""
+    global _CASSE
+    if _CASSE is None:
+        f = Path(__file__).parent / "casse_table.json"
+        _CASSE = json.loads(f.read_text()) if f.exists() else {}
+
+    def un(m):
+        mot = m.group(0)
+        forme = _CASSE.get(sans_accent(mot).lower())
+        if not forme:
+            return mot
+        if forme.isupper():
+            return forme if not mot.isupper() and len(mot) == len(forme) else mot
+        if sum(c.isupper() for c in forme) >= 2 and not mot.isupper():      # « Ddfip » → « DDFiP »
+            return forme
+        return forme if mot.islower() and sans_accent(forme).lower() == sans_accent(mot).lower() else mot
+    return re.sub(r"[A-Za-zÀ-ÖØ-öø-ÿ]{3,}", un, t)
+
+
+SIGLES = {"tgbt", "vmc", "cvc", "ssi", "gtb", "gtc", "cta", "ecs", "pmr", "erp", "sdis", "ccas", "chu", "hlm",
+          "caf", "cpam", "pmi", "ehpad", "cci", "ght", "oph", "crous", "sncf", "ratp", "led", "pvc", "bt", "hta"}
+
+
+def sans_code(t: str) -> str:
+    """« LAX2023-02 - Marché d'entretien… » → « Marché d'entretien… ». Le code interne de l'acheteur, en tête,
+    ne dit rien à l'artisan ; la référence à citer est affichée plus bas."""
+    # un à cinq morceaux « de code » (un chiffre dedans, ou 2 à 5 capitales), puis un tiret ou deux-points…
+    m = re.match(r"^\(?(?:(?:[\w./-]*\d[\w./-]*|[A-Z]{2,5}|à)\s+){0,5}[\w./-]*\d[\w./-]*\)?\s*[-–:_]\s*(?=[A-Za-zÀ-ÿ])", t) \
+        or re.match(r"^\(?(?:[A-Za-z]{1,6}[ .]?)?[\w./]*\d[\w./-]*\)?\s*[-–:_]\s*(?=[A-Za-zÀ-ÿ])", t) \
+        or re.match(r"^[A-Za-z]{0,4}\d{4,}[A-Za-z0-9-]*\s+(?:[A-Z0-9]{2,5}\d\s+)?(?=[A-ZÀ-Ý]?[a-zà-ÿ]{3})", t)   # … ou rien : « 2022F17 Accord-cadre »
+    if m and not re.match(r"(?i)(lots?|tranche|phase|secteur|b[aâ]t|zone|n°)", t) and len(t) - m.end() >= 15:
+        t = t[m.end():]
         t = t[:1].upper() + t[1:]
-    if len(t) > maxi:
-        t = t[:maxi].rsplit(" ", 1)[0].rstrip(" ,;:-–'’") + "…"
     return t
 
 
+_LETTRE = r"(?:b[aâ]timents?|bat|lots?|tranches?|zones?|types?|cat[ée]gories?|phases?|classes?|secteurs?|blocs?|ailes?|halls?|niveaux?|sites?|groupes?|n°|option|variante|annexe|vitamine|h[ée]patite|il|elle|on|qui|y|n['’]y)"
+
+
+def a_accent(t: str) -> str:
+    """Dans un objet de marché, « a » seul entre deux mots est presque toujours « à » (« marot a Rouen »).
+    Sauf la lettre qui désigne un bâtiment ou un lot (« Bâtiment A », « lots A et B »)."""
+    def un(m):
+        avant = t[max(0, m.start() - 14):m.start()].lower()
+        if re.search(r"(?<![a-zà-ÿ])" + _LETTRE + r"\s*$", avant):
+            return m.group(0)
+        return "à"
+    return re.sub(r"(?<=[a-zà-ÿ0-9)] )[aA](?= (?!et |ou |pour |été |lieu |fait |pu |dû |vocation |[a-zA-Z]\b)[A-Za-zÀ-ÿ0-9])", un, t)
+
+
+def objet_lisible(texte: str, table: dict, maxi: int = 170) -> str:
+    """Objet relu : entités et balises HTML retirées, apostrophes réparées, accents remis, sigles en capitales."""
+    t = html.unescape(html.unescape(texte or ""))
+    t = re.sub(r"<[^>]{0,20}>", " ", t)
+    t = re.sub(r"(?:&|(?<=[ldLD])et)?#8217[,;]?", "'", t)              # « let#8217,agence » = « l&#8217;agence »
+    t = re.sub(r"(?<=[A-Za-zÀ-ÿ])\?(?=[A-Za-zÀ-ÿ])", "'", t)          # « D?ENTRETIEN »
+    # « d entretien » → « d'entretien », mais pas « Bâtiment D et E » ni « Lot L Électricité »
+    majuscules = t.upper() == t
+    t = re.sub(r"\b([dl]|[DL](?=.)) (?!(?:et|ou|ET|OU)\b)(?=[aeiouyéèêhAEIOUYÉÈH])",
+               lambda m: m.group(1) + "'" if m.group(1).islower() or majuscules else m.group(0), t)
+    # « relatif a la réalisation », « a bons de commande » : dans un objet de marché, « a » seul est « à »
+    t = " ".join(t.replace("á", "à").replace("Á", "À").split())
+    # consignes de la consultation passée (« Visite obligatoire : demande par mail : x@y.fr ») et adresses
+    t = re.sub(r"\s*[-–:]?\s*(?:demande par mail\s*:?\s*)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "", t, flags=re.I)
+    t = re.sub(r"\s*[-–]?\s*visite[s]? (?:obligatoire|sur site|conseill[ée]e)[^-–]*?(?=\s[-–]\s|$)", "", t, flags=re.I)
+    t = re.sub(r"^\s*[-–]\s*", "", t)
+    t = re.sub(r"\s+[-–]\s+[-–]\s+", " - ", t)                        # « … du CNED - - Site du Cned de Lille »
+    t = re.sub(r"^(?:le pr[ée]sent (?:march[ée]|accord[- ]cadre|contrat)|la pr[ée]sente (?:consultation|proc[ée]dure))"
+               r"(?: public)? (?:a pour objet|concerne|porte sur|est relati(?:f|ve) [àa])\s*:?\s*"
+               r"(?:(?:la|le|les|des|une?) |l['’ ]|d['’])?", "", t, flags=re.I)
+    t = re.sub(r"^ACBC\b[ :-]*", "Accord-cadre à bons de commande : ", t)
+    t = re.sub(r"^AC\b[ :-]*(?=(pour|de|d'|à|relatif)\b)", "Accord-cadre ", t, flags=re.I)
+    t = re.sub(r"^AC\b[ :-]*(?=[a-zA-ZÀ-ÿ])", "Accord-cadre : ", t)
+    t = t[:1].upper() + t[1:]
+    if len(t) >= 250 and t[-1].isalnum():       # la source coupe les objets à 255 caractères, en plein mot
+        t = t.rsplit(" ", 1)[0] + "…"
+    t = propre(corriger(t, table), 10_000).rstrip(" -–/:,;")
+    t = a_accent(t).replace("?uvre", "œuvre")
+    t = re.sub(r"(?<=[a-zà-ÿ] )À(?= [A-ZÀ-Ý]?[a-zà-ÿ])", "à", t)                    # « Polytech À Angers »
+    t = re.sub(r"(?<=[a-zà-ÿ]-)(SUR|SOUS|EN|LES|LE|LA|DE|DU|DES)(?=-)", lambda m: m.group(1).lower(), t)
+    t = re.sub(r"\b(de|et|à|sur|pour|par|dans) ([LD]) (?=[AEIOUYÉÈH])",
+               lambda m: f"{m.group(1)} {m.group(2).lower()}'", t)
+    t = sans_code(t)
+    # chaîne de codes internes : « Marché -Mise au point 23U055-23C077-23S018-23E013- Travaux… » (n° 18)
+    t = re.sub(r"^.{0,30}?(?:\b\d{2}[A-Z]\d{3}\b\s*-?\s*){2,}", "", t).lstrip(" -–:")
+    t = re.sub(r"(?<=\d) \? (?=[a-zà-ÿ])", " - ", t)                 # « lot 29 ? plomberie »
+    t = noms_lieux(casse(t))
+    t = couper(t, maxi)
+    if t.count(")") > t.count("("):                    # la coupe a laissé une parenthèse fermante seule
+        t = t[::-1].replace(")", "", t.count(")") - t.count("("))[::-1].rstrip(" -–:,;")
+    if t.count("(") > t.count(")") and not t.endswith("…"):   # parenthèse jamais fermée dans la source
+        t = t.rstrip(" -–:,;") + ")"
+    return re.sub(r"[A-Za-zÀ-ÿ]+", lambda m: m.group(0).upper() if m.group(0).lower() in SIGLES else m.group(0), t)
+
+
+SIGLES_ACHETEUR = {
+    "aura", "paca", "sivom", "sivu", "crous", "sictom", "smictom", "ccas", "cias", "sdis", "opac", "oph", "chu",
+    "chr", "chru", "ght", "cnrs", "inrae", "drac", "ddt", "ddtm", "dreal", "cpam", "caf", "sncf", "ratp", "edf",
+    "onf", "vnf", "cci", "cma", "siaep", "sde", "sdea", "sieds", "sem", "spl", "epfl", "epfli", "ephad", "ehpad",
+    "msa", "ars", "dgfip", "ddfip", "drfip", "dpgil", "sgami", "esid", "usid", "ugap", "cea", "insa", "iut", "hlm",
+    "sa", "sas", "scic", "gip", "epic", "epa", "cdc", "cnfpt", "cdg", "sidec", "syded", "sydev", "sdee", "sdec",
+}
+
+
+ABREV_ACHETEUR = (
+    (r"\bC(?:en)?tre com(?:munal)? action sociale\b(?: d(?:e|u|es)?\b)?", "Centre communal d'action sociale de"),
+    (r"\s*\(CCAS\)", ""),
+    (r"\bCaisse primaire (centrale )?assur\w* maladi\w*", lambda m: "Caisse primaire " + (m.group(1) or "").lower() + "d'assurance maladie"),
+    (r"\bGroup hospit\b", "Groupe hospitalier"), (r"\bPiti[ée] Salpet\b", "Pitié-Salpêtrière"),
+    (r"\bCentre r[ée]gional oeuvres univ scolaires\b", "Centre régional des œuvres universitaires et scolaires"),
+    (r"\bCommunaut[ée] (d')?agglo\b(?! du pays)", "Communauté d'agglomération"),
+    (r"\bCtre\b", "Centre"), (r"\bS Sa[oô]ne\b", "sur Saône"),
+    (r"\bFeder nat collect conced r[ée]gie\b", "Fédération nationale des collectivités concédantes et régies"),
+    (r"\bS\.?A\.? habit loyer mod[ée]r[ée]\b", "SA d'habitations à loyer modéré"),
+    (r"\bSynd mixte dep eau assainis\b", "Syndicat mixte départemental de l'eau et de l'assainissement"),
+)
+
+
 def nom_acheteur(nom: str) -> str:
-    t = " ".join((nom or "").split())
-    lettres = [c for c in t if c.isalpha()]
-    if lettres and sum(c.isupper() for c in lettres) / len(lettres) > 0.6:
-        t = t.title()
-        t = re.sub(r"\b(De|Du|Des|La|Le|Les|Et|En|Sur|Sous|D|L)\b", lambda m: m.group(1).lower(), t)
-        t = t[:1].upper() + t[1:]
-    t = re.sub(r"\b[dD] ([AEIOUYÉHaeiouyéh])", r"d'\1", t)   # « Côte D Azur » → « Côte d'Azur »
-    t = re.sub(r"\s*\((Mairie)\)$", "", t)
+    t = propre(" ".join((nom or "").split()), 10_000)
+    # « 29 CHI » : un sigle seul derrière un numéro de département
+    m = re.fullmatch(r"(\d{2,3}|2[AB])\s*[-–]?\s*(CHI|CHU|CHR|CHRU|CH)", t, flags=re.I)
+    if m:
+        return ({"chi": "Centre hospitalier intercommunal", "chu": "Centre hospitalier universitaire",
+                 "chr": "Centre hospitalier régional", "chru": "Centre hospitalier régional universitaire",
+                 "ch": "Centre hospitalier"}[m.group(2).lower()]
+                + (f", {dep_nom(m.group(1))}" if m.group(1) in DEPS else ""))
+    t = re.sub(r"^(?:\d{2,3}|2[AB])\s*[-–]?\s+(?=[A-Za-zÀ-ÿ]{2}.*\s)", "", t)      # « 05 - CCSS des Hautes-Alpes »
+    t = re.sub(r"\s+[ÉE]tablissement public (?:à|a) caract[èe]re .*$", "", t, flags=re.I)
+    t = re.sub(r"\bCCSS\b", "Caisse commune de sécurité sociale", t)
+    t = re.sub(r"^EFS\b", "Établissement français du sang", t)
+    t = re.sub(r"^CC (?=d[eu']|des )", "Communauté de communes ", t)
+    t = re.sub(r"^CA (?=d[eu']|des )", "Communauté d'agglomération ", t)
+    # « Ville De Grenoble », « Tarn Et Garonne », « Département de L Isère »
+    t = re.sub(r"(?<= )(De|Du|Des|La|Le|Les|Et|En|Sur|Sous|Aux|Au|D|L)(?= |['’])", lambda m: m.group(1).lower(), t)
+    t = re.sub(r"\b([dl]) (?=[AEIOUYÉÈHaeiouyéèh])", r"\1'", t)
+    # Abréviations du répertoire SIRENE (« Ctre COM Action Sociale », « Caisse Primaire Assur Maladi ») : 18 noms,
+    # 37 fiches au contrôle n° 8.
+    for motif, clair in ABREV_ACHETEUR:
+        t = re.sub(motif, clair, t, flags=re.I)
+    t = noms_lieux(casse(re.sub(r"\s*\((Mairie)\)$", "", t)))
+    # Sigles d'acheteurs : « Région aura Dpgil » se lisait comme un verbe (contrôle n° 6).
+    t = re.sub(r"[A-Za-zÀ-ÿ]+", lambda m: m.group(0).upper() if m.group(0).lower() in SIGLES_ACHETEUR else m.group(0), t)
+    t = re.sub(r"\b(Sce|Ctre|Dpt|Cte)\b\.?", lambda m: {"sce": "Service", "ctre": "Centre", "dpt": "Département",
+                                                       "cte": "Communauté"}[m.group(1).lower()], t, flags=re.I)
+    # après « Commune de », « Ville de », « Mairie de » vient un nom propre
+    t = re.sub(r"(?i)^((?:commune|ville|mairie) (?:de la |de l'|du |des |de |d'))([a-zà-ÿ])",
+               lambda m: m.group(1) + m.group(2).upper(), t)
+    t = re.sub(r"\b([Dd])e (?=[AEIOUYÉÈÊÎaeiouyéèêî][a-zà-ÿ])", lambda m: m.group(1) + "'", t)   # « Commune de Obernai »
+    t = re.sub(r"(?<=[a-zà-ÿ]-)(SUR|SOUS|EN|LES|LE|LA|DE|DU|DES)(?=-)", lambda m: m.group(1).lower(), t)
+    t = re.sub(r"\b([Dd])e ?'", r"\1'", t)
+    t = t[:1].upper() + t[1:]
     return t if len(t) <= 90 else t[:90].rsplit(" ", 1)[0] + "…"
 
 
-def lot_lisible(lot: str) -> str:
-    """« 05 : Plomberie - Cvc » → « Lot 5 : plomberie, CVC »."""
-    t = propre(lot, 80)
+def lot_lisible(lot: str, metier: str | None = None) -> str:
+    """« 05 : Plomberie - Cvc » → « Lot 5 : plomberie, CVC ».
+    Coupé à 80 caractères ; si la coupure cache le mot du métier, on le remet après « … » (contrôle n° 16 :
+    « … prises de courant et… » affiché en chauffage, « chauffage » était caché)."""
+    t = a_accent(casse(propre(corriger(html.unescape(lot or ""), TABLE_ACCENTS), 10_000)))
+    t = re.sub(r"\s+é\s+(?=[A-ZÀ-Ý])", ", ", t)                     # puce perdue : « extérieur é Alimentation »
     m = re.match(r"^(?:lot\s*)?n?°?\s*0*(\d{1,3})\s*[:\-–.]+\s*(.+)$", t, re.I)
     if m:
-        t = f"Lot {m.group(1)} : {m.group(2)[0].lower()}{m.group(2)[1:]}"
+        reste = re.sub(r"^lot\s*n?°?\s*0*%s\s*[:\-–.]*\s*" % m.group(1), "", m.group(2), flags=re.I) or m.group(2)
+        premier = re.match(r"[A-Za-zÀ-ÿ]+", reste)
+        # minuscule au premier mot, sauf sigle (« VRD ») ou nom propre (« Saint-Denis »)
+        if premier and not premier.group(0).isupper() and casse(premier.group(0).lower()) == premier.group(0).lower():
+            reste = reste[0].lower() + reste[1:]
+        t = f"Lot {m.group(1)} : {reste}"
     t = re.sub(r"\s+[-/]\s+", ", ", t)
-    return re.sub(r"\b(cvc|cfo|cfa|vmc|ssi)\b", lambda x: x.group(1).upper(), t, flags=re.I)
+    t = re.sub(r"\b(cvc|cfo|cfa|vmc|ssi)\b", lambda x: x.group(1).upper(), t, flags=re.I)
+    if len(t) <= 80:
+        return t
+    court = t[:80].rsplit(" ", 1)[0].rstrip(" ,;:-–")
+    mots = METIERS[metier]["keywords"] if metier in METIERS else ()
+    if mots and not any(k in court.lower() for k in mots):
+        fin = next((m for m in re.finditer(r"[^,;]+", t[len(court):]) if any(k in m.group(0).lower() for k in mots)), None)
+        if fin:
+            return court + " … " + fin.group(0).strip(" ,;:-–")[:40]
+    return court + "…"
 
 
 def mois_restants(fin: str) -> int:
@@ -265,13 +523,51 @@ Lotavis n'est pas un service de l'administration.</p>
 
 # ---------- fiches ----------
 
-def liens_acheteur(nom: str, ville: str | None, siret: str | None) -> str:
-    quoi = urllib.parse.quote_plus(" ".join(x for x in (nom, ville) if x))
-    out = (f'<a href="https://lannuaire.service-public.gouv.fr/recherche?whoWhat={quoi}" target="_blank" '
-           'rel="noopener">Trouver son contact ↗</a>')
-    if siret and re.fullmatch(r"\d{14}", siret):
-        out += (f'<a href="https://annuaire-entreprises.data.gouv.fr/etablissement/{siret}" target="_blank" '
-                'rel="noopener">Son adresse officielle ↗</a>')
+_CONTACTS = None
+
+
+def contact_verifie(nom_source: str, ville: str | None) -> str | None:
+    """Adresse de la fiche de CET acheteur dans l'annuaire de l'administration, ou None.
+    Vérifié une fois par acheteur par contacts.py ; None si l'acheteur n'a pas encore été vérifié ou si
+    aucune formulation ne trouve (bailleurs sociaux, sociétés d'économie mixte…)."""
+    global _CONTACTS
+    if _CONTACTS is None:
+        f = Path(__file__).parent / "contacts.json"
+        _CONTACTS = json.loads(f.read_text()) if f.exists() else {}
+    return _CONTACTS.get(f"{' '.join((nom_source or '').lower().split())}|{(ville or '').lower()}") or None
+
+
+_ETATS = None
+
+
+def etat_acheteur(siret: str | None) -> tuple:
+    """(« actif » | « dissous » | « déménagé », date) d'après etat_siret.json (API recherche-entreprises).
+    Une seule fonction pour le lien et l'étiquette (contrôle n° 12 : 26 acheteurs fermés, 44 fiches)."""
+    global _ETATS
+    if _ETATS is None:
+        f = Path(__file__).parent / "etat_siret.json"
+        _ETATS = json.loads(f.read_text()) if f.exists() else {}
+    e = _ETATS.get(siret or "")
+    if not e:
+        return "actif", None
+    if e[0] == "C":
+        return "dissous", e[2]
+    if e[1] == "F":
+        return "déménagé", e[2]
+    return "actif", None
+
+
+def liens_acheteur(nom_source: str, ville: str | None, siret: str | None) -> str:
+    out = ""
+    fiche = contact_verifie(nom_source, ville)
+    if fiche and fiche.startswith("https://lannuaire.service-public.gouv.fr/"):
+        out += f'<a href="{esc(fiche)}" target="_blank" rel="noopener">Son contact (annuaire officiel) ↗</a>'
+    etat, _ = etat_acheteur(siret)
+    if siret and re.fullmatch(r"\d{14}", siret) and etat != "dissous":
+        # établissement fermé, organisme actif : la fiche de l'organisme donne l'adresse du siège actuel
+        url = (f"https://annuaire-entreprises.data.gouv.fr/entreprise/{siret[:9]}" if etat == "déménagé"
+               else f"https://annuaire-entreprises.data.gouv.fr/etablissement/{siret}")
+        out += f'<a href="{url}" target="_blank" rel="noopener">Son adresse officielle ↗</a>'
     return out
 
 
@@ -281,6 +577,14 @@ def card_fin(c: dict) -> str:
     tags = ""
     if reste <= 4:
         tags += f'<span class="tag fort">Se termine dans {reste} mois</span>'
+    if c.get("sans_concurrence"):
+        tags += ('<span class="tag fort">Attribué la dernière fois sans mise en concurrence : l\'acheteur peut '
+                 "reprendre la même entreprise. Demandez-lui s'il lancera une consultation.</span>")
+    etat, quand = etat_acheteur(c.get("acheteur_siret"))
+    if etat == "dissous":
+        q = f" le {datetime.fromisoformat(quand):%d/%m/%Y}" if quand else ""
+        tags += (f'<span class="tag fort">Cet acheteur a cessé d\'exister{q} : le contrat a pu passer à '
+                 "l'organisme qui l'a repris</span>")
     if c["montant"] < PETIT_MARCHE:
         tags += '<span class="tag">Petit marché</span>'
     offres = c.get("offres_recues")
@@ -290,28 +594,178 @@ def card_fin(c: dict) -> str:
         tags += f'<span class="tag">{offres} entreprises avaient répondu</span>'
     if c.get("lots", 1) > 1:
         tags += f'<span class="tag">{c["lots"]} lots</span>'
-    acheteur = nom_acheteur(c["acheteur"])
+    if c.get("attributaires", 1) > 1:
+        tags += f'<span class="tag">Tenu par {c["attributaires"]} entreprises</span>'
+    acheteur = c.get("acheteur_lisible") or nom_acheteur(c["acheteur"])
     ville = f" · {esc(c['ville'])}" if c.get("ville") and c["ville"].lower() not in acheteur.lower() else ""
-    ref = f'<p class="ref">Référence du marché à citer : {esc(c["reference"])}</p>' if c.get("reference") else ""
-    return f"""<li class="c" data-m="{c['montant']}"><p class="quoi">{esc(propre(c['objet']))}</p>
+    # Une référence de moins de 6 caractères (« M », « 2 ») ne permet pas à l'acheteur de retrouver le marché.
+    ref = (f'<p class="ref">Référence du marché à citer : {esc(c["reference"])}</p>'
+           if len(c.get("reference") or "") >= 6 else "")
+    return f"""<li class="c" data-m="{c['montant']}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin prévue</dt><dd>vers {d:%m/%Y}</dd></div>
-<div><dt>Montant</dt><dd>{euro(c['montant'])}</dd></div>
+<div><dt>Montant total</dt><dd>{euro(c['montant'])}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']} mois</dd></div></dl>
 <div class="tags">{tags}</div>
-<div class="actions">{liens_acheteur(acheteur, c.get('ville'), c.get('acheteur_siret'))}
+<div class="actions">{liens_acheteur(c['acheteur'], c.get('ville'), c.get('acheteur_siret'))}
 <a href="guide.html#message">Modèle de message</a></div>{ref}</li>"""
+
+
+TABLE_ACCENTS = apprendre([])   # table apprise sur toute la source (accents_table.json)
+
+
+def acheteur_avis(ao: dict) -> str:
+    """Nom de l'acheteur d'un avis. Certains avis mettent l'objet à sa place (« l'exploitation des installations
+    de chauffage… », contrôle n° 11) : on affiche alors « Acheteur public de <ville> », lue dans l'avis."""
+    nom = html.unescape(ao.get("nomacheteur") or "").strip()
+    # (un nom en minuscule est souvent juste : « mairie d'Audeux », « in'li Aura ») : seuls les mots d'un objet comptent
+    if nom and not (re.match(r"(?i)(l'|le |la |les )?(exploitation|travaux|maintenance|entretien|"
+                                                  r"fourniture|r[ée]alisation|march[ée])\b", nom)):
+        return nom_acheteur(corriger(nom, TABLE_ACCENTS))
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        d = {}
+    # la ville de l'organisation désignée comme acheteur, pas celle du tribunal ou de la plateforme (revue n° 12)
+    villes = [v for v in [_cp_acheteur_eforms(d, "cbc:CityName")] if v] or \
+        [v.strip() for c, v in _feuilles(d) if c.endswith("organisme/ville")]
+    return f"Acheteur public de {casse(villes[0].title())}" if villes else "Acheteur public"
+
+
+def gros_avis(ao: dict) -> bool:
+    """Même seuil que les contrats à renouveler (`gros`), appliqué au montant estimé par an du plus petit lot."""
+    par_an = (ao.get("_estime") or (None, None, False))[1]
+    return bool(par_an and par_an > GROS_MARCHE)
+
+
+def estime_avis(ao: dict) -> tuple:
+    """(montant estimé du plus petit lot, par an) lu dans l'avis, ou (None, None). Contrôle n° 15 : un
+    accord-cadre de peinture à 5 M€ en un seul lot était présenté comme à portée d'un artisan ; la règle des
+    « gros marchés » (plus de 300 000 € par an et par entreprise) ne valait que pour les contrats à renouveler.
+    Le plus petit lot compte : un avis alloti garde des lots à la portée d'un artisan."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None, None, False
+    par_lot, global_, mois, lots = [], [], [], 0
+    for chemin, v in _feuilles(d):
+        try:
+            x = float(str(v).replace(",", ".").replace(" ", ""))
+        except ValueError:
+            x = None
+        if chemin.endswith("ProcurementProjectLot/cac:ProcurementProject/cac:RequestedTenderTotal/cbc:EstimatedOverallContractAmount/#text") \
+                or chemin.endswith("lots/lot/estimationValeur/valeur"):
+            par_lot.append(x)
+        elif chemin.endswith("RequestedTenderTotal/cbc:EstimatedOverallContractAmount/#text") \
+                or chemin.endswith("natureMarche/valeurEstimee/valeur") or chemin.endswith("valeurEstimee/fourchette/valeurBasse"):
+            global_.append(x)
+        elif chemin.endswith("PlannedPeriod/cbc:DurationMeasure/#text") or chemin.endswith("natureMarche/dureeMois") \
+                or chemin.endswith("duree/nbMois"):
+            mois.append(x)
+        elif chemin.endswith("PlannedPeriod/cbc:DurationMeasure/@unitCode") and mois and mois[-1]:
+            mois[-1] *= {"YEAR": 12, "DAY": 1 / 30.4, "WEEK": 7 / 30.4}.get(str(v).upper(), 1)
+        # un lot = un identifiant eForms, ou une description de lot (FNSimple, MAPA)
+        if re.search(r"ProcurementProjectLot/cbc:ID/#text$|lots/lot/description$", chemin):
+            lots += 1
+    par_lot = [x for x in par_lot if x and x > 0]
+    global_ = [x for x in global_ if x and x > 0]
+    if par_lot:
+        montant = min(par_lot)
+    elif global_:
+        montant = max(global_) / max(lots, 1)
+    else:
+        return None, None, False
+    # durée absente : un accord-cadre ou un contrat d'entretien dure le plus souvent 4 ans (le maximum légal
+    # d'un accord-cadre) ; un chantier, moins d'un an
+    recurrent = re.search(r"(?i)accord.cadre|maintenance|exploitation|entretien", html.unescape(ao.get("objet") or ""))
+    # Un chantier unique se juge sur son montant total : 3,3 M€ de CVC sur 4 ans n'est pas à la portée d'un
+    # artisan seul (contrôle n° 18, Béziers). La division par an ne vaut que pour un contrat qui revient.
+    ans = max((max([m for m in mois if m] or [48]) / 12), 1) if recurrent else 1
+    return round(montant), montant / ans, lots > 1
+
+
+def montants_lots(ao: dict) -> list:
+    """[(nom du lot, montant estimé)] lus lot par lot (eForms : ProcurementProjectLot ; FNSimple : lots/lot)."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return []
+    out = []
+
+    def lots(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("cac:ProcurementProjectLot", "lot"):
+                    yield from (v if isinstance(v, list) else [v])
+                else:
+                    yield from lots(v)
+        elif isinstance(o, list):
+            for v in o:
+                yield from lots(v)
+
+    for lot in lots(d):
+        if not isinstance(lot, dict):
+            continue
+        noms, montant = [], None
+        for chemin, v in _feuilles(lot):
+            if re.search(r"(cac:ProcurementProject/cbc:Name(/#text)?|/description|/intitule)$", chemin):
+                noms.append(v)
+            if re.search(r"(RequestedTenderTotal/cbc:EstimatedOverallContractAmount/#text|estimationValeur/valeur)$", chemin):
+                try:
+                    montant = float(v.replace(",", ".").replace(" ", ""))
+                except ValueError:
+                    pass
+        if montant and montant > 0:
+            out.extend((n, montant) for n in noms)
+    return out
+
+
+def estime_metier(ao: dict, montants: list) -> tuple | None:
+    """Montant du lot affiché pour ce métier, s'il se lit (contrôle n° 18 : Béziers, lot CVC à 3,3 M€ rangé
+    en marché normal parce que le plus petit lot de l'avis était petit)."""
+    est = ao.get("_estime") or (None, None, False)
+    if not montants or not est[0] or not est[1]:
+        return None
+    ans = est[0] / est[1]
+    nu = lambda t: " ".join(re.findall(r"[a-z0-9]+", sans_accent(t).lower()))
+    # nom de lot entier (« Lot 4 : couverture » = « couverture »), pas un morceau d'un autre lot
+    vus = [m for l in ao.get("lots_elec") or [] for n, m in montants
+           if nu(n) and (nu(n) == nu(l) or re.sub(r"^lot \d+ ", "", nu(l)) == nu(n))]
+    if not vus:
+        return None
+    m = min(vus)
+    return round(m), m / ans, len(set(vus)) > 1     # plusieurs lots du métier : pas de montant affiché
 
 
 def card_ouvert(ao: dict) -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
-    lots = "".join(f'<span class="tag">{esc(lot_lisible(l))}</span>' for l in ao["lots_elec"][:3]
+    lim_titre = "Répondre avant le"
+    est = ao.get("_estime") or (None, None, False)
+    # avis alloti : le plus petit lot n'est pas forcément celui du métier affiché, on n'écrit pas de montant
+    montant_txt = (f'<div><dt>Montant estimé</dt><dd>{euro(est[0])}</dd></div>' if est[0] and not est[2] else "")
+    if not lim and ao.get("_candidatures"):     # procédure restreinte : d'abord la candidature, l'offre après sélection
+        lim_txt, lim_titre = f"{ao['_candidatures']:%d/%m/%Y}", "Candidater avant le"
+    # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
+    if lim and lim[:10] <= date.today().isoformat() and len(lim) >= 16:
+        try:
+            h = datetime.fromisoformat(lim.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Paris"))
+            lim_txt = f"aujourd'hui {h:%d/%m/%Y}, {h:%H}h{h:%M}"
+        except ValueError:
+            pass
+    rect = ""
+    if ao.get("rectifie_le"):   # un rectificatif existe et ne donne pas de date lisible : on garde la date
+        rect = (f'<span class="tag fort">Avis rectifié le {datetime.fromisoformat(ao["rectifie_le"][:10]):%d/%m/%Y} : '
+                "vérifiez la date dans l'avis</span>")        # connue et on dit de la vérifier
+    lots = "".join(f'<span class="tag">{esc(lot_lisible(l, ao.get("_metier")))}</span>' for l in ao["lots_elec"][:3]
                    if not l.startswith("Marché entier"))
-    return f"""<li class="c"><p class="quoi">{esc(propre(html.unescape(ao['objet'])))}</p>
-<p class="qui">{esc(nom_acheteur(html.unescape(ao.get('nomacheteur') or '')))}</p>
-<dl class="faits"><div><dt>Répondre avant le</dt><dd>{lim_txt}</dd></div></dl>
-<div class="tags">{lots}</div>
+    return f"""<li class="c"><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
+<p class="qui">{esc(ao.get("_acheteur") or acheteur_avis(ao))}</p>
+<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}</dl>
+<div class="tags">{rect}{lots}</div>
 <div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li>"""
 
 
@@ -333,12 +787,12 @@ def resume_fin(items: list) -> str:
     par_acheteur: dict = defaultdict(int)
     par_mois: dict = defaultdict(int)
     for c in items:
-        par_acheteur[nom_acheteur(c["acheteur"])] += 1
+        par_acheteur[c.get("acheteur_lisible") or nom_acheteur(c["acheteur"])] += 1   # le même nom que sur la fiche
         d = datetime.fromisoformat(c["fin_estimee"])
         par_mois[(d.year, d.month)] += 1
     top = sorted(par_acheteur.items(), key=lambda x: (-x[1], x[0]))[:3]
     montants = sorted(c["montant"] for c in items)
-    mediane = montants[len(montants) // 2]
+    mediane = round(statistics.median(montants))
     (an, mo), n_mois = max(par_mois.items(), key=lambda x: (x[1], -x[0][0], -x[0][1]))
     acheteurs = ", ".join(f"{esc(a)} ({n})" for a, n in top)
     return (f'<p class="sous">Principaux acheteurs : {acheteurs}. Montant médian : {euro(mediane)}. '
@@ -362,31 +816,387 @@ def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
 def charger_fin() -> dict:
     src = Path(__file__).parent / "out" / "echeances.json"
     groups: dict = defaultdict(list)
-    if src.exists():
-        for r in json.loads(src.read_text()):
+    rows = json.loads(src.read_text()) if src.exists() else []
+    if len(rows) < 200:
+        # Source en panne ou fichier absent : on s'arrête, pour que le site d'hier reste en ligne
+        # plutôt que de publier des pages vides.
+        sys.exit(f"ARRÊT : {len(rows)} contrats dans {src}, moins de 200. Rien n'est généré.")
+    if True:
+        table = apprendre([r["objet"] for r in rows] + [r["acheteur"] for r in rows]
+                          + [r.get("ville") or "" for r in rows])
+        for r in rows:
             if r["metier"] in COURT:
+                # Une seule relecture, ici ; toutes les pages affichent ces deux champs.
+                r["objet_lisible"] = objet_lisible(r["objet"], table)
+                r["acheteur_lisible"] = ville_dans_nom(nom_acheteur(corriger(r["acheteur"], table)), r.get("ville"))
                 groups[(r["metier"], r["dep"])].append(r)
     for v in groups.values():
         v.sort(key=lambda r: r["fin_estimee"])
     return groups
 
 
+def _feuilles(o, chemin=""):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield from _feuilles(v, f"{chemin}/{k}")
+    elif isinstance(o, list):
+        for v in o:
+            yield from _feuilles(v, chemin)
+    elif o is not None:
+        yield chemin, str(o)
+
+
+def _dep_cp(cp: str) -> str | None:
+    return dep_cp(cp)
+
+
+_DEP_PAR_NOM = {sans_accent(n).lower().replace("-", " "): c for c, n in DEPS.items()}
+
+
+def _texte(v) -> str:
+    return str(v.get("#text", "")) if isinstance(v, dict) else str(v or "")
+
+
+def _trouver(o, cle: str):
+    """Toutes les valeurs rangées sous `cle`, à n'importe quelle profondeur."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == cle:
+                yield v
+            yield from _trouver(v, cle)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _trouver(v, cle)
+
+
+def _cp_acheteur_eforms(d: dict, champ: str = "cbc:PostalZone") -> str | None:
+    """Code postal de l'ACHETEUR dans un avis eForms. Un avis liste plusieurs organisations (plateforme de
+    publication, tribunal de recours…) : la bonne est celle que désigne `cac:ContractingParty`."""
+    # L'identifiant direct de la partie, pas celui de son prestataire (`cac:ServiceProviderParty` = la
+    # plateforme de publication : contrôle n° 4, La Baule rangée en Isère).
+    ids = set()
+    for partie in _trouver(d, "cac:ContractingParty"):
+        for p in (partie if isinstance(partie, list) else [partie]):
+            direct = (p.get("cac:Party") or {}) if isinstance(p, dict) else {}
+            for q in (direct if isinstance(direct, list) else [direct]):
+                if isinstance(q, dict):
+                    ids |= {_texte(i) for i in _trouver(q.get("cac:PartyIdentification"), "cbc:ID")}
+    for societe in _trouver(d, "efac:Company"):
+        for s in (societe if isinstance(societe, list) else [societe]):
+            if isinstance(s, dict) and ids & {_texte(i) for i in _trouver(s.get("cac:PartyIdentification"), "cbc:ID")}:
+                for cp in _trouver(s.get("cac:PostalAddress"), champ):
+                    return _texte(cp)
+    return None
+
+
+_COMMUNES = None
+
+
+def _commune(texte: str) -> str | None:
+    """Département d'une commune écrite en toutes lettres. communes.json (geo.api.gouv.fr) ne garde que les
+    noms sans ambiguïté : un seul département, ou une commune dix fois plus peuplée que ses homonymes."""
+    global _COMMUNES
+    if _COMMUNES is None:
+        f = Path(__file__).parent / "communes.json"
+        _COMMUNES = json.loads(f.read_text()) if f.exists() else {}
+    nom = " ".join(re.sub(r"[^a-z0-9]+", " ", sans_accent(re.sub(r"(?i)\bcedex\b.*|\(.*", "", texte)).lower()).split())
+    return _COMMUNES.get(nom) or _COMMUNES.get(re.sub(r"^(ville|commune|mairie) (de |d )?", "", nom))
+
+
+# Un code postal dans un texte libre, mais pas un numéro de boîte postale : « BP 90422, 35704 Rennes » et
+# « CS30401 » rangeaient des avis dans le Territoire de Belfort et le Gard (contrôle n° 10).
+CP = re.compile(r"(?<!\d)(?<!BP)(?<!BP )(?<!B\.P\. )(?<!CS)(?<!CS )(?<!TSA )(?<!TSA)(?<!n°)(?<!n° )\d{5}(?!\d)", re.I)
+
+
+def _lieu_objet(objet: str) -> set:
+    """Départements cités en chiffres dans l'objet d'un avis : code postal, « (78) », « 33 - … »."""
+    deps = {_dep_cp(c) for c in re.findall(r"\((\d{5})\)|(?<!\d)(\d{5})(?= (?!Euros?\b|EUR\b|HT\b|TTC\b|Luminaires?\b|Points?\b|Logements?\b|M2\b|KWH?\b)[A-ZÀ-Ý][\wÀ-ÿ-]{2,})", objet) for c in c if c}
+    deps = {d for d in deps if d in DEPS}
+    deps |= {c.upper() for c in re.findall(r"\((\d{2}|2[AB]|97\d)\)(?!\s*(?:mois|ans?|ann[ée]es?|lots?|sites?|jours)\b)",
+                                           objet, re.I) if c.upper() in DEPS}
+    m = re.match(r"\s*(\d{2}|2[AB]|97\d) - [A-ZÀ-Ý]", objet)          # « 33 - LA TESTE DE BUCH - Base aérienne… »
+    # … un département connu, suivi d'un nom de lieu et non d'un nom de lot (« 03 - Électricité », revue n° 11)
+    suite = sans_accent(objet[m.end() - 1:]).lower() if m else ""
+    if m and not deps and m.group(1) in DEPS and not re.match(
+            r"(lot|electri|plomb|chauff|peint|menuis|couvert|charpent|etanch|gros|vrd|serrur|carrel|platr|maconn|demol|"
+            r"travaux|maintenance|entretien|fourniture|accord|marche)", suite):
+        deps.add(m.group(1))
+    # Pas de lecture des noms de communes dans l'objet : essayée le 21/12/2026, 10 avis sur 18 mal déplacés
+    # (« Vals de Saintonge » → Ariège, « Grand Passage » → Vosges). Seuls les codes écrits comptent.
+    deps.discard(None)
+    deps.discard("20")
+    return deps
+
+
+NUTS: dict = {}
+if (Path(__file__).parent / "nuts.json").exists():
+    NUTS.update(json.loads((Path(__file__).parent / "nuts.json").read_text()))
+
+
+def apprendre_nuts(aos: list) -> None:
+    """Code NUTS de niveau 3 (« FRG01 ») → département. Chaque organisation d'un avis eForms donne son code
+    postal ET son code NUTS : on apprend la correspondance là, et on la garde dans nuts.json."""
+    f = Path(__file__).parent / "nuts.json"
+    if not NUTS and f.exists():
+        NUTS.update(json.loads(f.read_text()))
+    votes: dict = defaultdict(lambda: defaultdict(int))
+    for a in aos:
+        d = a.get("donnees")
+        try:
+            d = json.loads(d) if isinstance(d, str) else (d or {})
+        except ValueError:
+            continue
+        for adr in _trouver(d, "cac:PostalAddress"):
+            for x in (adr if isinstance(adr, list) else [adr]):
+                if not isinstance(x, dict):
+                    continue
+                code, dep = _texte(x.get("cbc:CountrySubentityCode")).strip(), _dep_cp(_texte(x.get("cbc:PostalZone")))
+                if re.fullmatch(r"FR[A-Z0-9]{3}", code) and dep:
+                    votes[code][dep] += 1
+    for code, v in votes.items():
+        dep, n = max(v.items(), key=lambda x: x[1])
+        if n >= 2 and n / sum(v.values()) >= 0.8:
+            NUTS[code] = dep
+    f.write_text(json.dumps(NUTS, ensure_ascii=False, sort_keys=True, indent=0))
+
+
+def lieu_deps(ao: dict) -> tuple:
+    """Départements où se font les travaux d'un avis BOAMP, et d'où vient l'information.
+
+    `code_departement` du BOAMP est la zone de DIFFUSION de l'annonce, pas le lieu des travaux (contrôle
+    qualité du 21/12/2026 : 54 % des fiches mal placées). On lit donc l'avis lui-même, dans cet ordre :
+    1. le code postal du lieu d'exécution ; 2. le département nommé comme lieu d'exécution ;
+    3. le code postal de l'acheteur. Sans aucun des trois, l'avis n'est rangé dans aucun département."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        d = {}
+    lieu, nomme, acheteur, ailleurs, partout = set(), set(), [], False, 0
+    cp_acheteur = _cp_acheteur_eforms(d)
+    if cp_acheteur:
+        acheteur.append(_dep_cp(cp_acheteur))
+    for chemin, v in _feuilles(d):
+        if re.search(r"RealizedLocation/cac:Address/cbc:PostalZone$|lieuExecutionLivraison/cp$"
+                     r"|description/lieuExecution/cp$", chemin):
+            lieu.add(_dep_cp(v))
+        elif re.search(r"RealizedLocation/cac:Address/cbc:CountrySubentityCode(/#text)?$", chemin):
+            nomme.add(NUTS.get(v.strip()))               # « FRG01 » → 44, appris sur les adresses des avis
+            if re.fullmatch(r"FR[A-Z0-9]{3}", v.strip()) and v.strip() not in NUTS:
+                ailleurs = True                          # un lieu précis est donné, mais on ne sait pas le lire
+        elif re.search(r"RealizedLocation/cac:Address/cbc:Region$", chemin) and v.strip() == "anyw-cou":
+            partout += 1        # « anyw-cou » : partout en France
+        elif chemin.endswith("lieuExecutionLivraison"):  # texte libre d'un lot : « Gare de Corti 20250 CORTE »
+            lieu.update(_dep_cp(c) for c in CP.findall(v))
+        elif chemin.endswith("natureMarche/lieuExecution"):
+            # Texte libre : « FRJ15 - Pyrénées-Orientales », « rue X, 40280 Saint-Pierre-du-Mont », « (59) Nord »
+            cps = [_dep_cp(c) for c in CP.findall(v)]
+            if any(cps):
+                lieu.update(cps)
+                continue
+            entre = re.findall(r"\((\d{2}|2[AB]|97\d)\)", v)
+            nom = sans_accent(v.split(" - ", 1)[-1].split(",")[0]).lower().replace("-", " ").strip()
+            # un département (« Pyrénées-Orientales ») ou, à défaut, une commune au nom sans homonyme (« Mâcon »)
+            nomme.update(entre or [_DEP_PAR_NOM.get(nom) or _commune(v)])
+        elif re.search(r"organisme/cp$|organisme/adr/cp$", chemin) or (
+                not cp_acheteur and chemin.endswith("efac:Company/cac:PostalAddress/cbc:PostalZone")):
+            acheteur.append(_dep_cp(v))
+    acheteur = [a for a in acheteur if a]
+    # L'objet nomme parfois le lieu (« lycée La Bruyère à Versailles (78000) ») alors que le champ « lieu
+    # d'exécution » répète l'adresse de l'acheteur (contrôle n° 7). Si le seul lieu lu est le département de
+    # l'acheteur et que l'objet en cite un autre, l'objet l'emporte.
+    lieu.discard(None)
+    nomme.discard(None)
+    # « Partout en France » sur au moins dix lots : un marché national découpé en régions (Adoma, 78 lots, rangé
+    # au siège à Paris : contrôle n° 12). Pas un avis local mal rempli (« anyw » sur un seul lot, Pithiviers).
+    if partout >= 10 and not lieu:
+        ailleurs = True
+    # Un département n'entretient que ses propres bâtiments (collèges, routes) : son nom l'emporte sur un lieu
+    # contraire (contrôle n° 12 : Seine-et-Marne, collège de Brou-sur-Chantereine, avis disant « (75) Paris »).
+    m = re.match(r"(?i)(?:d[ée]partement|conseil d[ée]partemental) (?:de la |de l'|de l’|du |des |de |d')?(.+?)(?:\s+[-–]\s|\s*\(|,|$)",
+                 html.unescape(ao.get("nomacheteur") or ""))
+    if m:
+        propre = _DEP_PAR_NOM.get(sans_accent(m.group(1)).lower().replace("-", " ").strip())
+        if propre:
+            return [propre], "acheteur"
+    cite = _lieu_objet(html.unescape(ao.get("objet") or ""))
+    if cite and (lieu | nomme) <= set(acheteur[:1]) and cite != set(acheteur[:1]):
+        # « au Palais du Luxembourg (Paris VIe) … et à Longpont-sur-Orge (91) » : l'objet nomme aussi le
+        # département de l'acheteur, les travaux sont aux deux endroits
+        chez_lui = acheteur[:1] and acheteur[0] in DEPS and re.search(
+            rf"\b{re.escape(sans_accent(DEPS[acheteur[0]]).lower())}\b", sans_accent(html.unescape(ao.get("objet") or "")).lower())
+        return sorted(cite | (set(acheteur[:1]) if chez_lui else set())), "objet"
+    for trouve, source in ((lieu, "lieu"), (nomme, "lieu")):
+        if trouve:
+            return sorted(trouve), source
+    if ailleurs:      # plutôt absent que rangé au siège de l'acheteur, qui peut être dans un autre département
+        return [], "inconnu"
+    return ([acheteur[0]], "acheteur") if acheteur else ([], "inconnu")
+
+
+def _titre_avis(a: dict) -> str | None:
+    """Quand l'objet d'un avis n'est qu'un code (« STDENIS_RENOV_RDC », « 26TX203 »), la description de l'avis
+    dit le travail. Rend sa première phrase, ou None si l'objet se lit déjà."""
+    objet = html.unescape(a.get("objet") or "")
+    if len(re.findall(r"[A-Za-zÀ-ÿ]{4,}", objet.replace("_", " "))) >= 3 and "_" not in objet:
+        return None
+    d = a.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    for chemin, v in _feuilles(d):
+        if chemin.endswith("natureMarche/description") or chemin.endswith("cac:ProcurementProject/cbc:Description") \
+                or (chemin.endswith("initial/description/objet") and "_" not in v):
+            v = " ".join(v.split())
+            if len(re.findall(r"[A-Za-zÀ-ÿ]{4,}", v)) >= 3:
+                phrase = re.split(r"(?<=[a-zà-ÿ)])\. ", v)[0]
+                return phrase[:1].upper() + phrase[1:]
+    return None
+
+
+def _clos(a: dict, maintenant: datetime) -> bool:
+    """Date limite passée, à l'heure près : un marché clos à midi n'est plus « ouvert » l'après-midi."""
+    lim = a.get("datelimitereponse")
+    if not lim:
+        return False
+    try:
+        d = datetime.fromisoformat(lim.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)) <= maintenant
+
+
+def date_candidatures(a: dict) -> date | None:
+    """Date limite des candidatures, lue dans l'avis. Une seule fonction : elle écarte les avis clos et elle est
+    affichée sur la fiche (contrôle n° 12 : 5 fiches disaient « voir l'avis » alors que la date était là)."""
+    d = a.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    dates = []
+    for chemin, v in _feuilles(d):
+        if re.search(r"ParticipationRequestReceptionPeriod/cbc:EndDate|(?i:candidat\w*/?date|datelimitecandid|receptioncandid)", chemin):
+            m = re.match(r"\d{4}-\d\d-\d\d", v.strip())
+            if m:
+                try:
+                    dates.append(date.fromisoformat(m.group(0)))
+                except ValueError:
+                    pass
+    return max(dates) if dates else None
+
+
+def _candidatures_closes(a: dict, maintenant: datetime) -> bool:
+    """Avis sans date limite d'offres (procédure restreinte) : c'est la date limite des candidatures qui ferme
+    la porte. Passée, l'avis n'est plus ouvert pour un nouvel entrant (contrôle n° 10 : 2 avis clos affichés)."""
+    if a.get("datelimitereponse"):
+        return False
+    c = a.get("_candidatures", date_candidatures(a))
+    return c is not None and c < maintenant.date()
+
+
+def _rectificatifs() -> list:
+    f = Path(__file__).parent / "out" / "rectificatifs.json"
+    return json.loads(f.read_text()) if f.exists() else []
+
+
+RECTIFICATIFS = _rectificatifs()
+
+
 def charger_ouverts(sources: list) -> dict:
     groups: dict = defaultdict(list)
+    for src in sources:                       # d'abord tous les fichiers : la table NUTS sert à chacun
+        apprendre_nuts(json.loads(Path(src).read_text()))
+    # Chaque métier lit tous les avis collectés, pas seulement ceux de son descripteur BOAMP : un lot
+    # d'électricité publié sous « matériel électrique » ou « chauffage » manquait chez l'électricien
+    # (contrôle n° 16 : Libourne 26-121989). Un avis ne s'affiche que si un lot ou l'objet nomme le métier.
+    tous: dict = {}
+    for src in sources:
+        for a in json.loads(Path(src).read_text()):
+            tous.setdefault(a.get("idweb"), a)
     for src in sources:
         metier = metier_of(src)
         if metier not in COURT:
             continue
-        aos = json.loads(Path(src).read_text())
-        if aos and "note" not in aos[0]:  # avis bruts de fetch.py → on les note
-            aos = analyse(aos, metier=metier)
-        vus = set()
+        aos = copy.deepcopy(list(tous.values()))
+        if aos and "note" in aos[0]:
+            sys.exit(f"ARRÊT : {src} est un fichier déjà noté, sans le texte des avis : le lieu des travaux "
+                     "ne peut plus être lu. Donner les fichiers bruts de fetch.py.")
+        # La date rectifiée d'abord, le tri « clos » ensuite : un avis prolongé reste ouvert.
+        for r in RECTIFICATIFS:
+            lie = r.get("annonce_lie") or []
+            if str(r.get("etat") or "").upper().startswith("RECTIF") and r.get("datelimitereponse"):
+                for a in aos:
+                    if a.get("idweb") in ([lie] if isinstance(lie, str) else lie):
+                        a["datelimitereponse"] = r["datelimitereponse"]
+        maintenant = datetime.now(timezone.utc)
+        aos = [a for a in aos if not _clos(a, maintenant) and not _candidatures_closes(a, maintenant)]
+        lieux = {a.get("idweb"): lieu_deps(a) for a in aos}   # lu AVANT : la notation retire `donnees`
+        titres = {a.get("idweb"): _titre_avis(a) for a in aos}
+        noms = {a.get("idweb"): acheteur_avis(a) for a in aos}      # avant `analyse`, qui retire `donnees`
+        estimes = {a.get("idweb"): estime_avis(a) for a in aos}
+        par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
+        cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
+        aos = analyse(aos, metier=metier)
         for a in aos:
-            if not a["lots_elec"] or a.get("idweb") in vus:
+            a["_lieu"] = lieux.get(a.get("idweb"), ([], "inconnu"))
+            a["_acheteur"] = noms.get(a.get("idweb"))
+            a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
+            a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
+            if a.get("idweb") in cands:
+                a["_candidatures"] = cands[a["idweb"]]
+            if titres.get(a.get("idweb")):
+                a["objet"] = titres[a["idweb"]]
+        # Un rectificatif remplace l'avis qu'il cite : on n'affiche pas les deux, avec deux dates limites.
+        remplaces, rectifies = set(), {}
+        for a in list(aos) + RECTIFICATIFS:
+            lie = a.get("annonce_lie") or []
+            etat = str(a.get("etat") or "").upper()
+            for i in ([lie] if isinstance(lie, str) else lie):
+                if etat.startswith("ANNUL"):
+                    remplaces.add(i)                      # une annulation retire l'avis qu'elle cite
+                elif etat.startswith("RECTIF"):
+                    # nouvelle date si elle est donnée, sinon on sait seulement que l'avis a été rectifié
+                    rectifies[i] = (a.get("datelimitereponse"), a.get("dateparution"), a.get("parle_date", True))
+        presents = {a.get("idweb") for a in aos}
+        # Un rectificatif présent dans nos fichiers porte tout l'avis : il remplace l'original.
+        for a in aos:
+            lie = a.get("annonce_lie") or []
+            if str(a.get("etat") or "").upper().startswith("RECTIF"):
+                remplaces |= set([lie] if isinstance(lie, str) else lie)
+        vus = set()
+        # Le plus récent d'abord : un avis republié (même acheteur, même objet) n'est gardé qu'une fois.
+        for a in sorted(aos, key=lambda a: a.get("dateparution") or "", reverse=True):
+            if str(a.get("etat") or "").upper().startswith("ANNUL") or a.get("idweb") in remplaces:
                 continue
-            vus.add(a.get("idweb"))
-            for d in sorted({str(x).zfill(2) for x in (a.get("code_departement") or [])}):
-                groups[(metier, d)].append(a)
+            jumeau = (sans_accent(a.get("nomacheteur") or "").lower(), sans_accent(a.get("objet") or "").lower())
+            if not a["lots_elec"] or a.get("idweb") in vus or jumeau in vus:
+                continue
+            if len(re.findall(r"[A-Za-zÀ-ÿ]{4,}", html.unescape(a.get("objet") or ""))) < 2:
+                continue        # « Bail Bat » : un titre qui ne dit pas le travail, et aucune description lisible
+            # Pas un chantier d'artisan : choisir un exploitant ou un concessionnaire (contrôle n° 16 : Apt,
+            # opérateur de bornes de recharge ; 5 avis sur tout le fichier, relus un par un)
+            if re.search(r"\b(selection d un operateur|appel a manifestation d interet|concessions?)\b",
+                         re.sub(r"[^a-z0-9]+", " ", plat(html.unescape(a.get("objet") or "")))):
+                continue
+            a["_metier"] = metier
+            noms = [l for l in a["lots_elec"] if not l.startswith("Marché entier")]
+            if hors_metier(metier, " ".join(noms) or a.get("objet") or ""):
+                continue
+            vus.update((a.get("idweb"), jumeau))
+            types = [str(t).upper() for t in (a.get("type_marche") or [])]
+            if types and all(t.startswith("FOURNITURE") for t in types):   # achat ou location de matériel
+                continue
+            if a.get("idweb") in rectifies:
+                nouvelle, parue, parle_date = rectifies[a["idweb"]]
+                if nouvelle:
+                    a["datelimitereponse"] = nouvelle
+                a["rectifie_le"] = None if nouvelle or not parle_date else parue
+            deps, a["lieu_source"] = a.pop("_lieu", None) or lieu_deps(a)
+            for d in deps:
+                if d in DEPS:
+                    groups[(metier, d)].append(a)
     for v in groups.values():
         v.sort(key=lambda a: a.get("datelimitereponse") or "9999")
     return groups
@@ -397,11 +1207,14 @@ def charger_ouverts(sources: list) -> dict:
 def main() -> None:
     out = Path(__file__).parent / "site"
     out.mkdir(exist_ok=True)
+    # On charge AVANT d'effacer : si la source manque, le script s'arrête et le site d'hier reste entier.
+    fin, ouv = charger_fin(), charger_ouverts(sys.argv[1:])
     for old in [*out.glob("*.html"), *out.glob("*.xml"), *out.glob("*.txt")]:
         old.unlink()
-    fin, ouv = charger_fin(), charger_ouverts(sys.argv[1:])
     # Une page département existe dès qu'une des deux listes a une fiche : adresses stables, liens croisés.
-    paires = sorted(set(fin) | set(ouv))
+    # Toutes les paires métier × département existent, même vides : le formulaire d'accueil ne mène
+    # jamais à une page absente (13e défaut du contrôle qualité du 21/12/2026).
+    paires = sorted(set(fin) | set(ouv) | {(m, d) for m in COURT for d in DEPS})
     indexables: list = []
 
     def ecrire(fichier: str, title: str, desc: str, body: str, index: bool = True, extra: str = "") -> None:
@@ -417,7 +1230,10 @@ def main() -> None:
             petits = sum(c["montant"] < PETIT_MARCHE for c in items)
             acheteurs = len({c["acheteur"] for c in items})
             blocs, courant = [], None
+            grands = [c for c in items if gros(c)]
             for c in items:
+                if gros(c):
+                    continue
                 d = datetime.fromisoformat(c["fin_estimee"])
                 if (d.year, d.month) != courant:
                     if courant:
@@ -425,11 +1241,21 @@ def main() -> None:
                     courant = (d.year, d.month)
                     blocs.append(f'<h3 data-mois>{MOIS[d.month - 1]} {d.year}</h3><ul class="fiches">')
                 blocs.append(card_fin(c))
-            blocs.append("</ul>")
+            if courant:
+                blocs.append("</ul>")
+            if grands:
+                blocs.append(f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2><p class="aide">Plus de '
+                             f"{euro(GROS_MARCHE)} par an et par entreprise. Difficile à prendre seul : à viser en "
+                             'groupement ou en sous-traitance.</p><ul class="fiches">'
+                             + "".join(card_fin(c) for c in grands) + "</ul>")
             corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
                      f'{"se terminent" if len(items) > 1 else "se termine"} dans les 12 mois, chez '
-                     f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}. Dont '
-                     f'{pluriel(petits, "petit marché", "petits marchés")} de moins de {euro(PETIT_MARCHE)}.</p>'
+                     f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}.'
+                     + (f' Dont {pluriel(petits, "petit marché", "petits marchés")} de moins de '
+                        f'{euro(PETIT_MARCHE)}.' if petits else "")
+                     + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
+                        f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
+                     + "</p>"
                      + resume_fin(items) +
                      '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
                      "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
@@ -452,9 +1278,18 @@ def main() -> None:
         # --- appels d'offres ouverts ---
         items, f = ouv.get((metier, dep), []), f"{metier}-{dep}.html"
         if items:
+            grands = [a for a in items if gros_avis(a)]
+            normaux = [a for a in items if not gros_avis(a)]
             corps = (f'<p class="lead">{pluriel(len(items), "marché public", "marchés publics")} '
-                     f'{"auxquels" if len(items) > 1 else "auquel"} votre entreprise peut répondre maintenant.</p>'
-                     '<ul class="fiches">' + "".join(card_ouvert(a) for a in items) + "</ul>")
+                     f'{"auxquels" if len(items) > 1 else "auquel"} votre entreprise peut répondre maintenant.'
+                     + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
+                        f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
+                     + '</p>'
+                     + ('<ul class="fiches">' + "".join(card_ouvert(a) for a in normaux) + "</ul>" if normaux else "")
+                     + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
+                        f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an pour le plus petit lot, d\'après le montant '
+                        "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p>"
+                        '<ul class="fiches">' + "".join(card_ouvert(a) for a in grands) + "</ul>" if grands else ""))
         else:
             corps = ('<p class="lead">Aucun appel d\'offres ouvert aujourd\'hui pour ce métier dans ce département. '
                      "La liste est mise à jour chaque matin.</p>"
@@ -475,7 +1310,6 @@ def main() -> None:
         uniques = len({a.get("idweb") for (mm, _), v in ouv.items() if mm == metier for a in v})
         n_fin = sum(cf.values())
         tot_fin += n_fin
-        tot_ouv += uniques
         ecrire(f"fin-{metier}.html", f"{m} : contrats publics à renouveler | Lotavis",
                f"{m} : {pluriel(n_fin, 'contrat public', 'contrats publics')} d'entretien à renouveler dans les "
                "12 mois. Choisissez votre département.",
@@ -509,7 +1343,7 @@ def main() -> None:
                        and 30 < len(c["objet"]) < 130 and mois_restants(c["fin_estimee"]) >= 3),
                       key=lambda c: c["fin_estimee"])[:2]
     deps_opts = "".join(f'<option value="{d}">{d} · {esc(DEPS.get(d, d))}</option>'
-                        for d in sorted({d for _, d in fin}, key=dep_tri))
+                        for d in sorted(DEPS, key=dep_tri))
     met_opts = "".join(f'<option value="{k}">{v}</option>' for k, v in COURT.items())
     ld_site = {"@context": "https://schema.org", "@type": "WebSite", "name": "Lotavis", "url": BASE + "/",
                "description": "Les contrats publics d'entretien qui vont être relancés, pour les artisans du bâtiment."}
@@ -521,6 +1355,8 @@ def main() -> None:
             f'<select id="d"><option value="">Tous les départements</option>{deps_opts}</select></div>'
             '<button class="btn" type="submit">Voir les contrats</button></form>'
             '<p class="note">Gratuit, sans inscription.</p>')
+    # un avis qui touche plusieurs métiers ne compte qu'une fois (contrôle n° 15 : 827 affichés pour 465 avis)
+    tot_ouv = len({a.get("idweb") for v in ouv.values() for a in v})
     if exemples:
         body += ('<h2>Exemple : ce que vous allez trouver</h2><ul class="fiches">'
                  + "".join(card_fin(c) for c in exemples) + "</ul>")
@@ -530,7 +1366,8 @@ def main() -> None:
              f'<ul class="metiers">{"".join(cartes_fin)}</ul>'
              f'<h2 id="ouverts">Appels d\'offres ouverts ({espace(tot_ouv)})</h2>'
              '<p class="sous"><strong>À répondre maintenant.</strong> Ces marchés sont publiés et attendent '
-             "des offres.</p>"
+             "des offres. Un avis qui touche plusieurs métiers compte une fois dans ce total, et une fois "
+             "dans chaque métier ci-dessous.</p>"
              f'<ul class="metiers">{"".join(cartes_ouv)}</ul>'
              "<h2>Vous débutez dans les marchés publics ?</h2>"
              '<p><a class="btn" href="guide.html">Lire le guide en 5 étapes</a></p>')

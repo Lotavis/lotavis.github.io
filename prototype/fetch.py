@@ -4,16 +4,20 @@ Usage : python3 fetch.py [mot-clé métier] [jours]
 Exemple : python3 fetch.py electricite 7
 Sortie : prototype/out/<métier>-<date>.json + .md
 """
+from __future__ import annotations
+
 import datetime as dt
 import html
 import json
+import re
 import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 API = "https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records"
-FIELDS = "idweb,objet,nomacheteur,code_departement,dateparution,datelimitereponse,descripteur_libelle,type_marche,url_avis,donnees"
+FIELDS = "idweb,objet,nomacheteur,code_departement,dateparution,datelimitereponse,descripteur_libelle,type_marche,url_avis,etat,annonce_lie,donnees"
 
 
 # Un métier peut couvrir plusieurs descripteurs BOAMP (ex. cvc = chauffage + plomberie + clim + ventilation).
@@ -25,13 +29,20 @@ SEARCH = {"cvc": ["chauffage", "plomberie", "climatisation", "ventilation"],
 
 def fetch(metier: str, days: int) -> list[dict]:
     since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    recent = (dt.date.today() - dt.timedelta(days=min(days, 14))).isoformat()
     terms = " OR ".join(f"search(descripteur_libelle,'{t}')" for t in SEARCH.get(metier, [metier]))
-    where = f"dateparution>='{since}' AND nature='APPEL_OFFRE' AND ({terms})"
+    # Un avis reste ouvert bien après sa parution : on remonte loin et on garde ceux dont la date limite
+    # n'est pas passée (revue de code du 21/12/2026 : avec 7 jours, un avis de 8 jours encore ouvert disparaissait).
+    # On garde aussi 30 jours d'avis dont la date d'origine est passée : un rectificatif a pu la repousser, et
+    # c'est `site_gen` qui tranche après avoir appliqué la date rectifiée (revue de code n° 8).
+    today = (dt.date.today() - dt.timedelta(days=30)).isoformat()
+    where = (f"dateparution>='{since}' AND nature='APPEL_OFFRE' AND ({terms}) "
+             f"AND (datelimitereponse>='{today}' OR datelimitereponse IS NULL AND dateparution>='{recent}')")
     out, offset = [], 0
     while True:
         q = urllib.parse.urlencode({
             "where": where, "select": FIELDS, "limit": 100, "offset": offset,
-            "order_by": "datelimitereponse asc",
+            "order_by": "datelimitereponse asc, idweb asc",
         })
         with urllib.request.urlopen(f"{API}?{q}", timeout=30) as r:
             data = json.load(r)
@@ -40,6 +51,119 @@ def fetch(metier: str, days: int) -> list[dict]:
         offset += len(batch)
         if not batch or offset >= data.get("total_count", 0):
             return out
+
+
+def rectificatifs(days: int) -> list[dict]:
+    """Rectificatifs et annulations récents, tous métiers. Ils ont leur propre `nature` et ne portent pas
+    toujours la nouvelle date : on retient au moins quel avis ils visent (contrôle qualité n° 2, 21/12/2026)."""
+    since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    where = f"dateparution>='{since}' AND etat in ('RECTIFICATIF','ANNULATION')"
+    out, offset = [], 0
+    while True:
+        q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "dateparution asc, idweb asc",
+                                    "select": "idweb,etat,annonce_lie,datelimitereponse,dateparution,donnees"})
+        with urllib.request.urlopen(f"{API}?{q}", timeout=30) as r:
+            data = json.load(r)
+        batch = data.get("results", [])
+        for r in batch:
+            # La nouvelle date limite n'est pas dans `datelimitereponse` (vide) mais dans le texte du rectificatif.
+            donnees = r.pop("donnees", None)
+            r["datelimitereponse"] = r.get("datelimitereponse") or date_rectifiee(donnees, r.get("dateparution"))
+            # Le rectificatif parle-t-il de la date limite ? Sinon (durée, critères, téléphone, visite), inutile
+            # d'envoyer l'artisan vérifier une date qui n'a pas changé (contrôle n° 15 : 9 avis sur 9).
+            texte = donnees if isinstance(donnees, str) else json.dumps(donnees or "", ensure_ascii=False)
+            r["parle_date"] = bool(_CLE.search(texte) or re.search(r"(?i)ReceptionOffres|date\s+limite|DLRO|"
+                                                                   r"TenderSubmissionDeadline", texte))
+        out += batch
+        offset += len(batch)
+        if not batch or offset >= data.get("total_count", 0):
+            return out
+
+
+def _iso_paris(a, mo, j, h, mi) -> str | None:
+    """Date et heure de Paris au format ISO, ou None si la date n'existe pas (« 31/02/2027 », « 12:75 » :
+    une faute de frappe de l'acheteur ne doit pas faire tomber la génération du site)."""
+    try:
+        return dt.datetime(int(a), int(mo), int(j), int(h), int(mi), tzinfo=ZoneInfo("Europe/Paris")).isoformat()
+    except ValueError:
+        return None
+
+
+def date_rectifiee(donnees, parution: str | None = None) -> str | None:
+    """Nouvelle date limite écrite dans un rectificatif, ou None. Deux formes rencontrées :
+    champ `lireDate` avec `rubDelais` = ReceptionOffres ; phrase « Dans la rubrique "Date limite de réception
+    des offres", au lieu de "…", lire "03/02/2027 à 12:00" »."""
+    if not donnees:
+        return None
+    texte = donnees if isinstance(donnees, str) else json.dumps(donnees, ensure_ascii=False)
+    m = re.search(r'"rubDelais"\s*:\s*"ReceptionOffres".{0,200}?"lireDate"\s*:\s*"(\d{4}-\d\d-\d\dT\d\d:\d\d)', texte, re.S)
+    if m:
+        return _iso_paris(m.group(1)[:4], m.group(1)[5:7], m.group(1)[8:10], m.group(1)[11:13], m.group(1)[14:16])
+    m = re.search(r"(?:r[ée]ception|remise|d[ée]p[oô]t)\s+des\s+(?:plis|offres|candidatures)[^.]{0,120}?lire\s*:?\s*\\?\"?\s*"
+                  r"(?:le\s+)?(\d\d)/(\d\d)/(\d{4})(?:\D{0,25}?(\d{1,2})\s*[:hH]\s*(\d\d)?)?", texte, re.I | re.S)
+    if m:
+        j, mo, a, h, mi = m.groups()
+        if h is None or int(h) > 23:
+            h, mi = "23", "59"            # date sans heure : ouvert jusqu'à la fin du jour
+        return _iso_paris(a, mo, j, h, mi or "00")
+    return date_en_phrase(texte, parution)
+
+
+MOIS = {"janvier": 1, "fevrier": 2, "février": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7,
+        "aout": 8, "août": 8, "septembre": 9, "octobre": 10, "novembre": 11, "decembre": 12, "décembre": 12}
+_CLE = re.compile(r"(?:remise|r[ée]ception|d[ée]p[oô]t)s?\s+des\s+(?:offres|plis)|\bDLRO\b|limites?\s+des\s+offres|"
+                  r"date\s+(?:limite\s+)?de\s+remise", re.I)    # « La date de remise est offre est repoussée » (26-122761)
+# ce qui suit la date limite des offres et parle d'autre chose : questions, visites, renseignements, pièces
+_FIN = re.compile(r"questions|visite|renseignements|\bDCE\b|\bRC\b|num[ée]ro|candidats\s+devront|[.;]\s+(?!lire\b)[A-ZÉ]|\"\s*[,}\]]", re.I)
+_DATE = re.compile(r"(?:(\d{1,2})/(\d{1,2})/(\d{2,4})|(1er|\d{1,2})\s+(" + "|".join(MOIS) + r")(?:\s+(\d{4}))?)"
+                   r"(?:[^\d]{0,12}?(\d{1,2})\s*(?:h|H|:|heures?)\s*(\d\d)?)?", re.I)
+_ANCIENNE = re.compile(r"(?:au\s+lieu\s+d[ue]s?|initial\w*(?:\s+(?:fix[ée]e|pr[ée]vue))?(?:\s+(?:au|le|:))?|"
+                       r"pr[ée]vue\s+le)\s*(?:\w+\s+)?$", re.I)
+
+
+def date_en_phrase(texte: str, parution: str | None = None) -> str | None:
+    """Nouvelle date limite écrite librement dans un rectificatif : « reportée au mercredi 9 décembre 2026 à
+    10 heures », « ajournée au vendredi 15/1/27, 12h », « désormais fixée au 6/01/2027 16h00 » (contrôle n° 14 :
+    11 avis sur 21 affichaient l'ancienne date, toujours trop tôt). On lit la phrase qui parle de la remise des
+    offres, on écarte la date « au lieu de » ou « initialement prévue », et on garde la plus tardive."""
+    import html as _html
+    texte = _html.unescape(texte or "").replace("\\n", " ")
+    base = dt.date.fromisoformat(parution[:10]) if parution else dt.date.today()
+    for m in _CLE.finditer(texte):
+        fenetre = texte[m.end():m.end() + 320]
+        # on coupe après la première date : « … des offres est modifiée. Initialement fixée au 22 janvier,
+        # elle est désormais fixée au 5 février » garde ses deux phrases
+        premiere = _DATE.search(fenetre)
+        coupe = _FIN.search(fenetre, premiere.end()) if premiere else None
+        fenetre = fenetre[:coupe.start()] if coupe else fenetre
+        dates = []
+        for d in _DATE.finditer(fenetre):
+            if _ANCIENNE.search(fenetre[max(0, d.start() - 40):d.start()]):
+                continue
+            j, mo, a, j2, nom, a2, h, mi = d.groups()
+            if j:
+                jour, mois, an = int(j), int(mo), int(a)
+            else:
+                jour, mois, an = (1 if j2.lower() == "1er" else int(j2)), MOIS[nom.lower()], int(a2) if a2 else None
+            if an is not None and an < 100:
+                an += 2000
+            if an is None:            # « vendredi 11 décembre » : l'année de la parution, ou la suivante
+                an = base.year + (1 if mois < base.month - 1 else 0)
+            try:
+                quand = dt.date(an, mois, jour)
+            except ValueError:
+                continue
+            if quand < base - dt.timedelta(days=60):   # « 08 janvier 2026 » publié en décembre 2026 : coquille
+                try:
+                    quand = quand.replace(year=quand.year + 1)
+                except ValueError:
+                    continue
+            hh, mm = (h, mi or "00") if h and int(h) <= 23 else ("23", "59")
+            dates.append((quand, hh, mm))
+        if dates:
+            quand, hh, mm = max(dates)
+            return _iso_paris(quand.year, quand.month, quand.day, hh, mm)
+    return None
 
 
 def to_md(rows: list[dict], metier: str) -> str:
@@ -63,9 +187,14 @@ def to_md(rows: list[dict], metier: str) -> str:
 if __name__ == "__main__":
     metier = sys.argv[1] if len(sys.argv) > 1 else "electricite"
     days = int(sys.argv[2]) if len(sys.argv) > 2 else 7
-    rows = fetch(metier, days)
     outdir = Path(__file__).parent / "out"
     outdir.mkdir(exist_ok=True)
+    if metier == "rectificatifs":
+        rows = rectificatifs(days)
+        (outdir / "rectificatifs.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1))
+        print(f"{len(rows)} rectificatifs et annulations -> {outdir / 'rectificatifs.json'}")
+        sys.exit(0)
+    rows = fetch(metier, days)
     stem = outdir / f"{metier}-{dt.date.today().isoformat()}"
     stem.with_suffix(".json").write_text(json.dumps(rows, ensure_ascii=False, indent=2))
     stem.with_suffix(".md").write_text(to_md(rows, metier))
