@@ -28,6 +28,17 @@ from lieux import dep_cp
 DEPS_CONNUS = set(json.loads((Path(__file__).parent / "deps.json").read_text()))
 from metiers import controle_seul, MOTS_METIER, du_metier, hors_metier, plat as _plat
 
+# Relances lues à la main sur boamp.fr, que le rapprochement automatique ne voit pas (titre codé, autre format).
+# Chaque ligne : avis lu en entier, même acheteur (SIRET), même prestation, même zone.
+RELANCES_LUES = {
+    # contrôle n° 33 : lot 7 « Maintenance des groupes électrogènes - Régional » (SGAR ARA, 2023). Avis d'attribution
+    # 26-75659 du 30/07/2026, « AC_GROUPES_ELEC_ARA_2026 », SIRET 17690000900034 : maintenance préventive et corrective
+    # des groupes électrogènes des services de l'État en Auvergne-Rhône-Alpes, attribué le 01/06/2026. Lu le 22/12/2026.
+    "20232023S2039900": ("26-75659", "2026-06-01",
+                         "Maintenance préventive et corrective des groupes électrogènes des services de l'État "
+                         "en Auvergne-Rhône-Alpes (AC_GROUPES_ELEC_ARA_2026)"),
+}
+
 _MOTS_SOCIETE = {"sarl", "sas", "sasu", "eurl", "societe", "entreprise", "etablissements", "groupe", "france",
                  "travaux", "services", "solutions", "energie", "energies", "electricite", "peinture", "batiment",
                  "maintenance", "exterieure", "exterieur", "exterieure", "infrastructures", "normandie", "agence",
@@ -571,6 +582,8 @@ def main() -> None:
                          if signe2 and (signe2 - signe).days >= 365 and re.search(
                              rf"maison de (la )?region {secteur.group(1)}|maison de {secteur.group(1)}",
                              _plat(objet2).replace("saint", "st").replace("-", " "))), None)
+        if not deja and f["reference"] in RELANCES_LUES:
+            deja = RELANCES_LUES[f["reference"]]
         if deja:
             # Gardé à part : c'est le début du compte « prévisions justes ou fausses » (le titulaire n'y est pas).
             journal_relances.append({"_qui": f["_qui"], "reference": f["reference"], "acheteur": f["acheteur"],
