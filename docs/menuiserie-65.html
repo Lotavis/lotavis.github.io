@@ -74,6 +74,9 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
+.msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
+.msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
+background:var(--card);color:inherit;cursor:pointer}
 [hidden]{display:none!important}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
@@ -86,7 +89,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
 <a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
 <main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-menuiserie.html">Menuiserie</a></li><li aria-current="page">Hautes-Pyrénées (65)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Menuiserie", "item": "https://lotavis.github.io/ouverts-menuiserie.html"}, {"@type": "ListItem", "position": 3, "name": "Hautes-Pyrénées (65)"}]}</script><h1>Menuiserie : appels d'offres ouverts — Hautes-Pyrénées (65)</h1><p class="lead">1 marché public auquel votre entreprise peut répondre maintenant.</p><ul class="fiches"><li class="c"><p class="quoi">Travaux de réfection de menuiseries extérieures résidence Achard à Bagnères-de-Bigorre</p>
-<p class="qui">OPH 65</p>
+<p class="qui">Office public de l&#x27;Habitat des Hautes-Pyrénées (Oph 65)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>14/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 1 : menuiseries extérieures</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-122425" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="electricite-65.html">Électricité : appels d'offres ouverts (1)</a></li><li><a href="fin-cvc-65.html">Chauffage et plomberie : contrats à renouveler (3)</a></li><li><a href="cvc-65.html">Chauffage et plomberie : appels d'offres ouverts (1)</a></li><li><a href="peinture-65.html">Peinture : appels d'offres ouverts (1)</a></li></ul></main>
@@ -95,6 +98,11 @@ commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
 <script>
+(function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.copier');if(!b)return;
+var m=b.parentNode.querySelector('.modele'),t=m.textContent;var ok=function(){b.textContent='Copié : collez-le dans votre e-mail'};
+var sel=function(){var r=document.createRange();r.selectNodeContents(m);getSelection().removeAllRanges();getSelection().addRange(r);
+b.textContent='Texte sélectionné : appuyez sur Copier'};
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,sel)}else{sel()}})})();
 (function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
 var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}

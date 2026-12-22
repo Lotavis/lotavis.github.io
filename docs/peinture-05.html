@@ -74,6 +74,9 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
+.msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
+.msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
+background:var(--card);color:inherit;cursor:pointer}
 [hidden]{display:none!important}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
@@ -90,7 +93,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 9 : peinture intérieure</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-123306" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Ensemble des travaux nécessaires à la réhabilitation de la résidence La Plaine à Laragne-Montéglin (05300)</p>
-<p class="qui">OPH 05</p>
+<p class="qui">Office public de l&#x27;Habitat des Hautes-Alpes (Oph 05)</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>26/01/2027</dd></div></dl>
 <div class="tags"><span class="tag">Lot 13 : peintures</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-119356" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-05.html">Électricité : contrats à renouveler (2)</a></li><li><a href="electricite-05.html">Électricité : appels d'offres ouverts (3)</a></li><li><a href="fin-cvc-05.html">Chauffage et plomberie : contrats à renouveler (7)</a></li><li><a href="cvc-05.html">Chauffage et plomberie : appels d'offres ouverts (3)</a></li><li><a href="couverture-05.html">Couverture : appels d'offres ouverts (3)</a></li><li><a href="menuiserie-05.html">Menuiserie : appels d'offres ouverts (3)</a></li></ul></main>
@@ -99,6 +102,11 @@ commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
 <script>
+(function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.copier');if(!b)return;
+var m=b.parentNode.querySelector('.modele'),t=m.textContent;var ok=function(){b.textContent='Copié : collez-le dans votre e-mail'};
+var sel=function(){var r=document.createRange();r.selectNodeContents(m);getSelection().removeAllRanges();getSelection().addRange(r);
+b.textContent='Texte sélectionné : appuyez sur Copier'};
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,sel)}else{sel()}})})();
 (function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
 var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
