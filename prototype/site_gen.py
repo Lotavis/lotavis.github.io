@@ -143,6 +143,9 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
+.msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
+.msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
+background:var(--card);color:inherit;cursor:pointer}
 [hidden]{display:none!important}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
@@ -158,6 +161,11 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
 # Petits outils sans dépendance : recherche de département, « seulement les petits marchés », choix de l'accueil.
 JS = """<script>
+(function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.copier');if(!b)return;
+var m=b.parentNode.querySelector('.modele'),t=m.textContent;var ok=function(){b.textContent='Copié : collez-le dans votre e-mail'};
+var sel=function(){var r=document.createRange();r.selectNodeContents(m);getSelection().removeAllRanges();getSelection().addRange(r);
+b.textContent='Texte sélectionné : appuyez sur Copier'};
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,sel)}else{sel()}})})();
 (function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
 var v=q.value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
 document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
@@ -248,6 +256,25 @@ def deps_contrat(c: dict) -> list:
                 continue
         trouves += [x for x in codes if x in DEPS and x not in trouves]
     return trouves or [c["dep"]]
+
+
+def message_pret(c: dict) -> str:
+    """Regard extérieur (22/12, couvreur du Calvados) : il partait sur la lettre générale du guide, à remplir à la
+    main sur son téléphone. Le message est rempli avec ce contrat ; il ne reste que ce que nous ne savons pas."""
+    signe = f"{datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}"
+    r = (c.get("reference") or "").strip()
+    quelle = (f"référence {r}, signé le {signe}" if len(r) >= 6 else f"signé le {signe}")
+    texte = (f"Objet : prochaine consultation, {c.get('objet_lisible') or propre(c['objet'])}\n\n"
+             f"Bonjour,\n\n"
+             f"Votre contrat « {c.get('objet_lisible') or propre(c['objet'])} » ({quelle}) arrive à son terme "
+             f"vers {datetime.fromisoformat(c['fin_estimee']):%m/%Y}.\n"
+             f"Notre entreprise, [nom], est installée à [ville]. Nous aimerions être informés de la prochaine "
+             f"consultation et savoir sur quelle plateforme vous la publierez.\n\n"
+             f"Cordialement,\n[Nom, téléphone]")
+    return (f'<details class="msg"><summary>Message prêt à envoyer</summary>'
+            f'<p class="modele">{esc(texte)}</p>'
+            f'<button type="button" class="copier">Copier le message</button> '
+            f'<a href="guide.html#message">Conseils</a></details>')
 
 
 def propre(texte: str, maxi: int = 300) -> str:
@@ -795,7 +822,7 @@ def card_fin(c: dict) -> str:
 <div><dt>Durée</dt><dd>{c['duree_mois']} mois</dd></div></dl>
 <div class="tags">{tags}</div>
 <div class="actions">{liens_acheteur(c['acheteur'], c.get('ville'), c.get('acheteur_siret'))}
-<a href="guide.html#message">Modèle de message</a></div>{ref}</li>"""
+</div>{message_pret(c)}{ref}</li>"""
 
 
 TABLE_ACCENTS = apprendre([])   # table apprise sur toute la source (accents_table.json)
@@ -1660,7 +1687,8 @@ def main() -> None:
                         f'{euro(PETIT_MARCHE)}.' if petits else "")
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
-                     + "</p>"
+                     # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
+                     + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong></p>"
                      '<div class="outil"><label><input type="checkbox" id="petits"> '
                      f"Afficher seulement les petits marchés (moins de {euro(PETIT_MARCHE)})</label></div>"
                      + "".join(blocs)
