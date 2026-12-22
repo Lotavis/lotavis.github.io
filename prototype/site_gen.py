@@ -143,6 +143,7 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
+.tel{margin:10px 0 0;font-weight:600}.tel a{padding:6px 0;display:inline-block}.tel small{font-weight:400;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
 .msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
 background:var(--card);color:inherit;cursor:pointer}
@@ -258,7 +259,7 @@ def deps_contrat(c: dict) -> list:
     return trouves or [c["dep"]]
 
 
-def message_pret(c: dict) -> str:
+def texte_message(c: dict) -> str:
     """Regard extérieur (22/12, couvreur du Calvados) : il partait sur la lettre générale du guide, à remplir à la
     main sur son téléphone. Le message est rempli avec ce contrat ; il ne reste que ce que nous ne savons pas."""
     signe = f"{datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}"
@@ -271,6 +272,11 @@ def message_pret(c: dict) -> str:
              f"Notre entreprise, [nom], est installée à [ville]. Nous aimerions être informés de la prochaine "
              f"consultation et savoir sur quelle plateforme vous la publierez.\n\n"
              f"Cordialement,\n[Nom, téléphone]")
+    return texte
+
+
+def message_pret(c: dict) -> str:
+    texte = texte_message(c)
     return (f'<details class="msg"><summary>Message prêt à envoyer</summary>'
             f'<p class="modele">{esc(texte)}</p>'
             f'<button type="button" class="copier">Copier le message</button> '
@@ -716,6 +722,20 @@ Lotavis n'est pas un service de l'administration.</p>
 _CONTACTS = None
 
 
+_ANNUAIRE: dict | None = None
+
+
+def coordonnees(nom_source: str, ville: str | None) -> dict | None:
+    """Téléphone et e-mail de l'acheteur, lus par annuaire.py dans l'annuaire de l'administration (Licence Ouverte),
+    pour la fiche que contacts.py a trouvée. None si l'acheteur n'a pas de fiche vérifiée."""
+    global _ANNUAIRE
+    if _ANNUAIRE is None:
+        f = Path(__file__).parent / "out" / "annuaire.json"
+        _ANNUAIRE = json.loads(f.read_text()) if f.exists() else {}
+    m = re.search(r"/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$", contact_verifie(nom_source, ville) or "")
+    return _ANNUAIRE.get(m.group(1)) if m else None
+
+
 def contact_verifie(nom_source: str, ville: str | None) -> str | None:
     """Adresse de la fiche de CET acheteur dans l'annuaire de l'administration, ou None.
     Vérifié une fois par acheteur par contacts.py ; None si l'acheteur n'a pas encore été vérifié ou si
@@ -759,6 +779,26 @@ def liens_acheteur(nom_source: str, ville: str | None, siret: str | None) -> str
                else f"https://annuaire-entreprises.data.gouv.fr/etablissement/{siret}")
         out += f'<a href="{url}" target="_blank" rel="noopener">Adresse postale de l\'acheteur ↗</a>'
     return out
+
+
+def ligne_coordonnees(c: dict) -> str:
+    """Regard extérieur (22/12, couvreur) : « pas de numéro sur la fiche ». Le téléphone de l'annuaire officiel, et
+    un e-mail qui s'ouvre avec le message de la fiche déjà écrit."""
+    co = coordonnees(c["acheteur"], c.get("ville"))
+    if not co or not (co.get("telephone") or co.get("courriel")):
+        return ""
+    morceaux = []
+    if co.get("telephone"):
+        morceaux.append(f'Tél. <a href="tel:{co["telephone"].replace(" ", "")}">{esc(co["telephone"])}</a>')
+    if co.get("courriel") and re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[a-z]{2,}", co["courriel"], flags=re.I):
+        texte = texte_message(c)
+        sujet, corps = texte.split("\n\n", 1)
+        lien = (f'mailto:{co["courriel"]}?subject={urllib.parse.quote(sujet.removeprefix("Objet : "))}'
+                f'&body={urllib.parse.quote(corps)}')
+        morceaux.append(f'<a href="{esc(lien)}">Écrire avec le message prêt</a>')
+    quand = f", fiche du {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
+    return (f'<p class="tel">{" · ".join(morceaux)} '
+            f'<small>(annuaire de l\'administration{quand})</small></p>')
 
 
 def card_fin(c: dict) -> str:
@@ -822,7 +862,7 @@ def card_fin(c: dict) -> str:
 <div><dt>Durée</dt><dd>{c['duree_mois']} mois</dd></div></dl>
 <div class="tags">{tags}</div>
 <div class="actions">{liens_acheteur(c['acheteur'], c.get('ville'), c.get('acheteur_siret'))}
-</div>{message_pret(c)}{ref}</li>"""
+</div>{ligne_coordonnees(c)}{message_pret(c)}{ref}</li>"""
 
 
 TABLE_ACCENTS = apprendre([])   # table apprise sur toute la source (accents_table.json)
