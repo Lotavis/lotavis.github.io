@@ -57,6 +57,50 @@ RELANCES_LUES = {
                          "CVC, traitement d'eau et groupe électrogène pour le SDIS 30"),
 }
 
+# Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
+ATTRIBUTIONS_ECARTEES = {
+    ("20232023T3058400", "26-78477"), ("20232023T3056600", "26-78477"), ("20232023T3056900", "26-78477"),  # GHT 44 Est
+    ("2023230140001200", "26-8141"), ("2023008800", "26-28375"), ("2024-OCC041-02", "25-136067"),
+    ("2023c6jxd0000000", "26-79708"), ("2771964", "26-81141"),   # FILIERIS : Ardèche, Gard, Hérault
+    ("2023S00558", "26-8811"), ("2023S00558", "26-56813"), ("2023S00554", "26-8811"), ("2023S00554", "26-56813"),
+    ("2023S00557", "26-8811"), ("2023S00557", "26-56813"), ("2023S00555", "26-8811"), ("2023S00555", "26-56813"),
+    ("2023S00549", "26-56813"), ("2952473", "26-43683"), ("2952473", "26-54317"), ("202", "25-128485"),
+    ("20232023T0321000", "26-100650"), ("2024y8qkj0000000", "26-99372"), ("2024w2zrm0000000", "26-99372"),
+    ("2024q5wga0000000", "26-99372"), ("202323A0025L01", "26-84058"), ("202323A0025L02", "26-84058"),
+    ("202323A0010L0100", "26-84058"), ("202323A0010L0200", "26-84058"), ("20232023S1297700", "25-131298"),
+    ("20230150", "26-38892"), ("202323MF02", "26-26814"),
+    ("2023S00549", "26-8811"),   # douteux : Hôtel d'Alsace du Haut-Rhin dans « secteur Sud » ? gardé
+}
+
+
+def a_lire_attribution(contrats: list) -> None:
+    """Avis d'attribution du même acheteur (SIREN), parus après la signature, qui nomment le métier et partagent au
+    moins deux mots propres avec l'objet (hors nom de l'acheteur). Liste à relire sur les lots et les zones ; rien
+    n'est retiré ici. Mesure du 22/12/2026 : 37 rapprochements, 6 vraies relances."""
+    f_ = Path(__file__).parent / "out" / "boamp_attributions.json"
+    if not f_.exists():
+        return
+    par: dict = {}
+    for a in json.loads(f_.read_text()):
+        for s in a.get("sirens") or []:
+            par.setdefault(s, []).append(a)
+    a_lire = []
+    for c in contrats:
+        if c["reference"] in RELANCES_LUES:
+            continue
+        nos = {w for w in _jetons(c["objet"]) if not _banal(w)} - set(_jetons(c["acheteur"]))
+        for a in par.get((c.get("acheteur_siret") or "")[:9], []):
+            texte = a["objet"] + " " + " ".join(a.get("lots") or [])
+            communs = nos & set(_jetons(texte))
+            if (a["parution"] >= c["notifie_le"] and (c["reference"], a["idweb"]) not in ATTRIBUTIONS_ECARTEES
+                    and du_metier(c["metier"], _plat(texte)) and len(communs) >= 2):
+                a_lire.append({"reference": c["reference"], "objet": c["objet"], "avis": a["idweb"], "url": a["url"],
+                               "avis_objet": a["objet"], "lots": a.get("lots"), "mots_communs": sorted(communs)})
+    (Path(__file__).parent / "out" / "attributions_a_lire.json").write_text(
+        json.dumps(a_lire, ensure_ascii=False, indent=1))
+    print(f"{len(a_lire)} avis d'attribution à relire -> out/attributions_a_lire.json")
+
+
 _MOTS_SOCIETE = {"sarl", "sas", "sasu", "eurl", "societe", "entreprise", "etablissements", "groupe", "france",
                  "travaux", "services", "solutions", "energie", "energies", "electricite", "peinture", "batiment",
                  "maintenance", "exterieure", "exterieur", "exterieure", "infrastructures", "normandie", "agence",
@@ -872,6 +916,7 @@ def main() -> None:
     dest = Path(__file__).parent / "out" / "echeances.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    a_lire_attribution(out)
     par = {m: sum(r["metier"] == m for r in out) for m in CPV}
     print(f"{len(out)} contrats à échéance ({par}) -> {dest}")
     print(f"{reserves} marchés subséquents retirés (réservés aux entreprises déjà retenues)")

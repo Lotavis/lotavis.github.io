@@ -57,7 +57,7 @@ def court(r: dict) -> dict:
             "date_limite": r.get("datelimitereponse"), "url": r.get("url_avis")}
 
 
-def main(jours: int) -> None:
+def main(jours: int, nature: str = "APPEL_OFFRE", nom: str = "boamp_historique.json") -> None:
     since = (dt.date.today() - dt.timedelta(days=jours)).isoformat()
     termes = " OR ".join(f"search(descripteur_libelle,'{t}')" for t in TERMES)
     # Une requête Opendatasoft ne dépasse pas 10 000 lignes : on découpe par mois (revue de code du 22/12/2026).
@@ -65,7 +65,7 @@ def main(jours: int) -> None:
     while debut <= dt.date.today():
         fin = (debut.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
         where = (f"dateparution>='{debut.isoformat()}' AND dateparution<'{fin.isoformat()}' "
-                 f"AND nature='APPEL_OFFRE' AND ({termes})")
+                 f"AND nature='{nature}' AND ({termes})")
         offset = 0
         while True:
             q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "idweb asc",
@@ -81,10 +81,17 @@ def main(jours: int) -> None:
             if not batch or offset >= data.get("total_count", 0):
                 break
         debut = fin
-    f = Path(__file__).parent / "out" / "boamp_historique.json"
+    f = Path(__file__).parent / "out" / nom
     f.write_text(json.dumps(out, ensure_ascii=False))
     print(f"{len(out)} avis depuis le {since} -> {f}")
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 400)
+    j = int(sys.argv[1]) if len(sys.argv) > 1 else 400
+    main(j)
+    # Avis d'attribution (22/12/2026) : une relance au titre codé (« AC_GROUPES_ELEC_ARA_2026 ») n'est vue que là.
+    # Ils ne retirent rien seuls : echeances.py en tire une liste à relire à la main (6 justes sur 37 à la mesure).
+    try:
+        main(j, "ATTRIBUTION", "boamp_attributions.json")
+    except Exception as e:   # l'historique des appels d'offres reste utilisable
+        print(f"Avis d'attribution indisponibles : {e}")
