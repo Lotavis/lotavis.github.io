@@ -99,6 +99,8 @@ def a_lire_attribution(contrats: list) -> None:
     (Path(__file__).parent / "out" / "attributions_a_lire.json").write_text(
         json.dumps(a_lire, ensure_ascii=False, indent=1))
     print(f"{len(a_lire)} avis d'attribution à relire -> out/attributions_a_lire.json")
+    for x in a_lire:   # le dossier out/ n'est pas gardé par GitHub : la liste se lit dans le journal de la mise à jour
+        print(f"  à relire : contrat {x['reference']} / avis {x['avis']} {x['url']}")
 
 
 _MOTS_SOCIETE = {"sarl", "sas", "sasu", "eurl", "societe", "entreprise", "etablissements", "groupe", "france",
