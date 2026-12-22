@@ -74,7 +74,8 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-.tel{margin:10px 0 0;font-weight:600}.tel a{padding:6px 0;display:inline-block}.tel small{font-weight:400;color:var(--muted)}
+.actions .joindre{padding:10px 14px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none}
+.source{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
 .msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
 background:var(--card);color:inherit;cursor:pointer}
@@ -82,7 +83,7 @@ background:var(--card);color:inherit;cursor:pointer}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 @media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
-@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions:not(.contact){display:none}
 .c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 </style></head><body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -95,8 +96,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div><dt>Montant, toute la durée</dt><dd>367 496 €<br><small>soit 74 745 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>59 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/71635013700031" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Marché d’exploitation multi techniques des installations des bâtiments du Centre Départemental d’Accueil de l’Ile de Ré (17410)
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/71635013700031" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Marché d’exploitation multi techniques des installations des bâtiments du Centre Départemental d’Accueil de l’Ile de Ré (17410)
 
 Bonjour,
 
@@ -110,8 +110,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>686 523 €<br><small>soit 171 631 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/nouvelle-aquitaine/charente-maritime/93130056-4884-4b7f-a90b-98bf03581c1f" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21170299800017" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0546826500">05 46 82 65 00</a> · <a href="mailto:mairie@ville-rochefort.fr?subject=prochaine%20consultation%2C%20Exploitation%20de%20type%20P1/P2%20d%E2%80%99une%20chaufferie%20bois%20et%20d%E2%80%99un%20r%C3%A9seau%20de%20chaleur&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20Exploitation%20de%20type%20P1/P2%20d%E2%80%99une%20chaufferie%20bois%20et%20d%E2%80%99un%20r%C3%A9seau%20de%20chaleur%20%C2%BB%20%28r%C3%A9f%C3%A9rence%202023323180000%2C%20sign%C3%A9%20le%2027/10/2023%29%20arrive%20%C3%A0%20son%20terme%20vers%2010/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire avec le message prêt</a> <small>(annuaire de l'administration, fiche du 10/10/2024)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Exploitation de type P1/P2 d’une chaufferie bois et d’un réseau de chaleur
+<div class="actions contact"><a class="joindre" href="tel:0546826500">Appeler le 05 46 82 65 00</a><a class="joindre" href="mailto:mairie@ville-rochefort.fr?subject=prochaine%20consultation%2C%20Exploitation%20de%20type%20P1/P2%20d%E2%80%99une%20chaufferie%20bois%20et%20d%E2%80%99un%20r%C3%A9seau%20de%20chaleur&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20Exploitation%20de%20type%20P1/P2%20d%E2%80%99une%20chaufferie%20bois%20et%20d%E2%80%99un%20r%C3%A9seau%20de%20chaleur%20%C2%BB%20%28r%C3%A9f%C3%A9rence%202023323180000%2C%20sign%C3%A9%20le%2027/10/2023%29%20arrive%20%C3%A0%20son%20terme%20vers%2010/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire un e-mail déjà rédigé</a></div><p class="source">Numéro et e-mail de l'accueil : demandez le service des marchés publics. Source : <a href="https://lannuaire.service-public.gouv.fr/nouvelle-aquitaine/charente-maritime/93130056-4884-4b7f-a90b-98bf03581c1f" target="_blank" rel="noopener">annuaire officiel ↗</a>, fiche mise à jour le 10/10/2024.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21170299800017" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Exploitation de type P1/P2 d’une chaufferie bois et d’un réseau de chaleur
 
 Bonjour,
 
@@ -125,8 +124,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>726 598 €<br><small>soit 181 650 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/27170001500024" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Plomberie et chauffage - Travaux liés à l’entretien courant et de remise en état des logements de Rochefort Habitat Océan pour les lots n°1, 3, 4 et 5
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/27170001500024" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Plomberie et chauffage - Travaux liés à l’entretien courant et de remise en état des logements de Rochefort Habitat Océan pour les lots n°1, 3, 4 et 5
 
 Bonjour,
 
@@ -140,8 +138,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>1 200 000 €<br><small>soit 600 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>24 mois</dd></div></dl>
 <div class="tags"><span class="tag fort">1 seule entreprise avait répondu</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/26170002500339" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Travaux d’entretien en plomberie, chauffage, ventilation, climatisation (CVC) - relance - Plomberie, chauffage, ventilation, climatisation (CVC) pour les établissements du groupe nord
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/26170002500339" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Travaux d’entretien en plomberie, chauffage, ventilation, climatisation (CVC) - relance - Plomberie, chauffage, ventilation, climatisation (CVC) pour les établissements du groupe nord
 
 Bonjour,
 
@@ -155,8 +152,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>750 000 €<br><small>soit 375 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>24 mois</dd></div></dl>
 <div class="tags"><span class="tag fort">Attribué la dernière fois sans mise en concurrence : l'acheteur peut reprendre la même entreprise. Demandez-lui s'il lancera une consultation.</span><span class="tag fort">1 seule entreprise avait répondu</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/26170002500339" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Travaux d’entretien en plomberie, chauffage, ventilation, climatisation (CVC) - relance Lot 2
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/26170002500339" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Travaux d’entretien en plomberie, chauffage, ventilation, climatisation (CVC) - relance Lot 2
 
 Bonjour,
 

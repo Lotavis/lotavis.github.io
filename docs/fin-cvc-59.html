@@ -74,7 +74,8 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-.tel{margin:10px 0 0;font-weight:600}.tel a{padding:6px 0;display:inline-block}.tel small{font-weight:400;color:var(--muted)}
+.actions .joindre{padding:10px 14px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none}
+.source{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
 .msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
 background:var(--card);color:inherit;cursor:pointer}
@@ -82,7 +83,7 @@ background:var(--card);color:inherit;cursor:pointer}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 @media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
-@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions:not(.contact){display:none}
 .c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 </style></head><body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -94,9 +95,8 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 03/2027</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>126 611 €<br><small>soit 15 826 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>96 mois</dd></div></dl>
-<div class="tags"><span class="tag fort">Se termine dans 3 mois</span><span class="tag fort">Cet acheteur a cessé d'exister le 31/12/2025 : le contrat a pu passer à l'organisme qui l'a repris</span></div>
-<div class="actions">
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Marché d’exploitation des installations de chauffage et d’eau chaude sanitaire avec garantie totale des installation
+<div class="tags"><span class="tag fort">Se termine dans 3 mois</span><span class="tag fort">Cet acheteur a cessé d'exister le 31/12/2025 : le contrat a pu passer à l'organisme qui l'a repris</span><span class="tag">2 contrats distincts portent ce titre chez cet acheteur : citez la référence</span></div>
+<details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Marché d’exploitation des installations de chauffage et d’eau chaude sanitaire avec garantie totale des installation
 
 Bonjour,
 
@@ -109,9 +109,8 @@ Cordialement,
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 03/2027</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>184 180 €<br><small>soit 23 022 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>96 mois</dd></div></dl>
-<div class="tags"><span class="tag fort">Se termine dans 3 mois</span><span class="tag fort">Cet acheteur a cessé d'exister le 31/12/2025 : le contrat a pu passer à l'organisme qui l'a repris</span></div>
-<div class="actions">
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Marché d’exploitation des installations de chauffage et d’eau chaude sanitaire avec garantie totale des installation
+<div class="tags"><span class="tag fort">Se termine dans 3 mois</span><span class="tag fort">Cet acheteur a cessé d'exister le 31/12/2025 : le contrat a pu passer à l'organisme qui l'a repris</span><span class="tag">2 contrats distincts portent ce titre chez cet acheteur : citez la référence</span></div>
+<details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Marché d’exploitation des installations de chauffage et d’eau chaude sanitaire avec garantie totale des installation
 
 Bonjour,
 
@@ -125,8 +124,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>241 621 €<br><small>soit 49 991 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>58 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/c2223c5b-f4e0-442c-b82f-4b8ef4fc0f08" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590160400011" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0327456161">03 27 45 61 61</a> <small>(annuaire de l'administration, fiche du 07/05/2025)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Exploitation des installations de chauffage
+<div class="actions contact"><a class="joindre" href="tel:0327456161">Appeler le 03 27 45 61 61</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : <a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/c2223c5b-f4e0-442c-b82f-4b8ef4fc0f08" target="_blank" rel="noopener">annuaire officiel ↗</a>, fiche mise à jour le 07/05/2025.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590160400011" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Exploitation des installations de chauffage
 
 Bonjour,
 
@@ -140,8 +138,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>20 682 €<br><small>soit 5 170 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span><span class="tag fort">1 seule entreprise avait répondu</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002975400012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations de chauffage, climatisations, ventilations, traitement de l’eau chaude sanitaire dans le cadre d’un marché de type P2 avec intéressement aux consommations énergétiques. - Littoral
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002975400012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations de chauffage, climatisations, ventilations, traitement de l’eau chaude sanitaire dans le cadre d’un marché de type P2 avec intéressement aux consommations énergétiques. - Littoral
 
 Bonjour,
 
@@ -155,8 +152,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>46 151 €<br><small>soit 11 538 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002975400012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations de chauffage, climatisations, ventilations, traitement de l’eau chaude sanitaire dans le cadre d’un marché de type P2 avec intéressement aux consommations énergétiques. - Bassin minier
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002975400012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations de chauffage, climatisations, ventilations, traitement de l’eau chaude sanitaire dans le cadre d’un marché de type P2 avec intéressement aux consommations énergétiques. - Bassin minier
 
 Bonjour,
 
@@ -170,8 +166,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>56 395 €<br><small>soit 14 099 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002975400012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations de chauffage, climatisations, ventilations, traitement de l’eau chaude sanitaire dans le cadre d’un marché de type P2 avec intéressement aux consommations énergétiques. - Métropole
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002975400012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations de chauffage, climatisations, ventilations, traitement de l’eau chaude sanitaire dans le cadre d’un marché de type P2 avec intéressement aux consommations énergétiques. - Métropole
 
 Bonjour,
 
@@ -185,8 +180,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>43 290 €<br><small>soit 14 430 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>36 mois</dd></div></dl>
 <div class="tags"><span class="tag fort">Attribué la dernière fois sans mise en concurrence : l'acheteur peut reprendre la même entreprise. Demandez-lui s'il lancera une consultation.</span><span class="tag">Petit marché</span><span class="tag fort">1 seule entreprise avait répondu</span></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/5146511f-7d0d-4ce3-8a57-aec651b35822" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590515900012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0327442829">03 27 44 28 29</a> · <a href="mailto:mairie.rouvignies@orange.fr?subject=prochaine%20consultation%2C%20March%C3%A9%20maintenance%20chauffage%20et%20eau%20chaude%20sanitaire&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20March%C3%A9%20maintenance%20chauffage%20et%20eau%20chaude%20sanitaire%20%C2%BB%20%28r%C3%A9f%C3%A9rence%202025IDEX01%2C%20sign%C3%A9%20le%2006/11/2024%29%20arrive%20%C3%A0%20son%20terme%20vers%2011/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire avec le message prêt</a> <small>(annuaire de l'administration, fiche du 25/07/2025)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Marché maintenance chauffage et eau chaude sanitaire
+<div class="actions contact"><a class="joindre" href="tel:0327442829">Appeler le 03 27 44 28 29</a><a class="joindre" href="mailto:mairie.rouvignies@orange.fr?subject=prochaine%20consultation%2C%20March%C3%A9%20maintenance%20chauffage%20et%20eau%20chaude%20sanitaire&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20March%C3%A9%20maintenance%20chauffage%20et%20eau%20chaude%20sanitaire%20%C2%BB%20%28r%C3%A9f%C3%A9rence%202025IDEX01%2C%20sign%C3%A9%20le%2006/11/2024%29%20arrive%20%C3%A0%20son%20terme%20vers%2011/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire un e-mail déjà rédigé</a></div><p class="source">Numéro et e-mail de l'accueil : demandez le service des marchés publics. Source : <a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/5146511f-7d0d-4ce3-8a57-aec651b35822" target="_blank" rel="noopener">annuaire officiel ↗</a>, fiche mise à jour le 25/07/2025.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590515900012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Marché maintenance chauffage et eau chaude sanitaire
 
 Bonjour,
 
@@ -200,8 +194,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>439 061 €<br><small>soit 131 718 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>40 mois</dd></div></dl>
 <div class="tags"><span class="tag">4 entreprises avaient répondu</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002975400012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Prestations de maintenance et d’exploitation des installations de chauffage, de ventilation et de climatisation et de traitement d’eau chaude sanitaire du campus Pont de Bois à Villeneuve d’Ascq. Les prestations sont les suivantes : Les prestations sont les suivantes : - P2 : entretien/maintenance…
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002975400012" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Prestations de maintenance et d’exploitation des installations de chauffage, de ventilation et de climatisation et de traitement d’eau chaude sanitaire du campus Pont de Bois à Villeneuve d’Ascq. Les prestations sont les suivantes : Les prestations sont les suivantes : - P2 : entretien/maintenance…
 
 Bonjour,
 
@@ -215,8 +208,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>1 113 647 €<br><small>soit 222 729 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>60 mois</dd></div></dl>
 <div class="tags"><span class="tag">2 entreprises avaient répondu</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/44552039800030" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, L’Avesnoise - Marché d’entretien et de garantie totale des équipements de productions thermiques individuelles et des VMC Gaz
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/44552039800030" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, L’Avesnoise - Marché d’entretien et de garantie totale des équipements de productions thermiques individuelles et des VMC Gaz
 
 Bonjour,
 
@@ -230,8 +222,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>1 150 000 €<br><small>soit 230 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>60 mois</dd></div></dl>
 <div class="tags"><span class="tag fort">Cet acheteur a cessé d'exister le 19/11/2024 : le contrat a pu passer à l'organisme qui l'a repris</span></div>
-<div class="actions">
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Marché d’entretien et de garantie totale des équipements de productions thermiques individuelles et des VMC Gaz
+<details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Marché d’entretien et de garantie totale des équipements de productions thermiques individuelles et des VMC Gaz
 
 Bonjour,
 
@@ -244,9 +235,8 @@ Cordialement,
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 12/2027</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>120 000 €<br><small>soit 30 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
-<div class="tags"><span class="tag">3 entreprises avaient répondu</span></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/aaa02239-0c33-43be-b30a-900876e9bd9f" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590009300018" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0320435050">03 20 43 50 50</a> <small>(annuaire de l'administration, fiche du 05/05/2026)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Travaux d’entretien des bâtiments communaux de la ville de Villeneuve d’Ascq.
+<div class="tags"><span class="tag">3 entreprises avaient répondu</span><span class="tag">2 contrats distincts portent ce titre chez cet acheteur : citez la référence</span></div>
+<div class="actions contact"><a class="joindre" href="tel:0320435050">Appeler le 03 20 43 50 50</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : <a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/aaa02239-0c33-43be-b30a-900876e9bd9f" target="_blank" rel="noopener">annuaire officiel ↗</a>, fiche mise à jour le 05/05/2026.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590009300018" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Travaux d’entretien des bâtiments communaux de la ville de Villeneuve d’Ascq.
 
 Bonjour,
 
@@ -259,9 +249,8 @@ Cordialement,
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 12/2027</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>1 000 000 €<br><small>soit 266 667 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>45 mois</dd></div></dl>
-<div class="tags"><span class="tag fort">Cet acheteur a cessé d'exister le 31/12/2025 : le contrat a pu passer à l'organisme qui l'a repris</span><span class="tag">5 entreprises avaient répondu</span><span class="tag">Tenu par 2 entreprises</span></div>
-<div class="actions">
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, 2ème Relance - Accord cadre à bons de commande pour l’exécution de travaux d’entretien courant des logements de LMH (partie 5) - Lots : Plomberie; Ferronnerie; Menuiserie et Adaptation PMR
+<div class="tags"><span class="tag fort">Cet acheteur a cessé d'exister le 31/12/2025 : le contrat a pu passer à l'organisme qui l'a repris</span><span class="tag">5 entreprises avaient répondu</span><span class="tag">2 contrats distincts portent ce titre chez cet acheteur : citez la référence</span><span class="tag">Tenu par 2 entreprises</span></div>
+<details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, 2ème Relance - Accord cadre à bons de commande pour l’exécution de travaux d’entretien courant des logements de LMH (partie 5) - Lots : Plomberie; Ferronnerie; Menuiserie et Adaptation PMR
 
 Bonjour,
 
@@ -275,8 +264,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>3 322 546 €<br><small>soit 664 509 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>60 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/1681d296-ddc7-460f-adc4-77851cb91955" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590291700016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0327636470">03 27 63 64 70</a> · <a href="mailto:mairie@mairie-hautmont.fr?subject=prochaine%20consultation%2C%20March%C3%A9%20de%20services%20li%C3%A9s%20%C3%A0%20l%E2%80%99exploitation%20des%20installations%20de%20chauffage%2C%20de%20ventilation%2C%20de%20production%20d%E2%80%99eau%20chaude%20sanitaire%20et%20de%20traitement%20d%E2%80%99eau%20des%20b%C3%A2timents%20de%20la%20ville%20de%20Hautmont&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20March%C3%A9%20de%20services%20li%C3%A9s%20%C3%A0%20l%E2%80%99exploitation%20des%20installations%20de%20chauffage%2C%20de%20ventilation%2C%20de%20production%20d%E2%80%99eau%20chaude%20sanitaire%20et%20de%20traitement%20d%E2%80%99eau%20des%20b%C3%A2timents%20de%20la%20ville%20de%20Hautmont%20%C2%BB%20%28r%C3%A9f%C3%A9rence%2020220800%2C%20sign%C3%A9%20le%2020/06/2022%29%20arrive%20%C3%A0%20son%20terme%20vers%2006/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire avec le message prêt</a> <small>(annuaire de l'administration, fiche du 10/10/2024)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Marché de services liés à l’exploitation des installations de chauffage, de ventilation, de production d’eau chaude sanitaire et de traitement d’eau des bâtiments de la ville de Hautmont
+<div class="actions contact"><a class="joindre" href="tel:0327636470">Appeler le 03 27 63 64 70</a><a class="joindre" href="mailto:mairie@mairie-hautmont.fr?subject=prochaine%20consultation%2C%20March%C3%A9%20de%20services%20li%C3%A9s%20%C3%A0%20l%E2%80%99exploitation%20des%20installations%20de%20chauffage%2C%20de%20ventilation%2C%20de%20production%20d%E2%80%99eau%20chaude%20sanitaire%20et%20de%20traitement%20d%E2%80%99eau%20des%20b%C3%A2timents%20de%20la%20ville%20de%20Hautmont&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20March%C3%A9%20de%20services%20li%C3%A9s%20%C3%A0%20l%E2%80%99exploitation%20des%20installations%20de%20chauffage%2C%20de%20ventilation%2C%20de%20production%20d%E2%80%99eau%20chaude%20sanitaire%20et%20de%20traitement%20d%E2%80%99eau%20des%20b%C3%A2timents%20de%20la%20ville%20de%20Hautmont%20%C2%BB%20%28r%C3%A9f%C3%A9rence%2020220800%2C%20sign%C3%A9%20le%2020/06/2022%29%20arrive%20%C3%A0%20son%20terme%20vers%2006/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire un e-mail déjà rédigé</a></div><p class="source">Numéro et e-mail de l'accueil : demandez le service des marchés publics. Source : <a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/1681d296-ddc7-460f-adc4-77851cb91955" target="_blank" rel="noopener">annuaire officiel ↗</a>, fiche mise à jour le 10/10/2024.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590291700016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Marché de services liés à l’exploitation des installations de chauffage, de ventilation, de production d’eau chaude sanitaire et de traitement d’eau des bâtiments de la ville de Hautmont
 
 Bonjour,
 
@@ -290,8 +278,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>3 440 563 €<br><small>soit 573 427 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>72 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/b73967d8-7db1-4ed5-b378-2b06c42cd36f" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590365900013" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0327531080">03 27 53 10 80</a> · <a href="mailto:maire@louvroil.fr?subject=prochaine%20consultation%2C%20Contrat%20exploitation%20des%20installations%20de%20chauffage%2C%20eau%20chaude%20sanitaire%2C%20ventilation%20et%20climatisation%20et%20travaux%20P5&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20Contrat%20exploitation%20des%20installations%20de%20chauffage%2C%20eau%20chaude%20sanitaire%2C%20ventilation%20et%20climatisation%20et%20travaux%20P5%20%C2%BB%20%28r%C3%A9f%C3%A9rence%2020215600%2C%20sign%C3%A9%20le%2022/12/2021%29%20arrive%20%C3%A0%20son%20terme%20vers%2012/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire avec le message prêt</a> <small>(annuaire de l'administration, fiche du 25/07/2025)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Contrat exploitation des installations de chauffage, eau chaude sanitaire, ventilation et climatisation et travaux P5
+<div class="actions contact"><a class="joindre" href="tel:0327531080">Appeler le 03 27 53 10 80</a><a class="joindre" href="mailto:maire@louvroil.fr?subject=prochaine%20consultation%2C%20Contrat%20exploitation%20des%20installations%20de%20chauffage%2C%20eau%20chaude%20sanitaire%2C%20ventilation%20et%20climatisation%20et%20travaux%20P5&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20Contrat%20exploitation%20des%20installations%20de%20chauffage%2C%20eau%20chaude%20sanitaire%2C%20ventilation%20et%20climatisation%20et%20travaux%20P5%20%C2%BB%20%28r%C3%A9f%C3%A9rence%2020215600%2C%20sign%C3%A9%20le%2022/12/2021%29%20arrive%20%C3%A0%20son%20terme%20vers%2012/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire un e-mail déjà rédigé</a></div><p class="source">Numéro et e-mail de l'accueil : demandez le service des marchés publics. Source : <a href="https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/b73967d8-7db1-4ed5-b378-2b06c42cd36f" target="_blank" rel="noopener">annuaire officiel ↗</a>, fiche mise à jour le 25/07/2025.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21590365900013" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Contrat exploitation des installations de chauffage, eau chaude sanitaire, ventilation et climatisation et travaux P5
 
 Bonjour,
 

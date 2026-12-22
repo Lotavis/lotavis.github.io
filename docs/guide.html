@@ -74,7 +74,8 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-.tel{margin:10px 0 0;font-weight:600}.tel a{padding:6px 0;display:inline-block}.tel small{font-weight:400;color:var(--muted)}
+.actions .joindre{padding:10px 14px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none}
+.source{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
 .msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
 background:var(--card);color:inherit;cursor:pointer}
@@ -82,7 +83,7 @@ background:var(--card);color:inherit;cursor:pointer}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 @media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
-@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions:not(.contact){display:none}
 .c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 </style></head><body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -96,8 +97,8 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <h2>1. Trouvez la bonne personne</h2>
 <p>Dans une mairie ou un établissement public, deux services comptent : le <strong>service technique</strong>
 (il connaît le besoin) et le <strong>service des marchés</strong>, parfois appelé « commande publique »
-(il lance la procédure). Sur chaque fiche Lotavis, le lien « Trouver son contact » ouvre l'annuaire officiel
-de l'administration. Dans une petite commune, écrivez au secrétariat de mairie.</p>
+(il lance la procédure). Sur chaque fiche Lotavis, vous avez le téléphone et l'e-mail de l'accueil quand
+l'annuaire officiel de l'administration les donne : demandez l'un de ces deux services. Dans une petite commune, écrivez au secrétariat de mairie.</p>
 
 <h2>2. Présentez-vous en une page</h2>
 <p>Envoyez un message court avec : votre métier, votre zone d'intervention, deux ou trois chantiers comparables,

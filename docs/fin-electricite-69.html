@@ -74,7 +74,8 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-.tel{margin:10px 0 0;font-weight:600}.tel a{padding:6px 0;display:inline-block}.tel small{font-weight:400;color:var(--muted)}
+.actions .joindre{padding:10px 14px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none}
+.source{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
 .msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
 background:var(--card);color:inherit;cursor:pointer}
@@ -82,7 +83,7 @@ background:var(--card);color:inherit;cursor:pointer}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 @media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
-@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions:not(.contact){display:none}
 .c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 </style></head><body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -94,9 +95,8 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 09/2027</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>125 000 €<br><small>soit 34 884 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>43 mois</dd></div></dl>
-<div class="tags"></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/15700034000032" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Prestation de maintenance de petits travaux d’entretien et de mesure des consommations sur les installations électriques des sites du patrimoine des services de l’État.
+<div class="tags"><span class="tag">3 contrats distincts portent ce titre chez cet acheteur : citez la référence</span></div>
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/15700034000032" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Prestation de maintenance de petits travaux d’entretien et de mesure des consommations sur les installations électriques des sites du patrimoine des services de l’État.
 
 Bonjour,
 
@@ -110,8 +110,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>114 200 €<br><small>soit 28 550 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/19752905000183" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations électriques - des bâtiments du Cned - Site du Cned de Lyon
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/19752905000183" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations électriques - des bâtiments du Cned - Site du Cned de Lyon
 
 Bonjour,
 
@@ -125,8 +124,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>10 800 €<br><small>soit 2 700 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/entreprise/058811670" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Travaux d’entretien courant pour les patrimoines gérés par la Direction Régionale Auvergne-Rhône-Alpes et Île-de-France d’Erilia : travaux courant fort - courant faible
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/entreprise/058811670" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Travaux d’entretien courant pour les patrimoines gérés par la Direction Régionale Auvergne-Rhône-Alpes et Île-de-France d’Erilia : travaux courant fort - courant faible
 
 Bonjour,
 
@@ -140,8 +138,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>1 000 000 €<br><small>soit 250 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Un seul titulaire pour 2 départements : Ain, Rhône</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Lot 18 : Maintenance et exploitation d’installations photovoltaïque - Départements de l’Ain (01) et du Rhône (69)
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Lot 18 : Maintenance et exploitation d’installations photovoltaïque - Départements de l’Ain (01) et du Rhône (69)
 
 Bonjour,
 
@@ -155,8 +152,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>20 000 €<br><small>soit 5 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span><span class="tag">Un seul titulaire pour 2 départements : Ain, Rhône</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0472845400">04 72 84 54 00</a> <small>(annuaire de l'administration, fiche du 13/11/2026)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant fort de l’Ain (01) et du Rhône (69) - Lot 13
+<div class="actions contact"><a class="joindre" href="tel:0472845400">Appeler le 04 72 84 54 00</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : annuaire officiel, fiche mise à jour le 13/11/2026.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant fort de l’Ain (01) et du Rhône (69) - Lot 13
 
 Bonjour,
 
@@ -170,8 +166,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>20 000 €<br><small>soit 5 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span><span class="tag">Un seul titulaire pour 2 départements : Ain, Rhône</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0472845400">04 72 84 54 00</a> <small>(annuaire de l'administration, fiche du 13/11/2026)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant faible de l’Ain (01) et du Rhône (69) - Lot 19
+<div class="actions contact"><a class="joindre" href="tel:0472845400">Appeler le 04 72 84 54 00</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : annuaire officiel, fiche mise à jour le 13/11/2026.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant faible de l’Ain (01) et du Rhône (69) - Lot 19
 
 Bonjour,
 
@@ -185,8 +180,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>30 000 €<br><small>soit 7 500 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span><span class="tag">Un seul titulaire pour 2 départements : Ain, Rhône</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0472845400">04 72 84 54 00</a> <small>(annuaire de l'administration, fiche du 13/11/2026)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations électriques courant fort et mesure et analyse des consommations électriques départements de l’Ain (01) et du Rhône (69)
+<div class="actions contact"><a class="joindre" href="tel:0472845400">Appeler le 04 72 84 54 00</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : annuaire officiel, fiche mise à jour le 13/11/2026.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Maintenance des installations électriques courant fort et mesure et analyse des consommations électriques départements de l’Ain (01) et du Rhône (69)
 
 Bonjour,
 
@@ -200,8 +194,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>70 000 €<br><small>soit 17 500 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0472845400">04 72 84 54 00</a> <small>(annuaire de l'administration, fiche du 13/11/2026)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Maintenance des Onduleurs - Lot 8 - 1C
+<div class="actions contact"><a class="joindre" href="tel:0472845400">Appeler le 04 72 84 54 00</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : annuaire officiel, fiche mise à jour le 13/11/2026.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Maintenance des Onduleurs - Lot 8 - 1C
 
 Bonjour,
 
@@ -215,8 +208,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>75 000 €<br><small>soit 18 750 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0472845400">04 72 84 54 00</a> <small>(annuaire de l'administration, fiche du 13/11/2026)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Maintenance des groupes électrogènes - lot 7
+<div class="actions contact"><a class="joindre" href="tel:0472845400">Appeler le 04 72 84 54 00</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : annuaire officiel, fiche mise à jour le 13/11/2026.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Maintenance des groupes électrogènes - lot 7
 
 Bonjour,
 
@@ -230,8 +222,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>479 849 €<br><small>soit 119 962 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/28691200100042" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Gbat maintenance et remplacement éventuel des installations techniques du SDMIS : installations électriques courant fort / TGBT / onduleurs / groupe électrogènes
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/28691200100042" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Gbat maintenance et remplacement éventuel des installations techniques du SDMIS : installations électriques courant fort / TGBT / onduleurs / groupe électrogènes
 
 Bonjour,
 
@@ -245,8 +236,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>4 000 000 €<br><small>soit 1 000 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Un seul titulaire pour 2 départements : Ain, Rhône</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant fort de l’Ain (01) et du Rhône (69)
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant fort de l’Ain (01) et du Rhône (69)
 
 Bonjour,
 
@@ -260,8 +250,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>4 000 000 €<br><small>soit 1 000 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Un seul titulaire pour 2 départements : Ain, Rhône</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant faible de l’Ain (01) et du Rhône (69)
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant faible de l’Ain (01) et du Rhône (69)
 
 Bonjour,
 
@@ -275,8 +264,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>2 000 000 €<br><small>soit 1 000 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>24 mois</dd></div></dl>
 <div class="tags"><span class="tag">3 entreprises avaient répondu</span><span class="tag">Tenu par 2 entreprises</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/20004697700019" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0478634040">04 78 63 40 40</a> <small>(annuaire de l'administration, fiche du 22/10/2025)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Maintenance et renouvellement de portiques, potences et hauts-mâts (PPHM) sur les voies urbaines et voies rapides de la Métropole de Lyon
+<div class="actions contact"><a class="joindre" href="tel:0478634040">Appeler le 04 78 63 40 40</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : annuaire officiel, fiche mise à jour le 22/10/2025.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/20004697700019" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Maintenance et renouvellement de portiques, potences et hauts-mâts (PPHM) sur les voies urbaines et voies rapides de la Métropole de Lyon
 
 Bonjour,
 
@@ -284,7 +272,7 @@ Votre contrat « Maintenance et renouvellement de portiques, potences et hauts-m
 Notre entreprise, [nom], est installée à [ville]. Nous aimerions être informés de la prochaine consultation et savoir sur quelle plateforme vous la publierez.
 
 Cordialement,
-[Nom, téléphone]</p><button type="button" class="copier">Copier le message</button> <a href="guide.html#message">Conseils</a></details><p class="ref">Référence « 2025 », trop courte pour désigner ce seul marché : citez aussi l'objet et la date de signature (20/11/2025).</p></li></ul><p class="note">La date de fin est une estimation : date de signature + durée déclarée par l'acheteur. Un contrat peut être prolongé ou ne pas être relancé. Un appel à l'acheteur permet de le vérifier.</p><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="electricite-69.html">Électricité : appels d'offres ouverts (10)</a></li><li><a href="fin-cvc-69.html">Chauffage et plomberie : contrats à renouveler (13)</a></li><li><a href="cvc-69.html">Chauffage et plomberie : appels d'offres ouverts (13)</a></li><li><a href="fin-couverture-69.html">Couverture : contrats à renouveler (1)</a></li><li><a href="couverture-69.html">Couverture : appels d'offres ouverts (5)</a></li><li><a href="fin-peinture-69.html">Peinture : contrats à renouveler (2)</a></li><li><a href="peinture-69.html">Peinture : appels d'offres ouverts (6)</a></li><li><a href="fin-menuiserie-69.html">Menuiserie : contrats à renouveler (4)</a></li><li><a href="menuiserie-69.html">Menuiserie : appels d'offres ouverts (9)</a></li></ul></main>
+[Nom, téléphone]</p><button type="button" class="copier">Copier le message</button> <a href="guide.html#message">Conseils</a></details><p class="ref">Référence « 2025 », trop courte pour désigner ce seul marché : citez aussi l'objet et la date de signature (20/11/2025).</p></li></ul><p class="note">La date de fin est une estimation : date de signature + durée déclarée par l'acheteur. Un contrat peut être prolongé ou ne pas être relancé. Un appel à l'acheteur permet de le vérifier.</p><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="electricite-69.html">Électricité : appels d'offres ouverts (10)</a></li><li><a href="fin-cvc-69.html">Chauffage et plomberie : contrats à renouveler (12)</a></li><li><a href="cvc-69.html">Chauffage et plomberie : appels d'offres ouverts (13)</a></li><li><a href="fin-couverture-69.html">Couverture : contrats à renouveler (1)</a></li><li><a href="couverture-69.html">Couverture : appels d'offres ouverts (5)</a></li><li><a href="fin-peinture-69.html">Peinture : contrats à renouveler (2)</a></li><li><a href="peinture-69.html">Peinture : appels d'offres ouverts (6)</a></li><li><a href="fin-menuiserie-69.html">Menuiserie : contrats à renouveler (4)</a></li><li><a href="menuiserie-69.html">Menuiserie : appels d'offres ouverts (9)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
 Lotavis n'est pas un service de l'administration.</p>

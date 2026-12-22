@@ -74,7 +74,8 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-.tel{margin:10px 0 0;font-weight:600}.tel a{padding:6px 0;display:inline-block}.tel small{font-weight:400;color:var(--muted)}
+.actions .joindre{padding:10px 14px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none}
+.source{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
 .msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
 background:var(--card);color:inherit;cursor:pointer}
@@ -82,7 +83,7 @@ background:var(--card);color:inherit;cursor:pointer}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 @media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
-@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions:not(.contact){display:none}
 .c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 </style></head><body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -95,8 +96,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div><dt>Montant, toute la durée</dt><dd>200 000 €<br><small>soit 100 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>24 mois</dd></div></dl>
 <div class="tags"><span class="tag fort">1 seule entreprise avait répondu</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/86020031000131" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Accord-cadre concernant le renouvellement des équipements d’éclairage du patrimoine d’assemblia
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/86020031000131" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Accord-cadre concernant le renouvellement des équipements d’éclairage du patrimoine d’assemblia
 
 Bonjour,
 
@@ -110,8 +110,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>80 000 €<br><small>soit 20 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/puy-de-dome/bc3d519f-ce2b-474d-8e0a-b0c2b5d4aade" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21630124200014" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0473699000">04 73 69 90 00</a> · <a href="mailto:contact@cournon-auvergne.fr?subject=prochaine%20consultation%2C%20Accord%20cadre%20travaux%20b%C3%A2timents%20communaux%20-%20%C3%89lectricit%C3%A9%20-%20Ventilation&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20Accord%20cadre%20travaux%20b%C3%A2timents%20communaux%20-%20%C3%89lectricit%C3%A9%20-%20Ventilation%20%C2%BB%20%28r%C3%A9f%C3%A9rence%202023018400%2C%20sign%C3%A9%20le%2012/07/2023%29%20arrive%20%C3%A0%20son%20terme%20vers%2007/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire avec le message prêt</a> <small>(annuaire de l'administration, fiche du 06/06/2024)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Accord cadre travaux bâtiments communaux - Électricité - Ventilation
+<div class="actions contact"><a class="joindre" href="tel:0473699000">Appeler le 04 73 69 90 00</a><a class="joindre" href="mailto:contact@cournon-auvergne.fr?subject=prochaine%20consultation%2C%20Accord%20cadre%20travaux%20b%C3%A2timents%20communaux%20-%20%C3%89lectricit%C3%A9%20-%20Ventilation&amp;body=Bonjour%2C%0A%0AVotre%20contrat%20%C2%AB%20Accord%20cadre%20travaux%20b%C3%A2timents%20communaux%20-%20%C3%89lectricit%C3%A9%20-%20Ventilation%20%C2%BB%20%28r%C3%A9f%C3%A9rence%202023018400%2C%20sign%C3%A9%20le%2012/07/2023%29%20arrive%20%C3%A0%20son%20terme%20vers%2007/2027.%0ANotre%20entreprise%2C%20%5Bnom%5D%2C%20est%20install%C3%A9e%20%C3%A0%20%5Bville%5D.%20Nous%20aimerions%20%C3%AAtre%20inform%C3%A9s%20de%20la%20prochaine%20consultation%20et%20savoir%20sur%20quelle%20plateforme%20vous%20la%20publierez.%0A%0ACordialement%2C%0A%5BNom%2C%20t%C3%A9l%C3%A9phone%5D">Écrire un e-mail déjà rédigé</a></div><p class="source">Numéro et e-mail de l'accueil : demandez le service des marchés publics. Source : <a href="https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/puy-de-dome/bc3d519f-ce2b-474d-8e0a-b0c2b5d4aade" target="_blank" rel="noopener">annuaire officiel ↗</a>, fiche mise à jour le 06/06/2024.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21630124200014" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Accord cadre travaux bâtiments communaux - Électricité - Ventilation
 
 Bonjour,
 
@@ -124,9 +123,8 @@ Cordialement,
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 09/2027</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>166 667 €<br><small>soit 46 512 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>43 mois</dd></div></dl>
-<div class="tags"></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/15700034000032" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Prestation de maintenance de petits travaux d’entretien et de mesure des consommations sur les installations électriques des sites du patrimoine des services de l’État.
+<div class="tags"><span class="tag">3 contrats distincts portent ce titre chez cet acheteur : citez la référence</span></div>
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/15700034000032" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Prestation de maintenance de petits travaux d’entretien et de mesure des consommations sur les installations électriques des sites du patrimoine des services de l’État.
 
 Bonjour,
 
@@ -140,8 +138,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>1 000 000 €<br><small>soit 250 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Un seul titulaire pour 4 départements : Allier, Cantal, Haute-Loire, Puy-de-Dôme</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Lot 17 : Maintenance et exploitation d’installations photovoltaïque - Départements de l’Allier (03), du Cantal (15), de la Haute-Loire (43) et du Puy-de-Dôme (63)
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Lot 17 : Maintenance et exploitation d’installations photovoltaïque - Départements de l’Allier (03), du Cantal (15), de la Haute-Loire (43) et du Puy-de-Dôme (63)
 
 Bonjour,
 
@@ -155,8 +152,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>20 000 €<br><small>soit 5 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Petit marché</span><span class="tag">Un seul titulaire pour 2 départements : Allier, Puy-de-Dôme</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0472845400">04 72 84 54 00</a> <small>(annuaire de l'administration, fiche du 13/11/2026)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant fort de l’Allier (03) et du Puy-de-Dôme (63)
+<div class="actions contact"><a class="joindre" href="tel:0472845400">Appeler le 04 72 84 54 00</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : annuaire officiel, fiche mise à jour le 13/11/2026.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/13002033200016" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant fort de l’Allier (03) et du Puy-de-Dôme (63)
 
 Bonjour,
 
@@ -170,8 +166,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>3 000 000 €<br><small>soit 750 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Un seul titulaire pour 2 départements : Allier, Puy-de-Dôme</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Lot 9 : Petits travaux d’entretien courant fort de Allier (03) et du Puy-de-Dôme (63)
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Lot 9 : Petits travaux d’entretien courant fort de Allier (03) et du Puy-de-Dôme (63)
 
 Bonjour,
 
@@ -185,8 +180,7 @@ Cordialement,
 <div><dt>Montant, toute la durée</dt><dd>3 000 000 €<br><small>soit 750 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"><span class="tag">Un seul titulaire pour 2 départements : Allier, Puy-de-Dôme</span></div>
-<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant faible de Allier (03) et du Puy-de-Dôme (63)
+<div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/17690000900034" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Petits travaux d’entretien courant faible de Allier (03) et du Puy-de-Dôme (63)
 
 Bonjour,
 

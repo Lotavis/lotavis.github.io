@@ -74,7 +74,8 @@ padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
 .note{color:var(--muted);font-size:14px}
-.tel{margin:10px 0 0;font-weight:600}.tel a{padding:6px 0;display:inline-block}.tel small{font-weight:400;color:var(--muted)}
+.actions .joindre{padding:10px 14px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none}
+.source{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
 .msg .modele{font-size:14px;margin:8px 0}.copier{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);
 background:var(--card);color:inherit;cursor:pointer}
@@ -82,7 +83,7 @@ background:var(--card);color:inherit;cursor:pointer}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 @media(max-width:560px){h1{font-size:25px}.faits{grid-template-columns:1fr 1fr}.choix{grid-template-columns:1fr}}
-@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions{display:none}
+@media print{header nav,.outil,.choix,.liens,.saut,footer a,.actions:not(.contact){display:none}
 .c{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
 </style></head><body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -95,8 +96,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div><dt>Montant, toute la durée</dt><dd>540 000 €<br><small>soit 135 000 € par an</small></dd></div>
 <div><dt>Durée</dt><dd>48 mois</dd></div></dl>
 <div class="tags"></div>
-<div class="actions"><a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/081a346f-8fe6-4d66-ae8a-d5d0cc56e74e" target="_blank" rel="noopener">Téléphone et e-mail (annuaire officiel) ↗</a><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920073000014" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a>
-</div><p class="tel">Tél. <a href="tel:0141181920">01 41 18 19 20</a> <small>(annuaire de l'administration, fiche du 03/02/2026)</small></p><details class="msg"><summary>Message prêt à envoyer</summary><p class="modele">Objet : prochaine consultation, Travaux d&#x27;installation et maintenance des dispositifs de fermeture motorisés dans les bâtiments communaux et sur voirie de la Ville de Suresnes
+<div class="actions contact"><a class="joindre" href="tel:0141181920">Appeler le 01 41 18 19 20</a></div><p class="source">Numéro de l'accueil : demandez le service des marchés publics. Source : <a href="https://lannuaire.service-public.gouv.fr/ile-de-france/hauts-de-seine/081a346f-8fe6-4d66-ae8a-d5d0cc56e74e" target="_blank" rel="noopener">annuaire officiel ↗</a>, fiche mise à jour le 03/02/2026.</p><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21920073000014" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="modele">Objet : prochaine consultation, Travaux d&#x27;installation et maintenance des dispositifs de fermeture motorisés dans les bâtiments communaux et sur voirie de la Ville de Suresnes
 
 Bonjour,
 
@@ -104,7 +104,7 @@ Votre contrat « Travaux d&#x27;installation et maintenance des dispositifs de f
 Notre entreprise, [nom], est installée à [ville]. Nous aimerions être informés de la prochaine consultation et savoir sur quelle plateforme vous la publierez.
 
 Cordialement,
-[Nom, téléphone]</p><button type="button" class="copier">Copier le message</button> <a href="guide.html#message">Conseils</a></details><p class="ref">Référence du marché à citer : 202323CP000007</p></li></ul><p class="aide"><strong>Pourquoi c'est utile :</strong> quand un contrat se termine, l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde ne voie l'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p><p class="note">La date de fin est une estimation : date de signature + durée déclarée par l'acheteur. Un contrat peut être prolongé ou ne pas être relancé. Un appel à l'acheteur permet de le vérifier.</p><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-92.html">Électricité : contrats à renouveler (3)</a></li><li><a href="electricite-92.html">Électricité : appels d'offres ouverts (6)</a></li><li><a href="fin-cvc-92.html">Chauffage et plomberie : contrats à renouveler (13)</a></li><li><a href="cvc-92.html">Chauffage et plomberie : appels d'offres ouverts (9)</a></li><li><a href="fin-couverture-92.html">Couverture : contrats à renouveler (1)</a></li><li><a href="couverture-92.html">Couverture : appels d'offres ouverts (3)</a></li><li><a href="fin-peinture-92.html">Peinture : contrats à renouveler (1)</a></li><li><a href="peinture-92.html">Peinture : appels d'offres ouverts (1)</a></li><li><a href="menuiserie-92.html">Menuiserie : appels d'offres ouverts (3)</a></li></ul></main>
+[Nom, téléphone]</p><button type="button" class="copier">Copier le message</button> <a href="guide.html#message">Conseils</a></details><p class="ref">Référence du marché à citer : 202323CP000007</p></li></ul><p class="aide"><strong>Pourquoi c'est utile :</strong> quand un contrat se termine, l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde ne voie l'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p><p class="note">La date de fin est une estimation : date de signature + durée déclarée par l'acheteur. Un contrat peut être prolongé ou ne pas être relancé. Un appel à l'acheteur permet de le vérifier.</p><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-92.html">Électricité : contrats à renouveler (3)</a></li><li><a href="electricite-92.html">Électricité : appels d'offres ouverts (6)</a></li><li><a href="fin-cvc-92.html">Chauffage et plomberie : contrats à renouveler (12)</a></li><li><a href="cvc-92.html">Chauffage et plomberie : appels d'offres ouverts (9)</a></li><li><a href="fin-couverture-92.html">Couverture : contrats à renouveler (1)</a></li><li><a href="couverture-92.html">Couverture : appels d'offres ouverts (3)</a></li><li><a href="fin-peinture-92.html">Peinture : contrats à renouveler (1)</a></li><li><a href="peinture-92.html">Peinture : appels d'offres ouverts (1)</a></li><li><a href="menuiserie-92.html">Menuiserie : appels d'offres ouverts (3)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
 Lotavis n'est pas un service de l'administration.</p>
