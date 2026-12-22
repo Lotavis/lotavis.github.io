@@ -496,6 +496,8 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
         t = t.rstrip(" ,;:-–/'’") + "…"
     t = re.sub(r"(?<=\b[dlDL]['’])Une?\b", lambda m: m.group(0).lower(), t)   # « modification d'Un bâtiment »
     t = re.sub(r"^[A-H]\s?\d\s*[-–]\s+(?=[A-ZÀ-Ý][A-Za-zà-ÿ]{3})", "", t)   # « 16 - D 6 - Petits… » : « 16 - » retiré plus haut
+    t = re.sub(r"^(?i:exploit)-(?=marchés?\b)", "", t)   # contrôle n° 35 : « EXPLOIT-MARCHE » (code de la Régie Parcs d'Azur)
+    t = t[:1].upper() + t[1:]
     t = couper(t, maxi)
     if t.count(")") > t.count("("):                    # la coupe a laissé une parenthèse fermante seule
         t = t[::-1].replace(")", "", t.count(")") - t.count("("))[::-1].rstrip(" -–:,;")
