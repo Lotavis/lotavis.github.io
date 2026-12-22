@@ -228,6 +228,9 @@ def _baisser(mot: str) -> str:
     return mot[:1].upper() + mot[1:].lower()
 
 
+NOMS_PROPRES_COMPOSES = ("Monte Cristo", "Deux Rives", "Porte Océane", "Porte de DrômArdèche", "Convergence Garonne")
+
+
 def propre(texte: str, maxi: int = 300) -> str:
     """Rend un intitulé administratif lisible : plus de MAJUSCULES ni de tirets bas, coupé au mot."""
     # \x91, \x92, \x19 : apostrophes mal encodées. Les autres caractères invisibles (trait d'union
@@ -253,6 +256,10 @@ def propre(texte: str, maxi: int = 300) -> str:
         t = re.sub(r"(?<![A-Za-zÀ-ÿ'’])[A-ZÀ-Ý][a-zà-ÿ]+", lambda m: m.group(0).lower()
                    if sans_accent(m.group(0)).lower() in _COMMUNS | PETITS_MOTS and sans_accent(m.group(0)).lower() not in _CASSE
                    else m.group(0), t)
+        # contrôle n° 34 : « Propriété de Monte Cristo » → « monte Cristo ». Une règle générale (mot courant suivi d'un
+        # nom propre) changeait 125 textes, surtout à tort (« Communauté de Communes ») : table des noms relevés.
+        for nom in NOMS_PROPRES_COMPOSES:
+            t = re.sub(re.escape(nom), nom, t, flags=re.I)
         t = re.sub(r"\b([DL])(?=['’])", lambda m: m.group(1).lower(), t)
     t = t[:1].upper() + t[1:]
     return couper(t, maxi)
@@ -407,6 +414,12 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     # Pas dans un code (« 2021-MaintClim-00 », « BAMAC-2026-353-TravauxChevaleret ») : précédé d'un tiret, on laisse.
     t = re.sub(r"(?<![\w-])(?!DrômArdèche)([A-Za-zÀ-ÿ]*[a-zà-ÿ]{3})(?=[A-ZÀ-Ý][a-zà-ÿ]{3,})", r"\1 ", t)  # nom officiel
     t = re.sub(r"(?i)^(.{20,}?)\s+\1$", r"\1", t.strip())      # « … Côte d'Azur Travaux … Côte d'Azur » (Nice, répété)
+    # contrôle n° 34 : deux lignes de la source collées (« … commune de Dardilly Travaux 2024-2027 », « … Fécamp
+    # Relance de la précédente consultation ») : un tiret les sépare. Pas après un article (« des Travaux »).
+    t = re.sub(r"^Marchés? publics? de travaux allotis\s+", "", t, flags=re.I)
+    t = re.sub(r"^(Relance|Accord-cadre) (?=(?:Travaux|Marché)\b)", r"\1 : ", t)
+    t = re.sub(r"(?<=[A-Za-zÀ-ÿ]{3})(?<!ème)(?<!eme)(?<!\bdes)(?<!\bles)(?<!\baux)(?<!\btype)(?<!\bGros)(?<!\bgros)"
+               r" (?=(?:Relance|Travaux|Marché|Accord-cadre|Réfection)\b(?! [A-ZÀ-Ý]))", " - ", t)
     # « AO/PA N°26126 : », « AOO n° 11/2023-Gestion… », « PA N°26165 : » : numéro de procédure en tête (n° 33)
     t = re.sub(r"^\s*(?:AO|AOO|AOR|AO/PA|PA|MAPA)\s*n\s*°\s*[\d/.-]*\d\s*[:–-]?\s*", "", t, flags=re.I)
     t = abreviations(t)
