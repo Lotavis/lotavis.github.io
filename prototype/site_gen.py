@@ -1550,6 +1550,14 @@ def main() -> None:
                              f"{euro(GROS_MARCHE)} par an et par entreprise. Difficile à prendre seul : à viser en "
                              'groupement ou en sous-traitance.</p><ul class="fiches">'
                              + fiches_fin(grands) + "</ul>")
+            # contrôles n° 30 à 32 : à 375 px, la première fiche commençait à 890-940 px, sous l'écran. Le résumé et
+            # « Pourquoi c'est utile » passent après le premier mois de fiches (gain d'environ 270 px).
+            apres = (resume_fin(items) +
+                     '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
+                     "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
+                     'ne voie l\'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p>')
+            i = next((k for k, b in enumerate(blocs) if b == "</ul>"), None)
+            blocs = blocs[:i + 1] + [apres] + blocs[i + 1:] if i is not None else blocs + [apres]
             corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
                      f'{"se terminent" if len(items) > 1 else "se termine"} dans les 12 mois, chez '
                      f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}.'
@@ -1558,10 +1566,6 @@ def main() -> None:
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      + "</p>"
-                     + resume_fin(items) +
-                     '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
-                     "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
-                     'ne voie l\'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p>'
                      '<div class="outil"><label><input type="checkbox" id="petits"> '
                      f"Afficher seulement les petits marchés (moins de {euro(PETIT_MARCHE)})</label></div>"
                      + "".join(blocs)
