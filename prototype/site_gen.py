@@ -254,12 +254,27 @@ def _baisser(mot: str) -> str:
 NOMS_PROPRES_COMPOSES = ("Monte Cristo", "Deux Rives", "Porte Océane", "Porte de DrômArdèche", "Convergence Garonne")
 
 
+# Départements nommés sans code dans le titre, lus à la main : {(SIREN, référence): départements}. Le 23/12/2026, 42 titres
+# sur 774 citaient un autre département que le leur ; 5 couvrent vraiment plusieurs départements, les autres sont des
+# « lot », « Loire », « Rhône » d'un nom de lieu ou d'organisme.
+ZONES_LUES = {
+    ("775685316", "2771964"): ["81", "64", "12"],         # Sécurité sociale des mines : Tarn, Pyrénées-Atlantiques, Aveyron
+    ("160000170", "2023120008678300"): ["75", "78"],    # musées de France : « deux sites (Paris et Versailles) »
+    ("305918732", "2021w9cju0000000"): ["90", "70"],      # Neolia : « Territoire de Belfort et Haute-Saône »
+    ("305918732", "20236ru180000000"): ["90", "70"],      # Neolia : lieu « 90 ET 70 » dans la source
+    ("436880520", "2023unugr0000000"): ["69", "01"],      # SDH : « Agence de Lyon, Rhône Ain »
+}
+
+
 def deps_contrat(c: dict) -> list:
     """Départements d'un contrat. Contrôle n° 33 : « départements de l'Isère (38) de la Savoie (73) et de la
     Haute-Savoie (74) » n'était rangé qu'en 69 (siège du SGAMI) ; « Ain (01) et Rhône (69) » qu'en 69. Seuls les
     codes écrits entre parenthèses comptent : derrière le nom du département qui leur correspond (« Isère (38) »),
     ou en liste d'au moins deux (« Paris Est (75, 77, 94) »). Un nom seul (« Nord », « Loire ») ne compte pas.
     Sans code lisible, le département de la source."""
+    lue = ZONES_LUES.get(((c.get("acheteur_siret") or "")[:9], c.get("reference")))
+    if lue:
+        return list(lue)
     o = (c.get("objet") or "").replace("’", "'")
     trouves = []
     for m in re.finditer(r"\(((?:\d{2}|2A|2B|97\d)(?:\s*,\s*(?:\d{2}|2A|2B|97\d))*)\)", o):
@@ -1219,6 +1234,25 @@ def estime_avis(ao: dict) -> tuple:
     return round(montant), montant / ans, lots > 1
 
 
+def maximum_avis(ao: dict) -> tuple | None:
+    """(libellé, montant) quand l'avis, à lot unique, ne donne qu'un plafond. Regard extérieur du 23/12 (menuisier) :
+    « aucun montant, je ne sais pas si c'est à ma taille ». 13 avis sur 467 lus le 23/12, 12 affichés."""
+    montant, _, flou = estime_avis(ao)
+    if not montant or not flou:         # une estimation est déjà écrite sur la fiche, ou rien n'est donné
+        return None
+    d = ao.get("donnees")
+    d = json.loads(d) if isinstance(d, str) else (d or {})
+    chemins = [c for c, v in _feuilles(d) if v]
+    if sum(bool(re.search(r"ProcurementProjectLot/cbc:ID/#text$|lots/lot/description$", c)) for c in chemins) > 1:
+        return None
+    if any(c.endswith("valeurEstimee/fourchette/valeurHaute") for c in chemins):
+        return "Montant estimé, au plus", montant
+    texte = html.unescape(html.unescape(json.dumps(d, ensure_ascii=False)))
+    if re.search(r"(?i)partie\W{1,4}(?:accord-cadre|à bons de commande)", texte):   # SYTRAL 26-123715 : le reste s'y ajoute
+        return None
+    return ("Maximum, toute la durée" if plafonds_ecrits(texte) else "Maximum par an"), montant
+
+
 def montants_lots(ao: dict) -> list:
     """[(nom du lot, montant estimé)] lus lot par lot (eForms : ProcurementProjectLot ; FNSimple : lots/lot)."""
     d = ao.get("donnees")
@@ -1517,6 +1551,8 @@ def card_ouvert(ao: dict) -> str:
     somme = f"{euro(f[0])} à {euro(f[1])}" if f and est[0] == f[0] else euro(est[0]) if est[0] else ""
     montant_txt = (f'<div><dt>{"Maximum par an" if ao.get("_annuel") == "an" else "Montant estimé"}</dt>'
                    f'<dd>{somme}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
+    if not montant_txt and ao.get("_maximum") and ao.get("_annuel") != "flou":
+        montant_txt = f'<div><dt>{ao["_maximum"][0]}</dt><dd>{euro(ao["_maximum"][1])}</dd></div>'
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
     futures = [x for x in ao.get("_limites") or [] if x > datetime.now(timezone.utc)]
     if h and len(futures) > 1 and futures[-1] == h:
@@ -2277,6 +2313,7 @@ def charger_ouverts(sources: list) -> dict:
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
+        maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -2292,6 +2329,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
             a["_annuel"] = annuels.get(a.get("idweb"))
+            a["_maximum"] = maximums.get(a.get("idweb"))
             if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
                 a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
             if (a.get("idweb"), metier) in PLAFONDS_LUS:
