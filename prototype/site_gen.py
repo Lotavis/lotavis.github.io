@@ -737,7 +737,7 @@ def page(fichier: str, title: str, desc: str, body: str, index: bool = True, ext
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : {date.today():%d/%m/%Y}.
 Lotavis n'est pas un service de l'administration.</p>
-<a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
+<a href="guide.html">Guide</a><a href="repondre.html">Répondre à un appel d'offres</a><a href="a-propos.html">À propos</a></footer>
 {JS}</body></html>"""
 
 
@@ -1206,25 +1206,100 @@ def fiches_fin(liste: list) -> str:
     return "".join(out)
 
 
+def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
+    """(référence de l'acheteur, lieu des travaux) lus dans l'avis, None quand la source n'est pas nette.
+    Regard extérieur du 23/12 (électricien) : le lien du dossier ouvrait l'accueil d'un site de 990 consultations,
+    sans dire quoi y chercher ; et la fiche ne donnait pas la commune du chantier.
+    Le lieu n'est gardé que s'il porte un code postal du département de l'avis, ou s'il nomme une seule commune avec
+    son code postal : « Plusieurs lieux », « FRJ13 - Hérault » ou un nom de bâtiment seul n'aident pas."""
+    try:
+        d = json.loads(ao["donnees"]) if isinstance(ao.get("donnees"), str) else (ao.get("donnees") or {})
+    except ValueError:
+        return None, None
+    ref, lieux = None, set()
+    for chemin, v in _feuilles(d):
+        v = " ".join(html.unescape(v).split())
+        if re.search(r"communication/identifiantInterne$|ContractNotice/cac:ProcurementProject/cbc:ID(/#text)?$", chemin):
+            ref = ref or v
+        elif chemin.endswith("natureMarche/lieuExecution"):
+            lieux.add(re.sub(r"^(FR[A-Z0-9]{1,3}\s*-\s*[^,]+,\s*|\(\d[\dAB]\d?\)\s*[^,]+,\s*)", "", v))
+    if "EFORMS" in d:
+        for bloc in _blocs(d, "cac:RealizedLocation"):
+            for adr in _blocs(bloc, "cac:Address"):
+                ville, cp = adr.get("cbc:CityName"), adr.get("cbc:PostalZone")
+                lieux.add(f"{ville} ({cp})" if ville and cp else "")
+    if not ref or not re.search(r"\d", ref) or len(ref) > 40:
+        ref = None
+    lieu = lieux.pop() if len(lieux) == 1 else ""
+    cps = re.findall(r"(?<!\d)(\d{2})\s?(\d{3})(?!\d)", lieu)
+    deps = {str(x).zfill(2) for x in ao.get("code_departement") or []}      # la source écrit « 5 », pas « 05 »
+    bon = cps and all({a, a + b[0], *(("2A", "2B") if a == "20" else ())} & deps for a, b in cps)
+    bon = bon and len(lieu) <= 110 and re.search(r"[A-Za-zÀ-ÿ]{3}", lieu)      # « 63670 » seul n'aide pas
+    return ref, (_lieu_lisible(lieu) if bon else None)
+
+
+def _lieu_lisible(lieu: str) -> str:
+    """Un lieu bien écrit par la source reste tel quel (`propre` changeait « Saint-Même » en « Saint-même ») ;
+    seul un lieu tout en majuscules ou tout en minuscules est repris."""
+    lieu = re.sub(r"\(\s+", "(", lieu)
+    lettres = [c for c in lieu if c.isalpha()]
+    if 0.1 < sum(c.isupper() for c in lettres) / len(lettres) <= 0.6 or (lieu[0].isupper() and not lieu.isupper()):
+        return lieu
+    t = propre(lieu, 200) if lieu.isupper() else lieu
+    petits = {"en", "de", "du", "des", "la", "le", "les", "sur", "sous", "et", "lès", "les", "l", "d", "au", "aux"}
+    t = re.sub(r"(?<=-)[a-zà-ÿ]+", lambda m: m.group(0) if m.group(0) in petits else m.group(0).capitalize(), t)
+    return t[0].upper() + t[1:]
+
+
+def _blocs(o, cle):
+    """Tous les objets rangés sous `cle`, à n'importe quelle profondeur."""
+    if isinstance(o, list):
+        for v in o:
+            yield from _blocs(v, cle)
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            if k == cle:
+                yield from (x for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict))
+            else:
+                yield from _blocs(v, cle)
+
+
 def card_ouvert(ao: dict) -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
     lim_titre = "Répondre avant le"
+    # Regard extérieur du 23/12 : « avant le 15, c'est le 14 ou le 15 ? » L'heure s'affiche toujours. 23h59 est aussi
+    # la valeur de secours d'un rectificatif sans heure (fetch.date_rectifiee) : on renvoie alors à l'avis.
+    h = None
+    if lim and len(lim) >= 16:
+        try:
+            h = datetime.fromisoformat(lim.replace("Z", "+00:00"))
+            if not h.utcoffset():       # heure de l'API jamais relue dans le texte ; sinon c'est déjà l'heure écrite
+                h = h.astimezone(ZoneInfo("Europe/Paris"))
+        except ValueError:
+            pass
+    if h:
+        lim_txt = f"{h:%d/%m/%Y}" + (f" à {h:%H}h{h:%M}" if f"{h:%H%M}" not in ("2359", "0000") else ", heure à vérifier dans l'avis")
     est = ao.get("_estime") or (None, None, False)
     # avis alloti : le plus petit lot n'est pas forcément celui du métier affiché, on n'écrit pas de montant
     montant_txt = (f'<div><dt>Montant estimé</dt><dd>{euro(est[0])}</dd></div>' if est[0] and not est[2] else "")
+    # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
+    futures = [x for x in ao.get("_limites") or [] if x > datetime.now(timezone.utc)]
+    if h and len(futures) > 1 and futures[-1] == h:
+        lim_txt = f"{futures[0]:%d/%m/%Y} à {futures[0]:%H}h{futures[0]:%M} pour certains lots : voir l'avis"
+        h = futures[-1]
     if not lim and ao.get("_candidatures"):     # procédure restreinte : d'abord la candidature, l'offre après sélection
-        lim_txt, lim_titre = f"{ao['_candidatures']:%d/%m/%Y}", "Candidater avant le"
+        lim_txt, lim_titre = f"{ao['_candidatures']:%d/%m/%Y}, heure dans l'avis", "Candidater avant le"
     # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
     ferme = ""
-    if lim and lim[:10] <= date.today().isoformat() and len(lim) >= 16:
-        try:
-            h = datetime.fromisoformat(lim.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Paris"))
-            lim_txt = f"aujourd'hui {h:%d/%m/%Y}, {h:%H}h{h:%M}"
-            # contrôle n° 29 : le site est généré le matin ; l'après-midi, l'avis de midi est clos. La page le dit.
-            ferme = f' data-ferme="{int(h.timestamp() * 1000)}" data-heure="{h:%H}h{h:%M}"'
-        except ValueError:
-            pass
+    if h and h.date() <= date.today():
+        lim_txt = f"aujourd'hui {lim_txt}"
+        # contrôle n° 29 : le site est généré le matin ; l'après-midi, l'avis de midi est clos. La page le dit.
+        ferme = f' data-ferme="{int(h.timestamp() * 1000)}" data-heure="{h:%H}h{h:%M}"'
+    ref, lieu = ao.get("_reperes") or (None, None)
+    lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(lieu)}</dd></div>" if lieu else ""
+    ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>. Elle sert à retrouver le dossier '
+               "sur son site.</p>" if ref else "")
     rect = ""
     if ao.get("rectifie_le"):   # un rectificatif existe et ne donne pas de date lisible : on garde la date
         rect = (f'<span class="tag fort">Avis rectifié le {datetime.fromisoformat(ao["rectifie_le"][:10]):%d/%m/%Y} : '
@@ -1233,9 +1308,9 @@ def card_ouvert(ao: dict) -> str:
                    if not l.startswith("Marché entier"))
     return f"""<li class="c"{ferme}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
 <p class="qui">{esc(ao.get("_acheteur") or acheteur_avis(ao))}</p>
-<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}</dl>
-<div class="tags">{rect}{lots}</div>
-<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li>"""
+<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{lieu_txt}</dl>
+<div class="tags">{rect}{lots}</div>{ref_txt}
+<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="repondre.html">Comment répondre, en 6 étapes</a></div></li>"""
 
 
 def liste_deps(prefixe: str, comptes: dict, mot: str) -> str:
@@ -1553,22 +1628,55 @@ def _objet_complet(a: dict) -> str | None:
     return None
 
 
+FUSEAUX = {"971": "America/Guadeloupe", "972": "America/Martinique", "973": "America/Cayenne", "974": "Indian/Reunion",
+           "975": "America/Miquelon", "976": "Indian/Mayotte", "977": "America/St_Barthelemy", "978": "America/Marigot"}
+
+
+def _fuseau(r: dict) -> ZoneInfo:
+    """Fuseau du département de l'avis : Paris, sauf si tous ses départements sont outre-mer."""
+    deps = [str(x) for x in r.get("code_departement") or []]
+    return ZoneInfo(FUSEAUX[deps[0]] if deps and all(x in FUSEAUX for x in deps) else "Europe/Paris")
+
+
+def limites_ecrites(r: dict) -> list[datetime]:
+    """Dates limites des offres écrites dans un avis eForms, triées, sans doublon (une par lot si elles diffèrent).
+    Le décalage écrit par l'acheteur est ignoré : « 14:00+02:00 » en janvier veut dire 14h00, et boamp.fr affiche
+    14h00 (vérifié le 23/12/2026 sur 26-121536, 26-114622 et 26-118125)."""
+    try:
+        d = json.loads(r["donnees"]) if isinstance(r.get("donnees"), str) else (r.get("donnees") or {})
+    except ValueError:
+        return []
+    vus = set()
+    for b in _blocs(d, "cac:TenderSubmissionDeadlinePeriod"):
+        m = re.match(r"\d{4}-\d\d-\d\d", str(b.get("cbc:EndDate") or ""))
+        h = re.match(r"\d\d:\d\d", str(b.get("cbc:EndTime") or ""))
+        if m and h:
+            try:
+                vus.add(datetime.fromisoformat(f"{m[0]}T{h[0]}:00").replace(tzinfo=_fuseau(r)))
+            except ValueError:
+                pass
+    return sorted(vus)
+
+
 def heure_limite_paris(r: dict) -> str | None:
-    """`datelimitereponse` en ISO avec le vrai décalage. eForms : l'API convertit bien (12:00+01:00 → 11:00+00:00).
-    FNSimple et MAPA : l'heure du texte est celle de Paris, l'API y colle « +00:00 » (ou la source « Z ») ;
-    on garde l'heure et on lui donne le fuseau de Paris. Une date qui porte déjà un autre décalage (rectificatif lu
-    dans le texte, `_iso_paris`) reste telle quelle. Appliquée deux fois, elle ne change plus rien."""
+    """`datelimitereponse` en ISO, avec l'heure écrite par l'acheteur et le fuseau de son département.
+    FNSimple et MAPA : l'API colle « +00:00 » à l'heure du texte ; on garde l'heure. eForms : l'API convertit tantôt
+    bien, tantôt pas (39 avis sur 405 le 23/12 : 16h00 devenait 17h00) ; on relit l'heure dans le texte, si elle est
+    du même jour à 14 h près (un rectificatif a pu changer la date depuis). Une date qui porte déjà un autre décalage
+    reste telle quelle : appliquée deux fois, la fonction ne change plus rien."""
     lim = r.get("datelimitereponse")
     if not lim or len(lim) < 16 or not re.search(r"(Z|\+00:00)$", lim):
         return lim
     d = r.get("donnees")
     d = d if isinstance(d, str) else json.dumps(d or {})
-    if '"EFORMS"' in d:
-        return lim
     try:
-        return datetime.fromisoformat(lim[:19]).replace(tzinfo=ZoneInfo("Europe/Paris")).isoformat()
+        brut = datetime.fromisoformat(lim[:19])
     except ValueError:
         return lim
+    if '"EFORMS"' in d:
+        proches = [x for x in limites_ecrites(r) if abs((x.replace(tzinfo=None) - brut).total_seconds()) <= 14 * 3600]
+        return proches[-1].isoformat() if proches else lim
+    return brut.replace(tzinfo=_fuseau(r)).isoformat()
 
 
 def _clos(a: dict, maintenant: datetime) -> bool:
@@ -1658,12 +1766,16 @@ def charger_ouverts(sources: list) -> dict:
         complets = {a.get("idweb"): _objet_complet(a) for a in aos}
         noms = {a.get("idweb"): acheteur_avis(a) for a in aos}      # avant `analyse`, qui retire `donnees`
         estimes = {a.get("idweb"): estime_avis(a) for a in aos}
+        reperes = {a.get("idweb"): reperes_avis(a) for a in aos}
+        limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         aos = analyse(aos, metier=metier)
         for a in aos:
             a["_lieu"] = lieux.get(a.get("idweb"), ([], "inconnu"))
             a["_acheteur"] = noms.get(a.get("idweb"))
+            a["_reperes"] = reperes.get(a.get("idweb"))
+            a["_limites"] = limites.get(a.get("idweb"))
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
             if a.get("idweb") in cands:
@@ -1830,11 +1942,10 @@ def main() -> None:
         if items:
             grands = [a for a in items if gros_avis(a)]
             normaux = [a for a in items if not gros_avis(a)]
-            corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} en ce moment. '
-                     "Avant de répondre, lisez les conditions demandées dans l'avis officiel."
+            corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} en ce moment.'
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
-                     + '</p>'
+                     + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.</p>'
                      + ('<ul class="fiches">' + "".join(card_ouvert(a) for a in normaux) + "</ul>" if normaux else "")
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
                         f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an pour le plus petit lot, d\'après le montant '
@@ -1934,6 +2045,10 @@ def main() -> None:
            extra=f'<script type="application/ld+json">{json.dumps(ld_site, ensure_ascii=False)}</script>')
 
     # --- pages fixes ---
+    ecrire("repondre.html", "Répondre à un appel d'offres public : 6 étapes pour un artisan | Lotavis",
+           "Artisans : où trouver le dossier, quoi mettre dans votre réponse, où la déposer. 6 étapes tirées des pages "
+           "officielles de Service-Public.",
+           fil(("Accueil", "./"), ("Répondre à un appel d'offres", None)) + REPONDRE)
     ecrire("guide.html", "Se faire connaître d'un acheteur public : le guide | Lotavis",
            "Artisans : 5 étapes simples et un modèle de message pour vous présenter à une mairie ou un "
            "établissement public avant que son contrat ne soit relancé.",
@@ -1946,8 +2061,8 @@ def main() -> None:
                 "<h1>Cette page n'existe pas, ou plus</h1>"
                 '<p class="lead">Les listes changent chaque jour : un marché clôturé disparaît.</p>'
                 '<p><a class="btn" href="/">Revenir à l\'accueil</a></p>', index=False)
-    for rel in ('href="./#', 'href="./"', 'href="guide.html"', 'href="a-propos.html"'):
-        p404 = p404.replace(rel, rel.replace('href="./', 'href="/').replace('href="g', 'href="/g')
+    for rel in ('href="./#', 'href="./"', 'href="guide.html"', 'href="repondre.html"', 'href="a-propos.html"'):
+        p404 = p404.replace(rel, rel.replace('href="./', 'href="/').replace('href="g', 'href="/g').replace('href="r', 'href="/r')
                             .replace('href="a-', 'href="/a-'))
     (out / "404.html").write_text(p404)
 
@@ -1990,6 +2105,8 @@ appelé. Les montants en vigueur sont sur
 de marchés) et souvent au BOAMP. Demandez-lui quelle plateforme il utilise et créez-y une alerte gratuite.
 La date de fin affichée sur Lotavis vous dit <em>quand</em> regarder.</p>
 
+<p>Quand l'annonce sort : <a href="repondre.html">comment répondre, en 6 étapes</a>.</p>
+
 <h2>5. Restez dans les règles</h2>
 <p>Un acheteur public doit traiter toutes les entreprises de la même façon. Vous pouvez vous présenter et poser
 des questions générales. Vous ne pouvez pas demander d'information réservée ni d'avantage. Si une consultation
@@ -1999,6 +2116,62 @@ est déjà lancée, posez vos questions par la plateforme, comme tout le monde.<
 peut être prolongé, ou ne pas être relancé. Un simple appel à l'acheteur permet de le vérifier.</p>
 <p class="note">Cette page donne une information générale. Elle ne remplace pas un conseil juridique.</p>
 <p><a class="btn" href="./#renouveler">Voir les contrats à renouveler</a></p>"""
+
+# Écrit le 23/12/2026 d'après Entreprendre.Service-Public : F32130 (dossier), F32144 (candidature), F32106 (dépôt),
+# vérifiées par la DILA le 01/04/2026, et F32154 (offre), le 21/08/2026. Le seuil de 60 000 € HT vient de ces pages :
+# à relire si elles changent. Regard extérieur du 23/12 (peintre) : « j'arrive sur le BOAMP, je ne sais pas quoi envoyer
+# ni à qui. Le guide n'en parle pas. Je ferme. »
+_SP = "https://entreprendre.service-public.gouv.fr/vosdroits/"
+REPONDRE = f"""
+<h1>Comment répondre à un appel d'offres public</h1>
+<p class="lead">Vous avez trouvé un appel d'offres qui vous convient ? Voici quoi envoyer, et où, en 6 étapes. Une
+micro-entreprise peut répondre aussi.</p>
+
+<h2>1. Téléchargez le dossier, c'est gratuit</h2>
+<p>Ouvrez l'avis officiel depuis la fiche Lotavis. Il donne l'adresse du site où l'acheteur met son dossier : on appelle ce
+site le « profil d'acheteur ». Le dossier décrit le travail demandé et contient les papiers à remplir.</p>
+<p>Le lien s'arrête parfois à l'accueil de ce site, au milieu de centaines d'annonces. Cherchez alors avec la référence de
+l'acheteur, écrite sur la fiche Lotavis quand l'avis la donne. Toujours introuvable ? L'avis officiel indique souvent un
+contact : appelez-le.</p>
+
+<h2>2. Lisez d'abord le « règlement de la consultation »</h2>
+<p>C'est le mode d'emploi. Dans l'avis, « voir RC » renvoie à ce document. Il dit quels papiers rendre, avant quelle heure, comment les offres seront notées, et si une
+visite des lieux est prévue. Regardez aussi si l'acheteur demande un chiffre d'affaires minimum ou une qualification :
+c'est là que vous saurez si le marché est à votre taille.</p>
+
+<h2>3. Présentez votre entreprise : la « candidature »</h2>
+<p>Vous déclarez sur l'honneur que vous avez le droit de répondre, et vous montrez que vous savez faire le travail. Deux
+façons de le faire :</p>
+<ul><li>les formulaires <strong>DC1</strong> (lettre de candidature) et <strong>DC2</strong> (votre entreprise) ;</li>
+<li>ou le <strong>DUME</strong>, un formulaire en ligne que vous pourrez réutiliser. L'acheteur ne peut pas le refuser.</li></ul>
+<p>Si vous confiez une partie du travail à un sous-traitant, ajoutez le formulaire DC4.</p>
+
+<h2>4. Préparez votre prix et votre méthode : l'« offre »</h2>
+<ul><li><strong>Le prix :</strong> remplissez le tableau de prix fourni dans le dossier.</li>
+<li><strong>La méthode :</strong> expliquez avec vos mots qui viendra, avec quel matériel, dans quel ordre et comment vous
+contrôlez le travail. Ce document s'appelle le « mémoire technique ». Répondez à chaque point demandé : un texte passe-partout
+se voit.</li></ul>
+<p>Pour un marché de moins de 60 000 € hors taxes, un simple devis suffit le plus souvent.</p>
+
+<h2>5. Déposez avant l'heure limite</h2>
+<p>À partir de 60 000 € hors taxes, la réponse se dépose sur le profil d'acheteur, jamais par e-mail ni sur papier. En
+dessous, l'acheteur choisit : son site ou une adresse e-mail. Une réponse en retard est éliminée, même de quelques minutes :
+créez votre accès au site et déposez la veille.</p>
+
+<h2>6. Une question ? Posez-la par écrit</h2>
+<p>Utilisez la messagerie du profil d'acheteur, ou l'adresse e-mail donnée dans le dossier.</p>
+
+<p class="aide"><strong>Trop gros pour vous seul ?</strong> Vous pouvez répondre à plusieurs entreprises : c'est un
+« groupement ». Chacune présente sa candidature, et l'une d'elles parle à l'acheteur au nom des autres.</p>
+
+<h2>Les pages officielles</h2>
+<ul><li><a href="{_SP}F32130" target="_blank" rel="noopener">Consulter le dossier ↗</a></li>
+<li><a href="{_SP}F32144" target="_blank" rel="noopener">Préparer la candidature (DC1, DC2, DUME) ↗</a></li>
+<li><a href="{_SP}F32154" target="_blank" rel="noopener">Préparer l'offre ↗</a></li>
+<li><a href="{_SP}F32106" target="_blank" rel="noopener">Déposer la réponse ↗</a></li></ul>
+<p class="note">Page écrite le 23/12/2026 d'après ces quatre pages de Service-Public. Elle donne une information générale :
+en cas de doute, le règlement de la consultation et les pages officielles font foi.</p>
+<p><a class="btn" href="./#ouverts">Voir les appels d'offres ouverts</a></p>"""
 
 A_PROPOS = """
 <h1>À propos de Lotavis</h1>
