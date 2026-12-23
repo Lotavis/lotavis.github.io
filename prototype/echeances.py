@@ -191,6 +191,12 @@ MONTANTS_ANNUELS = {
     ("216301242", "2023018100"): 4,      # Cournon-d'Auvergne, menuiserie : « maximum annuel », 1 an + 3 (23-35707)
     ("216301242", "2023018200"): 4,      # Cournon-d'Auvergne, peinture ; la plomberie, elle, est saisie pour 4 ans
     ("216301242", "2023018400"): 4,      # Cournon-d'Auvergne, électricité
+    # 784 contrats cherchés dans les avis de leurs acheteurs (407 acheteurs, 49 lectures en échec) : 45 sortis, 4 sûrs
+    ("211300777", "2023TRA19000"): 4,    # Port-de-Bouc, électricité : « maximum annuel : 100 000 » (23-90375)
+    ("213000326", "202391tc30000000"): 4,    # Beaucaire, menuiseries aluminium : 5 600 000 € attribués (23-175766)
+    # Rouen, lot 7 plomberie-chauffage : « maximum annuel : 1 300 000 » (22-155014) ; « 20230 » désigne plusieurs contrats
+    ("217605401", "20230", "2023-03-29"): 4,
+    ("213803828", "202322CT2300"): 4,    # Saint-Égrève, CVC : 173 534,28 € attribués (23-154099)
     ("217804236", "202323B020200"): 4,   # Montigny-le-Bretonneux, lot 2 : seuil annuel, maximum 200 000 € (23-111040)
 }
 
@@ -910,7 +916,8 @@ def main() -> None:
             if duree2 != duree:
                 duree = duree2
                 fin_e = con.execute("SELECT (?::DATE + to_months(?))::DATE", [notif, duree]).fetchone()[0]
-        montant *= MONTANTS_ANNUELS.get(((siret or "")[:9], ref), 1)
+        montant *= MONTANTS_ANNUELS.get(((siret or "")[:9], ref)) \
+            or MONTANTS_ANNUELS.get(((siret or "")[:9], ref, str(notif)), 1)
         lu = CONTRATS_LUS.get(((siret or "")[:9], ref, str(notif)))
         if lu:
             if lu[1] != duree:
