@@ -1174,10 +1174,13 @@ def estime_metier(ao: dict, montants: list) -> tuple | None:
     if not montants or not est[0] or not est[1]:
         return None
     ans = est[0] / est[1]
-    nu = lambda t: " ".join(re.findall(r"[a-z0-9]+", sans_accent(t).lower()))
+    nu = lambda t: " ".join(re.findall(r"[a-z0-9]+", sans_accent(html.unescape(t)).lower()))
+    # contrôle n° 41 (Miramas, 725 000 € de CVC rangés en marché normal) : la source écrit « 9 : CVC. CVC » ou « 9 : CVC.
+    # Description » ; le même numéro suivi du même nom désigne le même lot
+    suite = lambda l, n: re.match(r"0*\d{1,2}\s*:", l) and nu(n).startswith(nu(l) + " ")
     # nom de lot entier (« Lot 4 : couverture » = « couverture »), pas un morceau d'un autre lot
     vus = [m for l in ao.get("lots_elec") or [] for n, m in montants
-           if nu(n) and (nu(n) == nu(l) or re.sub(r"^lot \d+ ", "", nu(l)) == nu(n))]
+           if nu(n) and (nu(n) == nu(l) or suite(l, n) or re.sub(r"^lot \d+ ", "", nu(l)) == nu(n))]
     if not vus:
         return None
     m = min(vus)
@@ -1589,6 +1592,24 @@ def apprendre_nuts(aos: list) -> None:
     f.write_text(json.dumps(NUTS, ensure_ascii=False, sort_keys=True, indent=0))
 
 
+# Lieu lu dans l'avis quand la source ne donne que le siège de l'acheteur (contrôle n° 41 : 77 avis relus, 3 mal placés).
+LIEUX_AVIS_LUS = {
+    "26-123242": ["92", "93", "94"],    # Sipperec, siège à Paris : communes de la périphérie (Sceaux, Livry-Gargan, Orly…)
+    "26-120042": ["92"],                # AP-HP Nord, siège à Paris : hôpitaux Beaujon (Clichy) et Louis-Mourier (Colombes)
+}
+
+
+def _deps_du_lot(nom: str) -> set:
+    """Départements d'un lot qui ne porte que leur nom : « Lot 04 : DROME/ARDECHE Nord » (26-116647, Région
+    Auvergne-Rhône-Alpes, 12 départements rangés à Lyon). Un seul mot inconnu, et le lot ne dit rien."""
+    m = re.match(r"(?i)lot\s*(?:n\s*°\s*)?\d+\s*[:–-]\s*(.+)$", nom.strip())
+    if not m:
+        return set()
+    noms = [re.sub(r"\s+(?:nord|sud|est|ouest)$", "", sans_accent(x).lower().replace("-", " ").strip()) for x in m.group(1).split("/")]
+    deps = {_DEP_PAR_NOM.get(x) for x in noms}
+    return set() if None in deps else deps
+
+
 def lieu_deps(ao: dict) -> tuple:
     """Départements où se font les travaux d'un avis BOAMP, et d'où vient l'information.
 
@@ -1596,12 +1617,15 @@ def lieu_deps(ao: dict) -> tuple:
     qualité du 21/12/2026 : 54 % des fiches mal placées). On lit donc l'avis lui-même, dans cet ordre :
     1. le code postal du lieu d'exécution ; 2. le département nommé comme lieu d'exécution ;
     3. le code postal de l'acheteur. Sans aucun des trois, l'avis n'est rangé dans aucun département."""
+    if ao.get("idweb") in LIEUX_AVIS_LUS:
+        return LIEUX_AVIS_LUS[ao["idweb"]], "lieu"
     d = ao.get("donnees")
     try:
         d = json.loads(d) if isinstance(d, str) else (d or {})
     except ValueError:
         d = {}
     lieu, nomme, acheteur, ailleurs, partout = set(), set(), [], False, 0
+    des_lots: set = set()
     cp_acheteur = _cp_acheteur_eforms(d)
     if cp_acheteur:
         acheteur.append(_dep_cp(cp_acheteur))
@@ -1632,6 +1656,9 @@ def lieu_deps(ao: dict) -> tuple:
             chez = _dep_cp(_texte(((d.get("FNSimple") or {}).get("organisme") or {}).get("cp")))
             if entre and chez in DEPS and re.search(rf"\(\s*{re.escape(sans_accent(DEPS[chez]).lower())}\b", sans_accent(v).lower()):
                 nomme.add(chez)
+        elif re.search(r"ProcurementProjectLot/cac:ProcurementProject/cbc:Name(/#text)?$|lots/lot/(?:intitule|description)$", chemin) \
+                and _deps_du_lot(v):
+            des_lots |= _deps_du_lot(v)
         elif re.search(r"ProcurementProjectLot/cac:ProcurementProject/cbc:Name(/#text)?$|lots/lot/intitule$", chemin) \
                 and re.fullmatch(r"[A-ZÀ-Ý' -]{4,}", v.strip()) and _commune(v):
             # contrôle n° 37 : lot nommé « DOLE » (GHT Franche-Comté), code de lieu resté à Besançon : le lot dit la ville
@@ -1640,6 +1667,8 @@ def lieu_deps(ao: dict) -> tuple:
                 not cp_acheteur and chemin.endswith("efac:Company/cac:PostalAddress/cbc:PostalZone")):
             acheteur.append(_dep_cp(v))
     acheteur = [a for a in acheteur if a]
+    if des_lots != {"59"}:      # « Lot 1 : Nord » seul est un secteur, pas le département du Nord
+        nomme |= des_lots
     # L'objet nomme parfois le lieu (« lycée La Bruyère à Versailles (78000) ») alors que le champ « lieu
     # d'exécution » répète l'adresse de l'acheteur (contrôle n° 7). Si le seul lieu lu est le département de
     # l'acheteur et que l'objet en cite un autre, l'objet l'emporte.
@@ -2221,7 +2250,7 @@ def main() -> None:
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.</p>'
                      + ('<ul class="fiches">' + "".join(card_ouvert(a) for a in normaux) + "</ul>" if normaux else "")
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
-                        f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an pour le plus petit lot, d\'après le montant '
+                        f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an pour le plus petit lot de votre métier, d\'après le montant '
                         "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p>"
                         '<ul class="fiches">' + "".join(card_ouvert(a) for a in grands) + "</ul>" if grands else ""))
         else:
