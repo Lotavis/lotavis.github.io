@@ -13,9 +13,12 @@ import datetime as dt
 import json
 import re
 import sys
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+from fetch import date_reportee
 
 API = "https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records"
 TERMES = ["electricite", "chauffage", "plomberie", "climatisation", "ventilation", "couverture", "étanchéité",
@@ -54,7 +57,43 @@ def court(r: dict) -> dict:
             lots[-1] = f"{lots[-1]} | {v[:200]}"
     return {"idweb": r.get("idweb"), "objet": r.get("objet"), "acheteur": r.get("nomacheteur"),
             "sirens": sorted(sirets), "lots": lots, "parution": r.get("dateparution"),
-            "date_limite": r.get("datelimitereponse"), "url": r.get("url_avis")}
+            "date_limite": date_reportee(r, r.get("donnees")), "url": r.get("url_avis")}
+
+
+# Contrôle n° 42 : 9 contrats relancés passaient, leur avis n'étant classé sous aucun de nos dix termes (« Eclairage public »,
+# « Signalisation », « Porte automatique », « Voirie et réseaux divers »). On relit donc le titre de TOUS les avis.
+OBJET_METIER = re.compile(
+    r"electri|eclairage|courants? (?:fort|faible)|alarme|intrusion|video|controles? d.acces|interphon|signalisation lum|"
+    r"tricolore|portail|portes? |automati|motoris|desenfum|incendie|chauff|clim|ventil|plomb|thermi|cvc|frigori|froid|"
+    r"sanitaire|toiture|couvertur|etanche|charpente|peint|menuis|serrur|stores?|volets?|fermeture|tous corps|"
+    r"corps d.etat|batiments?|multi.?techn|balis|reseaux? sec|photovolt|recharge|patrimoine")
+OBJET_RECURRENT = re.compile(r"entretien|maintenance|exploitation|depannage|accord.cadre|bons? de commande|"
+                             r"travaux courants|multi.?technique")
+
+
+def _lire(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (verification de liens)"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        return json.load(r)
+
+
+def complement(since: str, connus: set) -> list:
+    """Avis au titre récurrent et du bâtiment que les termes du BOAMP n'ont pas donnés. L'export léger (sans le texte)
+    n'a pas la limite de 10 000 lignes ; le texte est demandé ensuite, par paquets de 100."""
+    plat = lambda t: "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if not unicodedata.combining(c))
+    q = urllib.parse.urlencode({"where": f"dateparution>='{since}' AND nature='APPEL_OFFRE'", "select": "idweb,objet"})
+    ids = sorted({r["idweb"] for r in _lire(API.replace("/records", "/exports/json") + "?" + q)
+                  if r["idweb"] not in connus and OBJET_METIER.search(plat(r["objet"]))
+                  and OBJET_RECURRENT.search(plat(r["objet"]))})
+    out = []
+    for i in range(0, len(ids), 100):
+        liste = ",".join(f"'{x}'" for x in ids[i:i + 100])
+        q = urllib.parse.urlencode({"where": f"idweb in ({liste})", "limit": 100, "order_by": "idweb asc",
+                                    "select": "idweb,objet,nomacheteur,dateparution,datelimitereponse,url_avis,etat,annonce_lie,donnees"})
+        out += [court(x) for x in _lire(f"{API}?{q}").get("results", [])]
+    if len(out) != len(ids):
+        print(f"ATTENTION : {len(ids) - len(out)} avis du complément n'ont pas été rendus")
+    return out
 
 
 def main(jours: int, nature: str = "APPEL_OFFRE", nom: str = "boamp_historique.json") -> None:
@@ -69,7 +108,7 @@ def main(jours: int, nature: str = "APPEL_OFFRE", nom: str = "boamp_historique.j
         offset = 0
         while True:
             q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "idweb asc",
-                                        "select": "idweb,objet,nomacheteur,dateparution,datelimitereponse,url_avis,donnees"})
+                                        "select": "idweb,objet,nomacheteur,dateparution,datelimitereponse,url_avis,etat,annonce_lie,donnees"})
             req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "Mozilla/5.0 (verification de liens)"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = json.load(r)
@@ -81,6 +120,14 @@ def main(jours: int, nature: str = "APPEL_OFFRE", nom: str = "boamp_historique.j
             if not batch or offset >= data.get("total_count", 0):
                 break
         debut = fin
+    if nature == "APPEL_OFFRE":
+        try:
+            plus = complement(since, {h["idweb"] for h in out})
+        except (OSError, ValueError) as e:      # réseau ou réponse illisible : les avis déjà lus sont gardés
+            print(f"ATTENTION : complément par le titre indisponible ({e})")
+            plus = []
+        print(f"{len(plus)} avis ajoutés d'après leur titre")
+        out += plus
     f = Path(__file__).parent / "out" / nom
     f.write_text(json.dumps(out, ensure_ascii=False))
     print(f"{len(out)} avis depuis le {since} -> {f}")

@@ -441,6 +441,10 @@ def a_accent(t: str) -> str:
         avant = t[max(0, m.start() - 14):m.start()].lower()
         if re.search(r"(?<![a-zà-ÿ])" + _LETTRE + r"\s*$", avant):
             return m.group(0)
+        # contrôle n° 42 (Limoges) : « bâtiment du Forum A … bâtiment Forum B », le même mot porte une autre lettre
+        mot = re.search(r"([A-Za-zÀ-ÿ]{3,})\s*$", t[:m.start()])
+        if m.group(0) == "A" and mot and re.search(rf"\b{mot.group(1)}\s+[B-H]\b", t):
+            return m.group(0)
         return "à"
     return re.sub(r"(?<=[a-zà-ÿ0-9)] )[aA](?= (?!et |ou |pour |été |lieu |fait |pu |dû |vocation |[a-zA-Z]\b)[A-Za-zÀ-ÿ0-9])", un, t)
 
@@ -1235,9 +1239,16 @@ def fiches_fin(liste: list) -> str:
         montants = euro(mins) if mins == maxs else f"de {euro(mins)} à {euro(maxs)}"
         titre = re.sub(r"(?i)[\s(:,-]*\blots?\s*(n\s*°?\s*)?\d+[a-z]?\b.*$", "",
                        g[0].get("objet_lisible") or propre(g[0]["objet"])).strip(" -:,(")
+        # Regard extérieur du 23/12 : « répondez avant le 05/01 » ne se voyait qu'une fois les lots dépliés
+        dates = [c["appel_ouvert"].get("date_limite") for c in g if (c.get("appel_ouvert") or {}).get("sur")]
+        presse = min((d for d in dates if d), default="")
+        quand = f" avant le {datetime.fromisoformat(presse).astimezone(ZoneInfo('Europe/Paris')):%d/%m/%Y}" if presse else ""
+        ouvert = (f'<p><span class="tag fort">Déjà remis en concurrence{"" if len(dates) == len(g) else f" pour {len(dates)} des {len(g)} {voir}"} : '
+                  f'répondez{quand}</span></p>'
+                  if dates else "")
         out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><details><summary><p class="quoi">{esc(titre)}</p>'
                    f'<p class="qui">{esc(g[0].get("acheteur_lisible") or nom_acheteur(g[0]["acheteur"]))}</p>'
-                   f'<p>{len(g)} {quoi}, {montants} chacun.</p>'
+                   f'<p>{len(g)} {quoi}, {montants} chacun.</p>{ouvert}'
                    f'<span class="ouvrir">Voir les {len(g)} {voir}</span></summary>'
                    f'<ul class="fiches">{"".join(card_fin(c) for c in g)}</ul></details></li>')
     return "".join(out)
@@ -2250,7 +2261,7 @@ def main() -> None:
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.</p>'
                      + ('<ul class="fiches">' + "".join(card_ouvert(a) for a in normaux) + "</ul>" if normaux else "")
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
-                        f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an pour le plus petit lot de votre métier, d\'après le montant '
+                        f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
                         "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p>"
                         '<ul class="fiches">' + "".join(card_ouvert(a) for a in grands) + "</ul>" if grands else ""))
         else:

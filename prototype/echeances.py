@@ -128,6 +128,20 @@ LIEUX_LUS = {
 # Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
+    # Contrôle n° 42, lus sur le texte des avis (titre qui ne nomme pas le métier, ou acheteur écrit autrement)
+    ("200058782", "2022S2"): ("26-99807", True),   # Saint-Quentin-en-Yvelines : même titre
+    ("200065597", "202323U24300"): ("26-107481", True),   # Caen la Mer, signalisation tricolore : même titre
+    ("210600292", "202524082901"): ("26-101332", True),   # Cannes, balisage : lot 1 repris mot pour mot
+    ("243100518", "230323M009600"): ("26-123061", True),   # Toulouse, réseaux secs 2027-2031
+    ("130022718", "20232023T3084600"): ("26-113211", True),   # CCI Hauts-de-France, patrimoine, 35 lots
+    ("130022718", "20232023T3084700"): ("26-113211", True),   # CCI Hauts-de-France, l'autre contrat du même titre
+    ("264400136", "20232023T3053700"): ("26-17734", True),   # CHU de Nantes, zone Est, 14 lots, attribués (26-78477)
+    ("217800291", "2022EoSvHQVDMA00"): ("26-110147", True),   # Aubergenville : même titre, « + travaux P5 »
+    ("200040277", "20", "2022-06-01"): ("26-98004", True),   # Dreux, centre aquatique Agglocéane, début 01/05/2027
+    ("110000015", "20232023S0344400"): ("26-119990", True),   # Assemblée nationale, accès motorisés
+    ("110000015", "20232023S0344500"): ("26-119990", True),   # « l'ensemble des accès motorisés »
+    ("110000015", "20232023S0344600"): ("26-119990", True),   # sécurité incendie mécanique ; rayonnages (lot 4) : non
+    **{("258302744", f"202500000053{n}S"): ("26-107938", True) for n in range(5, 10)},   # Territoire d'énergie Var
     ("110000023", "2610289"): ("26-117490", True),   # Sénat : l'autre titulaire du même accord-cadre
     ("263400285", "2023C2C0008ST900"): ("26-111557", True),   # CCAS de Montpellier, lot 9
     ("267200160", "20232023T0321200"): ("26-32071", True),   # GHT 72 (Le Mans), CVC : même titre
@@ -176,6 +190,10 @@ CONTRATS_LUS = {
     ("219711231", "2024krqv20000000", "2024-09-23"): (186516, 36),
     ("219711231", "2024y8qkj0000000", "2024-09-23"): (208464, 36),
     ("219711231", "2024hgb2t0000000", "2024-09-23"): (109296, 36),
+    # Assemblia : « 202 » tronqué couvre deux contrats, lot 1 (100 000 €, 2025) et un autre de 2026 (200 000 €, n° 42).
+    ("860200310", "202", "2025-05-16"): (100000, 24),
+    # Rungis : le texte dit « années 2026, 2027, 2028 et 2029 » et 2 500 000 € au plus ; les champs, 48 000 € et 24 mois.
+    ("662012491", "2025T13645", "2025-12-18"): (2500000, 48),
     # Charnay-lès-Mâcon : montant annuel dans une copie, total des 3 ans dans l'autre (2024T00002 à 2024T00007).
     ("217101054", "Y7P2024T0000208", "2024-04-02"): (390000, 36),
     ("217101054", "Y7P2024T0000308", "2024-04-02"): (390000, 36),
@@ -190,12 +208,21 @@ CONTRATS_LUS = {
     ("214401143", "2022-877855-00", "2022-07-13"): (540280, 60),
 }
 
+# Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
+# titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
+RETIRES_LUS = {("217500016", "2026T01870")}
+
+# Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
+CHIFFRES_DU_TEXTE = {("860200310", "202"), ("662012491", "2025T13645")}
+
 # Les bonnes copies de Saint-Barthélemy ne disent pas « entretien » dans leur titre : fusionnées avec la fiche, elles la
 # faisaient retirer. Leurs chiffres sont déjà repris ci-dessus.
 COPIES_REPRISES = {("219711231", f"202424MF09LT0{n}") for n in range(1, 8)}
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    ("860200310", "202", "2025-05-16"): "Accord-cadre concernant le renouvellement des équipements d'éclairage du patrimoine "
+                          "d'Assemblia - Lot n° 01 : Secteur Arverne",
     # Grand Est, Verdun : 202300349, 350 et 351 se suivent, même code 45421141, 600 000 €, 04/04/2023, 3 offres.
     ("200052264", "202300351"): "SECTEUR VERDUN - ACCORD-CADRE A MARCHES SUBSEQUENTS - LOT 05 - CLOISONS - PLATRERIE - "
                                 "FAUX-PLAFONDS - DOUBLAGE - MENUISERIE INTERIEURE",
@@ -439,8 +466,11 @@ def _meme_ref(a: str | None, b: str | None) -> bool:
 def versions_a_jour(con) -> dict:
     """(SIRET, « X00 ») → (montant, durée) de la version en vigueur du même contrat, déclaré aussi sous « X ».
     Contrôle n° 39 : la copie « X00 » (accord-cadre, jamais modifiée) passait le filtre, la version à jour (« Marché »,
-    avenants compris) non. 7 fiches sur 755 le 23/12 : 6 montants dépassés, un contrat ramené de 48 à 18 mois (Créteil)."""
-    return {(siret, ref): (montant, duree) for siret, ref, montant, duree in con.execute(f"""
+    avenants compris) non. 7 fiches sur 755 le 23/12 : 6 montants dépassés, un contrat ramené de 48 à 18 mois (Créteil).
+    La clé porte aussi l'objet : la référence tronquée « 202500 » couvre une vingtaine de contrats de Var Habitat, et le
+    montant d'un chantier de Six-Fours passait, un passage sur deux, sur le contrat de peinture (contrôle n° 42)."""
+    lus: dict = {}
+    for siret, ref, objet, montant, duree in con.execute(f"""
         WITH v AS (
             SELECT uid, id, acheteur_id, min(objet) FILTER (WHERE donneesActuelles) AS objet,
                    min(dateNotification) AS signe, max(modification_id) AS m,
@@ -449,11 +479,13 @@ def versions_a_jour(con) -> dict:
                    list_sort(list(DISTINCT left(titulaire_id, 9)) FILTER (WHERE donneesActuelles)) AS tits
             FROM read_parquet('{URL}') WHERE dateNotification >= DATE '{date.today() - timedelta(days=3000)}'
             GROUP BY uid, id, acheteur_id)
-        SELECT a.acheteur_id, a.id, b.montant, b.duree::INT
+        SELECT DISTINCT a.acheteur_id, a.id, a.objet, b.montant, b.duree::INT
         FROM v a JOIN v b ON a.acheteur_id = b.acheteur_id AND a.id = b.id || '00'
                          AND a.objet = b.objet AND a.signe = b.signe AND a.tits = b.tits
         WHERE b.m > a.m AND b.montant >= 1000 AND b.duree BETWEEN 1 AND 120
-        ORDER BY 1, 2""").fetchall()}
+        ORDER BY 1, 2, 3, 4, 5""").fetchall():
+        lus.setdefault((siret, ref, objet), []).append((montant, duree))
+    return {k: v[0] for k, v in lus.items() if len(v) == 1}
 
 
 COPIES_ECARTEES = Path(__file__).parent / "copies_ecartees.json"
@@ -479,7 +511,8 @@ def copies_possibles(con, fiches: list) -> None:
         voisins = par.get((f["acheteur_siret"], f["notifie_le"]), ())
         moi = next((v for v in voisins if v[0] == f["reference"]), None)
         lu = CONTRATS_LUS.get((f["acheteur_siret"][:9], f["reference"], f["notifie_le"]))
-        if lu and not any(v[3] and abs(v[3] - lu[0]) < 1 and v[4] == lu[1] for v in voisins):
+        if lu and (f["acheteur_siret"][:9], f["reference"]) not in CHIFFRES_DU_TEXTE \
+                and not any(v[3] and abs(v[3] - lu[0]) < 1 and v[4] == lu[1] for v in voisins):
             n += 1
             print(f"  à relire : {f['reference']} ({f['acheteur']}), chiffres lus à la main {lu} : plus aucune copie ne les porte")
         if not moi or not moi[2] or lu:
@@ -563,6 +596,32 @@ def _nom_acheteur(nom: str | None) -> frozenset:
     vides = {"de", "du", "des", "la", "le", "les", "l", "d", "et", "mairie", "siege", "commune", "ville"}
     sans = re.sub(r"\(.*?\)", "", nom or "")
     return frozenset(w for w in re.sub(r"[^a-z0-9]+", " ", _plat(sans)).split() if w not in vides)
+
+
+# Mots d'un nom d'acheteur qui ne le désignent pas (statut, genre d'organisme).
+_MOTS_ACHETEUR = set("ville commune communes mairie communaute urbaine agglomeration agglo metropole departement conseil "
+                     "departemental region regional des les sur sous aux com direction generale general office public "
+                     "habitat oph syndicat centre hospitalier hopital chu universite pays service services societe "
+                     "economie mixte groupement ght territoire energie administration siege ministere france etat "
+                     "prefecture secretariat affaires logement saint sainte grand val bureau achats marches rectorat "
+                     "academie college lycee association sem epl ehpad".split())
+
+
+def _acheteur_proche(a: str | None, b: str | None) -> bool:
+    """« CU Caen la Mer » et « Communauté Urbaine Caen La Mer » : les mots propres de l'un sont tous chez l'autre.
+    Une ressemblance, pas une preuve (contrôle n° 42) : elle ne sert qu'à proposer des paires à relire."""
+    propres = lambda n: {w for w in re.findall(r"[a-z0-9]{3,}", _plat(n or "")) if w not in _MOTS_ACHETEUR}
+    x, y = propres(a), propres(b)
+    return bool(x and y) and (x <= y or y <= x)
+
+
+def _titres_proches(f: dict, h: dict, au_moins: int, rares: frozenset = frozenset()) -> bool:
+    """Au moins `au_moins` mots propres en commun, et la moitié du plus court des deux titres, hors noms d'acheteur ;
+    ou un mot `rare` partagé (« Agglocéane », Dreux, contrôle n° 42), qui désigne un lieu mieux que tout le reste."""
+    mots = lambda o: {w[:7] for w in re.findall(r"[a-z0-9]{3,}", _plat(html.unescape(o or "")))}
+    chez = mots(f["acheteur"]) | mots(h.get("acheteur")) | {w[:7] for w in _MOTS_CONTRAT}
+    x, y = mots(f["objet"]) - chez, mots(h.get("objet")) - chez
+    return len(x & y) >= max(au_moins, 0.5 * min(len(x), len(y))) or (len(x & y) >= 2 and bool(x & y & rares))
 
 
 _UN_CHANTIER = re.compile(r"construction d|rehabilitation|renovation energ|restructuration|extension d|maitrise d.oeuvre|"
@@ -804,10 +863,10 @@ def main() -> None:
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
             titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes, portail in rows:
         nb_tit = (nb_tit or 1) - sum(1 for n in (arrives or []) if restes and meme_entreprise(n, restes))
-        if ((siret or "")[:9], ref) in COPIES_REPRISES:
+        if ((siret or "")[:9], ref) in COPIES_REPRISES or ((siret or "")[:9], ref) in RETIRES_LUS:
             continue
-        if (siret, ref) in a_jour:
-            montant, duree2 = a_jour[siret, ref]
+        if (siret, ref, objet) in a_jour:
+            montant, duree2 = a_jour[siret, ref, objet]
             if duree2 != duree:
                 duree = duree2
                 fin_e = con.execute("SELECT (?::DATE + to_months(?))::DATE", [notif, duree]).fetchone()[0]
@@ -817,7 +876,8 @@ def main() -> None:
             if lu[1] != duree:
                 fin_e = con.execute("SELECT (?::DATE + to_months(?))::DATE", [notif, lu[1]]).fetchone()[0]
             montant, duree = lu
-        objet = OBJETS_LUS.get(((siret or "")[:9], ref)) or sans_titulaire(objet, titulaire)
+        objet = OBJETS_LUS.get(((siret or "")[:9], ref)) or OBJETS_LUS.get(((siret or "")[:9], ref, str(notif))) \
+            or sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
         if not metier or hors_metier(metier, objet) or ponctuel(objet) or controle_seul(objet):
             continue
@@ -866,8 +926,24 @@ def main() -> None:
 
     # A. Un même contrat revient sous plusieurs références (suffixe de version 00, 01, 02…) : même acheteur,
     #    même titulaire, mêmes mots. On garde la version modifiée le plus récemment.
-    out = garder(out, lambda f: (f["metier"], f["dep"], f["_qui"], f["_tit"], f["_mots"]),
-                 lambda a, b: a["_derniere"] > b["_derniere"])
+    #    Contrôle n° 42 (Rectorat de Normandie, 2177896 caché sous 2177901) : même titre et même entreprise, mais
+    #    montants différents, références qui ne sont pas deux versions l'une de l'autre, même source : deux contrats.
+    def _version(a: dict, b: dict) -> bool:
+        x, y = (re.sub(r"[^a-z0-9]", "", (f["reference"] or "").lower()) for f in (a, b))
+        tronc = lambda r: re.sub(r"0\d$", "", r)
+        return a["montant"] == b["montant"] or a["_portail"] != b["_portail"] or not x or not y \
+            or x.startswith(y) or y.startswith(x) or tronc(x) == tronc(y) \
+            or abs((date.fromisoformat(a["notifie_le"]) - date.fromisoformat(b["notifie_le"])).days) > 60
+
+    gardes_a: dict[tuple, list] = {}
+    for f in out:
+        g = gardes_a.setdefault((f["metier"], f["dep"], f["_qui"], f["_tit"], f["_mots"]), [])
+        i = next((i for i, h in enumerate(g) if _version(f, h)), None)
+        if i is None:
+            g.append(f)
+        elif f["_derniere"] > g[i]["_derniere"]:
+            g[i] = f
+    out = [f for g in gardes_a.values() for f in g]
     # A bis. Le même contrat saisi deux fois avec un objet rédigé autrement (contrôle n° 3 : Pornichet) :
     #    même acheteur, même titulaire, même montant, même durée, même fin.
     #    … et un objet contenu dans l'autre : sans cela, deux lots voisins du même titulaire au même plafond
@@ -1042,8 +1118,11 @@ def main() -> None:
     #    Mesure du 22/12/2026, relue sur les LOTS des avis : 4 retirés (AP-HP Necker-Cochin ×3, Région IdF génie
     #    climatique), 2 signalés « à vérifier ». Une première version, relue sur les seuls titres, en retirait 7 à tort
     #    (GHT 44 zone Ouest, Université de Lille Littoral / Bassin minier, Lot 11 menuiserie) : d'où zone et lot.
+    rec_boamp = re.compile(r"entretien|maintenance|exploitation|depannage|accord.cadre|bons? de commande|"
+                           r"travaux courants|multi.?technique")
     hist = Path(__file__).parent / "out" / "boamp_historique.json"
     avis_par_siren: dict = {}
+    sans_siren: list = []
     sirens_du_nom: dict = {}
     for f in garde_:
         if _nom_acheteur(f["acheteur"]):
@@ -1053,19 +1132,35 @@ def main() -> None:
     for h in (json.loads(hist.read_text()) if hist.exists() else []):
         # Contrôle n° 38 : 1 952 avis sur 9 619 n'ont aucun SIREN d'acheteur (Vouvray, Savoie, Région Grand Est) et
         # n'étaient comparés à rien. On les rapproche par le nom, mot pour mot, hors « ville de », « mairie »…
+        if not h.get("sirens") and h.get("parution") and rec_boamp.search(_plat(h["objet"])):
+            sans_siren.append(h)
         for s_ in h.get("sirens") or sirens_du_nom.get(_nom_acheteur(h.get("acheteur")), ()):
             avis_par_siren.setdefault(s_, []).append(h)
+    # Contrôle n° 42 : la date limite d'un avis peut avoir été repoussée par un rectificatif paru à part.
+    rect_f = Path(__file__).parent / "out" / "rectificatifs.json"
+    reports: dict = {}
+    # du plus ancien au plus récent : le dernier rectificatif paru a raison, même s'il avance la date
+    for r in sorted(json.loads(rect_f.read_text()) if rect_f.exists() else [], key=lambda r: r.get("dateparution") or ""):
+        if r.get("etat") == "RECTIFICATIF" and r.get("datelimitereponse"):
+            for i in r.get("annonce_lie") or ():
+                reports[i] = r["datelimitereponse"]
+    for h in {id(h): h for hs in (*avis_par_siren.values(), sans_siren) for h in hs}.values():
+        if h["idweb"] in reports:
+            h["date_limite"] = reports[h["idweb"]]
     vides = {"objet", "autres", "petits", "annexes", "gestion", "centre", "cite", "universite", "ghu", "ght", "contrat",
              "air", "groupe", "zone", "secteur"}
-    rec_boamp = re.compile(r"entretien|maintenance|exploitation|depannage|accord.cadre|bons? de commande|"
-                           r"travaux courants|multi.?technique")
-    par_id = {h["idweb"]: h for hs in avis_par_siren.values() for h in hs}
+    par_id = {h["idweb"]: h for hs in (*avis_par_siren.values(), sans_siren) for h in hs}
     ecartees_decp = set(json.loads(REATTRIBUTIONS_ECARTEES.read_text())) if REATTRIBUTIONS_ECARTEES.exists() else set()
     decp_a_lire: dict = {}
     lus_mots = {((f.get("acheteur_siret") or "")[:9], f["metier"], f["_mots"]): REATTRIBUES_LUS[k] for f in garde_
                 if (k := ((f.get("acheteur_siret") or "")[:9], f["reference"], f["notifie_le"])) in REATTRIBUES_LUS}
     ecartees = set(json.loads(RELANCES_BOAMP_ECARTEES.read_text())) if RELANCES_BOAMP_ECARTEES.exists() else set()
     a_lire = []
+    vus_mots: dict = {}     # mots (7 lettres) présents dans 5 avis au plus : noms de sites, d'équipements
+    for i, h in par_id.items():
+        for w in {w[:7] for w in re.findall(r"[a-z]{5,}", _plat(html.unescape(h.get("objet") or "")))}:
+            vus_mots[w] = vus_mots.get(w, 0) + 1
+    rares = frozenset(w for w, n in vus_mots.items() if n <= 5)
     reste, aujourdhui = [], date.today().isoformat()
     for f in garde_:
         siren = (f.get("acheteur_siret") or "")[:9]
@@ -1087,7 +1182,7 @@ def main() -> None:
                      and rec_boamp.search(_plat(h["objet"]))]
         # Rapproché par le seul nom (avis sans SIREN) : à relire, jamais automatique. « Centre communal d'action
         # sociale » ou deux communes homonymes désignent des acheteurs différents.
-        certains = [h for h in candidats if h.get("sirens")]
+        certains = [h for h in candidats if h.get("sirens") and f"{siren}|{f['reference']}|{h['idweb']}" not in ecartees]
         sur, avis = True, next((h for h in certains if _meme_lot_de_site(f["objet"], h.get("lots") or ())
                                 or (du_metier(f["metier"], _plat(h["objet"]))
                                     and _lot_par_deps(f["objet"], h.get("lots") or ()))), None)
@@ -1101,7 +1196,9 @@ def main() -> None:
             if ok:
                 n, avis = max(ok, key=lambda x: (x[0], x[1]["idweb"]))
                 sur = n >= 3  # deux mots en commun : on signale l'avis sans retirer la fiche
-        lue = RELANCES_BOAMP_LUES.get((siren, f["reference"]))
+        # une référence tronquée (« 20 ») couvre plusieurs contrats : la clé porte alors aussi la date de signature
+        lue = RELANCES_BOAMP_LUES.get((siren, f["reference"])) \
+            or RELANCES_BOAMP_LUES.get((siren, f["reference"], f["notifie_le"]))
         if lue and lue[0] in par_id:
             avis, sur = par_id[lue[0]], lue[1]
         elif lue and lue[1] and par_id:
@@ -1113,7 +1210,14 @@ def main() -> None:
         elif not avis:
             a_lire += [(f"{siren}|{f['reference']}|{h['idweb']}", f, h) for h in candidats
                        if du_metier(f["metier"], _plat(h["objet"]))
-                       or any(du_metier(f["metier"], _plat(l)) for l in h.get("lots") or ())]
+                       or any(du_metier(f["metier"], _plat(l)) for l in h.get("lots") or ())
+                       # titre qui ne nomme pas le métier : signalisation tricolore (Caen), balisage (Cannes)
+                       or _titres_proches(f, h, 2, rares)]
+            # Contrôle n° 42 : 3 085 avis sans SIREN dont le nom diffère un peu du nôtre n'étaient comparés à rien
+            deja_vus = {h["idweb"] for h in candidats}
+            a_lire += [(f"{siren}|{f['reference']}|{h['idweb']}", f, h) for h in sans_siren
+                       if h["idweb"] not in deja_vus and date.fromisoformat(h["parution"][:10]) >= seuil
+                       and _acheteur_proche(f["acheteur"], h.get("acheteur")) and _titres_proches(f, h, 2, rares)]
         if avis and sur and (avis.get("date_limite") or "9")[:10] < aujourdhui:
             journal_relances.append({"reference": f["reference"], "acheteur": f["acheteur"], "objet": f["objet"],
                                      "fin_estimee": f["fin_estimee"], "relance_reference": avis["idweb"],

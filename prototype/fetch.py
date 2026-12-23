@@ -47,6 +47,8 @@ def fetch(metier: str, days: int) -> list[dict]:
         with urllib.request.urlopen(f"{API}?{q}", timeout=30) as r:
             data = json.load(r)
         batch = data.get("results", [])
+        for r in batch:
+            r["datelimitereponse"] = date_reportee(r, r.get("donnees"))
         out += batch
         offset += len(batch)
         if not batch or offset >= data.get("total_count", 0):
@@ -73,6 +75,7 @@ def rectificatifs(days: int) -> list[dict]:
             # La nouvelle date limite n'est pas dans `datelimitereponse` (vide) mais dans le texte du rectificatif.
             donnees = r.pop("donnees", None)
             r["datelimitereponse"] = r.get("datelimitereponse") or date_rectifiee(donnees, r.get("dateparution"))
+            r["datelimitereponse"] = date_reportee(r, donnees)
             # Le rectificatif parle-t-il de la date limite ? Sinon (durée, critères, téléphone, visite), inutile
             # d'envoyer l'artisan vérifier une date qui n'a pas changé (contrôle n° 15 : 9 avis sur 9).
             texte = donnees if isinstance(donnees, str) else json.dumps(donnees or "", ensure_ascii=False)
@@ -120,6 +123,36 @@ def date_rectifiee(donnees, parution: str | None = None) -> str | None:
             h, mi = "23", "59"            # date sans heure : ouvert jusqu'à la fin du jour
         return _iso_paris(a, mo, j, h, mi or "00")
     return date_en_phrase(texte, parution)
+
+
+def date_reportee(r: dict, donnees) -> str | None:
+    """Date limite d'un avis rectifié, texte compris. Contrôle n° 42 (Assemblée nationale, 26-119990) : le champ gardait
+    le 22/12/2026 et le texte la reportait au 05/01/2027. On ne lit que les phrases qui parlent d'un report, et on ne
+    retient la date que si elle est plus tardive que celle du champ."""
+    champ = r.get("datelimitereponse")
+    if r.get("etat") != "RECTIFICATIF" or not champ or not donnees:
+        return champ
+    texte = donnees if isinstance(donnees, str) else json.dumps(donnees, ensure_ascii=False)
+    # Phrase par phrase : « remise des offres inchangée. La visite est reportée au 10 janvier » ne change pas la date.
+    # La date est parfois sur la ligne d'après (« Il faut lire : 11/01/2027 ») : on la prend si elle ne parle de rien d'autre.
+    phrases = re.split(r"(?<=[.;!])\s+(?=[A-ZÀ-Ý])|\\n|\n|\"", texte)
+    autre = re.compile(r"(?i)visite|ouverture|travaux|renseignement|information|question|validit|livraison|inchang|"
+                       r"mainten(?:ue?s?\b|ir)|garantie|ach[èe]vement|march[ée] est")
+    lues = []
+    for i, p in enumerate(phrases):
+        if not re.search(r"(?i)\b(?:report|repouss|prolong)", p) or (autre.search(p) and not _CLE.search(p)):
+            continue
+        if re.search(r"(?i)inchang|mainten(?:ue?s?\b|ir)", p):
+            continue
+        if not _CLE.search(p) and re.search(r"(?i)date limite", p):
+            p = "remise des offres " + p            # « La date limite est désormais reportée au 12/10 »
+        if not (_CLE.search(p) and _DATE.search(p)):
+            for q in phrases[i + 1:i + 5]:
+                if autre.search(q):
+                    break
+                p += " " + q
+        lues.append(date_en_phrase(p, r.get("dateparution")))
+    return max([champ, *(d for d in lues if d and d[:10] > champ[:10])], key=lambda d: d[:10])
 
 
 MOIS = {"janvier": 1, "fevrier": 2, "février": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7,
