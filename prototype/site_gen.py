@@ -1079,6 +1079,9 @@ def plafonds_ecrits(texte: str) -> list:
     return [x for x in out if x >= 1000]
 
 
+SEUILS_EUROPEENS = {5_186_000, 5_225_000, 5_350_000, 5_382_000, 5_404_000, 5_538_000, 5_548_000}
+
+
 def estime_avis(ao: dict) -> tuple:
     """(montant estimé du plus petit lot, par an) lu dans l'avis, ou (None, None). Contrôle n° 15 : un
     accord-cadre de peinture à 5 M€ en un seul lot était présenté comme à portée d'un artisan ; la règle des
@@ -1092,7 +1095,7 @@ def estime_avis(ao: dict) -> tuple:
     par_lot, global_, mois, lots = [], [], [], 0
     # contrôle n° 33 : Université de Lille, 35 M€ en 4 lots sur 8 ans, sans « EstimatedOverallContractAmount » :
     # seul le plafond de l'accord-cadre est donné. Il ne sert que s'il n'y a aucune estimation.
-    plafond_lot, plafond, recond = [], [], []
+    plafond_lot, plafond, recond, hautes = [], [], [], []
     for chemin, v in _feuilles(d):
         try:
             x = float(str(v).replace(",", ".").replace(" ", ""))
@@ -1104,6 +1107,8 @@ def estime_avis(ao: dict) -> tuple:
         elif chemin.endswith("RequestedTenderTotal/cbc:EstimatedOverallContractAmount/#text") \
                 or chemin.endswith("natureMarche/valeurEstimee/valeur") or chemin.endswith("valeurEstimee/fourchette/valeurBasse"):
             global_.append(x)
+        elif chemin.endswith("valeurEstimee/fourchette/valeurHaute"):
+            hautes.append(x)
         elif chemin.endswith("efbc:FrameworkMaximumAmount/#text"):
             (plafond_lot if "ProcurementProjectLot" in chemin else plafond).append(x)
         elif chemin.endswith("ContractExtension/cbc:MaximumNumberNumeric"):
@@ -1121,6 +1126,9 @@ def estime_avis(ao: dict) -> tuple:
     par_lot = [x for x in par_lot if x and x >= 1000]
     global_ = [x for x in global_ if x and x >= 1000]
     sur_plafond = not par_lot and not global_
+    # Contrôle n° 44 (Charente, 3 M€ sur 4 ans en « valeurHaute » seule) : la fourchette sans minimum donne un plafond.
+    # 5 404 000 € n'en est pas un : c'est le seuil européen des marchés de travaux, recopié par trois acheteurs.
+    plafond += [x for x in hautes if x and x not in SEUILS_EUROPEENS]
     if sur_plafond:
         par_lot = [x for x in plafond_lot if x and x >= 1000]
         global_ = [x for x in plafond if x and x >= 1000]
@@ -1152,7 +1160,12 @@ def estime_avis(ao: dict) -> tuple:
         # 1 an reconductible 3 fois). Pas de division par « MaximumOperatorQuantity » : souvent une valeur de
         # forme (Université de Lille tombait à 63 € par an).
         ans = max(max([m for m in mois if m] or [48]) / 12 * (1 + max([r for r in recond if r] or [0])), 1)
-        return round(montant), montant / ans, lots > 1
+        dit = re.sub(r"(?i)(?:\bnon|\bsans|\bpas|\baucune|\bni)\s+(?:\w+\s+){0,2}(?:reconduct|renouvel)\w*|reconduct\w*\s*:\s*non", " ",
+                     html.unescape(html.unescape(json.dumps(d, ensure_ascii=False))))
+        if any(hautes) and not any(recond) and re.search(r"(?i)reconduct|renouvel(?:able|é)", dit):
+            ans = max(ans, 4)       # Champigny (26-118149) : 1,6 M€, 12 mois reconductibles, nombre non donné
+        # le plafond sert au rangement ; il n'est pas écrit comme une estimation
+        return round(montant), montant / ans, lots > 1 or bool(any(hautes))
     return round(montant), montant / ans, lots > 1
 
 
@@ -1276,6 +1289,17 @@ def fiches_fin(liste: list) -> str:
     return "".join(out)
 
 
+# 26-118480 : l'avis dit Bourg-Saint-Andéol, le titre « EHPAD de Viviers » ; 26-121988 : « CARHAUIX », Carhaix est déjà
+# dans le nom de l'acheteur
+# 26-122574 : « plusieurs bâtiments » du Département de l'Ain, la ville donnée est celle du siège (01003)
+VILLES_ECARTEES = {"26-118480", "26-121988", "26-122574"}
+
+
+def _cle_ville(x: str) -> str:
+    x = re.sub(r"[^a-z0-9]+", " ", sans_accent(html.unescape(x)).lower()).strip()
+    return re.sub(r"\bsaint\b", "st", re.sub(r"\bsainte\b", "ste", x))
+
+
 def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
     """(référence de l'acheteur, lieu des travaux) lus dans l'avis, None quand la source n'est pas nette.
     Regard extérieur du 23/12 (électricien) : le lien du dossier ouvrait l'accueil d'un site de 990 consultations,
@@ -1298,8 +1322,30 @@ def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
             for adr in _blocs(bloc, "cac:Address"):
                 ville, cp = adr.get("cbc:CityName"), adr.get("cbc:PostalZone")
                 lieux.add(f"{ville} ({cp})" if ville and cp else "")
-    if not ref or not re.search(r"\d", ref) or len(ref) > 40:
+    # regard extérieur du 23/12 (menuisier) : « Marché 2027XXXX », « 2026PB_TRVX_CIS_ROU...(voir DCE) » ne retrouvent rien
+    if not ref or not re.search(r"\d", ref) or len(ref) > 40 or re.search(r"(?i)x{3}|\.\.\.|…|voir ", ref):
         ref = None
+    # Contrôle n° 44 (Pontarlier, acheteur à Besançon) : la commune est donnée sans code postal. Elle s'affiche si elle
+    # est la seule de l'avis et si ni l'acheteur ni l'objet ne la disent. 21 avis sur 470, lus un par un.
+    if "EFORMS" in d and not (len(lieux) == 1 and "" not in lieux) and ao.get("idweb") not in VILLES_ECARTEES:
+        villes = {}
+        for bloc in _blocs(d, "cac:RealizedLocation"):
+            for adr in _blocs(bloc, "cac:Address"):
+                v = " ".join(str(adr.get("cbc:CityName") or "").split())
+                if v:
+                    villes.setdefault(_cle_ville(v), v)
+        # un lot sans commune : celle des autres lots ne vaut pas pour tout le marché. Le niveau du marché, lui, ne
+        # donne souvent que le pays.
+        marche = d["EFORMS"].get("ContractNotice") or {}
+        lots_ = marche.get("cac:ProcurementProjectLot") or []
+        sans_ville = any(not adr.get("cbc:CityName") for lot in (lots_ if isinstance(lots_, list) else [lots_])
+                         for bloc in _blocs(lot, "cac:RealizedLocation") for adr in _blocs(bloc, "cac:Address"))
+        if len(villes) == 1 and not sans_ville:
+            k, v = villes.popitem()
+            connu = _cle_ville(f"{ao.get('nomacheteur') or ''} {acheteur_avis(ao)} {ao.get('objet') or ''}")
+            if k and f" {k} " not in f" {connu} " and re.fullmatch(r"[A-Za-zÀ-ÿœŒ' ’-]{2,40}", v) \
+                    and not re.search(r"(?i)secteur|m[ée]tropole|sites?\b|divers|d[ée]partement|r[ée]gion", v):
+                return (ref if ref and re.search(r"\d", ref) and len(ref) <= 40 else None), _lieu_lisible(v)
     lieu = lieux.pop() if len(lieux) == 1 else ""
     cps = re.findall(r"(?<!\d)(\d{2})\s?(\d{3})(?!\d)", lieu)
     deps = {str(x).zfill(2) for x in ao.get("code_departement") or []}      # la source écrit « 5 », pas « 05 »
@@ -1355,6 +1401,8 @@ def visite_txt(ao: dict) -> str:
         if noms and all(miens) and not rects and not {int(m.group(1)) for m in miens} & set(lots):
             return ""       # regard extérieur du 23/12 : « pas pour moi, autant ne rien mettre »
         debut = f"Visite du site obligatoire pour {quels}"
+        if isinstance(lots, TousSauf):
+            debut = f"Visite du site obligatoire, sauf pour le lot {lots.dispense}"
         if not (noms and all(miens)) and fin and fin < date.today():      # numéro du lot inconnu : pas d'alerte ferme
             return (f'<span class="tag">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                     "Si votre lot en fait partie, demandez à l'acheteur avant de répondre</span>")
@@ -1364,6 +1412,18 @@ def visite_txt(ao: dict) -> str:
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                 "Demandez à l'acheteur avant de répondre</span>")
     return f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}</span>'
+
+
+def fourchette_avis(ao: dict) -> tuple | None:
+    """(bas, haut) quand l'avis donne une fourchette d'estimation. La fiche n'en montrait que le bas (26-120985 :
+    75 000 € pour 75 000 à 95 000 €)."""
+    try:
+        d = json.loads(ao["donnees"]) if isinstance(ao.get("donnees"), str) else (ao.get("donnees") or {})
+        v = {c.rsplit("/", 1)[-1]: float(x) for c, x in _feuilles(d) if re.search(r"valeurEstimee/fourchette/valeur(Basse|Haute)$", c)}
+    except ValueError:
+        return None
+    b, h = v.get("valeurBasse") or 0, v.get("valeurHaute") or 0
+    return (round(b), round(h)) if 1000 <= b < h and h not in SEUILS_EUROPEENS else None
 
 
 def card_ouvert(ao: dict) -> str:
@@ -1384,8 +1444,10 @@ def card_ouvert(ao: dict) -> str:
         lim_txt = f"{h:%d/%m/%Y}" + (f" à {h:%H}h{h:%M}" if f"{h:%H%M}" not in ("2359", "0000") else ", heure à vérifier dans l'avis")
     est = ao.get("_estime") or (None, None, False)
     # avis alloti : le plus petit lot n'est pas forcément celui du métier affiché, on n'écrit pas de montant
+    f = ao.get("_fourchette")
+    somme = f"{euro(f[0])} à {euro(f[1])}" if f and est[0] == f[0] else euro(est[0]) if est[0] else ""
     montant_txt = (f'<div><dt>{"Maximum par an" if ao.get("_annuel") == "an" else "Montant estimé"}</dt>'
-                   f'<dd>{euro(est[0])}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
+                   f'<dd>{somme}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
     futures = [x for x in ao.get("_limites") or [] if x > datetime.now(timezone.utc)]
     if h and len(futures) > 1 and futures[-1] == h:
@@ -1628,6 +1690,8 @@ def apprendre_nuts(aos: list) -> None:
 # Lieu lu dans l'avis quand la source ne donne que le siège de l'acheteur (contrôle n° 41 : 77 avis relus, 3 mal placés).
 LIEUX_AVIS_LUS = {
     "26-123242": ["92", "93", "94"],    # Sipperec, siège à Paris : communes de la périphérie (Sceaux, Livry-Gargan, Orly…)
+    # Région Auvergne-Rhône-Alpes, siège à Lyon : 13 lots « 1 - ALLIER » … « 13 - HAUTE SAVOIE », tous dans le seul Rhône
+    "26-111095": ["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"],
     "26-120042": ["92"],                # AP-HP Nord, siège à Paris : hôpitaux Beaujon (Clichy) et Louis-Mourier (Colombes)
 }
 
@@ -1738,6 +1802,13 @@ def _titre_avis(a: dict) -> str | None:
     """Quand l'objet d'un avis n'est qu'un code (« STDENIS_RENOV_RDC », « 26TX203 »), la description de l'avis
     dit le travail. Rend sa première phrase, ou None si l'objet se lit déjà."""
     objet = html.unescape(a.get("objet") or "")
+    if re.search(r"[▪•\uf0a7\uf0b7]", objet):       # contrôle n° 44 (26-114629) : une liste à puces au lieu du titre officiel
+        try:
+            for chemin, v in _feuilles(json.loads(a["donnees"]) if isinstance(a.get("donnees"), str) else a.get("donnees") or {}):
+                if chemin.endswith("ContractNotice/cac:ProcurementProject/cbc:Name/#text") and not re.search(r"[▪•_]", v):
+                    return " ".join(html.unescape(v).split())
+        except ValueError:
+            return None
     if len(re.findall(r"[A-Za-zÀ-ÿ]{4,}", objet.replace("_", " "))) >= 3 and "_" not in objet:
         return None
     d = a.get("donnees")
@@ -1952,6 +2023,11 @@ def _lots_visite(texte: str, oblige: list) -> list | None:
     return sorted(out) or None
 
 
+class TousSauf(list):
+    """Lots à visite obligatoire quand l'avis dit « tous sauf le lot N » ; une simple liste de lots ne le dit pas."""
+    dispense = 0
+
+
 def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     """(pour certains lots seulement ?, dernière date de visite écrite ou None) si l'avis impose une visite du site, sinon
     None. Contrôle n° 39 (crèche d'Auxerre) : visite obligatoire les 14 et 15/12, passée, et la fiche n'en disait rien. Un
@@ -2003,8 +2079,13 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     quels = _lots_visite(texte, oblige) if lots else None
     # « non obligatoire pour le lot 8, mais obligatoire pour tous les autres » (Limoges, 26-122547) : tous sauf le 8
     sauf = re.search(r"(?:non|pas) obligatoire pour le lot (\d{1,2})\b[^.|]*mais (?:elle )?est obligatoire pour (?:tous )?les autres lots", texte)
+    # contrôle n° 44 (Douai, 26-118459) : « obligatoire sauf pour le lot 7 » ne disait pas au menuisier qu'il est concerné
+    sauf = sauf or re.search(r"\bvisite\b(?:(?!\bnon\b|\bpas\b|n\'est)[^.|]){0,40}\bobligatoire,? (?:sauf|excepte|a l'exception) (?:pour |du )?(?:le )?lot (?:n ?° ?)?(\d{1,2})\b"
+                             r"(?! ?(?:,|et|a|/|-) ?(?:le |lot )?\d)(?![^.|]{0,60}\blots? (?:n ?° ?)?\d)", texte)
     if sauf:        # nombre de lots inconnu : « certains lots », jamais le lot dispensé
-        quels = [n for n in range(1, nb_lots(a) + 1) if n != int(sauf.group(1))] if nb_lots(a) > 1 else None
+        quels = TousSauf(n for n in range(1, nb_lots(a) + 1) if n != int(sauf.group(1))) if nb_lots(a) > 1 else None
+        if quels:
+            quels.dispense = int(sauf.group(1))
     dates = []
     # « visites impossibles du 18 décembre au 4 janvier » (Chalon-sur-Saône) : ce ne sont pas des dates de visite
     texte = re.sub(r"\bvisites?\b[^.|]{0,40}?\b(?:impossibles?|ne seront pas (?:realisees|possibles))\b[^.|]*", " ", texte)
@@ -2114,6 +2195,7 @@ def charger_ouverts(sources: list) -> dict:
         complets = {a.get("idweb"): _objet_complet(a) for a in aos}
         noms = {a.get("idweb"): acheteur_avis(a) for a in aos}      # avant `analyse`, qui retire `donnees`
         estimes = {a.get("idweb"): estime_avis(a) for a in aos}
+        fourchettes = {a.get("idweb"): fourchette_avis(a) for a in aos}
         reperes = {a.get("idweb"): reperes_avis(a) for a in aos}
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
@@ -2128,6 +2210,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
+            a["_fourchette"] = fourchettes.get(a.get("idweb"))
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
             a["_annuel"] = annuels.get(a.get("idweb"))

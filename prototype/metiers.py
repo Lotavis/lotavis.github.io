@@ -47,7 +47,9 @@ EXCLUS = {
     # « couverture » au sens d'abri : une structure tous corps d'état, pas un travail de couvreur
     # (contrôle n° 13 : courts de tennis de Garches, d'Étampes ; toiles tendues de La Plagne)
     # contrôle n° 18 : centrales photovoltaïques (conception, exploitation) rangées en couverture
-    "couverture": ("photovoltaiques?", "couverture (permanente|legere|provisoire)", "toiles? tendues?", "batiment de couverture",
+    "couverture": ("photovoltaiques?", "couverture (permanente|legere|provisoire)",
+                   # contrôle n° 44 : « couvertures complémentaires de prévoyance et de frais de santé » (Région Occitanie)
+                   "couvertures? complementaires?.*(prevoyance|sante|mutuelle|assurance)", "couvertures? (du |des |de )?(risques?|frais de sante|prevoyance)", "toiles? tendues?", "batiment de couverture",
                    "couverture (de |des |du |d un |d une )?(deux |\\d+ )?(courts?|terrains?|tennis|piscines?|bassins?|patinoire)"),
 }
 
