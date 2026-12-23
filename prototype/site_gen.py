@@ -615,6 +615,7 @@ SIGLES_ACHETEUR = {
 ABREV_ACHETEUR = (
     (r"\bC(?:en)?tre com(?:munal)? action sociale\b(?: d(?:e|u|es)?\b)?", "Centre communal d'action sociale de"),
     (r"\s*\(CCAS\)", ""),
+    (r"\bCCI NCA\b", "CCI Nice Côte d'Azur"),
     (r"\bCaisse primaire (centrale )?assur\w* maladi\w*", lambda m: "Caisse primaire " + (m.group(1) or "").lower() + "d'assurance maladie"),
     (r"\bGroup hospit\b", "Groupe hospitalier"), (r"\bPiti[ée] Salpet\b", "Pitié-Salpêtrière"),
     (r"\bCentre r[ée]gional oeuvres univ scolaires\b", "Centre régional des œuvres universitaires et scolaires"),
@@ -929,6 +930,10 @@ def card_fin(c: dict) -> str:
         q = f" le {datetime.fromisoformat(quand):%d/%m/%Y}" if quand else ""
         tags += (f'<span class="tag fort">Cet acheteur a cessé d\'exister{q} : le contrat a pu passer à '
                  "l'organisme qui l'a repris</span>")
+    # Regard extérieur du 23/12 (menuisier, Cournon) : « 800 000 €, c'est garanti ? c'est un maximum ? »
+    if re.search(r"accords?[ -]cadres?|bons? de commande", o_):
+        tags += ("<span class=\"tag\">Accord-cadre : l'acheteur commande les travaux au fur et à mesure. "
+                 "Le montant est en général un maximum, pas une somme garantie</span>")
     if petit(c):
         tags += '<span class="tag">Petit marché</span>'
     zone = deps_contrat(c)
@@ -1083,6 +1088,10 @@ def acheteur_avis(ao: dict) -> str:
 # 26-111095, lycées d'Auvergne-Rhône-Alpes : le maximum écrit (1,8 M€ sur 6 ans pour le plus petit lot, 300 000 € par
 # an tout juste) « ne concerne que la partie à bons de commande » ; l'exploitation au forfait s'y ajoute.
 GROS_LUS = {"26-111095"}
+# Plafond par an du lot de ce métier, écrit dans le seul texte d'un avis à plusieurs lots (contrôle n° 46) : 32 avis sur
+# 1 351 ont un plafond écrit que nos règles ne lisaient pas, 2 seulement au-delà du seuil avec plusieurs lots.
+PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2 : 1 300 000 € sur 4 ans
+                ("26-114585", "electricite"): 350_000, ("26-114585", "menuiserie"): 350_000}    # Paris 1, lots 1 et 7
 
 
 def gros_avis(ao: dict) -> bool:
@@ -1102,6 +1111,14 @@ def plafonds_ecrits(texte: str) -> list:
                          rf"maximum (?:sur|pour) {duree}[^;\d]{{0,60}}?{somme}", texte):
         out.append(float(re.sub(r"\D", "", m.group(1) or m.group(2))))
     return [x for x in out if x >= 1000]
+
+
+def plafonds_annuels(texte: str) -> list:
+    """Montants maximum par an écrits en toutes lettres : « montant maximum annuel est de 520 000 € » (26-121140),
+    « Montants Maximums sur 1 an €TTC 500 000 € HT » (26-121327)."""
+    somme = r"(\d{1,3}(?:[ \u202f\xa0.]\d{3})+|\d{4,9})(?:[.,]\d\d)?\s*(?:€|euros?(?:\(s\))?)"
+    vus = re.findall(rf"(?i)maxim\w* (?:annuel|sur 1 an)\b[^;\d]{{0,60}}?{somme}", texte)
+    return [x for x in (float(re.sub(r"\D", "", v)) for v in vus) if x >= 1000]
 
 
 SEUILS_EUROPEENS = {5_186_000, 5_225_000, 5_350_000, 5_382_000, 5_404_000, 5_538_000, 5_548_000}
@@ -1166,6 +1183,9 @@ def estime_avis(ao: dict) -> tuple:
         # pour toute la durée et si l'avis n'a qu'un lot. Il sert au rangement ; il n'est pas affiché comme estimation.
         texte = html.unescape(html.unescape(json.dumps(d, ensure_ascii=False)))
         plafonds = plafonds_ecrits(texte) if lots <= 1 else []
+        par_an = plafonds_annuels(texte) if lots <= 1 and not plafonds else []
+        if par_an:      # le plus petit : un avis sans lots décrits peut en citer plusieurs dans son texte
+            return round(min(par_an)), min(par_an), True
         if not plafonds:
             return None, None, False
         ans = max(max([m for m in mois if m] or [48]) / 12 * (1 + max([r for r in recond if r] or [0])), 1)
@@ -2268,6 +2288,8 @@ def charger_ouverts(sources: list) -> dict:
             a["_annuel"] = annuels.get(a.get("idweb"))
             if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
                 a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
+            if (a.get("idweb"), metier) in PLAFONDS_LUS:
+                a["_estime"] = (PLAFONDS_LUS[a["idweb"], metier],) * 2 + (True,)
             if a.get("idweb") in cands:
                 a["_candidatures"] = cands[a["idweb"]]
                 a["_heure_candidatures"] = heures[a["idweb"]]

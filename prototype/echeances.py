@@ -15,6 +15,7 @@ Limites connues :
 """
 from __future__ import annotations
 
+import gzip
 import html
 import json
 import re
@@ -65,6 +66,7 @@ RELANCES_LUES = {
 REATTRIBUES_LUS = {
     ("211100763", "170359569504900", "2023-12-22"): ("176848777043800", "2026-01-05", "Castelnaudary, toitures et chéneaux : 240 000 €, 48 mois, autre entreprise"),
     ("265703546", "2023tzma60000000", "2023-04-17"): ("20250000000470", "2025-12-23", "Moselle, hôpital de Jury : lot 3 « EPSM METZ JURY »"),
+    ("211702998", "2023323180000", "2023-10-27"): ("2024324", "2024-10-15", "Rochefort, chaufferie bois et réseau de chaleur : même prestation, 48 mois"),
     ("210601050", "20236dpps0000000", "2023-11-17"): ("202508", "2025-06-24", "Roquefort-les-Pins, génie climatique : 48 mois, autre entreprise"),
     ("193322393", "2121866", "2023-10-31"): ("202614328T", "2026-05-05", "École de la magistrature, sites bordelais : lots 1 plomberie et 2 électricité"),
     ("215904210", "2023T00016", "2023-12-18"): ("2026S00009", "2026-02-26", "Mouvaux, toitures : programme 2026-2027, autre entreprise"),
@@ -165,8 +167,17 @@ RELANCES_BOAMP_LUES = {
     ("453335069", "2023TVX0"): ("26-1102", True),   # Metpark, peinture des parkings
     ("219722097", "2023005020"): ("26-71539", True),   # Fort-de-France, électricité du patrimoine bâti
     ("213702814", "20214ENGIE"): ("26-101486", True),        # Vouvray : même titre, 15 bâtiments communaux (contrôle n° 38)
+    # Contrôle n° 46, avis de plus de 400 jours : 550 paires listées, celles aux titres proches lues sur le texte
+    ("267500452", "20232023T0522000"): ("25-85841", True),   # AP-HP Centre 2025-2029, lot 04 CCH peinture et sols
+    ("267500452", "20232023T0522500"): ("24-105208", True),   # AP-HP Centre 2025-2029, lot 26 NCK plomberie, CVC
+    ("267500452", "20232023T0522600"): ("24-105208", True),   # AP-HP Centre 2025-2029, lot 24 NCK menuiseries, paillasses
+    ("267500452", "20232023T0522700"): ("24-105208", True),   # AP-HP Centre 2025-2029, lot 32 NCK fluides médicaux
+    ("227300019", "2022022"): ("25-99315", True),   # Savoie, sites sensibles : les archives y sont nommées, début 01/01/2026
+    ("213304496", "2022MAPA05300"): ("24-118551", True),   # Saint-Médard-en-Jalles : même lot, signé le 31/12/2024 (2024MAPA243)
+    ("214301574", "2025V2025008"): ("26-60344", True),   # Le Puy-en-Velay, éclairage public, début 01/02/2027
     ("130027816", "2023120008619100"): ("26-96636", True),   # SGC de Guadeloupe : DEETS Jarry et Fouillole au lot 4
 }
+AVIS_ANCIENS = Path(__file__).parent / "avis_anciens.json.gz"      # avis récurrents du 28/03/2024 au 23/12/2026
 # Paires lues et écartées (« SIREN|référence|avis »). Une paire absente d'ici est écrite « à relire » dans le journal.
 RELANCES_BOAMP_ECARTEES = Path(__file__).parent / "relances_ecartees.json"
 
@@ -176,6 +187,10 @@ MONTANTS_ANNUELS = {
     ("213301195", "2023T00009"): 4,      # Cenon, lot 4 : « Montant maxi annuel 90 000 euro HT » (23-92383)
     ("213301195", "202309ACTVX1"): 4,    # Cenon, lot 3 : « Montant maxi annuel 160 000 euro HT » (23-92383)
     ("213301195", "2023T00008"): 4,      # le même lot 3 de Cenon, déclaré une seconde fois
+    ("200011203", "2023S00612"): 4,      # Nevers : 142 107,60 € sur 4 ans à l'attribution (23-173804)
+    ("216301242", "2023018100"): 4,      # Cournon-d'Auvergne, menuiserie : « maximum annuel », 1 an + 3 (23-35707)
+    ("216301242", "2023018200"): 4,      # Cournon-d'Auvergne, peinture ; la plomberie, elle, est saisie pour 4 ans
+    ("216301242", "2023018400"): 4,      # Cournon-d'Auvergne, électricité
     ("217804236", "202323B020200"): 4,   # Montigny-le-Bretonneux, lot 2 : seuil annuel, maximum 200 000 € (23-111040)
 }
 
@@ -229,7 +244,8 @@ LIEU_AU_TITRE = {("267500452", r): " (Hôpital marin de Hendaye)" for r in ("202
 DUREES_DOUTEUSES = {("200052702", r): 48 for r in ("202409STT08001", "202409STT08002", "202409STT08003")}
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
-RETIRES_LUS = {("217500016", "2026T01870")}
+RETIRES_LUS = {("217500016", "2026T01870"),
+               ("212801344", "20222022m1600")}   # Dreux, tribune du parc des expositions : pas un travail d'électricien
 
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
 CHIFFRES_DU_TEXTE = {("198013443", "2023202033000000"), ("198013443", "2023232032000000"), ("198013443", "2023232031000000"),
@@ -1153,7 +1169,13 @@ def main() -> None:
             sirens_du_nom.setdefault(_nom_acheteur(f["acheteur"]), set()).add((f.get("acheteur_siret") or "")[:9])
     if not hist.exists():
         print("ATTENTION : out/boamp_historique.json absent, les relances déjà publiées au BOAMP ne sont pas retirées")
-    for h in (json.loads(hist.read_text()) if hist.exists() else []):
+    # Contrôle n° 46 (AP-HP) : un contrat de 4 ans peut être relancé deux ans avant sa fin, et la lecture du jour ne remonte
+    # que 400 jours. Les avis plus anciens ne changent plus : ils sont dans un fichier fixe, complété par ceux du jour.
+    tous_avis = {h["idweb"]: h for h in json.loads(gzip.decompress(AVIS_ANCIENS.read_bytes()))} if AVIS_ANCIENS.exists() else {}
+    if not tous_avis:
+        print("ATTENTION : avis_anciens.json.gz absent, les relances de plus de 400 jours ne sont pas vues")
+    tous_avis.update({h["idweb"]: h for h in (json.loads(hist.read_text()) if hist.exists() else [])})
+    for h in tous_avis.values():
         # Contrôle n° 38 : 1 952 avis sur 9 619 n'ont aucun SIREN d'acheteur (Vouvray, Savoie, Région Grand Est) et
         # n'étaient comparés à rien. On les rapproche par le nom, mot pour mot, hors « ville de », « mairie »…
         if not h.get("sirens") and h.get("parution") and rec_boamp.search(_plat(h["objet"])):
@@ -1198,7 +1220,9 @@ def main() -> None:
         for ref2, signe2, objet2 in reattributions_possibles(f, recents):
             # la date fait partie de la clé : le Var et Rouen donnent la même référence tronquée à des dizaines de contrats
             decp_a_lire.setdefault(f"{siren}|{f['reference']}|{ref2} {signe2}", (f, signe2, objet2))
-        seuil = date.fromisoformat(f["notifie_le"]) + timedelta(days=max(365, 0.45 * 30.4 * f["duree_mois"]))
+        # un an au moins, sauf contrat de moins de 2 ans (Le Puy-en-Velay : 20 mois, relancé au bout de 11)
+        jours = 30.4 * f["duree_mois"]
+        seuil = date.fromisoformat(f["notifie_le"]) + timedelta(days=max(min(365, 0.5 * jours), 0.45 * jours))
         nos = {w for w in _jetons(f["objet"]) if not _banal(w) and w not in vides and not w.isdigit()} \
             - set(_jetons(f["acheteur"]))
         candidats = [h for h in sorted(avis_par_siren.get(siren, ()), key=lambda h: h["idweb"])
@@ -1242,11 +1266,14 @@ def main() -> None:
             a_lire += [(f"{siren}|{f['reference']}|{h['idweb']}", f, h) for h in sans_siren
                        if h["idweb"] not in deja_vus and date.fromisoformat(h["parution"][:10]) >= seuil
                        and _acheteur_proche(f["acheteur"], h.get("acheteur")) and _titres_proches(f, h, 2, rares)]
-        if avis and sur and (avis.get("date_limite") or "9")[:10] < aujourdhui:
+        # sans date limite écrite (427 des 16 205 avis anciens), un avis est tenu pour clos 4 mois après sa parution
+        fin_avis = avis and (avis.get("date_limite") or (date.fromisoformat(avis["parution"][:10])
+                                                         + timedelta(days=120)).isoformat())[:10]
+        if avis and sur and fin_avis < aujourdhui:
             journal_relances.append({"reference": f["reference"], "acheteur": f["acheteur"], "objet": f["objet"],
                                      "fin_estimee": f["fin_estimee"], "relance_reference": avis["idweb"],
                                      "relance_signee_le": None, "relance_objet": avis["objet"],
-                                     "relance_boamp_close_le": avis["date_limite"][:10]})
+                                     "relance_boamp_close_le": fin_avis})
             continue
         if avis:
             f["appel_ouvert"] = {"idweb": avis["idweb"], "date_limite": avis.get("date_limite"),

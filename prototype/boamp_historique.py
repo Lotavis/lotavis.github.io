@@ -70,6 +70,22 @@ OBJET_METIER = re.compile(
 OBJET_RECURRENT = re.compile(r"entretien|maintenance|exploitation|depannage|accord.cadre|bons? de commande|"
                              r"travaux courants|multi.?technique")
 
+# Contrôle n° 46 (AP-HP) : « Marché de travaux d'entretien 2025-2029 » ne nomme aucun métier, ils sont dans les lots.
+# 577 avis de ce genre sur 248 271 depuis mars 2024.
+OBJET_GENERAL = re.compile(
+    r"travaux (?:divers )?(?:d.)?(?:entretien|maintenance)|(?:petits|menus) travaux|entretien courant|"
+    r"gros(?:ses?)? (?:reparation|entretien)|travaux (?:neufs|courants)|"
+    r"travaux.{0,40}(?:reparation|renovation).{0,40}entretien")
+OBJET_DEHORS = re.compile(
+    r"voirie|espaces? verts?|route|chaussee|assainiss|cours d.eau|riviere|elagage|arbor|paysag|fosses?|berges?|digue|"
+    r"reseaux? d.eau|eau potable|forest|sentier|terrain|ouvrages? d.art|marquage|chemin|plantation|vegeta|nettoy|propre")
+
+
+def au_titre(objet: str) -> bool:
+    """`objet` sans accents ni majuscules : le titre annonce-t-il un contrat récurrent du bâtiment ?"""
+    return bool(OBJET_METIER.search(objet) and OBJET_RECURRENT.search(objet)
+                or OBJET_GENERAL.search(objet) and not OBJET_DEHORS.search(objet))
+
 
 def _lire(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (verification de liens)"})
@@ -83,8 +99,7 @@ def complement(since: str, connus: set) -> list:
     plat = lambda t: "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if not unicodedata.combining(c))
     q = urllib.parse.urlencode({"where": f"dateparution>='{since}' AND nature='APPEL_OFFRE'", "select": "idweb,objet"})
     ids = sorted({r["idweb"] for r in _lire(API.replace("/records", "/exports/json") + "?" + q)
-                  if r["idweb"] not in connus and OBJET_METIER.search(plat(r["objet"]))
-                  and OBJET_RECURRENT.search(plat(r["objet"]))})
+                  if r["idweb"] not in connus and au_titre(plat(r["objet"]))})
     out = []
     for i in range(0, len(ids), 100):
         liste = ",".join(f"'{x}'" for x in ids[i:i + 100])
