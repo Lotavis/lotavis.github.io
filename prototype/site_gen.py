@@ -1383,6 +1383,27 @@ def duree_avis(ao: dict) -> str | None:
     return f"{rond} mois" if abs(mois - rond) < 0.05 else f"environ {rond} mois"
 
 
+def numeros_par_rang(d: dict) -> dict:
+    """Format simple : le rang d'un lot n'est son numéro que si un lot suivant, écrit avec son numéro, tombe au même
+    rang. Regard extérieur du 23/12 (couvreur, Cholet 26-118601) : le 14e lot s'intitule « 14a », donc les 13 lots
+    d'avant, sans numéro, sont les lots 1 à 13. Après ce lot, le rang ne prouve plus rien (« 14b » est le 15e)."""
+    lots = ((d["FNSimple"].get("initial") or {}).get("lots") or {}).get("lot") or []
+    noms = [str(l.get("description") or "").strip() for l in (lots if isinstance(lots, list) else [lots]) if isinstance(l, dict)]
+    ecrits = []
+    for nom in map(html.unescape, noms):
+        m = (re.match(r"(?i)^\s*(?:lot\s*)?(?:n\s*°\s*)?0*(\d{1,2})\s*[a-z]?\s*[:\-–.]", nom)
+             or re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", nom))
+        ecrits.append(int(m.group(1)) if m else None)
+    sur = 0
+    for rang, n in enumerate(ecrits, 1):
+        if n is not None and n != rang:
+            break
+        sur = rang if n == rang else sur
+    if sur < 3 or len(set(noms[:sur])) < sur or not all(noms[:sur]):
+        return {}
+    return {nom: str(rang) for rang, (nom, n) in enumerate(zip(noms[:sur], ecrits), 1) if n is None}
+
+
 def numeros_lots(ao: dict) -> dict:
     """{nom du lot: numéro} au format européen, où le numéro de l'acheteur a son propre champ. Regard extérieur du
     23/12 (menuisier, Besançon) : « visite pour les lots 1, 5 et 6 », et l'étiquette du lot n'avait pas de numéro.
@@ -1393,6 +1414,8 @@ def numeros_lots(ao: dict) -> dict:
         d = json.loads(d) if isinstance(d, str) else (d or {})
     except ValueError:
         return {}
+    if "FNSimple" in d:
+        return numeros_par_rang(d)
     lots = ((d.get("EFORMS") or {}).get("ContractNotice") or {}).get("cac:ProcurementProjectLot") or []
     numeros: dict = {}
     for lot in lots if isinstance(lots, list) else [lots]:
@@ -1663,12 +1686,16 @@ def visite_txt(ao: dict) -> str:
         if not (noms and all(miens)) and fin and fin < date.today():      # numéro du lot inconnu : pas d'alerte ferme
             return (f'<span class="tag">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                     "Si votre lot en fait partie, demandez à l'acheteur avant de répondre</span>")
+    # même regard : « quel numéro de lot est le mien ? » quand l'étiquette du lot n'en porte pas
+    sans_numero = (isinstance(lots, list) and bool(ao.get("lots_elec"))
+                   and not all(re.search(r"(?i)\blot\s*(?:n\s*°\s*)?\d", etiquette_lot(l, ao)) for l in ao["lots_elec"]))
     if not fin:
-        return f'<span class="tag">{debut} : dates dans l\'avis ou le dossier</span>'
+        return f'<span class="tag">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier</span>'
     if fin < date.today():
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                 "Demandez à l'acheteur avant de répondre</span>")
-    return f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}</span>'
+    return (f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}'
+            + (". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else "") + "</span>")
 
 
 def fourchette_avis(ao: dict) -> tuple | None:
