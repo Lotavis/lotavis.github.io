@@ -1684,6 +1684,16 @@ def restreinte(ao: dict) -> str | None:
     return f"{n.group(0)} entreprises" if n and int(n.group(0)) > 1 else "quelques entreprises"
 
 
+def objet_montant(ao: dict) -> str:
+    """Le lot ou tout le marché ? Regards extérieurs du 23/12 (couvreur, Saumur ; peintre, Gironde)."""
+    if not ao.get("_par_lot"):
+        return "Montant estimé du marché"
+    lots = [ao["_par_lot"].get(l) for l in ao["lots_elec"] if not l.startswith("Marché entier")]
+    if not lots or None in lots or len({m[0] for m in lots}) > 1:
+        return "Montant estimé"             # un des lots affichés n'a pas ce montant : on ne tranche pas
+    return "Montant estimé du lot" if len(lots) == 1 else "Montant estimé de chaque lot"
+
+
 MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé)"
 
 
@@ -1707,7 +1717,7 @@ def card_ouvert(ao: dict) -> str:
     # avis alloti : le plus petit lot n'est pas forcément celui du métier affiché, on n'écrit pas de montant
     f = ao.get("_fourchette")
     somme = f"{euro(f[0])} à {euro(f[1])}" if f and est[0] == f[0] else euro(est[0]) if est[0] else ""
-    montant_txt = (f'<div><dt>{"Maximum par an" if ao.get("_annuel") == "an" else "Montant estimé"}</dt>'
+    montant_txt = (f'<div><dt>{"Maximum par an" if ao.get("_annuel") == "an" else objet_montant(ao)}</dt>'
                    f'<dd>{somme}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
     if not montant_txt and ao.get("_maximum") and ao.get("_annuel") != "flou":
         montant_txt = f'<div><dt>{ao["_maximum"][0]}</dt><dd>{euro(ao["_maximum"][1])}</dd></div>'
@@ -2478,6 +2488,7 @@ def charger_ouverts(sources: list) -> dict:
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
         durees = {a.get("idweb"): duree_avis(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
+        combien = {a.get("idweb"): nb_lots(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -2492,6 +2503,9 @@ def charger_ouverts(sources: list) -> dict:
             a["_fourchette"] = fourchettes.get(a.get("idweb"))
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
+            # le montant de chaque lot affiché, pour dire de quoi parle « Montant estimé » (à un seul lot : du marché)
+            a["_par_lot"] = {l: estime_metier({**a, "lots_elec": [l]}, par_lot.get(a.get("idweb")))
+                             for l in a.get("lots_elec") or []} if combien.get(a.get("idweb"), 1) > 1 else {}
             a["_annuel"] = annuels.get(a.get("idweb"))
             a["_maximum"] = maximums.get(a.get("idweb"))
             a["_contact"] = joindre.get(a.get("idweb"))
