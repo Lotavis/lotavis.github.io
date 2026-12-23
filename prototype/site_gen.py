@@ -38,13 +38,24 @@ from score import METIERS, analyse, metier_of
 BASE = "https://lotavis.github.io"
 GOOGLE_VERIF = "google59358c8720fda28c.html"
 MIN_INDEX = 3           # en dessous : page utile au visiteur, mais pas proposée à Google
-PETIT_MARCHE = 100_000  # « à taille d'artisan »
+PETIT_MARCHE = 50_000   # par an, « à taille d'artisan » (avant le 23/12/2026 : 100 000 € sur toute la durée)
 GROS_MARCHE = 300_000   # par an et par entreprise : au-delà, rangé en bas de page (décision de Hugo, 21/12/2026)
+
+
+def par_annee(c: dict) -> float:
+    """Montant par an, celui que la fiche affiche (« soit 38 304 € par an »). Moins d'un an : le montant entier."""
+    return c["montant"] / max(c["duree_mois"] / 12, 1)
+
+
+def petit(c: dict) -> bool:
+    """Moins de 50 000 € par an. Regard extérieur du 23/12 (chauffagiste, 3 salariés) : le seuil sur toute la durée
+    cachait un contrat de 38 304 € par an sur 4 ans, à sa taille. Aucun ancien « petit marché » n'est perdu."""
+    return par_annee(c) < PETIT_MARCHE
 
 
 def gros(c: dict) -> bool:
     """Plus de 300 000 € par an et par entreprise titulaire."""
-    return c["montant"] / max(c["duree_mois"] / 12, 1) / max(c.get("attributaires") or 1, 1) > GROS_MARCHE
+    return par_annee(c) / max(c.get("attributaires") or 1, 1) > GROS_MARCHE
 
 # Un seul nom par métier, partout.
 COURT = {"electricite": "Électricité", "cvc": "Chauffage et plomberie", "couverture": "Couverture",
@@ -174,7 +185,9 @@ document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dat
 var p=document.getElementById('petits');if(p){var f=function(){
 document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=SEUIL});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
-h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change',f)}
+h.hidden=!n||!n.querySelector('li:not([hidden])')});
+var re=document.getElementById('resume');if(re)re.hidden=p.checked;
+var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElementSibling.hidden=p.checked}};p.addEventListener('change',f)}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
@@ -867,7 +880,7 @@ def card_fin(c: dict) -> str:
         q = f" le {datetime.fromisoformat(quand):%d/%m/%Y}" if quand else ""
         tags += (f'<span class="tag fort">Cet acheteur a cessé d\'exister{q} : le contrat a pu passer à '
                  "l'organisme qui l'a repris</span>")
-    if c["montant"] < PETIT_MARCHE:
+    if petit(c):
         tags += '<span class="tag">Petit marché</span>'
     zone = deps_contrat(c)
     if len(zone) > 1:   # regard extérieur : un lot de 3 départements, le même titulaire doit couvrir les trois
@@ -900,9 +913,9 @@ def card_fin(c: dict) -> str:
             if (c.get("reference") or "").strip() else '<p class="ref">Référence non publiée par l\'acheteur : citez ')
            + f'l\'objet et la date de signature ({datetime.fromisoformat(c["notifie_le"]):%d/%m/%Y}).</p>')
     # regard extérieur 22/12 : « 1 000 000 € sur 48 mois, ça fait combien par an ? »
-    par_an = (f'<br><small>soit {euro(round(c["montant"] * 12 / c["duree_mois"]))} par an</small>'
+    par_an = (f'<br><small>soit {euro(round(par_annee(c)))} par an</small>'
               if (c.get("duree_mois") or 0) > 12 else "")
-    return f"""<li class="c" data-m="{c['montant']}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
+    return f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
@@ -1175,7 +1188,7 @@ def fiches_fin(liste: list) -> str:
         montants = euro(mins) if mins == maxs else f"de {euro(mins)} à {euro(maxs)}"
         titre = re.sub(r"(?i)[\s(:,-]*\blots?\s*(n\s*°?\s*)?\d+[a-z]?\b.*$", "",
                        g[0].get("objet_lisible") or propre(g[0]["objet"])).strip(" -:,(")
-        out.append(f'<li class="c lots" data-m="{mins}"><details><summary><p class="quoi">{esc(titre)}</p>'
+        out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><details><summary><p class="quoi">{esc(titre)}</p>'
                    f'<p class="qui">{esc(g[0].get("acheteur_lisible") or nom_acheteur(g[0]["acheteur"]))}</p>'
                    f'<p>{len(g)} {quoi}, {montants} chacun.</p>'
                    f'<span class="ouvrir">Voir les {len(g)} {voir}</span></summary>'
@@ -1286,7 +1299,7 @@ def charger_fin() -> dict:
     for v in groups.values():
         # par mois de fin, puis du plus petit au plus grand montant : un 1 M€ ne passe plus devant les petits du même
         # mois (regard extérieur, 22/12 : « les petits marchés, ceux qui me concernent, sont en bas »)
-        v.sort(key=lambda r: (r["fin_estimee"][:7], r["montant"], r["fin_estimee"], r.get("reference") or ""))
+        v.sort(key=lambda r: (r["fin_estimee"][:7], par_annee(r), r["fin_estimee"], r.get("reference") or ""))
     return groups
 
 
@@ -1735,7 +1748,7 @@ def main() -> None:
         # --- contrats à renouveler ---
         items, f = fin.get((metier, dep), []), f"fin-{metier}-{dep}.html"
         if items:
-            petits = sum(c["montant"] < PETIT_MARCHE for c in items)
+            petits = sum(petit(c) for c in items)
             acheteurs = len({c["acheteur"] for c in items})
             blocs, courant = [], None
             grands = [c for c in items if gros(c)]
@@ -1760,23 +1773,25 @@ def main() -> None:
                              + fiches_fin(grands) + "</ul>")
             # contrôles n° 30 à 32 : à 375 px, la première fiche commençait à 890-940 px, sous l'écran. Le résumé et
             # « Pourquoi c'est utile » passent après le premier mois de fiches (gain d'environ 270 px).
-            apres = (resume_fin(items) +
+            # un seul bloc : masqué quand le filtre est coché (il décrit tous les contrats et passait devant les petits)
+            apres = ('<div id="resume">' + resume_fin(items) +
                      '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
                      "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
-                     'ne voie l\'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p>')
+                     'ne voie l\'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p></div>')
             i = next((k for k, b in enumerate(blocs) if b == "</ul>"), None)
             blocs = blocs[:i + 1] + [apres] + blocs[i + 1:] if i is not None else blocs + [apres]
             corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
                      f'{"se terminent" if len(items) > 1 else "se termine"} dans les 12 mois, chez '
                      f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}.'
-                     + (f' Dont {pluriel(petits, "petit marché", "petits marchés")} de moins de '
-                        f'{euro(PETIT_MARCHE)}.' if petits else "")
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
                      + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong></p>"
-                     '<div class="outil"><label><input type="checkbox" id="petits"> '
-                     f"Afficher seulement les petits marchés (moins de {euro(PETIT_MARCHE)})</label></div>"
+                     # le nombre est dans la case : le texte du haut parlait de 13 contrats quand il en restait 1. Rien à
+                     # cocher si tous les contrats, ou aucun, sont petits.
+                     + (f'<div class="outil"><label><input type="checkbox" id="petits"> Voir seulement les petits marchés, '
+                        f'moins de {euro(PETIT_MARCHE)} par an ({petits} sur {len(items)})</label></div>'
+                        if 0 < petits < len(items) else "")
                      + "".join(blocs)
                      + '<p class="note">La date de fin est une estimation : date de signature + durée déclarée par '
                        "l'acheteur. Un contrat peut être prolongé ou ne pas être relancé. Un appel à l'acheteur "
@@ -1863,7 +1878,7 @@ def main() -> None:
 
     # --- accueil ---
     exemples = sorted((c for c in {id(c): c for v in fin.values() for c in v}.values()
-                       if c["montant"] < PETIT_MARCHE and c.get("offres_recues") == 1
+                       if petit(c) and c.get("offres_recues") == 1
                        and 30 < len(c["objet"]) < 130 and mois_restants(c["fin_estimee"]) >= 3),
                       key=lambda c: c["fin_estimee"])[:2]
     deps_opts = "".join(f'<option value="{d}">{d} · {esc(DEPS.get(d, d))}</option>'
