@@ -1007,6 +1007,9 @@ def card_fin(c: dict) -> str:
     # regard extérieur 22/12 : « 1 000 000 € sur 48 mois, ça fait combien par an ? »
     par_an = (f'<br><small>soit {euro(round(par_annee(c)))} par an</small>'
               if (c.get("duree_mois") or 0) > 12 and not fin2 else "")
+    if fin2:        # regard extérieur du 23/12 (couvreur, Baugé) : « c'est à moi de le calculer »
+        bas, haut = sorted(round(c["montant"] * 12 / n) for n in (c["duree_mois"], c["duree_autre"]))
+        par_an = f"<br><small>soit {euro(bas)} à {euro(haut)} par an, selon la durée</small>"
     return f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
@@ -1810,7 +1813,12 @@ def resume_fin(items: list) -> str:
     acheteurs = ", ".join(f"{esc(a)} ({n})" for a, n in top)
     # « Mois le plus chargé (1 contrat) » ne dit rien quand chaque mois n'en a qu'un (contrôle n° 23)
     charge = f" Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')})." if n_mois > 1 and len(par_mois) > 1 else ""
-    return f'<p class="sous">Principaux acheteurs : {acheteurs}.{charge}</p>'
+    # regard extérieur du 23/12 (couvreur) : « rien pour vérifier le contrat ». Cherché le même jour : le site du
+    # ministère (data.economie.gouv.fr) n'ouvre pas un contrat précis, et 8 contrats sur 20 n'y sont pas.
+    return (f'<p class="sous">Principaux acheteurs : {acheteurs}.{charge}</p>'
+            '<p class="sous">Montants, dates de signature et durées viennent des données publiques de la commande '
+            "publique (data.gouv.fr), parfois corrigées d'après l'avis officiel. Nous ne connaissons pas de page officielle à ouvrir pour chaque contrat : pour vérifier, "
+            "demandez à l'acheteur en citant la référence.</p>")
 
 
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
