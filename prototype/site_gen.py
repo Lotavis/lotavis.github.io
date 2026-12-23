@@ -1365,6 +1365,39 @@ def duree_avis(ao: dict) -> str | None:
     return f"{rond} mois" if abs(mois - rond) < 0.05 else f"environ {rond} mois"
 
 
+def numeros_lots(ao: dict) -> dict:
+    """{nom du lot: numéro} au format européen, où le numéro de l'acheteur a son propre champ. Regard extérieur du
+    23/12 (menuisier, Besançon) : « visite pour les lots 1, 5 et 6 », et l'étiquette du lot n'avait pas de numéro.
+    Rien si deux lots partagent un numéro ou un nom, ou si un titre porte un autre numéro (26-122976 : rang 4,
+    « Lot n°8 »). Le format simple n'a que le rang : comparé aux titres numérotés, il est faux 201 fois sur 1 756."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return {}
+    lots = ((d.get("EFORMS") or {}).get("ContractNotice") or {}).get("cac:ProcurementProjectLot") or []
+    numeros: dict = {}
+    for lot in lots if isinstance(lots, list) else [lots]:
+        projet = lot.get("cac:ProcurementProject") or {}
+        ident, nom = (str(v.get("#text", "") if isinstance(v, dict) else v or "").strip()
+                      for v in (projet.get("cbc:ID"), projet.get("cbc:Name")))
+        m = re.match(r"(?i)^(?:lot\s*)?(?:n\s*°\s*)?0*(\d{1,2})$", ident)
+        ecrit = (re.match(r"(?i)^\s*(?:lot\s*)?n?°?\s*0*(\d{1,3})\s*[:\-–.]", html.unescape(nom))
+                 or re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,3})\b", html.unescape(nom)))
+        if not m or not nom or nom in numeros or m.group(1) in numeros.values() or (ecrit and ecrit.group(1) != m.group(1)):
+            return {}
+        numeros[nom] = m.group(1)
+    return numeros if len(numeros) > 1 else {}
+
+
+def etiquette_lot(lot: str, ao: dict) -> str:
+    """L'étiquette lisible, précédée du numéro du champ prévu quand le titre n'en a aucun."""
+    t, num = lot_lisible(lot, ao.get("_metier")), (ao.get("_numeros") or {}).get(lot)
+    if not num or re.search(r"(?i)^\s*\d|\blot\s*(?:n\s*°\s*)?\d", t):
+        return t
+    return f"Lot {num} : {t}"
+
+
 def ligne_contact(ao: dict) -> str:
     tel, mel = ao.get("_contact") or ("", "")
     liens = [f'<a href="tel:{tel.replace(" ", "")}">{esc(tel)}</a>'] if tel else []
@@ -1711,7 +1744,7 @@ def card_ouvert(ao: dict) -> str:
                  "qui remettront ensuite une offre</span>")
     else:
         rect += visite_txt(ao)
-    lots = "".join(f'<span class="tag">{esc(lot_lisible(l, ao.get("_metier")))}</span>' for l in ao["lots_elec"][:3]
+    lots = "".join(f'<span class="tag">{esc(etiquette_lot(l, ao))}</span>' for l in ao["lots_elec"][:3]
                    if not l.startswith("Marché entier"))
     # contrôle n° 37 (Nièvre) : 3 lots de menuiserie affichés sur 9, sans le dire
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
@@ -2444,6 +2477,7 @@ def charger_ouverts(sources: list) -> dict:
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
         durees = {a.get("idweb"): duree_avis(a) for a in aos}
+        numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -2462,6 +2496,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_maximum"] = maximums.get(a.get("idweb"))
             a["_contact"] = joindre.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
+            a["_numeros"] = numeros.get(a.get("idweb"))
             if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
                 a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
             if (a.get("idweb"), metier) in PLAFONDS_LUS:
