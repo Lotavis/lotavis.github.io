@@ -1253,6 +1253,85 @@ def maximum_avis(ao: dict) -> tuple | None:
     return ("Maximum, toute la durée" if plafonds_ecrits(texte) else "Maximum par an"), montant
 
 
+# boîte de service, pas une personne : un e-mail nominatif reste dans l'avis officiel
+# (« marchand », « servant », « cellier », « séchet » sont des noms : « march », « serv », « cell », « sec » seuls ne suffisent pas)
+BOITE_DE_SERVICE = re.compile(r"(?:^|[._+-])(?:mairie|accueil|secretaria|secretaire|service|technique|travaux|batiment|patrimoine|"
+                              r"juridique|courrier|dst|dgs|direction|comptabilite|logistique|unite|cellule|contact|"
+                              r"(?:serv|cell|sec)(?![a-z]))|marches?(?![a-z])|achats?(?![a-z])|commande[-_.]?pub|publics?(?![a-z])|consultation")
+PAS_L_ACHETEUR = re.compile(r"(?i)@(?:.*\.)?(?:aws-france|marches-publics\.info|achatpublic|maximilien|e-marchespublics|klekoon|"
+                            r"dematis|juradm|megalis|ternum-bfc|mpe)\b|greffe|tribunal|ne-pas-repondre|no-?reply")
+
+
+# numéro mal tapé dans l'avis : 03 29 21 67 31, alors que deux autres avis du Pas-de-Calais donnent 03 21 21 67 31
+TELS_FAUX = {"26-116805"}
+
+
+def contact_avis(ao: dict) -> tuple | None:
+    """(téléphone, e-mail) de l'acheteur écrits dans l'avis. Regard extérieur du 23/12 (plombier) : « demandez à
+    l'acheteur, mais où ? » Au format eForms, l'avis donne aussi le tribunal et l'éditeur de la plateforme : seul
+    l'organisme désigné comme acheteur est lu. Ni nom de personne, ni e-mail nominatif, ni portable."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+
+    def cherche(o, cle):
+        for k, v in (o.items() if isinstance(o, dict) else ()):
+            if k == cle:
+                yield from (v if isinstance(v, list) else [v])
+            else:
+                yield from cherche(v, cle)
+        for v in (o if isinstance(o, list) else ()):
+            yield from cherche(v, cle)
+
+    def lire(o, *cles):
+        for k in cles:
+            o = o[0] if isinstance(o, list) and o else o
+            o = o.get(k) if isinstance(o, dict) else None
+        return _texte(o)
+
+    tels, mels = [], []
+    if "FNSimple" in d:
+        for c in cherche(d, "communication"):
+            tels.append(lire(c, "telContact"))
+            mels += [lire(c, "adresseMailContact"), lire(c, "nomContact")]      # la boîte est souvent mise dans le nom
+    elif "MAPA" in d:
+        for c in cherche(d, "organisme"):
+            tels.append(lire(c, "coord", "tel"))
+            mels.append(lire(c, "coord", "mel"))
+    else:
+        acheteurs = [lire(p, "cac:Party", "cac:PartyIdentification", "cbc:ID", "#text") for p in cherche(d, "cac:ContractingParty")]
+        for o in cherche(d, "efac:Company"):
+            if acheteurs and lire(o, "cac:PartyIdentification", "cbc:ID", "#text") == acheteurs[0]:
+                tels.append(lire(o, "cac:Contact", "cbc:Telephone"))
+                mels.append(lire(o, "cac:Contact", "cbc:ElectronicMail"))
+    tel = mel = ""
+    for t in tels:
+        n = re.sub(r"\D", "", re.sub(r"\(0\)", "", t or ""))
+        n = "0" + n[2:].lstrip("0") if n.startswith("33") and len(n) >= 11 else n
+        if not tel and re.fullmatch(r"0[1-59]\d{8}", n) and len(set(n[1:])) > 2:
+            tel = " ".join(re.findall("..", n))
+    for m in mels:
+        m = (m or "").strip().lower()
+        if not mel and re.fullmatch(r"[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}", m) and not PAS_L_ACHETEUR.search(m) \
+                and BOITE_DE_SERVICE.search(m.split("@")[0]):
+            mel = m
+    if ao.get("idweb") in TELS_FAUX:
+        tel = ""
+    return (tel, mel) if tel or mel else None
+
+
+def ligne_contact(ao: dict) -> str:
+    tel, mel = ao.get("_contact") or ("", "")
+    liens = [f'<a href="tel:{tel.replace(" ", "")}">{esc(tel)}</a>'] if tel else []
+    liens += [f'<a href="mailto:{esc(mel)}">{esc(mel)}</a>'] if mel else []
+    if not liens:
+        return ""
+    return (f'<p class="source contact-avis">Contact écrit dans l\'avis : {" ou ".join(liens)}. Les questions sur le dossier '
+            "se posent en général sur la plateforme où il se télécharge.</p>")
+
+
 def montants_lots(ao: dict) -> list:
     """[(nom du lot, montant estimé)] lus lot par lot (eForms : ProcurementProjectLot ; FNSimple : lots/lot)."""
     d = ao.get("donnees")
@@ -1594,7 +1673,7 @@ def card_ouvert(ao: dict) -> str:
     return f"""<li class="c"{ferme}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
 <p class="qui">{esc(ao.get("_acheteur") or acheteur_avis(ao))}</p>
 <dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{lieu_txt}</dl>
-<div class="tags">{rect}{lots}</div>{ref_txt}
+<div class="tags">{rect}{lots}</div>{ref_txt}{ligne_contact(ao)}
 <div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="repondre.html">Comment répondre, en 6 étapes</a></div></li>"""
 
 
@@ -2314,6 +2393,7 @@ def charger_ouverts(sources: list) -> dict:
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
+        joindre = {a.get("idweb"): contact_avis(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -2330,6 +2410,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
             a["_annuel"] = annuels.get(a.get("idweb"))
             a["_maximum"] = maximums.get(a.get("idweb"))
+            a["_contact"] = joindre.get(a.get("idweb"))
             if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
                 a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
             if (a.get("idweb"), metier) in PLAFONDS_LUS:
