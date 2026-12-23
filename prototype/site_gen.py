@@ -1322,6 +1322,49 @@ def contact_avis(ao: dict) -> tuple | None:
     return (tel, mel) if tel or mel else None
 
 
+# Contrat renouvelable ou à tranches : le champ « durée » donne tantôt la première période, tantôt le total.
+DUREE_VARIABLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )recondu[ci]|renouvelables? (?:\d|une|deux|trois|tacite|par|pour|annuel|expres)|"
+                            r"renouvellements? possible|periodes confondues|duree maximale|duree maximum|tranches? (?:optionnelle|conditionnelle)")
+DELAI_ECRIT = re.compile(r"(?:delai|duree)((?:(?!delai|duree)[^.;]){0,90}?)\b(\d{1,3})(?:[.,]\d+)?\s*(?:\([^)]{1,20}\)\s*)?(mois|semaines|jours|ans?)\b")
+PAS_LES_TRAVAUX = re.compile(r"validite|recours|offre|garantie|preparation|attestation|paiement|refere|tribunal|contest|publi|moins de|avant|conge")
+EN_MOIS = {"MONTH": 1, "WEEK": 7 / 30.4, "DAY": 1 / 30.4, "YEAR": 12, "mois": 1, "semaines": 7 / 30.4, "jours": 1 / 30.4, "an": 12, "ans": 12}
+
+
+def duree_avis(ao: dict) -> str | None:
+    """« 7 mois » : la durée écrite dans le champ prévu. Regard extérieur du 23/12 (peintre, Gironde) : 5 fiches sur 6
+    sans montant, rien pour juger la taille. Rien si les lots diffèrent, si le contrat se renouvelle ou si le
+    texte de l'avis donne un autre délai (26-123982 : 30 mois dans le champ, 18 dans le texte)."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    feuilles = list(_feuilles(d))
+    base = "ProcurementProjectLot/cac:ProcurementProject/cac:PlannedPeriod/cbc:DurationMeasure/"
+    nombres = [v for c, v in feuilles if c.endswith(base + "#text")]
+    unites = [v for c, v in feuilles if c.endswith(base + "@unitCode")]
+    try:
+        durees = {float(n) * EN_MOIS[u] for n, u in zip(nombres, unites)} if len(nombres) == len(unites) else set()
+        durees |= {float(v) for c, v in feuilles if c.endswith(("/natureMarche/dureeMois", "/duree/nbMois"))}
+    except (ValueError, KeyError):
+        return None
+    # eForms compte les reconductions dans un champ à part (26-116688 : 12 mois et 3 reconductions)
+    reconduit = any(c.endswith("ContractExtension/cbc:MaximumNumberNumeric") and v.strip() not in ("", "0") for c, v in feuilles)
+    if len(durees) != 1 or reconduit:
+        return None
+    mois = durees.pop()
+    texte = sans_accent(" | ".join(v for _, v in feuilles)).lower()
+    if not 1 <= mois <= 120 or DUREE_VARIABLE.search(texte):
+        return None
+    for entre, n, unite in DELAI_ECRIT.findall(texte):
+        if not PAS_LES_TRAVAUX.search(entre) and abs(int(n) * EN_MOIS[unite] - mois) > 1:
+            return None
+    rond = round(mois)
+    if mois >= 24 and mois % 12 == 0:
+        return f"{rond // 12} ans"
+    return f"{rond} mois" if abs(mois - rond) < 0.05 else f"environ {rond} mois"
+
+
 def ligne_contact(ao: dict) -> str:
     tel, mel = ao.get("_contact") or ("", "")
     liens = [f'<a href="tel:{tel.replace(" ", "")}">{esc(tel)}</a>'] if tel else []
@@ -1656,6 +1699,7 @@ def card_ouvert(ao: dict) -> str:
         ferme = f' data-ferme="{int(h.timestamp() * 1000)}" data-heure="{h:%H}h{h:%M}"'
     ref, lieu = ao.get("_reperes") or (None, None)
     lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(lieu.replace('LIBOUNRE', 'LIBOURNE'))}</dd></div>" if lieu else ""
+    duree_txt = f"<div><dt>Durée du marché</dt><dd>{ao['_duree']}</dd></div>" if ao.get("_duree") else ""
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>. Elle sert à retrouver le dossier '
                "sur la plateforme de téléchargement, dont l'adresse est dans l'avis.</p>" if ref else "")
     rect = ""
@@ -1675,7 +1719,7 @@ def card_ouvert(ao: dict) -> str:
         lots += '<span class="tag">et d\'autres lots dans l\'avis</span>'
     return f"""<li class="c"{ferme}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
 <p class="qui">{esc(re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao)))}</p>
-<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{lieu_txt}</dl>
+<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{rect}{lots}</div>{ref_txt}{ligne_contact(ao)}
 <div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="repondre.html">Comment répondre, en 6 étapes</a></div></li>"""
 
@@ -2399,6 +2443,7 @@ def charger_ouverts(sources: list) -> dict:
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
+        durees = {a.get("idweb"): duree_avis(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -2416,6 +2461,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_annuel"] = annuels.get(a.get("idweb"))
             a["_maximum"] = maximums.get(a.get("idweb"))
             a["_contact"] = joindre.get(a.get("idweb"))
+            a["_duree"] = durees.get(a.get("idweb"))
             if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
                 a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
             if (a.get("idweb"), metier) in PLAFONDS_LUS:
@@ -2598,7 +2644,7 @@ def main() -> None:
                         "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p>"
                         '<ul class="fiches">' + "".join(card_ouvert(a) for a in grands) + "</ul>" if grands else "")
                      + ("<p class=\"note\">Pas de montant sur une fiche ? L'avis n'en donne pas, ou pas clairement pour votre "
-                        "lot.</p>" if any(not re.search(MONTANT_AFFICHE, x) for x in map(card_ouvert, items)) else ""))
+                        "lot. La durée, quand elle est écrite, est celle de tout le marché.</p>" if any(not re.search(MONTANT_AFFICHE, x) for x in map(card_ouvert, items)) else ""))
         else:
             corps = ('<p class="lead">Aucun appel d\'offres ouvert aujourd\'hui pour ce métier dans ce département. '
                      "La liste est mise à jour chaque matin.</p>"
