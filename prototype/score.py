@@ -88,12 +88,32 @@ def a_cle(metier: str, texte: str) -> bool:
     t = _sans_accent(texte)
     return any(_sans_accent(k) in t for k in METIERS[metier]["keywords"])
 
+
+# Contrôle n° 36 (26-122131, Décines) : l'avis liste 8 lots, et la note des lots 1 à 6 dit « Il n'est pas plus possible
+# de candidater à ce lot ». Trois pages invitaient à répondre à un lot fermé. Lu lot par lot sur 1 330 avis : 3 avis.
+LOT_FERME = re.compile(r"(?i)\b(?:plus|pas)\s+possible\s+de\s+candidater\s+[àa]\s+ce\s+lot"
+                       r"|\bnon\s+concern[ée]e?s?\s+par\s+la\s+(?:pr[ée]sente\s+)?consultation")
+
+
+def sans_lots_fermes(o) -> None:
+    """Retire de l'avis (sur place) les lots que l'acheteur déclare fermés dans leur propre texte."""
+    if isinstance(o, list):
+        for x in o:
+            sans_lots_fermes(x)
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            if k in ("lot", "cac:ProcurementProjectLot") and isinstance(v, list):
+                o[k] = v = [l for l in v if not LOT_FERME.search(html.unescape(json.dumps(l, ensure_ascii=False)))]
+            sans_lots_fermes(v)
+
+
 def details(r: dict, metier: str = "electricite") -> dict:
     """CPV codes and electrical lot names from the full notice (eForms or FNSimple)."""
     try:
         d = json.loads(r.get("donnees") or "{}")
     except json.JSONDecodeError:
         d = {}
+    sans_lots_fermes(d)
     cpv = {text(v)[:8] for v in walk(d, {"cbc:ItemClassificationCode", "classPrincipale"}, [])}
     names = [text(v) for v in walk(d, {"cbc:Name", "intitule"}, [])]
     objet = html.unescape(r.get("objet") or "").strip().lower()

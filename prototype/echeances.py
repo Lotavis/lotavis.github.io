@@ -78,6 +78,19 @@ DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
     ("2023230074", "23"),   # Hautes-Pyrénées : 615 838 € (lot 1) et 463 310 € (lot non écrit) : doute, gardées
 )}
 
+# Lieu lu dans l'avis BOAMP quand les données essentielles ne donnent que l'adresse du siège : {(SIREN, référence):
+# département}. Contrôle n° 36 : les 93 contrats à code postal particulier (CEDEX) ont été lus, un seul est faux.
+LIEUX_LUS = {
+    ("775615511", "20232023-03100"): "88",      # Carsat Nord-Est, lot 2 : agences d'Épinal et Saint-Dié (23-127170)
+}
+
+# Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
+OBJETS_LUS = {
+    # Grand Est, Verdun : 202300349, 350 et 351 se suivent, même code 45421141, 600 000 €, 04/04/2023, 3 offres.
+    ("200052264", "202300351"): "SECTEUR VERDUN - ACCORD-CADRE A MARCHES SUBSEQUENTS - LOT 05 - CLOISONS - PLATRERIE - "
+                                "FAUX-PLAFONDS - DOUBLAGE - MENUISERIE INTERIEURE",
+}
+
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
     ("20232023T3058400", "26-78477"), ("20232023T3056600", "26-78477"), ("20232023T3056900", "26-78477"),  # GHT 44 Est
@@ -513,7 +526,7 @@ def main() -> None:
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
             titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes, portail in rows:
         nb_tit = (nb_tit or 1) - sum(1 for n in (arrives or []) if restes and meme_entreprise(n, restes))
-        objet = sans_titulaire(objet, titulaire)
+        objet = OBJETS_LUS.get(((siret or "")[:9], ref)) or sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
         if not metier or hors_metier(metier, objet) or ponctuel(objet) or controle_seul(objet):
             continue
@@ -533,6 +546,7 @@ def main() -> None:
             chez_elle = _COMMUNES.get(" ".join(re.sub(r"[^a-z0-9]+", " ", _plat(ville or "")).split()))
             if chez_elle in DEPS_CONNUS:
                 lieu_dep = chez_elle
+        lieu_dep = LIEUX_LUS.get(((siret or "")[:9], ref), lieu_dep)
         out.append({
             "metier": metier, "dep": lieu_dep, "dep_acheteur": dep, "acheteur": ach, "objet": objet,
             "montant": round(montant), "duree_mois": duree, "notifie_le": str(notif),
@@ -590,6 +604,19 @@ def main() -> None:
             par_cle.setdefault(k, []).append(f)
     out = [f for g in par_cle.values() for f in g]
     versions = lus - len(out)
+    # Contrôle n° 36 (Grand Est, Verdun, lot 3) : un des 4 titulaires a signé un an après les autres, sa fin sort de la
+    # fenêtre et la fiche disait « 3 entreprises ». On compte donc AVANT la fenêtre : même acheteur, même objet mot pour
+    # mot, même montant, même durée, signatures à moins de 18 mois. Seulement pour le nombre affiché, et seulement si
+    # l'objet porte un numéro de lot : sinon le même titre couvre des lots différents (SDIS de la Marne, Lille Métropole
+    # Habitat, Villeneuve-d'Ascq : lus le 23/12, le compte aurait été faux).
+    cotitulaires: dict[tuple, list] = {}
+    for f in out:
+        if f["_tit"] and re.search(r"\blot\s*(?:n\s*°?|no)?\s*\d", _plat(f["objet"])):
+            cotitulaires.setdefault((f["metier"], f["_qui"], f["_mots"], f["montant"], f["duree_mois"]), []).append(f)
+    for groupe in cotitulaires.values():
+        for f in groupe:
+            f["_co"] = {n for g in groupe if abs((date.fromisoformat(g["notifie_le"])
+                                                  - date.fromisoformat(f["notifie_le"])).days) <= 548 for n in g["_noms"]}
     # La fenêtre (fin dans 60 à 365 jours, durée de 12 à 96 mois) s'applique APRÈS : sinon une vieille version
     # du contrat, dont la fin tombe dans la fenêtre, remplaçait la version à jour qui n'y tombe plus.
     out = [f for f in out if str(debut) <= f["fin_estimee"] <= str(fin) and 12 <= f["duree_mois"] <= 96]
@@ -828,14 +855,17 @@ def main() -> None:
     #    numéro de lot (ou mêmes trois premiers mots), fins à 7 jours près. Une fiche (contrôle n° 8).
     def _lot(f: dict) -> tuple:
         # la lettre compte : « Lot n° 01A » et « Lot n° 01B » sont deux lots (lu dans out/fusions.json)
-        m = re.search(r"\blot\s*(?:n\s*°?|no)?\s*0*(\d+\s?[a-z]?)\b", _plat(f["objet"]))
+        # « LOT 6_CHAUFFAGE » : le tiret bas compte comme une lettre pour \b (contrôle n° 36, Verdun)
+        m = re.search(r"\blot\s*(?:n\s*°?|no)?\s*0*(\d+\s?[a-z]?)\b", _plat(f["objet"]).replace("_", " "))
         return ("lot", m.group(1).replace(" ", "")) if m else ()
 
     def _meme_lot(a: dict, b: dict) -> bool:
         """L'un des deux objets est l'autre plus un nom d'entreprise : 3 mots de plus au maximum.
         « zone Ouest » et « zone Est » sont deux lots, pas deux titulaires (contrôle n° 9)."""
         # tous les mots : « est » est un mot vide pour `_jetons`, et « secteur Est » / « secteur Ouest » fusionnaient
-        x, y = (set(re.findall(r"[a-z0-9]+", _plat(o["objet"]))) for o in (a, b))
+        # « LOT N°06 … SANITAIRE » et « LOT 6_… SANITAIRES » : même lot écrit autrement (contrôle n° 36)
+        x, y = ({m.lstrip("0").removesuffix("s") for m in re.findall(r"[a-z0-9]+", _plat(o["objet"])) if m != "n"}
+                for o in (a, b))
         return (x <= y or y <= x) and len(x ^ y) <= 3
 
     groupes: dict[tuple, list] = {}
@@ -929,6 +959,8 @@ def main() -> None:
             # contrôle n° 35 : deux déclarations du même marché, l'une au nom de l'entreprise qui l'a repris
             # (« C.A.P.R » après « LUC Depetris (C.A.P.R) ») : une seule entreprise.
             # Entreprises : même SIREN, ou un mot distinctif commun dans le nom (regroupement de proche en proche).
+            f["_noms"] |= f.get("_co", set())
+            f["_tits"] |= {tit for tit, _ in f.get("_co", set())}
             paquets: list = []
             for tit, nom in sorted(f["_noms"]):
                 lies = [p_ for p_ in paquets if tit in p_["t"] or (nom and meme_entreprise(nom, p_["n"]))]

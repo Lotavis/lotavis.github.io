@@ -71,6 +71,10 @@ def hors_metier(metier: str, texte: str) -> bool:
     if metier == "couverture" and re.search(r"\b(peinture|ravalement)", o) \
             and not re.search(r"couv|toit|etanch|charpent|zinc|zingu", o):
         return True
+    # contrôle n° 36 : accord-cadre « de travaux de voirie : chaussées, trottoirs… » (Toulouse Métropole) codé en
+    # couverture par l'acheteur. Seul cas sur 805 contrats ; l'électricité (feux, éclairage) n'est pas concernée.
+    if metier != "electricite" and re.search(r"\btravaux de voirie\b", o):
+        return True
     garde, mots = HORS_METIER.get(metier, ((), ()))
     if any(m in o for m in mots) and not any(re.search(rf"\b{g}", o) for g in garde):
         return True
