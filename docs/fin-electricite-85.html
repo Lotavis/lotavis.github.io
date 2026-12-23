@@ -92,7 +92,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
 <main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="fin-electricite.html">Électricité</a></li><li aria-current="page">Vendée (85)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Électricité", "item": "https://lotavis.github.io/fin-electricite.html"}, {"@type": "ListItem", "position": 3, "name": "Vendée (85)"}]}</script><h1>Électricité : contrats publics à renouveler — Vendée (85)</h1><p class="lead">Aucun contrat à renouveler repéré pour ce métier dans ce département en ce moment.</p><p><a class="btn" href="electricite-85.html">Voir 4 appels d'offres ouverts ici, auxquels vous pouvez répondre maintenant</a></p><p><a class="" href="fin-electricite.html">Voir les autres départements</a></p><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="electricite-85.html">Électricité : appels d'offres ouverts (4)</a></li><li><a href="fin-cvc-85.html">Chauffage et plomberie : contrats à renouveler (7)</a></li><li><a href="cvc-85.html">Chauffage et plomberie : appels d'offres ouverts (4)</a></li><li><a href="couverture-85.html">Couverture : appels d'offres ouverts (2)</a></li><li><a href="peinture-85.html">Peinture : appels d'offres ouverts (3)</a></li><li><a href="menuiserie-85.html">Menuiserie : appels d'offres ouverts (3)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
-commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 23/12/2026.
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
 <script>
@@ -105,9 +105,11 @@ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t)
 var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
 var p=document.getElementById('petits');if(p){var f=function(){
-document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=100000});
+document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=50000});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
-h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change',f)}
+h.hidden=!n||!n.querySelector('li:not([hidden])')});
+var re=document.getElementById('resume');if(re)re.hidden=p.checked;
+var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElementSibling.hidden=p.checked}};p.addEventListener('change',f)}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();

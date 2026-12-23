@@ -90,9 +90,9 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <header><a class="brand" href="./">Lotavis<span>.</span></a>
 <nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
 <a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
-<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-electricite.html">Électricité</a></li><li aria-current="page">Maine-et-Loire (49)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Électricité", "item": "https://lotavis.github.io/ouverts-electricite.html"}, {"@type": "ListItem", "position": 3, "name": "Maine-et-Loire (49)"}]}</script><h1>Électricité : appels d'offres ouverts — Maine-et-Loire (49)</h1><p class="lead">2 marchés publics auxquels votre entreprise peut répondre maintenant.</p><ul class="fiches"><li class="c"><p class="quoi">Travaux de construction des logements de fonction du collège de Beaupréau-en-Mauges</p>
+<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-electricite.html">Électricité</a></li><li aria-current="page">Maine-et-Loire (49)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Électricité", "item": "https://lotavis.github.io/ouverts-electricite.html"}, {"@type": "ListItem", "position": 3, "name": "Maine-et-Loire (49)"}]}</script><h1>Électricité : appels d'offres ouverts — Maine-et-Loire (49)</h1><p class="lead">2 marchés publics auxquels votre entreprise peut répondre maintenant.</p><ul class="fiches"><li class="c" data-ferme="1798023600000" data-heure="12h00"><p class="quoi">Travaux de construction des logements de fonction du collège de Beaupréau-en-Mauges</p>
 <p class="qui">Département de Maine-et-Loire</p>
-<dl class="faits"><div><dt>Répondre avant le</dt><dd>23/12/2026</dd></div></dl>
+<dl class="faits"><div><dt>Répondre avant le</dt><dd>aujourd'hui 23/12/2026, 12h00</dd></div></dl>
 <div class="tags"><span class="tag">Lot 10 : électricité</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-108546" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Réhabilitation et extension de l&#x27;ancienne école de la Moine en structure petite enfance</p>
 <p class="qui">Ville de Cholet</p>
@@ -100,7 +100,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="tags"><span class="tag">Lot 15 : électricité courants forts et faibles</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-118601" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-49.html">Électricité : contrats à renouveler (3)</a></li><li><a href="fin-cvc-49.html">Chauffage et plomberie : contrats à renouveler (6)</a></li><li><a href="cvc-49.html">Chauffage et plomberie : appels d'offres ouverts (2)</a></li><li><a href="fin-couverture-49.html">Couverture : contrats à renouveler (3)</a></li><li><a href="couverture-49.html">Couverture : appels d'offres ouverts (2)</a></li><li><a href="fin-peinture-49.html">Peinture : contrats à renouveler (2)</a></li><li><a href="peinture-49.html">Peinture : appels d'offres ouverts (3)</a></li><li><a href="fin-menuiserie-49.html">Menuiserie : contrats à renouveler (1)</a></li><li><a href="menuiserie-49.html">Menuiserie : appels d'offres ouverts (2)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
-commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 23/12/2026.
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
 <script>
@@ -113,9 +113,11 @@ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t)
 var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
 var p=document.getElementById('petits');if(p){var f=function(){
-document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=100000});
+document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=50000});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
-h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change',f)}
+h.hidden=!n||!n.querySelector('li:not([hidden])')});
+var re=document.getElementById('resume');if(re)re.hidden=p.checked;
+var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElementSibling.hidden=p.checked}};p.addEventListener('change',f)}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();

@@ -100,7 +100,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="tags"><span class="tag">Électricité, turbine &amp; éclairage piste</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-119478" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-73.html">Électricité : contrats à renouveler (5)</a></li><li><a href="fin-cvc-73.html">Chauffage et plomberie : contrats à renouveler (2)</a></li><li><a href="cvc-73.html">Chauffage et plomberie : appels d'offres ouverts (2)</a></li><li><a href="fin-couverture-73.html">Couverture : contrats à renouveler (1)</a></li><li><a href="couverture-73.html">Couverture : appels d'offres ouverts (2)</a></li><li><a href="fin-menuiserie-73.html">Menuiserie : contrats à renouveler (1)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
-commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 23/12/2026.
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
 <script>
@@ -113,9 +113,11 @@ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t)
 var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
 var p=document.getElementById('petits');if(p){var f=function(){
-document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=100000});
+document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=50000});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
-h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change',f)}
+h.hidden=!n||!n.querySelector('li:not([hidden])')});
+var re=document.getElementById('resume');if(re)re.hidden=p.checked;
+var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElementSibling.hidden=p.checked}};p.addEventListener('change',f)}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();

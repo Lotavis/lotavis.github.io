@@ -90,9 +90,9 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <header><a class="brand" href="./">Lotavis<span>.</span></a>
 <nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
 <a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
-<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-menuiserie.html">Menuiserie</a></li><li aria-current="page">Guadeloupe (971)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Menuiserie", "item": "https://lotavis.github.io/ouverts-menuiserie.html"}, {"@type": "ListItem", "position": 3, "name": "Guadeloupe (971)"}]}</script><h1>Menuiserie : appels d'offres ouverts — Guadeloupe (971)</h1><p class="lead">7 marchés publics auxquels votre entreprise peut répondre maintenant.</p><ul class="fiches"><li class="c"><p class="quoi">Travaux de rénovation de la médiathèque de Vieux-habitants</p>
+<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-menuiserie.html">Menuiserie</a></li><li aria-current="page">Guadeloupe (971)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Menuiserie", "item": "https://lotavis.github.io/ouverts-menuiserie.html"}, {"@type": "ListItem", "position": 3, "name": "Guadeloupe (971)"}]}</script><h1>Menuiserie : appels d'offres ouverts — Guadeloupe (971)</h1><p class="lead">7 marchés publics auxquels votre entreprise peut répondre maintenant.</p><ul class="fiches"><li class="c" data-ferme="1798023600000" data-heure="12h00"><p class="quoi">Travaux de rénovation de la médiathèque de Vieux-habitants</p>
 <p class="qui">Commune de Vieux-habitants</p>
-<dl class="faits"><div><dt>Répondre avant le</dt><dd>23/12/2026</dd></div></dl>
+<dl class="faits"><div><dt>Répondre avant le</dt><dd>aujourd'hui 23/12/2026, 12h00</dd></div></dl>
 <div class="tags"><span class="tag">Menuiserie aluminium/serrurerie/vitrerie</span><span class="tag">Menuiserie bois/agencement</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-115350" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li><li class="c"><p class="quoi">Relance de la consultation n° Stfr/BAD/CP/2026-08. Travaux de rénovation et d&#x27;aménagement de l&#x27;Hôtel de Police Municipale de Saint-François, Place de l&#x27;Église, 97118 Saint-François (ERP type W, 5e catégorie). Les travaux comprennent l&#x27;aménagement de l&#x27;espace du Centre de supervision urbaine (CSU)…</p>
 <p class="qui">Ville de Saint-François</p>
@@ -120,7 +120,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="tags"><span class="tag">Lot 5 : serrurerie et menuiserie métallique</span></div>
 <div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-123771" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="electricite-971.html">Électricité : appels d'offres ouverts (6)</a></li><li><a href="fin-cvc-971.html">Chauffage et plomberie : contrats à renouveler (1)</a></li><li><a href="cvc-971.html">Chauffage et plomberie : appels d'offres ouverts (7)</a></li><li><a href="couverture-971.html">Couverture : appels d'offres ouverts (4)</a></li><li><a href="peinture-971.html">Peinture : appels d'offres ouverts (4)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
-commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 22/12/2026.
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 23/12/2026.
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="a-propos.html">À propos</a></footer>
 <script>
@@ -133,9 +133,11 @@ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t)
 var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
 var p=document.getElementById('petits');if(p){var f=function(){
-document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=100000});
+document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=50000});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
-h.hidden=!n||!n.querySelector('li:not([hidden])')})};p.addEventListener('change',f)}
+h.hidden=!n||!n.querySelector('li:not([hidden])')});
+var re=document.getElementById('resume');if(re)re.hidden=p.checked;
+var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElementSibling.hidden=p.checked}};p.addEventListener('change',f)}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
