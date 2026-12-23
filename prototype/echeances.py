@@ -406,6 +406,50 @@ def _meme_ref(a: str | None, b: str | None) -> bool:
     return bool(court) and (long_.startswith(court) or (len(court) >= 8 and court[:8] == long_[:8]))
 
 
+def _titre(objet: str | None) -> str:
+    return " ".join(re.findall(r"\w+", (objet or "").lower()))
+
+
+def _meme_declaration(ref1, tits1, montant1, ref2, tits2, montant2) -> bool:
+    """Deux lignes de même titre disent-elles le même contrat ? `ref2` est au moins aussi longue que `ref1`."""
+    if ref1 and ref1 in ref2:
+        reste = ref2[len(ref1):] if ref2.startswith(ref1) else None
+        if reste is None or len(reste) <= 2 or not reste.strip("0"):
+            return True
+    if tits1 and tits2 and tits1 != tits2:
+        return False
+    if not montant1 or not montant2 or montant1 == montant2:
+        return True
+    # Hayange : le contrat de 4 ans (214 960 €) et sa tranche annuelle (53 740 €), deux références
+    r = max(montant1, montant2) / min(montant1, montant2)
+    return bool(tits1 and tits2) and r <= 8 and abs(r - round(r)) < 0.001
+
+
+def compter_titres(con, fiches: list) -> None:
+    """`memes_titres` : combien de contrats du même acheteur portent ce titre dans la source, signés à moins de six mois.
+    Contrôle n° 39 (Savoie 2023039) : on ne comptait que les contrats affichés, « 2 » au lieu de 9. Une version
+    ou une tranche (« 2023038 » puis « 202303804 », « 2022-877855-00 » puis « 202287785500 ») ne compte pas ; même entreprise et même
+    montant non plus : le nombre est donc un minimum, et la fiche dit « au moins »."""
+    sirets = sorted({f["acheteur_siret"] for f in fiches if re.fullmatch(r"\w+", f.get("acheteur_siret") or "")})
+    groupes: dict[tuple, list] = {}
+    for ref, siret, objet, signe, tits, montant in sorted(con.execute(f"""
+        SELECT id, acheteur_id, min(objet) FILTER (WHERE donneesActuelles), min(dateNotification),
+               list(DISTINCT left(titulaire_id, 9)) FILTER (WHERE donneesActuelles AND titulaire_id IS NOT NULL),
+               min(montant) FILTER (WHERE donneesActuelles)
+        FROM read_parquet('{URL}') WHERE acheteur_id IN ({",".join(f"'{s}'" for s in sirets)})
+        GROUP BY uid, id, acheteur_id""").fetchall(), key=lambda r: (len(r[0] or ""), r[0] or "", r[1])):
+        if signe:
+            groupes.setdefault((siret, _titre(objet)), []).append(
+                (re.sub(r"[^a-z0-9]", "", (ref or "").lower()), signe, frozenset(tits or ()), montant))
+    for f in fiches:
+        signe = date.fromisoformat(f["notifie_le"])
+        distincts: list = []
+        for ref, s_, tits, montant in groupes.get((f["acheteur_siret"], _titre(f["objet"])), ()):
+            if abs((s_ - signe).days) <= 183 and not any(_meme_declaration(*d, ref, tits, montant) for d in distincts):
+                distincts.append((ref, tits, montant))
+        f["memes_titres"] = max(len(distincts), 1)
+
+
 def _nom_acheteur(nom: str | None) -> frozenset:
     """Nom d'acheteur comparable : sans parenthèse ni mot de statut. « Ville de Lattes » = « Commune de Lattes (Mairie) »."""
     vides = {"de", "du", "des", "la", "le", "les", "l", "d", "et", "mairie", "siege", "commune", "ville"}
@@ -1159,6 +1203,7 @@ def main() -> None:
     print(f"{lus} lignes lues : {versions} versions anciennes, {hors} hors fenêtre, "
           f"{groupements} doublons de groupement retirés")
     out.sort(key=lambda r: (r["metier"], r["dep"], r["fin_estimee"]))
+    compter_titres(con, out)
     dest = Path(__file__).parent / "out" / "echeances.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=1))

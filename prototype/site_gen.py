@@ -26,7 +26,7 @@ import sys
 import unicodedata
 import urllib.parse
 from collections import defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -131,7 +131,7 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .faits div{background:var(--bg);border-radius:9px;padding:8px 10px}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .faits dd{margin:0;font-weight:700;font-size:17px}
-.tags{margin-top:10px}.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:99px;
+.tags{margin-top:10px}.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:14px;
 background:var(--soft);margin:0 6px 6px 0}.tag.fort{background:var(--fort);font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:15px}
 .actions a{display:inline-block;padding:6px 0}
@@ -857,22 +857,6 @@ def bloc_contact(c: dict) -> str:
     return out + (f'<div class="actions">{liens}</div>' if liens else "")
 
 
-_MEMES_TITRES: dict | None = None
-
-
-def memes_titres(c: dict) -> int:
-    """Nombre de contrats du même acheteur au même intitulé (lots que la source ne nomme pas). Regard extérieur du
-    23/12 : « Caluire apparaît deux fois. Erreur, ou deux contrats ? » Deux : Idex et Engie."""
-    global _MEMES_TITRES
-    def cle_titre(x):
-        return (x.get("acheteur_siret"), plat_titre(x["objet"]))
-    def plat_titre(t):
-        return " ".join(re.findall(r"\w+", t.lower()))
-    if _MEMES_TITRES is None:
-        _MEMES_TITRES = defaultdict(int)
-        for x in json.loads((Path(__file__).parent / "out" / "echeances.json").read_text()):
-            _MEMES_TITRES[cle_titre(x)] += 1
-    return _MEMES_TITRES.get(cle_titre(c), 1)
 
 
 def card_fin(c: dict) -> str:
@@ -916,8 +900,11 @@ def card_fin(c: dict) -> str:
         tags += '<span class="tag fort">1 seule entreprise avait répondu</span>'
     elif offres:
         tags += f'<span class="tag">{offres} entreprises avaient répondu</span>'
-    if memes_titres(c) > 1:
-        tags += (f'<span class="tag">{memes_titres(c)} contrats distincts portent ce titre chez cet acheteur : '
+    # Regard extérieur du 23/12 : « Caluire apparaît deux fois. Erreur, ou deux contrats ? » Compté dans la source par
+    # echeances.compter_titres (contrôle n° 39).
+    # un lot tenu par 2 entreprises, déclaré une fois par entreprise, n'est pas 2 contrats (Sénat 2610299)
+    if c.get("memes_titres", 1) > c.get("attributaires", 1):
+        tags += (f'<span class="tag">Au moins {c["memes_titres"]} contrats distincts portent ce titre chez cet acheteur : '
                  'citez la référence</span>')
     if c.get("lots", 1) > 1:
         tags += f'<span class="tag">{c["lots"]} lots</span>'
@@ -1297,6 +1284,26 @@ def _blocs(o, cle):
                 yield from _blocs(v, cle)
 
 
+def visite_txt(ao: dict) -> str:
+    """Étiquette de la visite obligatoire. Une date passée se dit, sans retirer la fiche : l'acheteur seul peut dire
+    s'il reste un créneau."""
+    v = ao.get("_visite")
+    if not v:
+        return ""
+    lots, fin = v
+    rects = [r for r in RECTIFICATIFS if r.get("parle_visite") and ao["idweb"] in (r.get("annonce_lie") or [])]
+    if rects:                                       # les dates du dernier rectificatif, sinon « voir l'avis »
+        lue = visite_avis(max(rects, key=lambda r: (r.get("dateparution") or "", r["idweb"])), oblige_ailleurs=True)
+        fin = lue and lue[1]
+    debut = "Visite du site obligatoire" + (" pour certains lots" if lots else "")
+    if not fin:
+        return f'<span class="tag">{debut} : dates dans l\'avis ou le dossier</span>'
+    if fin < date.today():
+        return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
+                "Demandez à l'acheteur avant de répondre</span>")
+    return f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}</span>'
+
+
 def card_ouvert(ao: dict) -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
@@ -1341,6 +1348,7 @@ def card_ouvert(ao: dict) -> str:
     if ao.get("rectifie_le"):   # un rectificatif existe et ne donne pas de date lisible : on garde la date
         rect = (f'<span class="tag fort">Avis rectifié le {datetime.fromisoformat(ao["rectifie_le"][:10]):%d/%m/%Y} : '
                 "vérifiez la date dans l'avis</span>")        # connue et on dit de la vérifier
+    rect += visite_txt(ao)
     lots = "".join(f'<span class="tag">{esc(lot_lisible(l, ao.get("_metier")))}</span>' for l in ao["lots_elec"][:3]
                    if not l.startswith("Marché entier"))
     # contrôle n° 37 (Nièvre) : 3 lots de menuiserie affichés sur 9, sans le dire
@@ -1810,6 +1818,119 @@ def _rectificatifs() -> list:
 RECTIFICATIFS = _rectificatifs()
 
 
+_NOMS_MOIS = {"janv": 1, "fevr": 2, "mars": 3, "avri": 4, "mai": 5, "juin": 6, "juil": 7, "aout": 8, "sept": 9, "octo": 10,
+              "nove": 11, "dece": 12}
+_JOUR_SEMAINE = r"(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi)s?\s+)?"
+_DATES_VISITE = re.compile(
+    r"(?<![\d/])(?P<jn>\d{1,2})/(?P<mn>\d{1,2})/(?P<an>\d{4}|\d{2})(?!\d)|"
+    r"(?:\ble |\bles |\bet |di )(?P<jc>\d{1,2})/(?P<mc>\d{1,2})(?![\d/])|"        # « PSE 1/2 » n'est pas une date
+    r"(?<!\d)(?P<js>\d{1,2}(?:er)?(?:\s*(?:,|/|et/ou|et|ou|et/ ou)\s*(?:le\s+)?" + _JOUR_SEMAINE + r"\d{1,2}(?:er)?)*)\s+"
+    r"(?P<ml>janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\b(?:\s+(?P<al>\d{4}))?")
+# ce qui suit une phrase sur la visite et date autre chose
+_FIN_VISITE = re.compile(r"question|demarrage|debut des travaux|periode de preparation|remise des offres|reception des offres|"
+                         r"validite|notification|(?:remise|reception|depot)s? des (?:plis|offres|candidatures)|date limite de|"
+                         r"date limite des (?:offres|plis)|prend(?:ra)? effet|debut du (?:contrat|marche)|renseignements complementaires|demandes avant|duree du|delai d")
+
+
+def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
+    """(pour certains lots seulement ?, dernière date de visite écrite ou None) si l'avis impose une visite du site, sinon
+    None. Contrôle n° 39 (crèche d'Auxerre) : visite obligatoire les 14 et 15/12, passée, et la fiche n'en disait rien. Un
+    avis sur trois impose une visite ; une offre sans attestation est rejetée."""
+    try:
+        d = json.loads(a["donnees"]) if isinstance(a.get("donnees"), str) else (a.get("donnees") or {})
+        parution = date.fromisoformat((a.get("dateparution") or "")[:10])
+    except ValueError:
+        return None
+    blocs = []
+    for _, v in _feuilles(d):
+        t = html.unescape(html.unescape(str(v)))
+        if re.search(r"(?i)visit|cr[ée]neau", t):
+            t = " ".join(sans_accent(re.sub(r"<[^>]+>", " ", t)).lower().replace("’", "'").split())
+            if t not in blocs:
+                blocs.append(t)
+    texte = " | ".join(blocs)
+    oblige = [m for m in re.finditer(
+        r"visites?\b[^.|]{0,110}?\bobligatoires?\b|\bobligatoires?\b[^.|]{0,40}?\bvisites?\b|"
+        r"\b(?:obligatoirement|imperativement|obligation de)\b[^.|]{0,90}?\bvisite[rs]?\b|"
+        r"visites?\b[^.|]{0,60}?\bdoit etre effectuee|n'a pas effectue cette visite[^.|]{0,20}sera (?:declaree|rejetee|eliminee)|"
+        r"visites?\b[^|]{0,170}?\b(?:elle est )?obligatoire pour les? lots?|"
+        r"(?:attestation|certificat) de visite\b[^.|]{0,90}?(?:obligatoirement|a peine de rejet|irreguliere|eliminatoire)|"
+        r"sans attestation de visite|absence d'attestation de visite", texte)
+        if not re.search(r"\bnon obligatoire|(?:pas|aucun) (?:de |un )?(?:caractere )?obligatoire|facultative|conseillee|"
+                         r"inscription[^.]{0,30}obligatoire|reservation obligatoire|equipements?\b|recommandee(?! mais non)",
+                         m.group(0)) or re.search(r"mais (?:elle )?est obligatoire", m.group(0))]
+    if not oblige and not oblige_ailleurs:
+        return None
+    lots = any(re.match(r"[^.|]{0,130}?\b(?:pour|sauf)\b[^.|]{0,20}?\blots?\b(?! concern)", texte[m.end():m.end() + 170])
+               and not re.match(r"[^.|]{0,130}?pour (?:tous les|chaque|chacun des|l'ensemble des) lots?", texte[m.end():m.end() + 170])
+               or re.search(r"obligatoire pour les? lots?$|mais (?:elle )?est obligatoire", m.group(0))
+               or re.search(r"\blots?\s*(?:n\s*°?s?\s*)?\d[\d\s,°net-]*:?\s*(?:la\s*)?$", texte[max(0, m.start() - 70):m.start()])
+               for m in oblige)
+    dates = []
+    for m in re.finditer(r"\bvisites?\b|\bcreneaux?\b|\bsessions?\b", texte):
+        f = texte[m.end():m.end() + 330]
+        fin = _FIN_VISITE.search(f)
+        for x in _DATES_VISITE.finditer(f[:fin.start()] if fin else f):
+            num = x["mn"] or x["mc"]
+            mois = int(num) if num else _NOMS_MOIS[x["ml"][:4]]
+            an = x["an"] or x["al"]
+            for j in ([x["jn"] or x["jc"]] if num else re.findall(r"\d+", x["js"])):
+                try:
+                    if an:
+                        j_ = date(int(an) + (2000 if len(an) == 2 else 0), mois, int(j))
+                    else:
+                        j_ = date(parution.year, mois, int(j))
+                        j_ = j_ if j_ >= parution - timedelta(days=30) else date(parution.year + 1, mois, int(j))
+                except ValueError:
+                    continue
+                if parution - timedelta(days=45) <= j_ <= parution + timedelta(days=200):     # « 12/11/2029 », « 6 janvier 2026 » : fautes
+                    dates.append(j_)
+                else:
+                    dates.append(None)
+    dates = [x for x in dates if not x or str(x) != (a.get("datelimitereponse") or "")[:10]]   # la date limite n'est pas une visite
+    # une date illisible ou fautive : on ne dit pas « passée » sur la foi des autres
+    return lots, (None if None in dates or not dates else max(dates))
+
+
+def nb_lots(a: dict) -> int:
+    """Nombre de lots écrits dans l'avis (1 s'il n'est pas alloti)."""
+    try:
+        d = json.loads(a["donnees"]) if isinstance(a.get("donnees"), str) else (a.get("donnees") or {})
+    except ValueError:
+        return 1
+    return max(1, sum(bool(re.search(r"ProcurementProjectLot/cbc:ID/#text$|lots/lot/description$", c)) for c, _ in _feuilles(d)))
+
+
+def avis_abandonnes(avis: list) -> set:
+    """Avis dont la consultation est annulée ou entièrement sans suite (contrôle n° 39). L'annulation peut viser le
+    rectificatif plutôt que l'original : on suit les liens. Une partie seulement des lots : signalé « à relire »."""
+    def liens(r):
+        lie = r.get("annonce_lie") or []
+        return [lie] if isinstance(lie, str) else lie
+    par_id, out = {a.get("idweb"): a for a in avis}, set()
+    for r in RECTIFICATIFS:
+        etat = str(r.get("etat") or "").upper()
+        for i in liens(r):
+            if etat.startswith("ANNUL"):
+                out.add(i)
+            elif etat == "SANS SUITE" and i in par_id:
+                if r.get("lots_clos", 0) >= nb_lots(par_id[i]):
+                    out.add(i)
+                else:
+                    print(f"  à relire : {i} en partie sans suite d'après {r['idweb']} "
+                          f"({r.get('lots_clos', 0)} lots sur {nb_lots(par_id[i])})")
+    # l'original annulé emporte son rectificatif, et l'inverse
+    couples = [(r.get("idweb"), i) for r in list(avis) + RECTIFICATIFS
+               if str(r.get("etat") or "").upper().startswith("RECTIF") for i in liens(r)]
+    avant = -1
+    while len(out) != avant:
+        avant = len(out)
+        for x, y in couples:
+            if x in out or y in out:
+                out |= {x, y}
+    return out
+
+
 def charger_ouverts(sources: list) -> dict:
     groups: dict = defaultdict(list)
     for src in sources:                       # d'abord tous les fichiers : la table NUTS sert à chacun
@@ -1821,11 +1942,14 @@ def charger_ouverts(sources: list) -> dict:
     for src in sources:
         for a in json.loads(Path(src).read_text()):
             tous.setdefault(a.get("idweb"), a)
+    abandonnes = avis_abandonnes(list(tous.values()))
+    print(f"{len(abandonnes & set(tous))} consultations annulées ou sans suite retirées : "
+          f"{', '.join(sorted(abandonnes & set(tous)))}")
     for src in sources:
         metier = metier_of(src)
         if metier not in COURT:
             continue
-        aos = copy.deepcopy(list(tous.values()))
+        aos = copy.deepcopy([a for a in tous.values() if a.get("idweb") not in abandonnes])
         if aos and "note" in aos[0]:
             sys.exit(f"ARRÊT : {src} est un fichier déjà noté, sans le texte des avis : le lieu des travaux "
                      "ne peut plus être lu. Donner les fichiers bruts de fetch.py.")
@@ -1850,6 +1974,7 @@ def charger_ouverts(sources: list) -> dict:
         estimes = {a.get("idweb"): estime_avis(a) for a in aos}
         reperes = {a.get("idweb"): reperes_avis(a) for a in aos}
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
+        visites = {a.get("idweb"): visite_avis(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -1859,6 +1984,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_acheteur"] = noms.get(a.get("idweb"))
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
+            a["_visite"] = visites.get(a.get("idweb"))
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
             if a.get("idweb") in cands:
