@@ -1184,6 +1184,20 @@ def estime_metier(ao: dict, montants: list) -> tuple | None:
     return round(m), m / ans, len(set(vus)) > 1     # plusieurs lots du métier : pas de montant affiché
 
 
+def montant_annuel(ao: dict) -> str | None:
+    """« an » si l'avis dit que ses montants de lots sont des maximums annuels (contrôle n° 40, 26-120896 : 260 000 €
+    par an présentés comme le total). « flou » si les lots ont un maximum annuel sans dire si le montant chiffré est
+    celui-là (26-122523) : on n'affiche alors rien."""
+    d = ao.get("donnees")
+    t = d if isinstance(d, str) else json.dumps(d or {}, ensure_ascii=False)
+    t = " ".join(sans_accent(html.unescape(html.unescape(t))).lower().split())
+    if re.search(r"montants? (?:mentionnes?|indiques?|estimes?)[^.]{0,60}correspond[^.]{0,30}maxim\w+ annuel", t):
+        return "an"
+    if re.search(r"pour chaque lot,? un montant maxim\w+ annuel", t):
+        return "flou"
+    return None
+
+
 def _tronc_lots(objet: str) -> str:
     """Objet sans le numéro de lot ni ce qui suit : « Conduite des installations … LOT 01 » → clé commune."""
     o = plat(objet)
@@ -1296,6 +1310,18 @@ def visite_txt(ao: dict) -> str:
         lue = visite_avis(max(rects, key=lambda r: (r.get("dateparution") or "", r["idweb"])), oblige_ailleurs=True)
         fin = lue and lue[1]
     debut = "Visite du site obligatoire" + (" pour certains lots" if lots else "")
+    if isinstance(lots, list):
+        # contrôle n° 40 (26-116035) : visite obligatoire pour le seul gros œuvre, alerte « passée » sur la fiche peinture
+        quels = (f"le lot {lots[0]}" if len(lots) == 1 else
+                 f"les lots {', '.join(str(n) for n in lots[:-1])} et {lots[-1]}")
+        noms = [l for l in ao.get("lots_elec") or [] if not l.startswith("Marché entier")]
+        miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", l) for l in noms]
+        if noms and all(miens) and not rects and not {int(m.group(1)) for m in miens} & set(lots):
+            return ""       # regard extérieur du 23/12 : « pas pour moi, autant ne rien mettre »
+        debut = f"Visite du site obligatoire pour {quels}"
+        if not (noms and all(miens)) and fin and fin < date.today():      # numéro du lot inconnu : pas d'alerte ferme
+            return (f'<span class="tag">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
+                    "Si votre lot en fait partie, demandez à l'acheteur avant de répondre</span>")
     if not fin:
         return f'<span class="tag">{debut} : dates dans l\'avis ou le dossier</span>'
     if fin < date.today():
@@ -1322,7 +1348,8 @@ def card_ouvert(ao: dict) -> str:
         lim_txt = f"{h:%d/%m/%Y}" + (f" à {h:%H}h{h:%M}" if f"{h:%H%M}" not in ("2359", "0000") else ", heure à vérifier dans l'avis")
     est = ao.get("_estime") or (None, None, False)
     # avis alloti : le plus petit lot n'est pas forcément celui du métier affiché, on n'écrit pas de montant
-    montant_txt = (f'<div><dt>Montant estimé</dt><dd>{euro(est[0])}</dd></div>' if est[0] and not est[2] else "")
+    montant_txt = (f'<div><dt>{"Maximum par an" if ao.get("_annuel") == "an" else "Montant estimé"}</dt>'
+                   f'<dd>{euro(est[0])}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
     futures = [x for x in ao.get("_limites") or [] if x > datetime.now(timezone.utc)]
     if h and len(futures) > 1 and futures[-1] == h:
@@ -1832,6 +1859,37 @@ _FIN_VISITE = re.compile(r"question|demarrage|debut des travaux|periode de prepa
                          r"date limite des (?:offres|plis)|prend(?:ra)? effet|debut du (?:contrat|marche)|renseignements complementaires|demandes avant|duree du|delai d")
 
 
+def _numeros_lots(t: str) -> set:
+    """Numéros écrits après « lot(s) » : « lots 1 à 6, 12 à 13 et 16 », « lots 01 -02 et 04 », « Lot 2 GROS OEUVRE Lot 3 »."""
+    out = set()
+    for m in re.finditer(r"\blots?(?: suivants?)?(?: \(?s\)?)?\s*:?\s*(?:n\s*°?\s*s?\s*)?((?:\d{1,2}(?!\d|h|/)(?:\s*(?:,|-|et|a|&)\s*)*)+)", t):
+        s_ = m.group(1)
+        for x, y in re.findall(r"(\d{1,2})\s*a\s*(\d{1,2})", s_):
+            out |= set(range(int(x), int(y) + 1))
+        out |= {int(x) for x in re.findall(r"\d{1,2}", s_)}
+    return out
+
+
+def _lots_visite(texte: str, oblige: list) -> list | None:
+    """Lots dont la visite est obligatoire, ou None si l'avis ne les dit pas clairement (« sauf le lot 7 »)."""
+    out = set()
+    for m in oblige:
+        debut = texte[max(0, m.start() - 70):m.start()]
+        avant = re.search(r"\blots?\s*(?:n\s*°?s?\s*)?\d[\d\s,°a-et-]*:?\s*(?:la\s*)?$", debut)
+        suite = texte[m.start():m.end() + 330]
+        if re.search(r"\bsauf\b|exception", suite[:len(m.group(0)) + 90]):
+            return None
+        suite = re.split(r"facultati|autres lots|conseille|recommande|\bvisites? (?:les?|ont|auront|se)\b|attestation|"
+                         r"revetements? de sols? souples?|deux creneaux|\|", suite)[0]
+        suite = avant.group(0) if avant else suite
+        # « lots 1-5 » : deux numéros ou une plage ? On ne tranche pas.
+        if any(int(y) != int(x) + 1 for x, y in re.findall(
+                r"\blots?\s*(?:n\s*°?\s*s?\s*)?(\d{1,2})\s*-\s*(\d{1,2})(?!\d|\s*-)", suite)):
+            return None
+        out |= _numeros_lots(suite)
+    return sorted(out) or None
+
+
 def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     """(pour certains lots seulement ?, dernière date de visite écrite ou None) si l'avis impose une visite du site, sinon
     None. Contrôle n° 39 (crèche d'Auxerre) : visite obligatoire les 14 et 15/12, passée, et la fiche n'en disait rien. Un
@@ -1889,7 +1947,8 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
                     dates.append(None)
     dates = [x for x in dates if not x or str(x) != (a.get("datelimitereponse") or "")[:10]]   # la date limite n'est pas une visite
     # une date illisible ou fautive : on ne dit pas « passée » sur la foi des autres
-    return lots, (None if None in dates or not dates else max(dates))
+    fin = None if None in dates or not dates else max(dates)
+    return lots and (_lots_visite(texte, oblige) or True), fin
 
 
 def nb_lots(a: dict) -> int:
@@ -1975,6 +2034,7 @@ def charger_ouverts(sources: list) -> dict:
         reperes = {a.get("idweb"): reperes_avis(a) for a in aos}
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
+        annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -1987,6 +2047,9 @@ def charger_ouverts(sources: list) -> dict:
             a["_visite"] = visites.get(a.get("idweb"))
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
+            a["_annuel"] = annuels.get(a.get("idweb"))
+            if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
+                a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
             if a.get("idweb") in cands:
                 a["_candidatures"] = cands[a["idweb"]]
                 a["_heure_candidatures"] = heures[a["idweb"]]
