@@ -289,12 +289,17 @@ def fin_autre(c: dict) -> tuple | None:
     return f"{f:%m/%Y}", f"{n % 12 + 1:02d}/{n // 12}"
 
 
+def phrase_fin(fin: str) -> str:
+    """Regard extérieur du 23/12 (menuisier) : le message affirmait à la mairie une date que la page dit estimée."""
+    return f"devrait arriver à son terme vers {fin}, selon les données publiques. Pouvez-vous me confirmer la date ?"
+
+
 def modele_message(objet: str, quelle: str, fin: str, de_metier: str) -> str:
     """Un seul message pour la fiche (rempli) et le guide (à trous). Regard extérieur du 23/12 (chauffagiste) :
     « deux messages différents, lequel j'envoie ? »"""
     return (f"Objet : prochaine consultation, {objet}\n\n"
             f"Bonjour,\n\n"
-            f"Votre contrat « {objet} » ({quelle}) arrive à son terme vers {fin}.\n"
+            f"Votre contrat « {objet} » ({quelle}) {phrase_fin(fin)}\n"
             f"Notre entreprise {de_metier}, [nom], est installée à [ville]. Nous aimerions être informés de la "
             f"prochaine consultation et savoir sur quelle plateforme vous la publierez.\n\n"
             f"Chantiers comparables : [chantier 1], [chantier 2].\n"
@@ -314,12 +319,12 @@ def texte_message(c: dict) -> str:
                            f"d'{m}" if m[0] in "aeéiou" else f"de {m}")
     annees = annees_du_titre(c)
     if annees:      # la fiche dit de demander la date : le message la demande
-        fin = f"arrive à son terme vers {datetime.fromisoformat(c['fin_estimee']):%m/%Y}."
+        fin = phrase_fin(f"{datetime.fromisoformat(c['fin_estimee']):%m/%Y}")
         assert fin in texte
         texte = texte.replace(fin, f"couvre les années {annees[0]} à {annees[1]}. À quelle date se termine-t-il exactement ?")
     fin2 = fin_autre(c)
     if fin2 and not annees:      # la phrase sur les années du titre demande déjà la date exacte
-        fin = f"arrive à son terme vers {fin2[0]}."
+        fin = phrase_fin(fin2[0])
         assert fin in texte
         texte = texte.replace(fin, f"arrive à son terme en {fin2[0]} ou en {fin2[1]}. Pouvez-vous me confirmer la date ?")
     return texte
@@ -880,7 +885,7 @@ def bloc_contact(c: dict) -> str:
         source = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">annuaire officiel ↗</a>' if fiche
                   else "annuaire officiel")
         quand = f", fiche mise à jour le {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
-        out += (f'<p class="source">{quoi} : demandez le service des marchés publics. '
+        out += (f'<p class="source">{quoi} : demandez le service technique ou le service des marchés. '
                 f'Source : {source}{quand}.</p>')
         liens = lien_adresse(c.get("acheteur_siret"))
     else:
@@ -1591,7 +1596,8 @@ def resume_fin(items: list) -> str:
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
     """Maillage : même département, autres métiers et autre liste (seulement les pages qui ont des fiches)."""
     liens = []
-    for m, nom in COURT.items():
+    # le métier de la page d'abord (regard extérieur du 23/12 : ses 5 appels d'offres étaient en dernier)
+    for m, nom in sorted(COURT.items(), key=lambda x: courant not in (f"fin-{x[0]}-{dep}.html", f"{x[0]}-{dep}.html")):
         for f, data, mot in ((f"fin-{m}-{dep}.html", fin, "contrats à renouveler"),
                              (f"{m}-{dep}.html", ouv, "appels d'offres ouverts")):
             n = len(data.get((m, dep), []))
