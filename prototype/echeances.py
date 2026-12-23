@@ -406,6 +406,26 @@ def _meme_ref(a: str | None, b: str | None) -> bool:
     return bool(court) and (long_.startswith(court) or (len(court) >= 8 and court[:8] == long_[:8]))
 
 
+def versions_a_jour(con) -> dict:
+    """(SIRET, « X00 ») → (montant, durée) de la version en vigueur du même contrat, déclaré aussi sous « X ».
+    Contrôle n° 39 : la copie « X00 » (accord-cadre, jamais modifiée) passait le filtre, la version à jour (« Marché »,
+    avenants compris) non. 7 fiches sur 755 le 23/12 : 6 montants dépassés, un contrat ramené de 48 à 18 mois (Créteil)."""
+    return {(siret, ref): (montant, duree) for siret, ref, montant, duree in con.execute(f"""
+        WITH v AS (
+            SELECT uid, id, acheteur_id, min(objet) FILTER (WHERE donneesActuelles) AS objet,
+                   min(dateNotification) AS signe, max(modification_id) AS m,
+                   min(montant) FILTER (WHERE donneesActuelles AND montant_anomalie IS NULL) AS montant,
+                   min(dureeMois) FILTER (WHERE donneesActuelles) AS duree,
+                   list_sort(list(DISTINCT left(titulaire_id, 9)) FILTER (WHERE donneesActuelles)) AS tits
+            FROM read_parquet('{URL}') WHERE dateNotification >= DATE '{date.today() - timedelta(days=3000)}'
+            GROUP BY uid, id, acheteur_id)
+        SELECT a.acheteur_id, a.id, b.montant, b.duree::INT
+        FROM v a JOIN v b ON a.acheteur_id = b.acheteur_id AND a.id = b.id || '00'
+                         AND a.objet = b.objet AND a.signe = b.signe AND a.tits = b.tits
+        WHERE b.m > a.m AND b.montant >= 1000 AND b.duree BETWEEN 1 AND 120
+        ORDER BY 1, 2""").fetchall()}
+
+
 def _titre(objet: str | None) -> str:
     return " ".join(re.findall(r"\w+", (objet or "").lower()))
 
@@ -689,9 +709,15 @@ def main() -> None:
     rows.sort(key=lambda r: tuple("" if x is None else str(x) for x in r))
     out = []
     reserves = 0
+    a_jour = versions_a_jour(con)
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
             titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes, portail in rows:
         nb_tit = (nb_tit or 1) - sum(1 for n in (arrives or []) if restes and meme_entreprise(n, restes))
+        if (siret, ref) in a_jour:
+            montant, duree2 = a_jour[siret, ref]
+            if duree2 != duree:
+                duree = duree2
+                fin_e = con.execute("SELECT (?::DATE + to_months(?))::DATE", [notif, duree]).fetchone()[0]
         montant *= MONTANTS_ANNUELS.get(((siret or "")[:9], ref), 1)
         objet = OBJETS_LUS.get(((siret or "")[:9], ref)) or sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
