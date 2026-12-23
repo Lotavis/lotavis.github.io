@@ -345,6 +345,19 @@ def texte_message(c: dict) -> str:
     return texte
 
 
+def quoi_dire(c: dict) -> str:
+    """Regard extérieur du 23/12 (couvreur, Saumur) : « j'appelle, et je dis quoi ? » Le message écrit ne se lit pas
+    à voix haute."""
+    m, r = COURT[c["metier"]].lower(), (c.get("reference") or "").strip()
+    de = f"d'{m}" if m[0] in "aeéiou" else f"de {m}"
+    ref = f", référence {r}" if 6 <= len(r) <= 10 else ""       # « 20232023M0320000 » ne se dit pas à voix haute
+    return (f'<details class="msg"><summary>Que dire au téléphone ?</summary><p class="modele">'
+            f"« Bonjour, [nom], entreprise {de} à [ville]. Qui s'occupe de vos contrats {de} ? »\n\n"
+            f"« Vous avez un contrat signé le {datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}{esc(ref)}. Quand se "
+            "termine-t-il ? Comptez-vous le relancer, et sur quelle plateforme ? »\n\n"
+            "Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas.</p></details>")
+
+
 def deja_ouvert(c: dict) -> bool:
     """L'appel d'offres qui remplace ce contrat est ouvert : on répond, on n'écrit plus pour « la prochaine
     consultation » (contrôle n° 37, Sénat)."""
@@ -902,6 +915,8 @@ def bloc_contact(c: dict) -> str:
         quand = f", fiche mise à jour le {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
         out += (f'<p class="source">{quoi} : demandez le service technique ou le service des marchés. '
                 f'Source : {source}{quand}.</p>')
+        if tel and not deja_ouvert(c):
+            out += quoi_dire(c)
         liens = lien_adresse(c.get("acheteur_siret"))
     else:
         liens = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">Coordonnées (annuaire officiel) ↗</a>'
@@ -1795,9 +1810,7 @@ def resume_fin(items: list) -> str:
     acheteurs = ", ".join(f"{esc(a)} ({n})" for a, n in top)
     # « Mois le plus chargé (1 contrat) » ne dit rien quand chaque mois n'en a qu'un (contrôle n° 23)
     charge = f" Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')})." if n_mois > 1 and len(par_mois) > 1 else ""
-    # regard extérieur du 23/12 (couvreur, Saumur) : trois fiches de la même mairie, trois appels ?
-    un_appel = " Un seul appel peut suffire pour tous les contrats d'un même acheteur." if top[0][1] > 1 else ""
-    return f'<p class="sous">Principaux acheteurs : {acheteurs}.{un_appel}{charge}</p>'
+    return f'<p class="sous">Principaux acheteurs : {acheteurs}.{charge}</p>'
 
 
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
@@ -2641,12 +2654,16 @@ def main() -> None:
             i = next((k for k, b in enumerate(blocs) if b == "</ul>"), None)
             blocs = blocs[:i + 1] + [apres] + blocs[i + 1:] if i is not None else blocs + [apres]
             corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
-                     f'{"se terminent" if len(items) > 1 else "se termine"} dans les 12 mois, chez '
+                     # deux regards extérieurs (23/12, Baugé) : « dans les 12 mois » en haut, « 2027 ou 2028 » sur la fiche
+                     f'{"se terminent" if len(items) > 1 else "se termine"} '
+                     f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates," if any(map(fin_autre, items)) else "dans les 12 mois,"} chez '
                      f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}.'
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
                      + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong>"
+                     # regard extérieur (23/12, Saumur) : trois fiches de la même mairie, trois appels ? À lire avant les fiches
+                     + (" Un seul appel peut suffire pour tous les contrats d'un même acheteur." if acheteurs < len(items) else "")
                      # regard extérieur (23/12, peintre, Gironde) : 6 appels d'offres ouverts, trouvés par hasard tout en bas
                      + (f' Ouvert en ce moment : <a href="{metier}-{dep}.html">'
                         f"""{pluriel(len(ouv.get((metier, dep), [])), "appel d'offres", "appels d'offres")}</a>."""
