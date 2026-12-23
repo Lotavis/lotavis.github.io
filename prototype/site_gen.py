@@ -955,7 +955,7 @@ def card_fin(c: dict) -> str:
         tags += ("<span class=\"tag\">Accord-cadre : l'acheteur commande les travaux au fur et à mesure. "
                  "Le montant est en général un maximum, pas une somme garantie</span>")
     if petit(c):
-        tags += '<span class="tag">Petit marché</span>'
+        tags += '<span class="tag">Petit marché : moins de ' + euro(PETIT_MARCHE) + ' par an</span>'
     zone = deps_contrat(c)
     if len(zone) > 1:   # regard extérieur : un lot de 3 départements, le même titulaire doit couvrir les trois
         tags += (f'<span class="tag">Un seul titulaire pour {len(zone)} départements : '
@@ -1608,6 +1608,9 @@ def restreinte(ao: dict) -> str | None:
     return f"{n.group(0)} entreprises" if n and int(n.group(0)) > 1 else "quelques entreprises"
 
 
+MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé)"
+
+
 def card_ouvert(ao: dict) -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
@@ -1652,9 +1655,9 @@ def card_ouvert(ao: dict) -> str:
         # contrôle n° 29 : le site est généré le matin ; l'après-midi, l'avis de midi est clos. La page le dit.
         ferme = f' data-ferme="{int(h.timestamp() * 1000)}" data-heure="{h:%H}h{h:%M}"'
     ref, lieu = ao.get("_reperes") or (None, None)
-    lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(lieu)}</dd></div>" if lieu else ""
+    lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(lieu.replace('LIBOUNRE', 'LIBOURNE'))}</dd></div>" if lieu else ""
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>. Elle sert à retrouver le dossier '
-               "sur son site.</p>" if ref else "")
+               "sur la plateforme de téléchargement, dont l'adresse est dans l'avis.</p>" if ref else "")
     rect = ""
     if ao.get("rectifie_le"):   # un rectificatif existe et ne donne pas de date lisible : on garde la date
         rect = (f'<span class="tag fort">Avis rectifié le {datetime.fromisoformat(ao["rectifie_le"][:10]):%d/%m/%Y} : '
@@ -1671,7 +1674,7 @@ def card_ouvert(ao: dict) -> str:
     if en_plus:
         lots += '<span class="tag">et d\'autres lots dans l\'avis</span>'
     return f"""<li class="c"{ferme}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
-<p class="qui">{esc(ao.get("_acheteur") or acheteur_avis(ao))}</p>
+<p class="qui">{esc(re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao)))}</p>
 <dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{lieu_txt}</dl>
 <div class="tags">{rect}{lots}</div>{ref_txt}{ligne_contact(ao)}
 <div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="repondre.html">Comment répondre, en 6 étapes</a></div></li>"""
@@ -1704,8 +1707,10 @@ def resume_fin(items: list) -> str:
     (an, mo), n_mois = max(par_mois.items(), key=lambda x: (x[1], -x[0][0], -x[0][1]))
     acheteurs = ", ".join(f"{esc(a)} ({n})" for a, n in top)
     # « Mois le plus chargé (1 contrat) » ne dit rien quand chaque mois n'en a qu'un (contrôle n° 23)
-    charge = f" Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')})." if n_mois > 1 else ""
-    return f'<p class="sous">Principaux acheteurs : {acheteurs}. {charge}</p>'
+    charge = f" Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')})." if n_mois > 1 and len(par_mois) > 1 else ""
+    # regard extérieur du 23/12 (couvreur, Saumur) : trois fiches de la même mairie, trois appels ?
+    un_appel = " Un seul appel peut suffire pour tous les contrats d'un même acheteur." if top[0][1] > 1 else ""
+    return f'<p class="sous">Principaux acheteurs : {acheteurs}.{un_appel}{charge}</p>'
 
 
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
@@ -2583,12 +2588,17 @@ def main() -> None:
             corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} en ce moment.'
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
-                     + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.</p>'
+                     + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
+                     # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
+                     + (" Un « lot » est une partie du chantier : en général, vous pouvez répondre pour le vôtre seul."
+                        if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
                      + ('<ul class="fiches">' + "".join(card_ouvert(a) for a in normaux) + "</ul>" if normaux else "")
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
                         f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
                         "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p>"
-                        '<ul class="fiches">' + "".join(card_ouvert(a) for a in grands) + "</ul>" if grands else ""))
+                        '<ul class="fiches">' + "".join(card_ouvert(a) for a in grands) + "</ul>" if grands else "")
+                     + ("<p class=\"note\">Pas de montant sur une fiche ? L'avis n'en donne pas, ou pas clairement pour votre "
+                        "lot.</p>" if any(not re.search(MONTANT_AFFICHE, x) for x in map(card_ouvert, items)) else ""))
         else:
             corps = ('<p class="lead">Aucun appel d\'offres ouvert aujourd\'hui pour ce métier dans ce département. '
                      "La liste est mise à jour chaque matin.</p>"
