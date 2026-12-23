@@ -56,6 +56,10 @@ EXCLUS = {
 
 def hors_metier(metier: str, texte: str) -> bool:
     o = plat(texte)
+    # contrôle n° 45 : signalétique de chantier, d'hôpital et balisage de pistes VTT codés en électricité (3 contrats)
+    if metier == "electricite" and re.search(r"signaletique|panneautique|\bpistes? (?:de )?vtt\b", o) \
+            and not re.search(r"electri|eclairage|lumineu|tricolore|courants? f", o):
+        return True
     # contrôle n° 43 (déchèterie de Rochefort) : « Etanchéité - Couverture - Bac-acier - Photovoltaïque » est un lot de
     # couvreur. Le photovoltaïque n'exclut que s'il est nommé avant l'étanchéité, la couverture ou la charpente.
     if metier == "couverture" and not re.search(r"centrale|ombriere|conception|exploitation", o):

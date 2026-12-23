@@ -280,6 +280,15 @@ def annees_du_titre(c: dict) -> tuple | None:
     return m.groups() if m and m.group(1) < m.group(2) < c["fin_estimee"][:4] else None
 
 
+def fin_autre(c: dict) -> tuple | None:
+    """(fin calculée, autre fin possible) quand la source donne deux durées pour le même contrat."""
+    if not c.get("duree_autre"):
+        return None
+    f = datetime.fromisoformat(c["fin_estimee"])
+    n = f.year * 12 + f.month - 1 + c["duree_autre"] - c["duree_mois"]
+    return f"{f:%m/%Y}", f"{n % 12 + 1:02d}/{n // 12}"
+
+
 def modele_message(objet: str, quelle: str, fin: str, de_metier: str) -> str:
     """Un seul message pour la fiche (rempli) et le guide (à trous). Regard extérieur du 23/12 (chauffagiste) :
     « deux messages différents, lequel j'envoie ? »"""
@@ -308,6 +317,11 @@ def texte_message(c: dict) -> str:
         fin = f"arrive à son terme vers {datetime.fromisoformat(c['fin_estimee']):%m/%Y}."
         assert fin in texte
         texte = texte.replace(fin, f"couvre les années {annees[0]} à {annees[1]}. À quelle date se termine-t-il exactement ?")
+    fin2 = fin_autre(c)
+    if fin2 and not annees:      # la phrase sur les années du titre demande déjà la date exacte
+        fin = f"arrive à son terme vers {fin2[0]}."
+        assert fin in texte
+        texte = texte.replace(fin, f"arrive à son terme en {fin2[0]} ou en {fin2[1]}. Pouvez-vous me confirmer la date ?")
     return texte
 
 
@@ -881,7 +895,7 @@ def card_fin(c: dict) -> str:
     reste = mois_restants(c["fin_estimee"])
     tags = ""
     annees = annees_du_titre(c)
-    if reste <= 4 and not annees:       # deux dates sur la même fiche : « je crois laquelle ? »
+    if reste <= 4 and not annees and not fin_autre(c):       # deux dates sur la même fiche : « je crois laquelle ? »
         tags += f'<span class="tag fort">Se termine dans {reste} mois</span>'
     ao_ = c.get("appel_ouvert")
     if ao_ and not ao_.get("sur", True):
@@ -895,6 +909,10 @@ def card_fin(c: dict) -> str:
                  if ao_.get("date_limite") else "")
         tags += (f'<span class="tag fort">Déjà remis en concurrence : l\'appel d\'offres est ouvert, répondez{quand}. '
                  f'<a href="{esc(ao_.get("url") or "")}" target="_blank" rel="noopener">Voir l\'avis ↗</a></span>')
+    fin2 = fin_autre(c)
+    if fin2:
+        tags += (f'<span class="tag fort">La source donne deux durées, {c["duree_mois"]} et {c["duree_autre"]} mois : fin en '
+                 f"{fin2[0]} ou {fin2[1]}. Demandez la date à l'acheteur</span>")
     if annees:
         tags += (f'<span class="tag fort">Le titre annonce {annees[0]} à {annees[1]} : le contrat finit peut-être '
                  f"dès fin {annees[1]}. Demandez la date à l'acheteur</span>")
@@ -948,12 +966,12 @@ def card_fin(c: dict) -> str:
            + f'l\'objet et la date de signature ({datetime.fromisoformat(c["notifie_le"]):%d/%m/%Y}).</p>')
     # regard extérieur 22/12 : « 1 000 000 € sur 48 mois, ça fait combien par an ? »
     par_an = (f'<br><small>soit {euro(round(par_annee(c)))} par an</small>'
-              if (c.get("duree_mois") or 0) > 12 else "")
+              if (c.get("duree_mois") or 0) > 12 and not fin2 else "")
     return f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
-<div><dt>Durée</dt><dd>{c['duree_mois']} mois</dd></div></dl>
+<div><dt>Durée</dt><dd>{c['duree_mois']}{f" ou {c['duree_autre']}" if fin2 else ""} mois</dd></div></dl>
 <div class="tags">{tags}</div>
 {bloc_contact(c)}{message_pret(c)}{ref}</li>"""
 
@@ -1062,8 +1080,15 @@ def acheteur_avis(ao: dict) -> str:
     return f"Acheteur public de {casse(villes[0].title())}" if villes else "Acheteur public"
 
 
+# 26-111095, lycées d'Auvergne-Rhône-Alpes : le maximum écrit (1,8 M€ sur 6 ans pour le plus petit lot, 300 000 € par
+# an tout juste) « ne concerne que la partie à bons de commande » ; l'exploitation au forfait s'y ajoute.
+GROS_LUS = {"26-111095"}
+
+
 def gros_avis(ao: dict) -> bool:
     """Même seuil que les contrats à renouveler (`gros`), appliqué au montant estimé par an du plus petit lot."""
+    if ao.get("idweb") in GROS_LUS:
+        return True
     par_an = (ao.get("_estime") or (None, None, False))[1]
     return bool(par_an and par_an > GROS_MARCHE)
 
@@ -1426,6 +1451,25 @@ def fourchette_avis(ao: dict) -> tuple | None:
     return (round(b), round(h)) if 1000 <= b < h and h not in SEUILS_EUROPEENS else None
 
 
+def restreinte(ao: dict) -> str | None:
+    """« 5 entreprises » quand un avis FNSimple est une procédure adaptée restreinte (`procedureAdapteeR`, contre
+    `procedureAdapteeO` pour ouverte) : 6 avis sur 1 351, dont 2 affichés, disaient « Répondre avant le »."""
+    try:
+        d = json.loads(ao["donnees"]) if isinstance(ao.get("donnees"), str) else (ao.get("donnees") or {})
+    except ValueError:
+        return None
+    def sous(o, *cles):
+        for k in cles:
+            o = o.get(k) if isinstance(o, dict) else None
+        return o
+
+    p = sous(d, "FNSimple", "initial", "procedure")
+    if not isinstance(p, dict) or "procedureAdapteeR" not in p:
+        return None
+    n = re.search(r"\d+", _texte(sous(p, "nbCandidatReduit", "oui", "nbCandidat")))
+    return f"{n.group(0)} entreprises" if n and int(n.group(0)) > 1 else "quelques entreprises"
+
+
 def card_ouvert(ao: dict) -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
@@ -1457,6 +1501,8 @@ def card_ouvert(ao: dict) -> str:
         lim_titre = "Candidater avant le"
         h = ao.get("_heure_candidatures")       # contrôle n° 38 : l'heure est dans l'avis, 7 fiches sur 7 ne la disaient pas
         lim_txt = f"{ao['_candidatures']:%d/%m/%Y}" + (f" à {h:%H}h{h:%M}" if h else ", heure dans l'avis")
+    if ao.get("_restreinte"):       # contrôle n° 45 (26-120060) : la date du champ « offres » est celle des candidatures
+        lim_titre = "Candidater avant le"
     # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
     ferme = ""
     if h and h.date() <= date.today():
@@ -1473,7 +1519,11 @@ def card_ouvert(ao: dict) -> str:
     if ao.get("rectifie_le"):   # un rectificatif existe et ne donne pas de date lisible : on garde la date
         rect = (f'<span class="tag fort">Avis rectifié le {datetime.fromisoformat(ao["rectifie_le"][:10]):%d/%m/%Y} : '
                 "vérifiez la date dans l'avis</span>")        # connue et on dit de la vérifier
-    rect += visite_txt(ao)
+    if ao.get("_restreinte"):       # la visite ne concerne que les entreprises retenues
+        rect += (f'<span class="tag fort">D\'abord une candidature : l\'acheteur retient {ao["_restreinte"]}, '
+                 "qui remettront ensuite une offre</span>")
+    else:
+        rect += visite_txt(ao)
     lots = "".join(f'<span class="tag">{esc(lot_lisible(l, ao.get("_metier")))}</span>' for l in ao["lots_elec"][:3]
                    if not l.startswith("Marché entier"))
     # contrôle n° 37 (Nièvre) : 3 lots de menuiserie affichés sur 9, sans le dire
@@ -2195,6 +2245,7 @@ def charger_ouverts(sources: list) -> dict:
         complets = {a.get("idweb"): _objet_complet(a) for a in aos}
         noms = {a.get("idweb"): acheteur_avis(a) for a in aos}      # avant `analyse`, qui retire `donnees`
         estimes = {a.get("idweb"): estime_avis(a) for a in aos}
+        restreintes = {a.get("idweb"): restreinte(a) for a in aos}
         fourchettes = {a.get("idweb"): fourchette_avis(a) for a in aos}
         reperes = {a.get("idweb"): reperes_avis(a) for a in aos}
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
@@ -2210,6 +2261,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
+            a["_restreinte"] = restreintes.get(a.get("idweb"))
             a["_fourchette"] = fourchettes.get(a.get("idweb"))
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]

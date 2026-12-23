@@ -210,18 +210,31 @@ CONTRATS_LUS = {
     ("215904566", "2024_ALARMES00", "2023-10-04"): (104420, 48),   # Pecquencourt : 2024_ALARMES, 2 avenants
     # Orvault, lot 1 : l'avenant du 29/07/2026 n'enregistre que la rallonge (12 500 €) ; attribué 540 280 € (22-99130).
     ("214401143", "2022-877855-00", "2022-07-13"): (540280, 60),
+    # Contrôle n° 45 : date de fin écrite dans l'avis, plus tardive que signature + durée. 791 contrats cherchés dans les
+    # avis de leurs acheteurs, 4 écarts. Université d'Amiens (23-167169) : « se terminera le 31/12/2028 », trois lots.
+    ("198013443", "2023202033000000", "2023-11-29"): (1489939, 61),
+    ("198013443", "2023232032000000", "2023-11-29"): (1403214, 61),
+    ("198013443", "2023232031000000", "2023-11-29"): (1705373, 61),
+    ("198013443", "2023232031", "2023-11-29"): (1705373, 61),
+    # Tremblay-en-France, piscine (20-96635) : 94 mois à compter du 01/10/2020, « soit jusqu'au 31 juillet 2028 »
+    ("219300738", "2020JqmlxemIov00", "2020-11-02"): (1209102, 93),
 }
 
 # Lieu ajouté au titre une fois toutes les comparaisons faites : ajouté avant, « Hendaye » faisait passer les menuiseries en
 # aluminium pour relancées par un lot de menuiseries en bois du même hôpital (contrôle n° 43).
 LIEU_AU_TITRE = {("267500452", r): " (Hôpital marin de Hendaye)" for r in ("20232023T1883300", "20232023T1883500")}
 
+# Deux durées pour le même contrat dans la source, sans avis pour trancher : la fiche dit les deux (contrôle n° 45,
+# Baugé-en-Anjou : 36 mois dans une copie, 48 dans l'autre, 3 lots).
+DUREES_DOUTEUSES = {("200052702", r): 48 for r in ("202409STT08001", "202409STT08002", "202409STT08003")}
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {("217500016", "2026T01870")}
 
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
-CHIFFRES_DU_TEXTE = {("860200310", "202"), ("662012491", "2025T13645"),
+CHIFFRES_DU_TEXTE = {("198013443", "2023202033000000"), ("198013443", "2023232032000000"), ("198013443", "2023232031000000"),
+                     ("198013443", "2023232031"), ("219300738", "2020JqmlxemIov00"),
+                     ("860200310", "202"), ("662012491", "2025T13645"),
                      ("267500452", "20232023T1883300"), ("267500452", "20232023T1883500")}
 
 # Les bonnes copies de Saint-Barthélemy ne disent pas « entretien » dans leur titre : fusionnées avec la fiche, elles la
@@ -230,6 +243,8 @@ COPIES_REPRISES = {("219711231", f"202424MF09LT0{n}") for n in range(1, 8)}
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # Baugé-en-Anjou : « BATIMENTS CLASSES » s'affichait « bâtiments classes » ; la copie 173330481988500 dit « classés »
+    ("200052702", "202409STT08003"): "Entretien préventif et correctif des toitures des bâtiments classés - Lot 3",
     ("860200310", "202", "2025-05-16"): "Accord-cadre concernant le renouvellement des équipements d'éclairage du patrimoine "
                           "d'Assemblia - Lot n° 01 : Secteur Arverne",
     # Grand Est, Verdun : 202300349, 350 et 351 se suivent, même code 45421141, 600 000 €, 04/04/2023, 3 offres.
@@ -1443,6 +1458,8 @@ def main() -> None:
     compter_titres(con, out)
     for f in out:
         f["objet"] = f["objet"].rstrip(". ") + lieu if (lieu := LIEU_AU_TITRE.get(((f["acheteur_siret"] or "")[:9], f["reference"]))) else f["objet"]
+        if autre := DUREES_DOUTEUSES.get(((f["acheteur_siret"] or "")[:9], f["reference"])):
+            f["duree_autre"] = autre
     dest = Path(__file__).parent / "out" / "echeances.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=1))
