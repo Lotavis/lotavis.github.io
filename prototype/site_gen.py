@@ -1055,6 +1055,17 @@ def gros_avis(ao: dict) -> bool:
     return bool(par_an and par_an > GROS_MARCHE)
 
 
+def plafonds_ecrits(texte: str) -> list:
+    """Montants maximum hors taxes écrits en toutes lettres « pour toute sa durée » ou « sur la durée totale »."""
+    duree = r"(?:toute (?:sa|la) dur[ée]e|(?:la|sa) dur[ée]e (?:totale?|globale?|maximale)|l.ensemble de la dur[ée]e)"
+    somme = r"(\d{1,3}(?:[ \u202f\xa0.]\d{3})+|\d{4,9})(?:[.,]\d\d)?\s*(?:€|euros?(?:\(s\))?)"
+    out = []
+    for m in re.finditer(rf"(?i)maximum(?! annuel)[^;:\d]{{0,60}}?:?\s*{somme}[^;\d]{{0,60}}?{duree}|"
+                         rf"maximum (?:sur|pour) {duree}[^;\d]{{0,60}}?{somme}", texte):
+        out.append(float(re.sub(r"\D", "", m.group(1) or m.group(2))))
+    return [x for x in out if x >= 1000]
+
+
 def estime_avis(ao: dict) -> tuple:
     """(montant estimé du plus petit lot, par an) lu dans l'avis, ou (None, None). Contrôle n° 15 : un
     accord-cadre de peinture à 5 M€ en un seul lot était présenté comme à portée d'un artisan ; la règle des
@@ -1105,7 +1116,18 @@ def estime_avis(ao: dict) -> tuple:
     elif global_:
         montant = max(global_) / max(lots, 1)
     else:
-        return None, None, False
+        # Contrôle n° 38 (SYTRAL, 20 kV du métro) : le plafond n'est écrit que dans le texte. Lu seulement s'il est donné
+        # pour toute la durée et si l'avis n'a qu'un lot. Il sert au rangement ; il n'est pas affiché comme estimation.
+        texte = html.unescape(html.unescape(json.dumps(d, ensure_ascii=False)))
+        plafonds = plafonds_ecrits(texte) if lots <= 1 else []
+        if not plafonds:
+            return None, None, False
+        ans = max(max([m for m in mois if m] or [48]) / 12 * (1 + max([r for r in recond if r] or [0])), 1)
+        # Reconductions écrites dans le texte seul (26-107925 : 1 an, renouvelable 3 fois) : 4 ans, la durée maximale
+        # habituelle d'un accord-cadre. Sinon 1 M€ sur 4 ans passerait pour 1 M€ par an.
+        if not any(recond) and re.search(r"(?i)reconduct|renouvel(?:able|é)", texte):
+            ans = max(ans, 4)
+        return round(max(plafonds)), max(plafonds) / ans, True
     # durée absente : un accord-cadre ou un contrat d'entretien dure le plus souvent 4 ans (le maximum légal
     # d'un accord-cadre) ; un chantier, moins d'un an
     recurrent = re.search(r"(?i)accord.cadre|maintenance|exploitation|entretien", html.unescape(ao.get("objet") or ""))
@@ -1300,11 +1322,15 @@ def card_ouvert(ao: dict) -> str:
         lim_txt = f"{futures[0]:%d/%m/%Y} à {futures[0]:%H}h{futures[0]:%M} pour certains lots : voir l'avis"
         h = futures[-1]
     if not lim and ao.get("_candidatures"):     # procédure restreinte : d'abord la candidature, l'offre après sélection
-        lim_txt, lim_titre = f"{ao['_candidatures']:%d/%m/%Y}, heure dans l'avis", "Candidater avant le"
+        lim_titre = "Candidater avant le"
+        h = ao.get("_heure_candidatures")       # contrôle n° 38 : l'heure est dans l'avis, 7 fiches sur 7 ne la disaient pas
+        lim_txt = f"{ao['_candidatures']:%d/%m/%Y}" + (f" à {h:%H}h{h:%M}" if h else ", heure dans l'avis")
     # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
     ferme = ""
     if h and h.date() <= date.today():
-        lim_txt = f"aujourd'hui {lim_txt}"
+        # « Répondre avant le aujourd'hui 23/12 » ne se dit pas (contrôle n° 38)
+        lim_titre = lim_titre.replace(" avant le", " aujourd'hui")
+        lim_txt = lim_txt.replace(" à ", " avant ", 1)
         # contrôle n° 29 : le site est généré le matin ; l'après-midi, l'avis de midi est clos. La page le dit.
         ferme = f' data-ferme="{int(h.timestamp() * 1000)}" data-heure="{h:%H}h{h:%M}"'
     ref, lieu = ao.get("_reperes") or (None, None)
@@ -1749,11 +1775,29 @@ def date_candidatures(a: dict) -> date | None:
     return max(dates) if dates else None
 
 
+def heure_candidatures(a: dict) -> datetime | None:
+    """Date et heure limites des candidatures, telles qu'écrites dans un avis eForms (même jour que
+    `date_candidatures`, qui reste la référence). L'heure est celle du département de l'acheteur."""
+    jour = date_candidatures(a)
+    try:
+        d = json.loads(a["donnees"]) if isinstance(a.get("donnees"), str) else (a.get("donnees") or {})
+    except ValueError:
+        return None
+    for b in _blocs(d, "cac:ParticipationRequestReceptionPeriod"):
+        h = re.match(r"\d\d:\d\d", str(b.get("cbc:EndTime") or ""))
+        if jour and h and str(b.get("cbc:EndDate") or "")[:10] == str(jour) and h[0] not in ("00:00", "23:59"):
+            return datetime.fromisoformat(f"{jour}T{h[0]}:00").replace(tzinfo=_fuseau(a))
+    return None
+
+
 def _candidatures_closes(a: dict, maintenant: datetime) -> bool:
     """Avis sans date limite d'offres (procédure restreinte) : c'est la date limite des candidatures qui ferme
     la porte. Passée, l'avis n'est plus ouvert pour un nouvel entrant (contrôle n° 10 : 2 avis clos affichés)."""
     if a.get("datelimitereponse"):
         return False
+    h = heure_candidatures(a) if "_heure_candidatures" not in a else a["_heure_candidatures"]
+    if h:
+        return h <= maintenant
     c = a.get("_candidatures", date_candidatures(a))
     return c is not None and c < maintenant.date()
 
@@ -1808,6 +1852,7 @@ def charger_ouverts(sources: list) -> dict:
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
+        heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         aos = analyse(aos, metier=metier)
         for a in aos:
             a["_lieu"] = lieux.get(a.get("idweb"), ([], "inconnu"))
@@ -1818,6 +1863,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
             if a.get("idweb") in cands:
                 a["_candidatures"] = cands[a["idweb"]]
+                a["_heure_candidatures"] = heures[a["idweb"]]
             if complets.get(a.get("idweb")):
                 a["objet"] = complets[a["idweb"]]
             if titres.get(a.get("idweb")):
