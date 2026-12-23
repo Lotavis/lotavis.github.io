@@ -84,6 +84,45 @@ LIEUX_LUS = {
     ("775615511", "20232023-03100"): "88",      # Carsat Nord-Est, lot 2 : agences d'Épinal et Saint-Dié (23-127170)
 }
 
+# Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
+# 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
+RELANCES_BOAMP_LUES = {
+    ("110000023", "2610289"): ("26-117490", True),   # Sénat : l'autre titulaire du même accord-cadre
+    ("263400285", "2023C2C0008ST900"): ("26-111557", True),   # CCAS de Montpellier, lot 9
+    ("267200160", "20232023T0321200"): ("26-32071", True),   # GHT 72 (Le Mans), CVC : même titre
+    ("110000023", "2610299"): ("26-117490", True),   # Sénat : mêmes lieux, Palais du Luxembourg et Longpont-sur-Orge
+    ("381002534", "20249Vc_N758QD00"): ("26-121731", True),   # CAF du Val-d'Oise, lot 2 plomberie
+    ("130029754", "2522837"): ("26-102749", True),   # Université de Lille, lot « Campus Pont-de-Bois », début 01/11/2027
+    ("130029754", "2023S23772"): ("26-102749", True),   # Lille, lot GRFRT (Gravelines, Wimereux, Outreau), début 16/10/2027
+    ("130029754", "20232023S2377000"): ("26-102749", True),   # Lille, lot GRFRT (Douai, Valenciennes), début 16/10/2027
+    ("130029754", "20232023S2375200"): ("26-102749", True),   # Lille, lot GRFRT (Roubaix, Tourcoing), début 16/10/2027
+    ("929939411", "202224CN-00019"): ("26-113399", False),   # Saint-Denis (Pierrefitte) : pas de lot menuiserie intérieure nommé, à vérifier
+    ("219200466", "202396661200"): ("26-76739", True),   # Malakoff, lot 3 couverture
+    ("219200466", "202396661300"): ("26-76739", True),   # Malakoff, lot 4 plomberie
+    ("626150106", "2023c6jxd0000000"): ("26-64815", True),   # Partélios, plomberie Caen Nord, début 01/02/2027
+    ("212100382", "2023S00010"): ("26-96736", True),   # Auxonne, chauffage, avis rectifié
+    ("263400285", "2023C2C0008ST700"): ("26-111557", True),   # CCAS de Montpellier, lot 7
+    ("263400285", "2023C2C0008ST00"): ("26-111557", True),   # CCAS de Montpellier, lot 6
+    ("263400285", "2023C2C0008ST800"): ("26-111557", True),   # CCAS de Montpellier, lot 8
+    ("263400285", "2023C2C0008ST300"): ("26-111557", True),   # CCAS de Montpellier, lot 3
+    ("218300697", "2023CS132200"): ("26-70420", True),   # Hyères, lot 3 électricité, début 01/01/2027
+    ("200058006", "2025hqmYLihfq400"): ("26-65908", True),   # Grand Paris Sud Est Avenir, lots 5 et 6
+    ("453335069", "2023TVX0"): ("26-1102", True),   # Metpark, peinture des parkings
+    ("219722097", "2023005020"): ("26-71539", True),   # Fort-de-France, électricité du patrimoine bâti
+    ("130027816", "2023120008619100"): ("26-96636", True),   # SGC de Guadeloupe : DEETS Jarry et Fouillole au lot 4
+}
+# Paires lues et écartées (« SIREN|référence|avis »). Une paire absente d'ici est écrite « à relire » dans le journal.
+RELANCES_BOAMP_ECARTEES = Path(__file__).parent / "relances_ecartees.json"
+
+# Montant annuel saisi comme montant total : {(SIREN, référence): années}. Contrôle n° 37 : 803 contrats comparés aux
+# avis d'attribution de la même période, 40 rapprochements lus un par un, 3 vrais (les autres : avis d'un autre marché).
+MONTANTS_ANNUELS = {
+    ("213301195", "2023T00009"): 4,      # Cenon, lot 4 : « Montant maxi annuel 90 000 euro HT » (23-92383)
+    ("213301195", "202309ACTVX1"): 4,    # Cenon, lot 3 : « Montant maxi annuel 160 000 euro HT » (23-92383)
+    ("213301195", "2023T00008"): 4,      # le même lot 3 de Cenon, déclaré une seconde fois
+    ("217804236", "202323B020200"): 4,   # Montigny-le-Bretonneux, lot 2 : seuil annuel, maximum 200 000 € (23-111040)
+}
+
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
     # Grand Est, Verdun : 202300349, 350 et 351 se suivent, même code 45421141, 600 000 €, 04/04/2023, 3 offres.
@@ -93,6 +132,7 @@ OBJETS_LUS = {
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
+    ("20232023T0522700", "26-123899"),      # AP-HP : restructuration Larrey à Bobigny, pas l'entretien du GHU Centre
     ("20232023T3058400", "26-78477"), ("20232023T3056600", "26-78477"), ("20232023T3056900", "26-78477"),  # GHT 44 Est
     ("2023230140001200", "26-8141"), ("2023008800", "26-28375"), ("2024-OCC041-02", "25-136067"),
     ("2023c6jxd0000000", "26-79708"), ("2771964", "26-81141"),   # FILIERIS : Ardèche, Gard, Hérault
@@ -333,6 +373,10 @@ def ponctuel(objet: str | None) -> bool:
     # ne font pas d'un lot de réhabilitation un contrat qui revient (contrôle n° 7 : Élysée, faculté d'Angers).
     if re.search(r"bons? de commande|multi.?technique|contrat d.(entretien|exploitation|maintenance)", o):
         return False
+    # contrôle n° 37 : « TRAVAUX COUVERTURE EGLISE ND. DE LORETTE - LOT3 » est la restauration de ses façades en
+    # 6 lots (avis 22-165937). Seul cas sur 803 contrats.
+    if re.search(r"travaux .*\b(eglise|cathedrale|chapelle)\b", o) and not re.search(r"entretien|maintenance", o):
+        return True
     return bool(re.search(r"restructuration|rehabilitation|reconstruction|construction d|extension d|"
                           r"amenagement d|renovation d|creation d|demolition|restauration d|mise en securite|"
                           r"monuments? historiques?|desamiantage|mise en accessibilite", o))
@@ -526,6 +570,7 @@ def main() -> None:
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
             titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes, portail in rows:
         nb_tit = (nb_tit or 1) - sum(1 for n in (arrives or []) if restes and meme_entreprise(n, restes))
+        montant *= MONTANTS_ANNUELS.get(((siret or "")[:9], ref), 1)
         objet = OBJETS_LUS.get(((siret or "")[:9], ref)) or sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
         if not metier or hors_metier(metier, objet) or ponctuel(objet) or controle_seul(objet):
@@ -759,6 +804,9 @@ def main() -> None:
              "air", "groupe", "zone", "secteur"}
     rec_boamp = re.compile(r"entretien|maintenance|exploitation|depannage|accord.cadre|bons? de commande|"
                            r"travaux courants|multi.?technique")
+    par_id = {h["idweb"]: h for hs in avis_par_siren.values() for h in hs}
+    ecartees = set(json.loads(RELANCES_BOAMP_ECARTEES.read_text())) if RELANCES_BOAMP_ECARTEES.exists() else set()
+    a_lire = []
     reste, aujourdhui = [], date.today().isoformat()
     for f in garde_:
         siren = (f.get("acheteur_siret") or "")[:9]
@@ -781,6 +829,19 @@ def main() -> None:
             if ok:
                 n, avis = max(ok, key=lambda x: (x[0], x[1]["idweb"]))
                 sur = n >= 3  # deux mots en commun : on signale l'avis sans retirer la fiche
+        lue = RELANCES_BOAMP_LUES.get((siren, f["reference"]))
+        if lue and lue[0] in par_id:
+            avis, sur = par_id[lue[0]], lue[1]
+        elif lue and lue[1] and par_id:
+            # l'avis lu est sorti de l'historique (400 jours) : la relance a eu lieu, le contrat ne revient pas
+            journal_relances.append({"reference": f["reference"], "acheteur": f["acheteur"], "objet": f["objet"],
+                                     "fin_estimee": f["fin_estimee"], "relance_reference": lue[0],
+                                     "relance_signee_le": None, "relance_objet": None})
+            continue
+        elif not avis:
+            a_lire += [(f"{siren}|{f['reference']}|{h['idweb']}", f, h) for h in candidats
+                       if du_metier(f["metier"], _plat(h["objet"]))
+                       or any(du_metier(f["metier"], _plat(l)) for l in h.get("lots") or ())]
         if avis and sur and (avis.get("date_limite") or "9")[:10] < aujourdhui:
             journal_relances.append({"reference": f["reference"], "acheteur": f["acheteur"], "objet": f["objet"],
                                      "fin_estimee": f["fin_estimee"], "relance_reference": avis["idweb"],
@@ -793,6 +854,12 @@ def main() -> None:
                                  "parution": avis.get("parution")}
         reste.append(f)
     garde_ = reste
+    nouvelles = [x for x in a_lire if x[0] not in ecartees]
+    for cle, f, h in nouvelles[:40]:
+        print(f"  à relire : relance possible {cle} | {f['objet'][:80]!r} / {h['objet'][:80]!r}")
+    print(f"{len(nouvelles)} relances BOAMP à relire")
+    (Path(__file__).parent / "out" / "relances_boamp_a_lire.json").write_text(
+        json.dumps(sorted(x[0] for x in a_lire), ensure_ascii=False, indent=0))
     for x in journal_relances:
         x.pop("_qui", None)
     relances = len(journal_relances)

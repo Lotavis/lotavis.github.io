@@ -298,7 +298,16 @@ def texte_message(c: dict) -> str:
                           f"d'{m}" if m[0] in "aeéiou" else f"de {m}")
 
 
+def deja_ouvert(c: dict) -> bool:
+    """L'appel d'offres qui remplace ce contrat est ouvert : on répond, on n'écrit plus pour « la prochaine
+    consultation » (contrôle n° 37, Sénat)."""
+    ao = c.get("appel_ouvert") or {}
+    return bool(ao) and ao.get("sur", True) and (ao.get("date_limite") or "9")[:10] >= date.today().isoformat()
+
+
 def message_pret(c: dict) -> str:
+    if deja_ouvert(c):
+        return ""
     texte = texte_message(c)
     return (f'<details class="msg"><summary>Lire ou copier le message prêt</summary>'
             f'<p class="source">Complétez les mots entre [crochets] avant d\'envoyer.</p>'
@@ -823,6 +832,8 @@ def bloc_contact(c: dict) -> str:
     if (not re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[a-z]{2,}", courriel, flags=re.I)
             or re.match(r"(communication|presse|etat-?civil|urbanisme|webmaster)\b", courriel, flags=re.I)):
         courriel = ""
+    if deja_ouvert(c):
+        courriel = ""
     boutons = ""
     if tel:
         boutons += f'<a class="joindre" href="tel:{tel.replace(" ", "")}">Appeler le {esc(tel)}</a>'
@@ -1306,6 +1317,10 @@ def card_ouvert(ao: dict) -> str:
                 "vérifiez la date dans l'avis</span>")        # connue et on dit de la vérifier
     lots = "".join(f'<span class="tag">{esc(lot_lisible(l, ao.get("_metier")))}</span>' for l in ao["lots_elec"][:3]
                    if not l.startswith("Marché entier"))
+    # contrôle n° 37 (Nièvre) : 3 lots de menuiserie affichés sur 9, sans le dire
+    en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
+    if en_plus:
+        lots += '<span class="tag">et d\'autres lots dans l\'avis</span>'
     return f"""<li class="c"{ferme}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
 <p class="qui">{esc(ao.get("_acheteur") or acheteur_avis(ao))}</p>
 <dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{lieu_txt}</dl>
@@ -1551,6 +1566,15 @@ def lieu_deps(ao: dict) -> tuple:
             nom = sans_accent(v.split(" - ", 1)[-1].split(",")[0]).lower().replace("-", " ").strip()
             # un département (« Pyrénées-Orientales ») ou, à défaut, une commune au nom sans homonyme (« Mâcon »)
             nomme.update(entre or [_DEP_PAR_NOM.get(nom) or _commune(v)])
+            # contrôle n° 37 : « Au Palais du Luxembourg … (Paris VIe) … et à Longpont-sur-Orge (91) » : le
+            # département de l'acheteur est nommé lui aussi, les travaux sont aux deux endroits
+            chez = _dep_cp(_texte(((d.get("FNSimple") or {}).get("organisme") or {}).get("cp")))
+            if entre and chez in DEPS and re.search(rf"\(\s*{re.escape(sans_accent(DEPS[chez]).lower())}\b", sans_accent(v).lower()):
+                nomme.add(chez)
+        elif re.search(r"ProcurementProjectLot/cac:ProcurementProject/cbc:Name(/#text)?$|lots/lot/intitule$", chemin) \
+                and re.fullmatch(r"[A-ZÀ-Ý' -]{4,}", v.strip()) and _commune(v):
+            # contrôle n° 37 : lot nommé « DOLE » (GHT Franche-Comté), code de lieu resté à Besançon : le lot dit la ville
+            nomme.add(_commune(v))
         elif re.search(r"organisme/cp$|organisme/adr/cp$", chemin) or (
                 not cp_acheteur and chemin.endswith("efac:Company/cac:PostalAddress/cbc:PostalZone")):
             acheteur.append(_dep_cp(v))
@@ -1625,6 +1649,20 @@ def _objet_complet(a: dict) -> str | None:
             v = " ".join(html.unescape(v).split())
             if len(v) > len(objet) + 3 and v.lower().startswith(debut):
                 return v
+    # Contrôle n° 37 (Nièvre, « CVC, plom ») : l'intitulé entier est aussi dans le titre eForms, et la suite d'un objet
+    # coupé (150 caractères ou plus, sans point final) dans la description : on va alors jusqu'à la fin de la phrase.
+    for chemin, v in _feuilles(d):
+        v = " ".join(html.unescape(v).split())
+        if not (len(v) > len(objet) + 3 and v.lower().startswith(debut)) or re.match(r"(?i)\W*lot\s*\d+$", v[len(objet):]):
+            continue
+        if re.search(r"Notice/cac:ProcurementProject/cbc:Name(/#text)?$", chemin):
+            return v
+        if len(objet) >= 150 and not re.search(r"[.…]$", objet) and re.search(
+                r"(Notice/cac:ProcurementProject/cbc:Description(/#text)?|natureMarche/description"
+                r"|caracteristiques/principales)$", chemin):
+            fin = re.search(r"[.;:](?=\s|$)|\s-\s", v[len(objet):])
+            v = v[:len(objet) + fin.start()].rstrip() if fin else v
+            return v[:v.rindex("(")].rstrip() if v.count("(") > v.count(")") else v
     return None
 
 
