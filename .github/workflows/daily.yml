@@ -8,11 +8,18 @@ on:
 permissions:
   contents: write
 
+# Un seul passage à la fois : le 23/12/2026, le réveil de 4 h 23 est parti avec 7 h de retard pendant un passage manuel.
+concurrency:
+  group: mise-a-jour
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main    # la dernière version au démarrage, pas celle du moment où le passage a été mis en attente
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

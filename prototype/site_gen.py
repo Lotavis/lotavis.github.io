@@ -273,6 +273,13 @@ def deps_contrat(c: dict) -> list:
     return trouves or [c["dep"]]
 
 
+def annees_du_titre(c: dict) -> tuple | None:
+    """(début, fin) quand le titre annonce une dernière année plus tôt que la fin calculée. Contrôle n° 43 (Sèvre Loire
+    Habitat, « années 2024/2026 », fin calculée 04/2027) : 4 contrats sur 791."""
+    m = re.search(r"(?<!\d)(20[12]\d)\s*(?:/|-|–|à|au)\s*(20[23]\d)(?!\d)", c["objet"])
+    return m.groups() if m and m.group(1) < m.group(2) < c["fin_estimee"][:4] else None
+
+
 def modele_message(objet: str, quelle: str, fin: str, de_metier: str) -> str:
     """Un seul message pour la fiche (rempli) et le guide (à trous). Regard extérieur du 23/12 (chauffagiste) :
     « deux messages différents, lequel j'envoie ? »"""
@@ -292,10 +299,16 @@ def texte_message(c: dict) -> str:
     signe = f"{datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}"
     r = (c.get("reference") or "").strip()
     m = COURT[c["metier"]].lower()
-    return modele_message(c.get("objet_lisible") or propre(c["objet"]),
-                          f"référence {r}, signé le {signe}" if len(r) >= 6 else f"signé le {signe}",
-                          f"{datetime.fromisoformat(c['fin_estimee']):%m/%Y}",
-                          f"d'{m}" if m[0] in "aeéiou" else f"de {m}")
+    texte = modele_message(c.get("objet_lisible") or propre(c["objet"]),
+                           f"référence {r}, signé le {signe}" if len(r) >= 6 else f"signé le {signe}",
+                           f"{datetime.fromisoformat(c['fin_estimee']):%m/%Y}",
+                           f"d'{m}" if m[0] in "aeéiou" else f"de {m}")
+    annees = annees_du_titre(c)
+    if annees:      # la fiche dit de demander la date : le message la demande
+        fin = f"arrive à son terme vers {datetime.fromisoformat(c['fin_estimee']):%m/%Y}."
+        assert fin in texte
+        texte = texte.replace(fin, f"couvre les années {annees[0]} à {annees[1]}. À quelle date se termine-t-il exactement ?")
+    return texte
 
 
 def deja_ouvert(c: dict) -> bool:
@@ -867,7 +880,8 @@ def card_fin(c: dict) -> str:
     d = datetime.fromisoformat(c["fin_estimee"])
     reste = mois_restants(c["fin_estimee"])
     tags = ""
-    if reste <= 4:
+    annees = annees_du_titre(c)
+    if reste <= 4 and not annees:       # deux dates sur la même fiche : « je crois laquelle ? »
         tags += f'<span class="tag fort">Se termine dans {reste} mois</span>'
     ao_ = c.get("appel_ouvert")
     if ao_ and not ao_.get("sur", True):
@@ -881,6 +895,14 @@ def card_fin(c: dict) -> str:
                  if ao_.get("date_limite") else "")
         tags += (f'<span class="tag fort">Déjà remis en concurrence : l\'appel d\'offres est ouvert, répondez{quand}. '
                  f'<a href="{esc(ao_.get("url") or "")}" target="_blank" rel="noopener">Voir l\'avis ↗</a></span>')
+    if annees:
+        tags += (f'<span class="tag fort">Le titre annonce {annees[0]} à {annees[1]} : le contrat finit peut-être '
+                 f"dès fin {annees[1]}. Demandez la date à l'acheteur</span>")
+    # Regard extérieur du 23/12 (plombier, Albi) : quatre fiches de congélateurs et de froid d'hôpital sur six
+    o_ = plat(c["objet"])
+    if c["metier"] == "cvc" and re.search(r"frigorifi|congelateur|chambres? froides?", o_) \
+            and not re.search(r"chauff|clim|ventil|plomb|cvc|sanitaire", o_):
+        tags += '<span class="tag">Travail de frigoriste (froid, congélateurs)</span>'
     if c.get("sans_concurrence"):
         tags += ('<span class="tag fort">Attribué la dernière fois sans mise en concurrence : l\'acheteur peut '
                  "reprendre la même entreprise. Demandez-lui s'il lancera une consultation.</span>")
@@ -1957,14 +1979,35 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
         if not re.search(r"\bnon obligatoire|(?:pas|aucun) (?:de |un )?(?:caractere )?obligatoire|facultative|conseillee|"
                          r"inscription[^.]{0,30}obligatoire|reservation obligatoire|equipements?\b|recommandee(?! mais non)",
                          m.group(0)) or re.search(r"mais (?:elle )?est obligatoire", m.group(0))]
+    # Contrôle n° 43 : 9 avis imposaient la visite avec d'autres mots. Les 114 avis affichés qui parlent de visite sans
+    # étiquette ont été parcourus. Une attestation à joindre ne compte que si l'avis ne dit pas la visite conseillée.
+    oblige += [m for m in re.finditer(
+        r"\b(?:devra|devront|doit|doivent|tenus? de)\b[^.|]{0,50}?\b(?:effectuer|participer a|realiser|proceder a|faire) "
+        r"(?:une|la) visite\b|obligatoirement s'etre rendue?s? sur|\bdevr(?:a|ont) se rendre sur (?:place|(?:le )?site) pour visiter|"
+        r"\bvisite\b[^.|]{0,40}?\best imposee|mais (?:elle )?est obligatoire pour (?:tous )?les autres lots", texte)
+        if not any(m.start() < o.end() and o.start() < m.end() for o in oblige)
+        # « devront prendre rendez-vous pour effectuer la visite », « n'est pas tenu de », « aucune visite n'est imposée »
+        and not re.search(r"\b(?:pour (?:effectuer|participer|realiser|proceder|faire)|prendre|contacter|souhait\w*|desir\w*|s'ils?|si|pas|n'est)\b", m.group(0))
+        and not re.search(r"(?:\baucune|\bpas|\bsouhait\w*[^.|]{0,40}|\bdesir\w*[^.|]{0,40}) $", texte[max(0, m.start() - 60):m.start()])]
+    if not oblige and not re.search(r"facultati|conseill|recom+and|recopmm|preconis|souhait|pas obligatoire", texte):
+        oblige = list(re.finditer(
+            r"(?:les candidats devront completer le certificat|attestation|certificat) de visite\b"
+            r"(?:[^|]{0,60}?\bdevra etre jointe?\b|[^|]{0,60}?\ba joindre a l'offre| dument datee|(?<=completer le certificat de visite))", texte))
     if not oblige and not oblige_ailleurs:
         return None
     lots = any(re.match(r"[^.|]{0,130}?\b(?:pour|sauf)\b[^.|]{0,20}?\blots?\b(?! concern)", texte[m.end():m.end() + 170])
-               and not re.match(r"[^.|]{0,130}?pour (?:tous les|chaque|chacun des|l'ensemble des) lots?", texte[m.end():m.end() + 170])
+               and not re.match(r"[^.|]{0,130}?pour (?:tous les|les differents|chaque|chacun des|l'ensemble des) lots?", texte[m.end():m.end() + 170])
                or re.search(r"obligatoire pour les? lots?$|mais (?:elle )?est obligatoire", m.group(0))
                or re.search(r"\blots?\s*(?:n\s*°?s?\s*)?\d[\d\s,°net-]*:?\s*(?:la\s*)?$", texte[max(0, m.start() - 70):m.start()])
                for m in oblige)
+    quels = _lots_visite(texte, oblige) if lots else None
+    # « non obligatoire pour le lot 8, mais obligatoire pour tous les autres » (Limoges, 26-122547) : tous sauf le 8
+    sauf = re.search(r"(?:non|pas) obligatoire pour le lot (\d{1,2})\b[^.|]*mais (?:elle )?est obligatoire pour (?:tous )?les autres lots", texte)
+    if sauf:        # nombre de lots inconnu : « certains lots », jamais le lot dispensé
+        quels = [n for n in range(1, nb_lots(a) + 1) if n != int(sauf.group(1))] if nb_lots(a) > 1 else None
     dates = []
+    # « visites impossibles du 18 décembre au 4 janvier » (Chalon-sur-Saône) : ce ne sont pas des dates de visite
+    texte = re.sub(r"\bvisites?\b[^.|]{0,40}?\b(?:impossibles?|ne seront pas (?:realisees|possibles))\b[^.|]*", " ", texte)
     for m in re.finditer(r"\bvisites?\b|\bcreneaux?\b|\bsessions?\b", texte):
         f = texte[m.end():m.end() + 330]
         fin = _FIN_VISITE.search(f)
@@ -1988,7 +2031,7 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     dates = [x for x in dates if not x or str(x) != (a.get("datelimitereponse") or "")[:10]]   # la date limite n'est pas une visite
     # une date illisible ou fautive : on ne dit pas « passée » sur la foi des autres
     fin = None if None in dates or not dates else max(dates)
-    return lots and (_lots_visite(texte, oblige) or True), fin
+    return lots and (quels or True), fin
 
 
 def nb_lots(a: dict) -> int:

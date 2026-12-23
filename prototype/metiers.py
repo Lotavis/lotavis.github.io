@@ -54,6 +54,11 @@ EXCLUS = {
 
 def hors_metier(metier: str, texte: str) -> bool:
     o = plat(texte)
+    # contrôle n° 43 (déchèterie de Rochefort) : « Etanchéité - Couverture - Bac-acier - Photovoltaïque » est un lot de
+    # couvreur. Le photovoltaïque n'exclut que s'il est nommé avant l'étanchéité, la couverture ou la charpente.
+    if metier == "couverture" and not re.search(r"centrale|ombriere|conception|exploitation", o):
+        o = re.sub(r"^((?:macro)?[\W_]*(?:lots?[\W_]*(?:n[\W_]*)?)?[\d\W_]*(?:travaux (?:de |d ))?"
+                   r"(?:etancheite|couverture|charpente)(?![a-z]).*?)(?<![a-z])photovoltaiques?(?![a-z])", r"\1", o)
     if any(re.search(rf"\b{m}\b", o) for m in EXCLUS.get(metier, ())):
         return True
     # contrôle n° 28 : « réfection d'étanchéité du sol » de restaurants universitaires en couverture (1 avis)

@@ -194,6 +194,10 @@ CONTRATS_LUS = {
     ("860200310", "202", "2025-05-16"): (100000, 24),
     # Rungis : le texte dit « années 2026, 2027, 2028 et 2029 » et 2 500 000 € au plus ; les champs, 48 000 € et 24 mois.
     ("662012491", "2025T13645", "2025-12-18"): (2500000, 48),
+    # AP-HP, Hôpital marin de Hendaye : la source porte le minimum garanti (60 000 € et 40 000 €), les avis 23-106928 et
+    # 23-110391 donnent le maximum sur 4 ans (contrôle n° 43 ; seuls cas trouvés en cherchant les 791 montants dans les avis).
+    ("267500452", "20232023T1883300", "2023-09-25"): (1140000, 48),
+    ("267500452", "20232023T1883500", "2023-09-25"): (672000, 48),
     # Charnay-lès-Mâcon : montant annuel dans une copie, total des 3 ans dans l'autre (2024T00002 à 2024T00007).
     ("217101054", "Y7P2024T0000208", "2024-04-02"): (390000, 36),
     ("217101054", "Y7P2024T0000308", "2024-04-02"): (390000, 36),
@@ -208,12 +212,17 @@ CONTRATS_LUS = {
     ("214401143", "2022-877855-00", "2022-07-13"): (540280, 60),
 }
 
+# Lieu ajouté au titre une fois toutes les comparaisons faites : ajouté avant, « Hendaye » faisait passer les menuiseries en
+# aluminium pour relancées par un lot de menuiseries en bois du même hôpital (contrôle n° 43).
+LIEU_AU_TITRE = {("267500452", r): " (Hôpital marin de Hendaye)" for r in ("20232023T1883300", "20232023T1883500")}
+
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {("217500016", "2026T01870")}
 
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
-CHIFFRES_DU_TEXTE = {("860200310", "202"), ("662012491", "2025T13645")}
+CHIFFRES_DU_TEXTE = {("860200310", "202"), ("662012491", "2025T13645"),
+                     ("267500452", "20232023T1883300"), ("267500452", "20232023T1883500")}
 
 # Les bonnes copies de Saint-Barthélemy ne disent pas « entretien » dans leur titre : fusionnées avec la fiche, elles la
 # faisaient retirer. Leurs chiffres sont déjà repris ci-dessus.
@@ -1432,6 +1441,8 @@ def main() -> None:
           f"{groupements} doublons de groupement retirés")
     out.sort(key=lambda r: (r["metier"], r["dep"], r["fin_estimee"]))
     compter_titres(con, out)
+    for f in out:
+        f["objet"] = f["objet"].rstrip(". ") + lieu if (lieu := LIEU_AU_TITRE.get(((f["acheteur_siret"] or "")[:9], f["reference"]))) else f["objet"]
     dest = Path(__file__).parent / "out" / "echeances.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=1))
