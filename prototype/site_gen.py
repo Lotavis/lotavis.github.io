@@ -273,25 +273,35 @@ def deps_contrat(c: dict) -> list:
     return trouves or [c["dep"]]
 
 
+def modele_message(objet: str, quelle: str, fin: str, de_metier: str) -> str:
+    """Un seul message pour la fiche (rempli) et le guide (à trous). Regard extérieur du 23/12 (chauffagiste) :
+    « deux messages différents, lequel j'envoie ? »"""
+    return (f"Objet : prochaine consultation, {objet}\n\n"
+            f"Bonjour,\n\n"
+            f"Votre contrat « {objet} » ({quelle}) arrive à son terme vers {fin}.\n"
+            f"Notre entreprise {de_metier}, [nom], est installée à [ville]. Nous aimerions être informés de la "
+            f"prochaine consultation et savoir sur quelle plateforme vous la publierez.\n\n"
+            f"Chantiers comparables : [chantier 1], [chantier 2].\n"
+            f"Nous pouvons vous envoyer nos qualifications et notre attestation d'assurance.\n\n"
+            f"Cordialement,\n[Nom, téléphone]")
+
+
 def texte_message(c: dict) -> str:
     """Regard extérieur (22/12, couvreur du Calvados) : il partait sur la lettre générale du guide, à remplir à la
     main sur son téléphone. Le message est rempli avec ce contrat ; il ne reste que ce que nous ne savons pas."""
     signe = f"{datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}"
     r = (c.get("reference") or "").strip()
-    quelle = (f"référence {r}, signé le {signe}" if len(r) >= 6 else f"signé le {signe}")
-    texte = (f"Objet : prochaine consultation, {c.get('objet_lisible') or propre(c['objet'])}\n\n"
-             f"Bonjour,\n\n"
-             f"Votre contrat « {c.get('objet_lisible') or propre(c['objet'])} » ({quelle}) arrive à son terme "
-             f"vers {datetime.fromisoformat(c['fin_estimee']):%m/%Y}.\n"
-             f"Notre entreprise, [nom], est installée à [ville]. Nous aimerions être informés de la prochaine "
-             f"consultation et savoir sur quelle plateforme vous la publierez.\n\n"
-             f"Cordialement,\n[Nom, téléphone]")
-    return texte
+    m = COURT[c["metier"]].lower()
+    return modele_message(c.get("objet_lisible") or propre(c["objet"]),
+                          f"référence {r}, signé le {signe}" if len(r) >= 6 else f"signé le {signe}",
+                          f"{datetime.fromisoformat(c['fin_estimee']):%m/%Y}",
+                          f"d'{m}" if m[0] in "aeéiou" else f"de {m}")
 
 
 def message_pret(c: dict) -> str:
     texte = texte_message(c)
     return (f'<details class="msg"><summary>Lire ou copier le message prêt</summary>'
+            f'<p class="source">Complétez les mots entre [crochets] avant d\'envoyer.</p>'
             f'<p class="modele">{esc(texte)}</p>'
             f'<button type="button" class="copier">Copier le message</button> '
             f'<a href="guide.html#message">Conseils</a></details>')
@@ -1786,7 +1796,11 @@ def main() -> None:
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
-                     + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong></p>"
+                     + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong>"
+                     # regard extérieur (23/12, peintre, Gironde) : 6 appels d'offres ouverts, trouvés par hasard tout en bas
+                     + (f' Ouvert en ce moment : <a href="{metier}-{dep}.html">'
+                        f"""{pluriel(len(ouv.get((metier, dep), [])), "appel d'offres", "appels d'offres")}</a>."""
+                        if ouv.get((metier, dep)) else "") + "</p>"
                      # le nombre est dans la case : le texte du haut parlait de 13 contrats quand il en restait 1. Rien à
                      # cocher si tous les contrats, ou aucun, sont petits.
                      + (f'<div class="outil"><label><input type="checkbox" id="petits"> Voir seulement les petits marchés, '
@@ -1816,8 +1830,8 @@ def main() -> None:
         if items:
             grands = [a for a in items if gros_avis(a)]
             normaux = [a for a in items if not gros_avis(a)]
-            corps = (f'<p class="lead">{pluriel(len(items), "marché public", "marchés publics")} '
-                     f'{"auxquels" if len(items) > 1 else "auquel"} votre entreprise peut répondre maintenant.'
+            corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} en ce moment. '
+                     "Avant de répondre, lisez les conditions demandées dans l'avis officiel."
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      + '</p>'
@@ -1880,7 +1894,11 @@ def main() -> None:
     exemples = sorted((c for c in {id(c): c for v in fin.values() for c in v}.values()
                        if petit(c) and c.get("offres_recues") == 1
                        and 30 < len(c["objet"]) < 130 and mois_restants(c["fin_estimee"]) >= 3),
-                      key=lambda c: c["fin_estimee"])[:2]
+                      key=lambda c: c["fin_estimee"])
+    # deux métiers et deux acheteurs différents (regard extérieur : deux fiches de menuiserie presque identiques)
+    exemples = [c for i, c in enumerate(exemples)
+                if i == next(k for k, x in enumerate(exemples) if x["metier"] == c["metier"])]
+    exemples = [c for i, c in enumerate(exemples) if c["acheteur"] not in {x["acheteur"] for x in exemples[:i]}][:2]
     deps_opts = "".join(f'<option value="{d}">{d} · {esc(DEPS.get(d, d))}</option>'
                         for d in sorted(DEPS, key=dep_tri))
     met_opts = "".join(f'<option value="{k}">{v}</option>' for k, v in COURT.items())
@@ -1919,7 +1937,8 @@ def main() -> None:
     ecrire("guide.html", "Se faire connaître d'un acheteur public : le guide | Lotavis",
            "Artisans : 5 étapes simples et un modèle de message pour vous présenter à une mairie ou un "
            "établissement public avant que son contrat ne soit relancé.",
-           fil(("Accueil", "./"), ("Guide", None)) + GUIDE)
+           fil(("Accueil", "./"), ("Guide", None)) + GUIDE.replace("MODELE_MESSAGE", esc(modele_message(
+               "[objet du contrat]", "référence [référence], signé le [date]", "[mois/année]", "de [votre métier]"))))
     ecrire("a-propos.html", "À propos de Lotavis",
            "Qui fait Lotavis, d'où viennent les données et comment elles sont traitées.",
            fil(("Accueil", "./"), ("À propos", None)) + A_PROPOS)
@@ -1953,27 +1972,12 @@ GUIDE = """
 (il lance la procédure). Sur chaque fiche Lotavis, vous avez le téléphone et l'e-mail de l'accueil quand
 l'annuaire officiel de l'administration les donne : demandez l'un de ces deux services. Dans une petite commune, écrivez au secrétariat de mairie.</p>
 
-<h2>2. Présentez-vous en une page</h2>
-<p>Envoyez un message court avec : votre métier, votre zone d'intervention, deux ou trois chantiers comparables,
-vos qualifications (Qualibat, Qualifelec, RGE…) et votre attestation d'assurance.</p>
-
-<h2 id="message">Modèle de message à copier</h2>
-<p class="modele">Objet : Présentation de notre entreprise de [votre métier] à [votre ville]
-
-Bonjour,
-
-Nous sommes une entreprise de [votre métier] installée à [ville]. Nous intervenons dans un rayon de [X] km.
-
-Votre contrat « [objet du contrat] » (référence [référence du marché]) arrive bientôt à son terme.
-Nous aimerions être informés de la prochaine consultation.
-
-Quelques chantiers comparables : [chantier 1], [chantier 2].
-Nos qualifications : [Qualibat, Qualifelec, RGE…]. Attestation d'assurance jointe.
-
-Pouvez-vous nous indiquer sur quelle plateforme vous publiez vos marchés ?
-
-Cordialement,
-[Nom, entreprise, téléphone]</p>
+<h2 id="message">2. Présentez-vous en quelques lignes</h2>
+<p>Sur chaque fiche, ce message est déjà rempli avec le contrat : ouvrez « Lire ou copier le message prêt ».
+Complétez les mots entre [crochets] : votre nom, votre ville, deux chantiers comparables (un chantier
+chez un particulier ou une entreprise convient, si vous n'avez jamais travaillé pour une mairie). Gardez à portée de main vos
+qualifications (Qualibat, Qualifelec, RGE…) et votre attestation d'assurance : l'acheteur peut vous les demander.</p>
+<p class="modele">MODELE_MESSAGE</p>
 
 <h2>3. Pensez aux petits marchés</h2>
 <p>En dessous d'un certain montant, fixé par la loi, un acheteur public peut choisir une entreprise sans publier
