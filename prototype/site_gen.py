@@ -188,6 +188,10 @@ document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextEleme
 h.hidden=!n||!n.querySelector('li:not([hidden])')});
 var re=document.getElementById('resume');if(re)re.hidden=p.checked;
 var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElementSibling.hidden=p.checked}};p.addEventListener('change',f)}
+var r=document.getElementById('recents');if(r){r.addEventListener('change',function(){
+document.querySelectorAll('.fiches li.c').forEach(function(li){li.hidden=r.checked&&!li.hasAttribute('data-paru')});
+var gr=document.getElementById('gros');if(gr){var ul=gr.nextElementSibling.nextElementSibling;
+var vide=!ul.querySelector('li:not([hidden])');gr.hidden=vide;gr.nextElementSibling.hidden=vide}})}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
@@ -378,6 +382,15 @@ def message_pret(c: dict) -> str:
             f'<a href="guide.html#message">Conseils</a></details>')
 
 
+# Fautes de frappe recopiées des avis (regard extérieur du 24/12 : « textes mal relus »). Trouvées en comparant chaque mot
+# rare des fiches aux mots fréquents, puis relues une par une.
+FAUTES = {"aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
+          "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
+          "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
+          "ventilaiton": "ventilation"}
+FAUTES_RE = re.compile(r"\b(?:" + "|".join(FAUTES) + r")\b", re.I)
+
+
 def propre(texte: str, maxi: int = 300) -> str:
     """Rend un intitulé administratif lisible : plus de MAJUSCULES ni de tirets bas, coupé au mot."""
     # \x91, \x92, \x19 : apostrophes mal encodées. Les autres caractères invisibles (trait d'union
@@ -408,6 +421,8 @@ def propre(texte: str, maxi: int = 300) -> str:
         for nom in NOMS_PROPRES_COMPOSES:
             t = re.sub(re.escape(nom), nom, t, flags=re.I)
         t = re.sub(r"\b([DL])(?=['’])", lambda m: m.group(1).lower(), t)
+    t = FAUTES_RE.sub(lambda m: (lambda v: v.upper() if m.group(0).isupper() else v.capitalize() if m.group(0)[0].isupper()
+                                 else v)(FAUTES[m.group(0).lower()]), t)
     t = re.sub(r"\bPuy[ -]l['’][ée]v[êèe]que\b", "Puy-l'Évêque", t, flags=re.I)      # 26-118798, 26-107237
     t = t[:1].upper() + t[1:]
     return couper(t, maxi)
@@ -1530,6 +1545,24 @@ def etiquette_lot(lot: str, ao: dict) -> str:
     return f"Lot {num} : {t}"
 
 
+def etiquettes_utiles(ao: dict) -> list:
+    """Les trois premières étiquettes de lot, sans celles qui répètent le titre (regard extérieur du 24/12, CHU de Lyon :
+    19 fiches). « Construction d'un bâtiment EFS … Lot 13 : courants forts » garde la partie qui commence à « Lot 13 »."""
+    def nu(t):
+        return re.sub(r"[^a-z0-9]+", " ", sans_accent(html.unescape(t)).lower()).strip()
+    titre, gardees = nu(objet_lisible(ao["objet"], TABLE_ACCENTS)), []
+    for l in ao["lots_elec"][:3]:
+        if l.startswith("Marché entier"):
+            continue
+        t = etiquette_lot(l, ao)
+        t = re.sub(r"^.{25,}?[\s,–-]+(?=lot\s*(?:n\s*°\s*)?(?:\d+|unique)\s*[:–-]\s*\w{4})", "", t, flags=re.I | re.S)
+        t = t[:1].upper() + t[1:]
+        if len(nu(t)) > 25 and nu(t) in titre:
+            continue
+        gardees.append(t)
+    return gardees
+
+
 REPETEES = (" Elle sert à retrouver le dossier sur la plateforme de téléchargement, dont l'adresse est dans l'avis.",
             " Les questions sur le dossier se posent en général sur la plateforme où il se télécharge.")
 
@@ -1854,6 +1887,44 @@ def venu_d_ailleurs(ao: dict, dep: str) -> bool:
     return len(ao.get("_deps") or []) >= 3 and bool(ao.get("_dep_acheteur")) and ao["_dep_acheteur"] != dep
 
 
+JOURS_RECENTS = 7
+
+
+def paru_recent(ao: dict) -> date | None:
+    """Date de parution quand l'avis a moins d'une semaine. Deux regards extérieurs (24/12) : « rien ne montre ce qui est
+    nouveau ». La fiche dit « paru le », pas « nouveau » : un avis republié remplace parfois un avis plus ancien."""
+    try:
+        paru = date.fromisoformat((ao.get("dateparution") or "")[:10])
+    except ValueError:
+        return None
+    return paru if 0 <= (date.today() - paru).days <= JOURS_RECENTS else None
+
+
+def date_affichee(ao: dict) -> str:
+    """Date de la case « Répondre avant le » ou « Candidater avant le », pour classer comme la fiche se lit. L'ordre reçu
+    met en dernier les avis à candidature (Belleville, 25/01 après des fiches du 29/01, relevé le 24/12)."""
+    def iso(d):
+        return d.astimezone(timezone.utc).isoformat() if isinstance(d, datetime) else str(d)
+    lim, futures = ao.get("datelimitereponse"), [x for x in ao.get("_limites") or [] if x > datetime.now(timezone.utc)]
+    if not lim:
+        return iso(ao.get("_heure_candidatures") or ao.get("_candidatures") or "9999")
+    try:
+        h = datetime.fromisoformat(lim.replace("Z", "+00:00"))
+    except ValueError:
+        return lim
+    if not h.tzinfo:
+        h = h.replace(tzinfo=ZoneInfo("Europe/Paris"))
+    return iso(futures[0] if len(futures) > 1 and futures[-1] == h else h)
+
+
+def visite_passee(ao: dict) -> bool:
+    """La visite obligatoire de ce lot est passée : la fiche reste, mais après les autres (regard extérieur du 24/12,
+    Brignais en première fiche du Rhône : « on commence par un marché sans doute perdu »)."""
+    if ao.get("_restreinte"):       # la visite ne concerne que les entreprises retenues : la fiche n'en parle pas
+        return False
+    return 'class="tag fort"' in (v := visite_txt(ao)) and "est passée" in v
+
+
 def rang_metier(ao: dict, metier: str) -> int:
     """0 : la fiche nomme la couverture ; 1 : l'étanchéité seule ; 2 : charpente ou bardage seuls. Deux regards extérieurs
     (24/12, Isère) : le mot « couverture » n'arrivait qu'à la 4e fiche. Mesuré : 43 fiches sur 167 en couverture ne le
@@ -1937,6 +2008,9 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
             rect += ('<span class="tag fort">D\'abord une candidature : l\'acheteur invite ensuite les entreprises retenues '
                      "à remettre une offre</span>")
         rect += visite_txt(ao)
+    paru = paru_recent(ao)
+    if paru:
+        rect = f'<span class="tag">Avis paru le {paru:%d/%m/%Y}</span>' + rect
     # Montreuil (93) affichée en Isère sans explication (regard extérieur, 26-112464) : l'avis place chaque lot dans six
     # départements. La fiche le dit ; au-delà de huit, le nombre suffit (la Région Auvergne-Rhône-Alpes, douze).
     zone = ao.get("_deps") or []
@@ -1948,13 +2022,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         noms_zone = [DEPS[d] for d in zone]
         rect += (f'<span class="tag">D\'après l\'avis, travaux dans {len(zone)} départements'
                  + (f" : {esc(', '.join(noms_zone[:-1]))} et {esc(noms_zone[-1])}" if len(zone) <= 8 else "") + "</span>")
-    lots = "".join(f'<span class="tag">{esc(etiquette_lot(l, ao))}</span>' for l in ao["lots_elec"][:3]
-                   if not l.startswith("Marché entier"))
-    # contrôle n° 37 (Nièvre) : 3 lots de menuiserie affichés sur 9, sans le dire
+    lots = "".join(f'<span class="tag">{esc(t)}</span>' for t in etiquettes_utiles(ao))
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
     if en_plus:
         lots += '<span class="tag">et d\'autres lots dans l\'avis</span>'
-    return avec_sigles(f"""<li class="c"{ferme}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
+    return avec_sigles(f"""<li class="c"{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
 <p class="qui">{esc(re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao)))}</p>
 <dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{rect}{lots}</div>{ref_txt}{ligne_contact(ao)}
@@ -2914,20 +2986,33 @@ def main() -> None:
         if items:
             # regard extérieur (24/12, couvreur, Isère) : la mairie de Montreuil en première fiche, il partait. Un avis étalé
             # sur trois départements ou plus passe après les chantiers du coin, sauf dans le département de l'acheteur.
-            items = sorted(items, key=lambda a: (venu_d_ailleurs(a, dep), rang_metier(a, metier)))      # tri stable : l'ordre des dates est gardé
+            items = sorted(items, key=lambda a: (venu_d_ailleurs(a, dep), visite_passee(a), rang_metier(a, metier), date_affichee(a)))
             grands = [a for a in items if gros_avis(a)]
             normaux = [a for a in items if not gros_avis(a)]
+            recents = sum(1 for a in items if paru_recent(a))
+            proches = [a for a in normaux if not venu_d_ailleurs(a, dep)]
+            a_temps = [a for a in proches if not visite_passee(a)]
+            ordre = "; ".join(x for x in (
+                "d'abord les fiches qui nomment la couverture ou la toiture, puis l'étanchéité, la charpente et le bardage"
+                if len({rang_metier(a, metier) for a in a_temps}) > 1 else "par date limite, la plus proche en premier"
+                if len(a_temps) > 1 else "",
+                "à la fin, ceux dont la visite obligatoire est passée" if 0 < len(a_temps) < len(proches) else "",
+                "puis les avis venus d'un autre département" if proches and len(proches) < len(normaux) else "") if x)
+            ordre = ordre.replace("; ", " ; ")
+            for debut, phrase in (("à la fin, ceux", "à la fin, les avis"), ("puis les avis", "les avis du département, puis ceux")):
+                ordre = phrase + ordre[len(debut):] if ordre.startswith(debut) else ordre
             corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} en ce moment.'
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
-                     # l'ordre n'est plus celui des dates seules : la page le dit
-                     + (" Les fiches qui nomment la couverture ou la toiture passent en premier, puis l'étanchéité, la charpente "
-                        "et le bardage." if len({rang_metier(a, metier) for a in normaux if not venu_d_ailleurs(a, dep)}) > 1
-                        and all(rang_metier(a, metier) for a in normaux if venu_d_ailleurs(a, dep)) else "")
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
                      # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
                      + (" Un « lot » est une partie du chantier : en général, vous pouvez répondre pour le vôtre seul."
                         if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
+                     # regard extérieur (24/12, plombier, Rhône) : « 7 avis parus, mais pas lesquels » ; « l'ordre n'est écrit
+                     # nulle part ». La case ne garde que les avis récents ; rien à cocher s'ils le sont tous.
+                     + (f'<div class="outil"><label><input type="checkbox" id="recents"> Voir seulement les avis parus depuis '
+                        f'{JOURS_RECENTS} jours ({recents} sur {len(items)})</label></div>' if 0 < recents < len(items) else "")
+                     + (f'<p class="note">Classement : {ordre}.</p>' if ordre else "")
                      + ('<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in normaux) + "</ul>" if normaux else "")
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
                         f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
