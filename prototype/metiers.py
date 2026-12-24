@@ -85,6 +85,14 @@ def hors_metier(metier: str, texte: str) -> bool:
                  or re.search(r"\b(carrelages?|faiences?)\b", o) and not re.search(r"\bterrasses?\b", o)) \
             and not re.search(r"couv|toit|zing|charpent", o):
         return True
+    # 24/12/2026 (26-124996, Isère) : « couverture de livres » d'une médiathèque, en tête des appels d'offres de couvreur.
+    # Mesuré sur les 783 avis BOAMP parus depuis juin 2025 dont l'objet dit « couverture ».
+    if metier == "couverture" and not re.search(r"toit|zing|charpent|etanch|bardage|tuile|ardoise|bac acier", o) and re.search(
+            r"\bcouvertures? (?:de |des |du |d |en )?(?:\w+ (?:et |ou )?(?:de |des )?)?(?:livres?|documents?|ouvrages imprimes)\b"
+            r"|\b(?:livres?|documents?) en couvertures?\b"
+            r"|\bcouvertures? (?:sociale|sante|photographique|photo|video|ecrite|mediatique|thermique|wifi|mobile|radio|reseau|de change)\b"
+            r"|\bcouvertures? (?:de |des |du |d )?(?:evenements?|alveoles?|casiers?)\b", o):
+        return True
     # 24/12/2026 (26-116310, Nord) : l'étanchéité des ouvrages d'eau pluviale des routes est un travail de voirie.
     if metier == "couverture" and re.search(r"etanch", o) and re.search(r"\bdes routes\b|\broutes? (?:departementale|nationale)s?\b|\bouvrages? d.art\b", o) \
             and not re.search(r"couv|toit|zing|charpent", o):
