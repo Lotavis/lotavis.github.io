@@ -26,7 +26,8 @@ METIERS = {
     "electricite": {
         "label": "électricité",
         "keywords": ["électri", "electri", "éclairage", "eclairage", "irve", "borne", "photovolta",
-                     "courant", "cfo", "cfa", "alarme", "vidéoprotection", "videoprotection", "sssi"],
+                     "courant", "cfo", "cfa", "alarme", "vidéoprotection", "videoprotection", "sssi",
+                     "onduleur", "groupe électrogène", "groupes électrogènes"],
         "cpv": ["4531"], "quals": ["qualifelec", "qualibat", "rge"],
     },
     "cvc": {
@@ -48,7 +49,8 @@ METIERS = {
     },
     "menuiserie": {
         "label": "menuiserie",
-        "keywords": ["menuiserie", "huisserie", "fenêtre", "fenetre", "serrurerie", "métallerie", "metallerie"],
+        "keywords": ["menuiserie", "huisserie", "fenêtre", "fenetre", "serrurerie", "métallerie", "metallerie",
+                     "volet roulant", "volets roulants"],
         "cpv": ["4542"], "quals": ["qualibat", "rge"],
     },
 }

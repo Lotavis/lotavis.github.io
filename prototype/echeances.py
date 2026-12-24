@@ -101,6 +101,8 @@ REATTRIBUTIONS_ECARTEES = Path(__file__).parent / "reattributions_ecartees.json"
 # contrats ? »). Paires lues dans la source : même acheteur, même entreprise (SIREN), même date, même durée, même
 # prestation. {référence retirée: référence gardée} ; rien n'est retiré si la fiche gardée n'est pas là.
 DOUBLONS_LUS = {
+    # L'Étang-la-Ville, éclairage : même entreprise, même jour, même objet ; 2023MP03 porte l'avenant de 2025.
+    "2023olu3XiKhFs00": "2023MP03",
     "2022S00107": "2022088",                # Pyrénées-Atlantiques, secteur Ouest : 291 900 € à la signature des deux
     "2023OcJy5mY1Jb00": "2023ACBC01101",    # Roussillon Conflent, chauffage/climatisation : 120 000 €
     "2022c-Or6PLUUl00": "2022AOBAT0",       # Cœur d'Essonne, hors piscines : 2 064 798 € à la signature des deux
@@ -295,6 +297,11 @@ COPIES_REPRISES = {("219711231", f"202424MF09LT0{n}") for n in range(1, 8)}
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # L'Étang-la-Ville : apostrophes perdues par la source (« DINSTALLATION ET DENTRETIEN DE LÉCLAIRAGE »).
+    ("217802248", "2023MP03"): "Installation et entretien de l'éclairage extérieur des espaces publics et des terrains "
+                               "sportifs, de la signalisation tricolore et des illuminations festives",
+    # Ivry-sur-Seine : le titre recopiait l'objet des trois lots ; celui-ci est le lot 2 (avis 22-163611), des travaux.
+    ("219400413", "2025T01924"): "Travaux d'éclairage public et de signalisation lumineuse tricolore",
     # Baugé-en-Anjou : « BATIMENTS CLASSES » s'affichait « bâtiments classes » ; la copie 173330481988500 dit « classés »
     ("200052702", "202409STT08003"): "Entretien préventif et correctif des toitures des bâtiments classés - Lot 3",
     ("860200310", "202", "2025-05-16"): "Accord-cadre concernant le renouvellement des équipements d'éclairage du patrimoine "
@@ -423,7 +430,8 @@ RECURRENT = ("entretien", "maintenance", "exploitation d", "dépannage", "depann
 
 
 # Ce qui fait d'un contrat un contrat qui revient (étape F). Comparé sur le texte sans accent, par mot.
-SUR = re.compile(r"\b(entretien|maintenance|maint\b|exploitation (d|chauffage|cvc)|conduite d|acbc\b|depannage|verifications?|bons? de commande|"
+# « DENTRETIEN » : apostrophe perdue par la source (L'Étang-la-Ville, 24/12/2026).
+SUR = re.compile(r"\b([dl]?entretien|maintenance|maint\b|exploitation (d|chauffage|cvc)|conduite d|acbc\b|depannage|verifications?|bons? de commande|"
                  r"accords?.cadres?|marche a commandes|petits travaux|travaux courants|multi.?technique)")
 
 COURANT = re.compile(r"\b(maintenance|maint\b|exploitation|conduite d|depannage|verifications?|bons? de commande|"

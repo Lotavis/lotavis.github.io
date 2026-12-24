@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+import http.client
 import json
 import re
 import sys
+import time
+import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -26,11 +30,78 @@ SEARCH = {"cvc": ["chauffage", "plomberie", "climatisation", "ventilation"],
           "peinture": ["peinture"],
           "menuiserie": ["menuiserie"]}
 
+# La catégorie est choisie par l'acheteur : « Maintenance des réseaux d'éclairage public » n'est rangé que dans « Eclairage
+# public », « Maintenance des onduleurs » que dans « Maintenance ». Mesuré le 24/12/2026 sur les 5 960 appels d'offres
+# ouverts : une soixantaine d'avis de nos métiers n'avaient aucune de nos catégories. On cherche donc aussi dans le titre.
+# (mots envoyés à la source, forme exacte exigée ensuite dans le titre sans accents)
+TITRES = {
+    "electricite": (["éclairage", "onduleur", "électrogène", "électrique", "électricité", "tricolore", "irve", "recharge",
+                     "courants faibles", "courants forts"],
+                    r"eclairages? (?:public|sportif|de (?:la|securite)|des? (?:stades?|terrains?|tranchees?|tunnels?))"
+                    r"|systemes? d.eclairage|installations? electriques?|systemes electriques|reseaux? electriques?"
+                    r"|dominante electricite|onduleurs?\b|groupes? electrogenes?|signalisation (?:lumineuse )?tricolore"
+                    r"|\birve\b|bornes? de recharge|courants? (?:forts?|faibles?)"),
+    "cvc": (["chauffage", "plomberie", "climatisation", "ventilation", "génie climatique", "cvc", "chaudière", "chaufferie",
+             "pompe à chaleur", "vmc"],
+            r"\bchauffage\b|\bplomberie|climatisation|\bventilation\b|genie climatique|\bcvc\b|chaudieres?\b|chaufferies?\b"
+            r"|pompes? a chaleur|\bvmc\b"),
+    "couverture": (["toiture", "couverture zinguerie", "étanchéité"],
+                   r"\btoitures?\b|\bcouverture.zinguerie|etancheites? (?:des?|du) (?:la )?(?:toit|terrasse|batiment)"),
+    "menuiserie": (["menuiserie", "volet roulant"],   # stores et vitrerie : hors métier, comme pour les contrats (CPV_ECLUS)
+                   r"\bmenuiseries?\b|volets? roulants?"),
+}
+_ACTE = re.compile(r"\b(?:travaux|maintenances?|entretien|exploitation|renovation|refection|remplacement|modernisation"
+                   r"|extension|installation|pose|depannage|reparation|mise en (?:place|oeuvre)|renouvellement)\b")
+# Ce que le titre nomme sans être un chantier d'artisan : études, nettoyage, combustible, contrôle seul, ouvrages d'art.
+_PAS_CHANTIER = re.compile(r"maitrise d.{0,3}oeuvre|\bmoe\b|\bamo\b|assistan(?:ce|t)\b|nettoyage|combustible|pellet|granule"
+                           r"|dechiquete|diagnostic|logiciel|manifestation d.interet|concession|espaces verts|vegetalisee"
+                           r"|topographie|georeferencement|controles? (?:electriques|diurne)|marquage|ouvrage d.art"
+                           r"|passage superieur|securisation|panneaux (?:solaires|photovoltaiques)|assurance"
+                           # relus un par un le 24/12/2026 : le toit ou l'atelier n'est que le lieu du chantier
+                           r"|centrales? (?:solaires? )?photovoltaiques?|filets? de securite|eau glacee|depoussierage")
+
+
+def _plat(t: str) -> str:
+    t = unicodedata.normalize("NFD", html.unescape(t or "").lower().replace("œ", "oe"))
+    return "".join(c for c in t if unicodedata.category(c) != "Mn")
+
+
+def titre_du_metier(metier: str, r: dict) -> bool:
+    """L'avis n'a aucune catégorie du métier : son titre nomme-t-il un chantier ou un entretien de ce métier ?"""
+    types = [str(t).upper() for t in (r.get("type_marche") or [])]
+    if types and all(t.startswith("FOURN") for t in types):
+        return False
+    o = _plat(r.get("objet"))
+    return bool(re.search(TITRES[metier][1], o) and _ACTE.search(o) and not _PAS_CHANTIER.search(o))
+
+
+def de_la_categorie(metier: str, r: dict) -> bool:
+    cats = _plat(" / ".join(r.get("descripteur_libelle") or []))
+    return any(_plat(t) in cats for t in SEARCH.get(metier, [metier]))
+
+
+def lire(q: str) -> dict:
+    """Une page de la source. Une connexion coupée en route (vue le 24/12/2026 : 218 Ko lus sur 1,3 Mo) est reprise deux
+    fois ; un refus de la source (limite du jour, requête fausse) n'est pas insisté."""
+    for essai in range(3):
+        try:
+            with urllib.request.urlopen(f"{API}?{q}", timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError:
+            raise
+        except (OSError, http.client.HTTPException, ValueError):
+            if essai == 2:
+                raise
+            time.sleep(5 * (essai + 1))
+    raise AssertionError("inatteignable")
+
 
 def fetch(metier: str, days: int) -> list[dict]:
     since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
     recent = (dt.date.today() - dt.timedelta(days=min(days, 14))).isoformat()
     terms = " OR ".join(f"search(descripteur_libelle,'{t}')" for t in SEARCH.get(metier, [metier]))
+    if metier in TITRES:
+        terms += "".join(f" OR search(objet,'{t}')" for t in TITRES[metier][0])
     # Un avis reste ouvert bien après sa parution : on remonte loin et on garde ceux dont la date limite
     # n'est pas passée (revue de code du 21/12/2026 : avec 7 jours, un avis de 8 jours encore ouvert disparaissait).
     # On garde aussi 30 jours d'avis dont la date d'origine est passée : un rectificatif a pu la repousser, et
@@ -44,12 +115,14 @@ def fetch(metier: str, days: int) -> list[dict]:
             "where": where, "select": FIELDS, "limit": 100, "offset": offset,
             "order_by": "datelimitereponse asc, idweb asc",
         })
-        with urllib.request.urlopen(f"{API}?{q}", timeout=30) as r:
-            data = json.load(r)
+        data = lire(q)
         batch = data.get("results", [])
         for r in batch:
             r["datelimitereponse"] = date_reportee(r, r.get("donnees"))
-        out += batch
+            if metier not in TITRES or de_la_categorie(metier, r):
+                out.append(r)
+            elif titre_du_metier(metier, r):
+                out.append({**r, "par_titre": True})
         offset += len(batch)
         if not batch or offset >= data.get("total_count", 0):
             return out
@@ -68,8 +141,7 @@ def rectificatifs(days: int) -> list[dict]:
     while True:
         q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "dateparution asc, idweb asc",
                                     "select": "idweb,etat,nature,annonce_lie,datelimitereponse,dateparution,donnees"})
-        with urllib.request.urlopen(f"{API}?{q}", timeout=30) as r:
-            data = json.load(r)
+        data = lire(q)
         batch = data.get("results", [])
         for r in batch:
             # La nouvelle date limite n'est pas dans `datelimitereponse` (vide) mais dans le texte du rectificatif.

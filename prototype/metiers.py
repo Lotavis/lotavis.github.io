@@ -56,6 +56,12 @@ EXCLUS = {
 
 def hors_metier(metier: str, texte: str) -> bool:
     o = plat(texte)
+    if metier == "electricite":
+        # Relevé du 24/12/2026 : « éclairage public, signalisation tricolore et illuminations festives » est un marché
+        # d'électricien ; les illuminations ou décors seuls restent dehors. Une « tranchée couverte » est un tunnel.
+        o = o.replace("tranchee couverte", "tunnel")
+        if re.search(r"eclairages? public|tricolore", o):
+            o = re.sub(r"\b(?:illuminations?|decors)\b", " ", o)
     # contrôle n° 45 : signalétique de chantier, d'hôpital et balisage de pistes VTT codés en électricité (3 contrats)
     if metier == "electricite" and re.search(r"signaletique|panneautique|\bpistes? (?:de )?vtt\b", o) \
             and not re.search(r"electri|eclairage|lumineu|tricolore|courants? f", o):
