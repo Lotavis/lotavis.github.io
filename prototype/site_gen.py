@@ -35,7 +35,10 @@ from lieux import dep_cp
 from metiers import MOTS_METIER, hors_metier, lot_electricien, lot_tous_corps, plat
 from score import METIERS, analyse, metier_of
 
-BASE = "https://lotavis.github.io"
+# Domaine acheté par Hugo le 24/12/2026. À remplir (« lotavis.fr ») seulement quand la zone DNS mène à GitHub : dès que le
+# fichier CNAME est publié, GitHub renvoie l'ancienne adresse vers le domaine, et le site serait coupé.
+DOMAINE = ""
+BASE = f"https://{DOMAINE or 'lotavis.github.io'}"
 GOOGLE_VERIF = "google59358c8720fda28c.html"
 MIN_INDEX = 3           # en dessous : page utile au visiteur, mais pas proposée à Google
 PETIT_MARCHE = 50_000   # par an, « à taille d'artisan » (avant le 23/12/2026 : 100 000 € sur toute la durée)
@@ -105,6 +108,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-bottom
 header nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}
 header nav a{display:inline-block;padding:8px 0;text-decoration:none;border-bottom:2px solid transparent}
 header nav a:hover{border-color:var(--accent)}
+@media(max-width:420px){header nav{gap:4px 14px;font-size:15px}}
 .fil ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;font-size:15px;color:var(--muted)}
 .fil li{padding:6px 0}.fil li+li:before{content:"›";margin:0 8px}
 h1{font-size:30px;line-height:1.18;margin:14px 0 10px;letter-spacing:-.01em}
@@ -153,7 +157,7 @@ border-radius:10px;padding:12px;text-decoration:none}.deps b{font-variant-numeri
 padding:8px 14px;text-decoration:none;font-size:15px}
 .modele{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px 16px;
 white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace}
-.note{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:14px}.preuve{margin:0 0 10px}
 .actions .joindre{padding:10px 14px;border:1px solid currentColor;border-radius:10px;font-weight:600;text-decoration:none}
 .source{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .msg{margin-top:10px}.msg summary{cursor:pointer;color:var(--accent,inherit);text-decoration:underline;padding:6px 0}
@@ -1106,7 +1110,9 @@ def card_fin(c: dict) -> str:
     if c.get("attributaires", 1) > 1:
         tags += f'<span class="tag">Tenu par {c["attributaires"]} entreprises</span>'
     acheteur = c.get("acheteur_lisible") or nom_acheteur(c["acheteur"])
-    ville = f" · {esc(c['ville'])}" if c.get("ville") and c["ville"].lower() not in acheteur.lower() else ""
+    # regard extérieur (24/12, électricien) : « Le Havre alors que je suis dans le 13 ». C'est la ville du siège.
+    loin = "siège : " if c.get("dep_acheteur") and str(c["dep_acheteur"]) != str(c.get("dep")) else ""
+    ville = f" · {loin}{esc(c['ville'])}" if c.get("ville") and c["ville"].lower() not in acheteur.lower() else ""
     # Une référence de moins de 6 caractères (« M », « 2 ») ne permet pas à l'acheteur de retrouver le marché.
     ref = (f'<p class="ref">Référence du marché à citer : {esc(c["reference"])}</p>'
            if len(c.get("reference") or "") >= 6 else
@@ -2033,7 +2039,7 @@ def dep_acheteur(ao: dict) -> str | None:
 _NOMS_COMMUNES = json.loads((Path(__file__).parent / "noms_communes.json").read_text())
 
 
-def _cle_ville(t: str) -> str:
+def _cle_commune(t: str) -> str:
     t = " ".join(re.sub(r"[^a-z]+", " ", sans_accent(t.replace("œ", "oe").replace("Œ", "OE")).lower()).split())
     return re.sub(r"\bst(e?)\b", r"saint\1", t)
 
@@ -2047,7 +2053,7 @@ def ville_acheteur(ao: dict) -> str:
     except ValueError:
         return ""
     ville = _cp_acheteur_eforms(d, "cbc:CityName") or next((v for c, v in _feuilles(d) if c.endswith("organisme/ville")), "")
-    ville = _cle_ville(re.sub(r"(?i)\bc[ée]dex\b.*|\(.*", " ", html.unescape(str(ville or ""))))
+    ville = _cle_commune(re.sub(r"(?i)\bc[ée]dex\b.*|\(.*", " ", html.unescape(str(ville or ""))))
     return _NOMS_COMMUNES.get(ville) or _NOMS_COMMUNES.get(re.sub(r" (e|er|eme|martinique|guadeloupe)$", "", ville)) or ""
 
 
@@ -2055,8 +2061,8 @@ def siege(ao: dict, nom: str, lieu: str) -> str:
     """« , siège : Arles » si la ville n'est écrite nulle part ailleurs sur la fiche."""
     ville = ao.get("_ville") or ""
     # « Ville du Mans », « Grand-Bornand (le) » : comparé sans l'article
-    cherche = re.sub(r"^(le|la|les|l) ", "", _cle_ville(ville))
-    ailleurs = _cle_ville(f"{ao.get('objet') or ''} | {nom} | {lieu or ''}")
+    cherche = re.sub(r"^(le|la|les|l) ", "", _cle_commune(ville))
+    ailleurs = _cle_commune(f"{ao.get('objet') or ''} | {nom} | {lieu or ''}")
     return f", siège : {ville}" if ville and not re.search(rf"\b{cherche}\b", ailleurs) else ""
 
 
@@ -2159,6 +2165,11 @@ def liste_deps(prefixe: str, comptes: dict, mot: str) -> str:
     return ('<div class="outil"><label for="q" class="saut">Chercher un département</label>'
             '<input id="q" type="search" placeholder="Tapez un numéro ou un nom de département" '
             f'autocomplete="off"></div><ul class="deps">{items}</ul>')
+
+
+def confiance(source: str) -> str:
+    """Une ligne sous le titre. Trois regards extérieurs (23 et 24/12) : gratuité, date et source n'étaient qu'en bas."""
+    return f'<p class="note preuve">Gratuit, sans inscription. Mis à jour le {date.today():%d/%m/%Y}. Source : {source}.</p>'
 
 
 def resume_fin(items: list) -> str:
@@ -3057,20 +3068,16 @@ def main() -> None:
             if courant:
                 blocs.append("</ul>")
             blocs = [fiches_fin(b) if isinstance(b, list) else b for b in blocs]
+            # regard extérieur (24/12, électricien) : ce paragraphe de chiffres coupait la liste après le premier mois
+            blocs.append('<div id="resume">' + resume_fin(items) +
+                         '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
+                         "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
+                         'ne voie l\'annonce. <a href="guide.html">Comment se faire connaître, en 5 étapes</a></p></div>')
             if grands:
                 blocs.append(f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2><p class="aide">Plus de '
                              f"{euro(GROS_MARCHE)} par an et par entreprise. Difficile à prendre seul : à viser en "
                              'groupement ou en sous-traitance.</p><ul class="fiches">'
                              + fiches_fin(grands) + "</ul>")
-            # contrôles n° 30 à 32 : à 375 px, la première fiche commençait à 890-940 px, sous l'écran. Le résumé et
-            # « Pourquoi c'est utile » passent après le premier mois de fiches (gain d'environ 270 px).
-            # un seul bloc : masqué quand le filtre est coché (il décrit tous les contrats et passait devant les petits)
-            apres = ('<div id="resume">' + resume_fin(items) +
-                     '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
-                     "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
-                     'ne voie l\'annonce. <a href="guide.html">Comment faire, en 5 étapes</a></p></div>')
-            i = next((k for k, b in enumerate(blocs) if b == "</ul>"), None)
-            blocs = blocs[:i + 1] + [apres] + blocs[i + 1:] if i is not None else blocs + [apres]
             corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
                      # deux regards extérieurs (23/12, Baugé) : « dans les 12 mois » en haut, « 2027 ou 2028 » sur la fiche
                      f'{"se terminent" if len(items) > 1 else "se termine"} '
@@ -3108,7 +3115,8 @@ def main() -> None:
                f"{m} — {nom} : {pluriel(len(items), 'contrat public', 'contrats publics')} d'entretien à "
                "renouveler dans les 12 mois. Acheteur, montant, date de fin, contact.",
                fil(("Accueil", "./"), (m, f"fin-{metier}.html"), (nom, None))
-               + f"<h1>{m} : contrats publics à renouveler — {esc(nom)}</h1>" + corps
+               + f"<h1>{m} : contrats publics à renouveler — {esc(nom)}</h1>"
+               + confiance("données publiques de l'État (data.gouv.fr)") + corps
                + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
         # --- appels d'offres ouverts ---
         items, f = ouv.get((metier, dep), []), f"{metier}-{dep}.html"
@@ -3130,14 +3138,14 @@ def main() -> None:
             ordre = ordre.replace("; ", " ; ")
             for debut, phrase in (("à la fin, ceux", "à la fin, les avis"), ("puis les avis", "les avis du département, puis ceux")):
                 ordre = phrase + ordre[len(debut):] if ordre.startswith(debut) else ordre
-            corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} en ce moment.'
+            corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")}.'
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
-                     + (f' <a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} à renouveler</a> ici dans les '
-                        "12 mois : l'acheteur peut être contacté avant l'annonce." if fin.get((metier, dep)) else "")
+                     + (f' <a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} à renouveler</a> : '
+                        "l'acheteur se contacte avant l'annonce." if fin.get((metier, dep)) else "")
                      # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
-                     + (" Un « lot » est une partie du chantier : en général, vous pouvez répondre pour le vôtre seul."
+                     + (" Un « lot » est une partie du chantier : en général, on peut répondre pour un seul."
                         if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
                      # regard extérieur (24/12, plombier, Rhône) : « 7 avis parus, mais pas lesquels » ; « l'ordre n'est écrit
                      # nulle part ». La case ne garde que les avis récents ; rien à cocher s'ils le sont tous.
@@ -3166,7 +3174,8 @@ def main() -> None:
                f"{m} — {nom} : {pluriel(len(items), 'marché public ouvert', 'marchés publics ouverts')}, "
                "mis à jour chaque matin. Date limite et lien vers l'avis officiel.",
                fil(("Accueil", "./"), (m, f"ouverts-{metier}.html"), (nom, None))
-               + f"<h1>{m} : appels d'offres ouverts — {esc(nom)}</h1>" + une_seule_fois(corps)
+               + f"<h1>{m} : appels d'offres ouverts — {esc(nom)}</h1>"
+               + confiance("BOAMP, bulletin officiel") + une_seule_fois(corps)
                + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
 
     # --- pages métier + cartes d'accueil (compteurs = fiches réellement affichées) ---
@@ -3277,6 +3286,10 @@ def main() -> None:
     urls = "".join(f"<url><loc>{BASE}/{'' if f == 'index.html' else f}</loc></url>" for f in presents)
     (out / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
+    if DOMAINE:     # docs/ est refait à chaque mise à jour : sans ce fichier, GitHub oublierait le domaine
+        (out / "CNAME").write_text(DOMAINE + "\n")
+    else:
+        (out / "CNAME").unlink(missing_ok=True)
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     # Fichier de vérification Google Search Console (donné par Hugo, pas un secret).
     (out / GOOGLE_VERIF).write_text(f"google-site-verification: {GOOGLE_VERIF}")
