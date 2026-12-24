@@ -391,6 +391,13 @@ FAUTES = {"aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâti
 FAUTES_RE = re.compile(r"\b(?:" + "|".join(FAUTES) + r")\b", re.I)
 
 
+def sans_faute(t: str) -> str:
+    def juste(m):
+        mot, v = m.group(0), FAUTES[m.group(0).lower()]
+        return v.upper() if mot.isupper() else v.capitalize() if mot[0].isupper() else v
+    return FAUTES_RE.sub(juste, t)
+
+
 def propre(texte: str, maxi: int = 300) -> str:
     """Rend un intitulé administratif lisible : plus de MAJUSCULES ni de tirets bas, coupé au mot."""
     # \x91, \x92, \x19 : apostrophes mal encodées. Les autres caractères invisibles (trait d'union
@@ -421,8 +428,7 @@ def propre(texte: str, maxi: int = 300) -> str:
         for nom in NOMS_PROPRES_COMPOSES:
             t = re.sub(re.escape(nom), nom, t, flags=re.I)
         t = re.sub(r"\b([DL])(?=['’])", lambda m: m.group(1).lower(), t)
-    t = FAUTES_RE.sub(lambda m: (lambda v: v.upper() if m.group(0).isupper() else v.capitalize() if m.group(0)[0].isupper()
-                                 else v)(FAUTES[m.group(0).lower()]), t)
+    t = sans_faute(t)
     t = re.sub(r"\bPuy[ -]l['’][ée]v[êèe]que\b", "Puy-l'Évêque", t, flags=re.I)      # 26-118798, 26-107237
     t = t[:1].upper() + t[1:]
     return couper(t, maxi)
@@ -1237,10 +1243,82 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
                 ("26-114585", "electricite"): 350_000, ("26-114585", "menuiserie"): 350_000}    # Paris 1, lots 1 et 7
 
 
+# Montants écrits en toutes lettres dans l'avis, lot par lot, que la lecture automatique ne sait pas rattacher au bon lot.
+# Regard extérieur du 24/12 (plombier, Rhône) : « je ne sais pas si le marché est à ma taille ». Lus à la main le
+# 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
+# dans l'avis, rien ne s'affiche et la mise à jour le signale.
+MONTANTS_ECRITS = {
+    ("26-112899", "couverture"): ("Au plus, par an : 150 000 € (lot 2), 100 000 € (lot 7)", (150000, 100000), False),
+    ("26-112899", "peinture"): ("Au plus 150 000 € par an", (150000,), False),
+    ("26-112899", "cvc"): ("Au plus 80 000 € par an", (80000,), False),
+    ("26-112899", "electricite"): ("Au plus 80 000 € par an", (80000,), False),
+    ("26-112899", "menuiserie"): ("Au plus 50 000 € par an", (50000,), False),
+    ("26-113549", "cvc"): ("Au plus 300 000 €", (300000,), None),
+    ("26-115558", "electricite"): ("Au plus, lot 1 : 200 000 € (Le Mans Métropole) et 1 100 000 € (ville du Mans)",
+                                   (200000, 1100000), None),
+    ("26-115558", "cvc"): ("Au plus, lot 2 : 200 000 € (Le Mans Métropole) et 1 400 000 € (ville du Mans)",
+                           (200000, 1400000), None),
+    ("26-115640", "electricite"): ("Estimés par an : 800 000 € (lot 1), 1 600 000 € (lot 2)", (800000, 1600000), True),
+    ("26-116654", "electricite"): ("De 111 200 à 210 400 € selon le secteur (10 lots)", (111200, 210400), False),
+    ("26-117120", "electricite"): ("Au plus 150 000 € la première période, puis 75 000 € par période", (150000, 75000), None),
+    ("26-117144", "electricite"): ("Bons de commande : au plus 168 000 € par lot, toute la durée", (168000,), None),
+    ("26-117323", "electricite"): ("Au plus, par an : 350 000 € (lot 1), 150 000 € (lot 2)", (350000, 150000), None),
+    ("26-117440", "electricite"): ("90 200 €, puis 139 625 € et 117 175 € (tranches optionnelles)", (90200, 139625, 117175), None),
+    ("26-117980", "electricite"): ("Au plus 2 000 000 € (lot 1, entretien), 2 525 000 € (lot 2, travaux neufs)",
+                                   (2000000, 2525000), True),
+    ("26-118842", "electricite"): ("Lot 1 : 120 000 € estimés, plus 40 000 € au plus sur commande", (120000, 40000), None),
+    ("26-119124", "electricite"): ("Au plus, par an : 180 000 € (lot 1), 100 000 € (lot 2)", (180000, 100000), False),
+    ("26-119575", "cvc"): ("Au plus 200 000 €, toute la durée", (200000,), None),
+    ("26-120818", "couverture"): ("Au plus, par an : de 1 125 000 à 1 565 000 € selon le lot", (1125000, 1565000), True),
+    ("26-121437", "electricite"): ("Sur commande, au plus par an : 150 000 € ou 250 000 € selon le lot", (150000, 250000), None),
+    ("26-121623", "electricite"): ("Estimé par an : 200 000 €", (200000,), False),
+    ("26-121623", "peinture"): ("Estimé par an : 225 000 €", (225000,), False),
+    ("26-121623", "couverture"): ("Estimé par an : 50 000 €", (50000,), False),
+    ("26-122127", "cvc"): ("Lot 3 : 470 000 €", (470000,), None),
+    ("26-122127", "electricite"): ("Lot 4 : 300 000 €", (300000,), None),
+    ("26-123004", "couverture"): ("Estimés : 338 658 € (lot 3), 615 807 € (lot 4)", (338658, 615807), None),
+    ("26-123004", "peinture"): ("Estimé : 67 595 €", (67595,), None),
+    ("26-123004", "cvc"): ("Estimé : 1 318 037 €", (1318037,), None),
+    ("26-123004", "electricite"): ("Estimé : 151 631 €", (151631,), None),
+    ("26-123185", "menuiserie"): ("Au plus 2 000 000 € pour la première période", (2000000,), None),
+    ("26-124098", "electricite"): ("Au plus, par an : 400 000 € (lots 1 et 3), 1 000 000 € (lot 2)", (400000, 1000000), None),
+}
+# Lus le 24/12/2026 : le montant ne concerne qu'une partie du marché, un autre lot, ou n'est pas celui du marché.
+MONTANTS_SANS_OBJET = {"26-112972", "26-114432", "26-114585", "26-122627", "26-122945", "26-123715"}
+SOMME_ECRITE = re.compile(r"\d[\d .,\u202f\xa0]{3,} ?(?:€|euros?\b|EUR\b)", re.I)
+
+
+def texte_avis(ao: dict) -> str:
+    d = ao.get("donnees")
+    t = html.unescape(html.unescape(d if isinstance(d, str) else json.dumps(d or {}, ensure_ascii=False)))
+    return re.sub(r"\s+", " ", re.sub(r'\\[nrt]|["{}\[\]]', " ", t))
+
+
+def montant_ecrit(ao: dict, metier: str, texte: str) -> tuple | None:
+    """(texte, gros ou non) de la table, si tous ses nombres sont encore dans l'avis."""
+    lu = MONTANTS_ECRITS.get((ao.get("idweb"), metier))
+    if not lu:
+        return None
+    colle = re.sub(r"(?<=\d)[ .,\u202f\xa0](?=\d{3}(?!\d))", "", texte)
+    if not all(re.search(rf"(?<!\d){n}(?!\d)", colle) for n in lu[1]):
+        print(f"  montant écrit à relire : {ao['idweb']} ({metier}), un nombre de la table n'est plus dans l'avis")
+        return None
+    return re.sub(r"(?<=\d) (?=\d{3}\b)", "\u202f", lu[0]).replace(" €", "\xa0€"), lu[2]
+
+
+def sommes_non_lues(texte: str) -> list:
+    """Phrases de l'avis qui portent un montant de marché, sans les pénalités, garanties et chiffres d'affaires."""
+    vues = [texte[max(0, m.start() - 110):m.end() + 25] for m in SOMME_ECRITE.finditer(texte)]
+    return [v for v in vues if re.search(r"(?i)maxim|estim|montant|valeur", v) and not re.search(
+        r"(?i)p[ée]nalit|caution|chiffre d|assurance|prime|indemnit|avance|tribunal|garantie", v)]
+
+
 def gros_avis(ao: dict) -> bool:
     """Même seuil que les contrats à renouveler (`gros`), appliqué au montant estimé par an du plus petit lot."""
     if ao.get("idweb") in GROS_LUS:
         return True
+    if (ao.get("_ecrit") or (None, None))[1] is not None:       # montant du lot lu dans l'avis : il prime sur la moyenne
+        return ao["_ecrit"][1]
     par_an = (ao.get("_estime") or (None, None, False))[1]
     return bool(par_an and par_an > GROS_MARCHE)
 
@@ -1879,7 +1957,7 @@ def objet_montant(ao: dict) -> str:
     return "Montant estimé du lot" if len(lots) == 1 else "Montant estimé de chaque lot"
 
 
-MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé)"
+MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé|Montant écrit)"
 
 
 def venu_d_ailleurs(ao: dict, dep: str) -> bool:
@@ -1970,6 +2048,8 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
                    f'<dd>{somme}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
     if not montant_txt and ao.get("_maximum") and ao.get("_annuel") != "flou":
         montant_txt = f'<div><dt>{ao["_maximum"][0]}</dt><dd>{euro(ao["_maximum"][1])}</dd></div>'
+    if not montant_txt and ao.get("_ecrit"):
+        montant_txt = f'<div><dt>Montant écrit dans l\'avis</dt><dd>{esc(ao["_ecrit"][0])}</dd></div>'
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
     futures = [x for x in ao.get("_limites") or [] if x > datetime.now(timezone.utc)]
     if h and len(futures) > 1 and futures[-1] == h:
@@ -1992,7 +2072,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         # contrôle n° 29 : le site est généré le matin ; l'après-midi, l'avis de midi est clos. La page le dit.
         ferme = f' data-ferme="{int(h.timestamp() * 1000)}" data-heure="{h:%H}h{h:%M}"'
     ref, lieu = ao.get("_reperes") or (None, None)
-    lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(lieu.replace('LIBOUNRE', 'LIBOURNE'))}</dd></div>" if lieu else ""
+    lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(sans_faute(lieu.replace('LIBOUNRE', 'LIBOURNE')))}</dd></div>" if lieu else ""
     duree_txt = f"<div><dt>Durée du marché</dt><dd>{ao['_duree']}</dd></div>" if ao.get("_duree") else ""
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>. Elle sert à retrouver le dossier '
                "sur la plateforme de téléchargement, dont l'adresse est dans l'avis.</p>" if ref else "")
@@ -2793,10 +2873,14 @@ def charger_ouverts(sources: list) -> dict:
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
+        ecrits = {a.get("idweb"): montant_ecrit(a, metier, texte_avis(a)) for a in aos}
+        sommes = {a.get("idweb"): sommes_non_lues(texte_avis(a)) for a in aos if (a.get("idweb"), metier) not in MONTANTS_ECRITS
+                  and a.get("idweb") not in MONTANTS_SANS_OBJET}
         aos = analyse(aos, metier=metier)
         for a in aos:
             a["_lieu"] = lieux.get(a.get("idweb"), ([], "inconnu"))
             a["_acheteur"] = noms.get(a.get("idweb"))
+            a["_ecrit"], a["_sommes"] = ecrits.get(a.get("idweb")), sommes.get(a.get("idweb"))
             a["_dep_acheteur"] = chez.get(a.get("idweb"))
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
@@ -2892,6 +2976,12 @@ def main() -> None:
     out.mkdir(exist_ok=True)
     # On charge AVANT d'effacer : si la source manque, le script s'arrête et le site d'hier reste entier.
     fin, ouv = charger_fin(), charger_ouverts(sys.argv[1:])
+    signales = set()
+    for (metier, _), avis in ouv.items():
+        for a in avis:      # un montant écrit que la fiche ne montre pas : à lire, puis à ranger dans l'une des deux tables
+            if a.get("_sommes") and (a["idweb"], metier) not in signales and not re.search(MONTANT_AFFICHE, card_ouvert(a)):
+                signales.add((a["idweb"], metier))
+                print(f"  montant écrit à relire : {a['idweb']} ({metier}) … {a['_sommes'][0][-120:]}")
     for old in [*out.glob("*.html"), *out.glob("*.xml"), *out.glob("*.txt")]:
         old.unlink()
     # Une page département existe dès qu'une des deux listes a une fiche : adresses stables, liens croisés.
