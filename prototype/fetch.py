@@ -155,7 +155,7 @@ def rectificatifs(days: int) -> list[dict]:
                 r["etat"] = "ANNULATION"
             elif r.get("nature") == "ATTRIBUTION" and r.get("etat") == "INITIAL":
                 r["etat"] = "SANS SUITE"
-                r["lots_clos"] = len(re.findall(r"(?i)sans suite\.?\s*(?:\\n|\"|$)|clos-nw", html.unescape(texte)))
+                r["lots_clos"] = len(re.findall(r"(?i)sans suite\.?\s*(?:\\n|\"|$|d[ée]claration sans suite)|clos-nw", html.unescape(texte)))
                 r["datelimitereponse"] = None       # la date d'un résultat n'est pas une nouvelle date limite
             r["parle_visite"] = bool(re.search(r"(?i)\bvisites?\b", texte))      # les dates de visite ont pu changer
             if r["parle_visite"] and r["etat"] == "RECTIFICATIF":
