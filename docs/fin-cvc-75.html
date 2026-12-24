@@ -162,7 +162,7 @@ Chantiers comparables : [chantier 1], [chantier 2].
 Nous pouvons vous envoyer nos qualifications et notre attestation d&#x27;assurance.
 
 Cordialement,
-[Nom, téléphone]</p><button type="button" class="copier">Copier le message</button> <a href="guide.html#message">Conseils</a></details><p class="ref">Référence du marché à citer : 20232023S1273400</p></li></ul><h3 data-mois>octobre 2027</h3><ul class="fiches"><li class="c" data-m="200000"><p class="quoi">Accord-cadre à bons de commande : entretien Maintenace et amélioration chaudières murales</p>
+[Nom, téléphone]</p><button type="button" class="copier">Copier le message</button> <a href="guide.html#message">Conseils</a></details><p class="ref">Référence du marché à citer : 20232023S1273400</p></li></ul><h3 data-mois>octobre 2027</h3><ul class="fiches"><li class="c" data-m="200000"><p class="quoi">Accord-cadre à bons de commande : entretien Maintenance et amélioration chaudières murales</p>
 <p class="qui">Ville de Paris · Paris 4e Arrondissement</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers 10/2027</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>800 000 €<br><small>soit 200 000 € par an</small></dd></div>
@@ -172,11 +172,11 @@ Cordialement,
 
 « Vous avez un contrat signé le 18/10/2023. Quand se termine-t-il ? Comptez-vous le relancer, et sur quelle plateforme ? »
 
-Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas.</p></details><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21750001600019" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="source">Complétez les mots entre [crochets] avant d'envoyer.</p><p class="modele">Objet : prochaine consultation, Accord-cadre à bons de commande : entretien Maintenace et amélioration chaudières murales
+Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas.</p></details><div class="actions"><a href="https://annuaire-entreprises.data.gouv.fr/etablissement/21750001600019" target="_blank" rel="noopener">Adresse postale de l'acheteur ↗</a></div><details class="msg"><summary>Lire ou copier le message prêt</summary><p class="source">Complétez les mots entre [crochets] avant d'envoyer.</p><p class="modele">Objet : prochaine consultation, Accord-cadre à bons de commande : entretien Maintenance et amélioration chaudières murales
 
 Bonjour,
 
-Votre contrat « Accord-cadre à bons de commande : entretien Maintenace et amélioration chaudières murales » (référence 20232023S08929, signé le 18/10/2023) devrait arriver à son terme vers 10/2027, selon les données publiques. Pouvez-vous me confirmer la date ?
+Votre contrat « Accord-cadre à bons de commande : entretien Maintenance et amélioration chaudières murales » (référence 20232023S08929, signé le 18/10/2023) devrait arriver à son terme vers 10/2027, selon les données publiques. Pouvez-vous me confirmer la date ?
 Notre entreprise de chauffage et plomberie, [nom], est installée à [ville]. Nous aimerions être informés de la prochaine consultation et savoir sur quelle plateforme vous la publierez.
 
 Chantiers comparables : [chantier 1], [chantier 2].
@@ -237,6 +237,10 @@ document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextEleme
 h.hidden=!n||!n.querySelector('li:not([hidden])')});
 var re=document.getElementById('resume');if(re)re.hidden=p.checked;
 var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElementSibling.hidden=p.checked}};p.addEventListener('change',f)}
+var r=document.getElementById('recents');if(r){r.addEventListener('change',function(){
+document.querySelectorAll('.fiches li.c').forEach(function(li){li.hidden=r.checked&&!li.hasAttribute('data-paru')});
+var gr=document.getElementById('gros');if(gr){var ul=gr.nextElementSibling.nextElementSibling;
+var vide=!ul.querySelector('li:not([hidden])');gr.hidden=vide;gr.nextElementSibling.hidden=vide}})}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
