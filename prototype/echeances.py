@@ -559,6 +559,8 @@ COPIES_REPRISES = {("200039782", "201919164900"),     # Bar-le-Duc : copie au mo
 OBJETS_LUS = {
     # contrôle n° 52 : titres à deux numéros de lots, caractères abîmés, sigle du bailleur
     ("219733029", "202424DCV001"): "Entretien et maintenance de la signalisation lumineuse tricolore de la ville de Cayenne",
+    ("130006513", "20232023S2773100"): "Maintenance des installations de chauffage, ventilation, climatisation et relevage des eaux "
+                                       "du château de Fontainebleau",
     ("349338111", "2023000112307702"): "Entretien avec garantie totale des installations gaz individuelles (chauffage, eau chaude, VMC gaz "
                                        "collectives) et à énergie renouvelable du patrimoine de Terres de Loire Habitat",
     ("883333783", "2026-2026070238"): "Travaux d'entretien du patrimoine locatif et administratif de DOMANYS : menuiseries bois, secteur Yonne Nord",

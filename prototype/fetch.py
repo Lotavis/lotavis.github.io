@@ -160,7 +160,7 @@ def rectificatifs(days: int) -> list[dict]:
             r["parle_visite"] = bool(re.search(r"(?i)\bvisites?\b", texte))      # les dates de visite ont pu changer
             if r["parle_visite"] and r["etat"] == "RECTIFICATIF":
                 r["donnees"] = donnees              # lu par site_gen.visite_avis
-            r["parle_date"] = bool(_CLE.search(texte) or re.search(r"(?i)ReceptionOffres|date\s+limite|DLRO|"
+            r["parle_date"] = bool(_CLE.search(texte) or re.search(r"(?i)ReceptionOffres|(?:Remise|Recept)Candidatures|date\s+limite|DLRO|"
                                                                    r"TenderSubmissionDeadline", texte))
         out += batch
         offset += len(batch)
@@ -179,12 +179,16 @@ def _iso_paris(a, mo, j, h, mi) -> str | None:
 
 def date_rectifiee(donnees, parution: str | None = None) -> str | None:
     """Nouvelle date limite écrite dans un rectificatif, ou None. Deux formes rencontrées :
-    champ `lireDate` avec `rubDelais` = ReceptionOffres ; phrase « Dans la rubrique "Date limite de réception
+    champ `lireDate` avec `rubDelais` = ReceptionOffres (85 cas sur 88 fin 2026), RemiseCandidatures ou ReceptCandidatures
+    (contrôle n° 53, Montgenèvre : report du 08 au 22/01 ignoré) ; phrase « Dans la rubrique "Date limite de réception
     des offres", au lieu de "…", lire "03/02/2027 à 12:00" »."""
     if not donnees:
         return None
     texte = donnees if isinstance(donnees, str) else json.dumps(donnees, ensure_ascii=False)
-    m = re.search(r'"rubDelais"\s*:\s*"ReceptionOffres".{0,200}?"lireDate"\s*:\s*"(\d{4}-\d\d-\d\dT\d\d:\d\d)', texte, re.S)
+    # la date des offres d'abord ; celle des candidatures seulement si l'avis n'en donne pas d'autre
+    m = next((m for r in ("ReceptionOffres", "(?:Remise|Recept)Candidatures")
+              if (m := re.search(r'"rubDelais"\s*:\s*"' + r
+                                 + r'".{0,200}?"lireDate"\s*:\s*"(\d{4}-\d\d-\d\dT\d\d:\d\d)', texte, re.S))), None)
     if m:
         return _iso_paris(m.group(1)[:4], m.group(1)[5:7], m.group(1)[8:10], m.group(1)[11:13], m.group(1)[14:16])
     m = re.search(r"(?:r[ée]ception|remise|d[ée]p[oô]t)\s+des\s+(?:plis|offres|candidatures)[^.]{0,120}?lire\s*:?\s*\\?\"?\s*"

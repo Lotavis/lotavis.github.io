@@ -1488,6 +1488,7 @@ def numeros_lots(ao: dict) -> dict:
 def etiquette_lot(lot: str, ao: dict) -> str:
     """L'étiquette lisible, précédée du numéro du champ prévu quand le titre n'en a aucun."""
     t, num = lot_lisible(lot, ao.get("_metier")), (ao.get("_numeros") or {}).get(lot)
+    t = re.sub(r"(?<=\w) Ce lot comporte .*$", "", t, flags=re.S)      # contrôle n° 53 : une phrase collée au nom du lot
     if not num or re.search(r"(?i)^\s*\d|\blot\s*(?:n\s*°\s*)?\d", t):
         return t
     return f"Lot {num} : {t}"
@@ -1721,6 +1722,9 @@ def visite_txt(ao: dict) -> str:
     if not v:
         return ""
     lots, fin = v
+    if lots == "doute":
+        return ('<span class="tag">L\'avis coche « visite obligatoire », puis la dit conseillée ou facultative : '
+                "demandez à l'acheteur avant de répondre</span>")
     rects = [r for r in RECTIFICATIFS if r.get("parle_visite") and ao["idweb"] in (r.get("annonce_lie") or [])]
     if rects:                                       # les dates du dernier rectificatif, sinon « voir l'avis »
         lue = visite_avis(max(rects, key=lambda r: (r.get("dateparution") or "", r["idweb"])), oblige_ailleurs=True)
@@ -1825,6 +1829,8 @@ def card_ouvert(ao: dict) -> str:
     if h and len(futures) > 1 and futures[-1] == h:
         lim_txt = f"{futures[0]:%d/%m/%Y} à {futures[0]:%H}h{futures[0]:%M} pour certains lots : voir l'avis"
         h = futures[-1]
+    elif h and futures == [h] and len(ao.get("_limites") or []) > 1:      # Pithiviers (26-111668) : 14 lots clos à midi, un à 13 h
+        lim_txt += " pour les derniers lots, les autres sont clos : voir l'avis"
     if not lim and ao.get("_candidatures"):     # procédure restreinte : d'abord la candidature, l'offre après sélection
         lim_titre = "Candidater avant le"
         h = ao.get("_heure_candidatures")       # contrôle n° 38 : l'heure est dans l'avis, 7 fiches sur 7 ne la disaient pas
@@ -2415,6 +2421,29 @@ class TousSauf(list):
     dispense = 0
 
 
+def case_visite(d: dict) -> str | None:
+    """Phrase « visite obligatoire : … » tirée de la case officielle des avis FNSimple (`informComplementaire.oui`), ou None.
+    Contrôle n° 53 (Crous de Nice, 26-120578) : la case disait oui, le détail donnait la seule date sans le mot
+    « obligatoire », et la fiche n'en disait rien. Sur 226 avis ouverts à la case « oui », 109 étaient dans ce cas.
+    « doute » si le texte dit la visite facultative ou conseillée (7 avis) ; rien si elle est réservée à une phase."""
+    try:
+        oui = d["FNSimple"]["initial"]["informComplementaire"]["oui"]
+    except (KeyError, TypeError):
+        return None
+    detail = _texte(oui.get("visiteDetail")) if isinstance(oui, dict) else ""
+    tout = " ".join(html.unescape(html.unescape(str(v))) for _, v in _feuilles(d["FNSimple"]["initial"]["informComplementaire"]))
+    plat = lambda x: " ".join(sans_accent(re.sub(r"<[^>]+>", " ", x)).lower().replace("’", "'").split())
+    if "en phase offre" in plat(tout):
+        return None
+    if re.search(r"visite[^.|]{0,120}?(?:facultati|conseill|recom|recopmm|preconis|non obligatoire|pas obligatoire)", plat(tout)):
+        return "doute"
+    t = plat(html.unescape(html.unescape(detail))).replace("|", " ")
+    # ni « sauf les 22 et 24 décembre », ni « fermé du 19/12 au 03/01 » ne sont des dates de visite
+    t = re.sub(r"\bsauf (?:le|les|du)\b[^.;:]*|\bferme[es]*\b[^.;:]*|\bpendant les (?:conges|vacances)\b[^.;:]*", " ", t)
+    lots = re.search(r"\b(?:seule?s?|ne concerne que|concerne uniquement) (les? lots? (?:n ?° ?)?\d[\d\s,&et]*)", t)
+    return f"visite obligatoire{' pour ' + lots.group(1).strip() if lots else ''} : {t}"
+
+
 def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     """(pour certains lots seulement ?, dernière date de visite écrite ou None) si l'avis impose une visite du site, sinon
     None. Contrôle n° 39 (crèche d'Auxerre) : visite obligatoire les 14 et 15/12, passée, et la fiche n'en disait rien. Un
@@ -2431,7 +2460,11 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
             t = " ".join(sans_accent(re.sub(r"<[^>]+>", " ", t)).lower().replace("’", "'").split())
             if t not in blocs:
                 blocs.append(t)
-    texte = " | ".join(blocs)
+    case = case_visite(d)
+    if case and case != "doute":
+        blocs.insert(0, case)
+    # « le lycée sera fermé du 19/12/2026 au 03/01/2027 » (26-121330) : pas une date de visite
+    texte = re.sub(r"\b(?:sera|est|seront|sont) fermee?s?\b[^.|]*", " ", " | ".join(blocs))
     oblige = [m for m in re.finditer(
         r"visites?\b[^.|]{0,110}?\bobligatoires?\b|\bobligatoires?\b[^.|]{0,40}?\bvisites?\b|"
         r"\b(?:obligatoirement|imperativement|obligation de)\b[^.|]{0,90}?\bvisite[rs]?\b|"
@@ -2456,6 +2489,8 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
         oblige = list(re.finditer(
             r"(?:les candidats devront completer le certificat|attestation|certificat) de visite\b"
             r"(?:[^|]{0,60}?\bdevra etre jointe?\b|[^|]{0,60}?\ba joindre a l'offre| dument datee|(?<=completer le certificat de visite))", texte))
+    if not oblige and case == "doute":
+        return "doute", None
     if not oblige and not oblige_ailleurs:
         return None
     lots = any(re.match(r"[^.|]{0,130}?\b(?:pour|sauf)\b[^.|]{0,20}?\blots?\b(?! concern)", texte[m.end():m.end() + 170])
