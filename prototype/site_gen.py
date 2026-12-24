@@ -1841,6 +1841,16 @@ def venu_d_ailleurs(ao: dict, dep: str) -> bool:
     return len(ao.get("_deps") or []) >= 3 and bool(ao.get("_dep_acheteur")) and ao["_dep_acheteur"] != dep
 
 
+def rang_metier(ao: dict, metier: str) -> int:
+    """0 : la fiche nomme la couverture ; 1 : l'étanchéité seule ; 2 : charpente ou bardage seuls. Deux regards extérieurs
+    (24/12, Isère) : le mot « couverture » n'arrivait qu'à la 4e fiche. Mesuré : 43 fiches sur 167 en couverture ne le
+    nomment pas, 7 sur 921 dans les quatre autres métiers : l'ordre n'y change pas."""
+    if metier != "couverture":
+        return 0
+    t = sans_accent(" ".join([html.unescape(ao.get("objet") or ""), *(ao.get("lots_elec") or [])])).lower()
+    return 0 if re.search(r"couvert|toit|zingu|tuile|ardoise|gouttiere", t) else 1 if "etanch" in t else 2
+
+
 def dep_acheteur(ao: dict) -> str | None:
     """Département de l'adresse de l'acheteur. Pas `code_departement`, dont l'ordre ne dit rien (CHU de Lyon : 38, 42, 69)."""
     try:
@@ -2891,12 +2901,16 @@ def main() -> None:
         if items:
             # regard extérieur (24/12, couvreur, Isère) : la mairie de Montreuil en première fiche, il partait. Un avis étalé
             # sur trois départements ou plus passe après les chantiers du coin, sauf dans le département de l'acheteur.
-            items = sorted(items, key=lambda a: venu_d_ailleurs(a, dep))      # tri stable : l'ordre des dates est gardé
+            items = sorted(items, key=lambda a: (venu_d_ailleurs(a, dep), rang_metier(a, metier)))      # tri stable : l'ordre des dates est gardé
             grands = [a for a in items if gros_avis(a)]
             normaux = [a for a in items if not gros_avis(a)]
             corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} en ce moment.'
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
+                     # l'ordre n'est plus celui des dates seules : la page le dit
+                     + (" Les fiches qui nomment la couverture ou la toiture passent en premier, puis l'étanchéité, la charpente "
+                        "et le bardage." if len({rang_metier(a, metier) for a in normaux if not venu_d_ailleurs(a, dep)}) > 1
+                        and all(rang_metier(a, metier) for a in normaux if venu_d_ailleurs(a, dep)) else "")
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
                      # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
                      + (" Un « lot » est une partie du chantier : en général, vous pouvez répondre pour le vôtre seul."

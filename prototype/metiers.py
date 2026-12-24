@@ -85,6 +85,10 @@ def hors_metier(metier: str, texte: str) -> bool:
                  or re.search(r"\b(carrelages?|faiences?)\b", o) and not re.search(r"\bterrasses?\b", o)) \
             and not re.search(r"couv|toit|zing|charpent", o):
         return True
+    # 24/12/2026 (26-116310, Nord) : l'étanchéité des ouvrages d'eau pluviale des routes est un travail de voirie.
+    if metier == "couverture" and re.search(r"etanch", o) and re.search(r"\bdes routes\b|\broutes? (?:departementale|nationale)s?\b|\bouvrages? d.art\b", o) \
+            and not re.search(r"couv|toit|zing|charpent", o):
+        return True
     # contrôle n° 30 : « Peinture, isolation par l'extérieur, ravalement, bardage, sols souples » (Lattes, lot 6) en
     # couverture par le seul mot « bardage ». Un lot de bardage seul reste (11 lots, métier de couvreur-bardeur).
     if metier == "couverture" and re.search(r"\b(peinture|ravalement)", o) \
