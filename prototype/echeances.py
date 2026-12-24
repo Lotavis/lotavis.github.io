@@ -183,6 +183,9 @@ LIEUX_LUS = {
 # Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
+    # Contrôle n° 55 : lot 13A, chauffage de la Pitié-Salpêtrière, relancé 3 mois après la signature (« 13A CVC (PSL) »). Seul
+    # contrat dont la relance paraît avant le délai du code, sur 930.
+    ("267500452", "2952473"): ("26-95627", True),
     # 24/12/2026, contrats dont le code contredit le titre, relances lues lot par lot
     ("213000326", "2023cohgb0000000"): ("26-23369", True),   # Beaucaire : relance du lot 5, cloisons et peinture, attribuée
     ("213304496", "2022MAPA05500"): ("24-118551", True),     # Saint-Médard-en-Jalles : lot « Électricité »
@@ -268,6 +271,8 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Contrôle n° 55 : « ne peut pas excéder quarante-huit (48) MOIS à compter de sa date de notification » (23-80977), 49 à la source
+    ("174400002", "20232023S1741400", "2023-09-08"): (2600000, 48),
     # Contrôle n° 51. Ekidom : montant publié plus tard (03/2022, 08 et 09/2024) sur une ligne que la source ne marque pas courante
     ("397758459", "2021L50001000000", "2021-12-20"): (703468, 72),
     ("397758459", "2021L50002000000", "2021-12-20"): (938204, 72),
@@ -321,14 +326,14 @@ CONTRATS_LUS = {
     ("228300018", "202420231448", "2024-01-15"): (240000, 48),     # Var : 1 an renouvelable 3 fois (24-7162)
     ("228300018", "202320230105", "2023-08-28"): (1000000, 48),    # Var : idem (23-121465)
     ("210600045", "202424F109001", "2024-11-20"): (120000, 37),    # Antibes : maximum 120 000 € (24-132421), « ne puisse excéder le 31 décembre 2027 » (24-82072)
-    ("261400931", "20222022S0833600", "2022-06-13"): (548339, 59), # Argentan : fin au 31/05/2027 (22-25778)
+    ("261400931", "20222022S0833600", "2022-06-13"): (548339, 60), # Argentan : fin au 31/05/2027 (22-25778)
     # Montant du dernier avenant affiché à la place de celui du contrat.
-    ("264500091", "2023S18060", "2023-09-06"): (340200, 49),       # CHU d'Orléans : 340 200 € (23-126417), début au 01/11/2023 (23-64303)
+    ("264500091", "2023S18060", "2023-09-06"): (340200, 48),       # CHU d'Orléans : 340 200 € (23-126417), début au 01/11/2023 (23-64303)
     ("279200224", "2023-9164-00", "2023-05-03"): (1647132, 48),    # Hauts-de-Seine Habitat, lot 4 : signature ; 95 658 €/an + commandes (23-61339)
     ("279200224", "2023-9161-01", "2023-05-03"): (1982632, 48),    # lot 1 : signature
     # CPAM de Bourgogne-Franche-Comté : « soit le 31 décembre 2027 » (23-72768), signature en octobre 2023
-    ("778600114", "20232023S2143400", "2023-10-23"): (146871, 50),
-    ("778600114", "20232023S2017500", "2023-10-23"): (42413, 50),
+    ("778600114", "20232023S2143400", "2023-10-23"): (146871, 48),
+    ("778600114", "20232023S2017500", "2023-10-23"): (42413, 48),
     # Saint-Barthélemy, climatiseurs : copies 202424MF09LT01 à LT07, modifiées en 2026 ; plafonds de l'avis 24-110862.
     ("219711231", "2024w2zrm0000000", "2024-09-23"): (456156, 36),
     ("219711231", "2024u24z80000000", "2024-09-23"): (161004, 36),
@@ -388,6 +393,7 @@ LIEU_AU_TITRE = {("267500452", r): " (Hôpital marin de Hendaye)" for r in ("202
 DUREES_DOUTEUSES = {("200052702", r): 48 for r in ("202409STT08001", "202409STT08002", "202409STT08003")}
 # 24/12 : la durée écrite dans l'avis n'est pas celle du contrat signé, et rien ne dit laquelle s'applique.
 DUREES_DOUTEUSES |= {
+    ("200083228", "20230322090000"): 58,    # Ancenis : 01/10/2023 au 30/06/2028 dans l'avis 23-39411, 49 mois signés
     ("213700503", "202424026VOI"): 48,      # Chambray-lès-Tours, éclairage : 48 mois dans l'avis 24-98048, 35 signés
     ("218300192", "20242023-29"): 48,       # Bormes-les-Mimosas, climatisation : 48 mois dans l'avis 24-7934, 36 signés
 }
@@ -529,6 +535,10 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    # Contrôle n° 55 : la durée est celle de l'avis, la fin aussi ; le contrat commence après (ou avant) la signature.
+    ("264500091", "2023S18060"): "2027-10-31", ("261400931", "20222022S0833600"): "2027-05-31",
+    ("778600114", "20232023S2143400"): "2027-12-31", ("778600114", "20232023S2017500"): "2027-12-31",
+    ("224100016", "2025AO431028"): "2027-05-31", ("224100016", "2025AO431029"): "2027-05-31",    # Loir-et-Cher, 24-141140
     # SIEDA (Aveyron), éclairage public : « DATE_DEBUT 2024-01-01, DATE_FIN 2027-12-31 » (23-110756 et 23-156353)
     # … et leurs copies d'origine, au suffixe « 00 »
     **{("200052090", f"2024EEP24LOT{n}{z}"): "2027-12-31" for n in ("1", "1B", "2", "2B", *range(3, 13)) for z in ("", "00")},

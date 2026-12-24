@@ -50,7 +50,7 @@ METIERS = {
     "menuiserie": {
         "label": "menuiserie",
         "keywords": ["menuiserie", "huisserie", "fenêtre", "fenetre", "serrurerie", "métallerie", "metallerie",
-                     "volet roulant", "volets roulants"],
+                     "volet roulant", "volets"],
         "cpv": ["4542"], "quals": ["qualibat", "rge"],
     },
 }
@@ -97,16 +97,35 @@ LOT_FERME = re.compile(r"(?i)\b(?:plus|pas)\s+possible\s+de\s+candidater\s+[àa]
                        r"|\bnon\s+concern[ée]e?s?\s+par\s+la\s+(?:pr[ée]sente\s+)?consultation")
 
 
-def sans_lots_fermes(o) -> None:
-    """Retire de l'avis (sur place) les lots que l'acheteur déclare fermés dans leur propre texte."""
+# Contrôle n° 55 : lot réservé aux entreprises adaptées, d'insertion ou aux ESAT (code de la commande publique, L. 2113-12 à
+# 14). Un artisan ne peut pas y répondre. Lu sur les 537 avis affichés : 26-103607 (Mauguio, lot 10) et 26-123638 (Cestas, lot 10).
+LOT_RESERVE = re.compile(r"(?i)\blots?\s*(?:n\s*°\s*)?((?:\d+\s*(?:,|et)\s*)*\d+)\b(?:(?!\blots?\b)[^.;]){0,60}?\b(?:est|sont)\s+r[ée]serv[ée]e?s?\b"
+                         r"[^.;]{0,120}?(?:adapt[ée]|prot[ée]g[ée]|insertion|handicap|\bESAT\b)")
+
+
+def lots_reserves(texte: str) -> set:
+    return {int(n) for m in LOT_RESERVE.finditer(html.unescape(texte or "")) for n in re.findall(r"\d+", m.group(1))}
+
+
+def _numero_lot(l) -> int | None:
+    if not isinstance(l, dict):
+        return None
+    # « LOT-0010 » (eForms) ; « LOT 10 - Peinture », « Lot n°10 : », « 10 : » (avis nationaux)
+    m = re.match(r"(?i)\s*(?:lots?\b[\s-]*)?(?:n\s*°\s*)?0*(\d+)\b", text(l.get("cbc:ID") or l.get("description") or ""))
+    return int(m.group(1)) if m else None
+
+
+def sans_lots_fermes(o, reserves: set = frozenset()) -> None:
+    """Retire de l'avis (sur place) les lots que l'acheteur déclare fermés dans leur propre texte, et les lots réservés."""
     if isinstance(o, list):
         for x in o:
-            sans_lots_fermes(x)
+            sans_lots_fermes(x, reserves)
     elif isinstance(o, dict):
         for k, v in o.items():
             if k in ("lot", "cac:ProcurementProjectLot") and isinstance(v, list):
-                o[k] = v = [l for l in v if not LOT_FERME.search(html.unescape(json.dumps(l, ensure_ascii=False)))]
-            sans_lots_fermes(v)
+                o[k] = v = [l for l in v if _numero_lot(l) not in reserves
+                            and not LOT_FERME.search(html.unescape(json.dumps(l, ensure_ascii=False)))]
+            sans_lots_fermes(v, reserves)
 
 
 def details(r: dict, metier: str = "electricite") -> dict:
@@ -115,7 +134,7 @@ def details(r: dict, metier: str = "electricite") -> dict:
         d = json.loads(r.get("donnees") or "{}")
     except json.JSONDecodeError:
         d = {}
-    sans_lots_fermes(d)
+    sans_lots_fermes(d, lots_reserves(r.get("donnees")))
     cpv = {text(v)[:8] for v in walk(d, {"cbc:ItemClassificationCode", "classPrincipale"}, [])}
     names = [text(v) for v in walk(d, {"cbc:Name", "intitule"}, [])]
     objet = html.unescape(r.get("objet") or "").strip().lower()
@@ -132,6 +151,13 @@ def details(r: dict, metier: str = "electricite") -> dict:
                                         and not re.search(r"(?i)pr[ée]sent|entreprise sera|:\s*•", n)))
                    and n.strip().lower() != objet
                    and a_cle(metier, n)})
+    # Contrôle n° 55 (Vouvray) : le lot 1, 165 caractères, disparaissait et la fiche n'annonçait que le lot 2, la piscine.
+    decoupe = [x for v in walk(d, {"cac:ProcurementProjectLot"}, []) for x in (v if isinstance(v, list) else [v])]
+    if lots and len(decoupe) > 1:
+        for l in decoupe:
+            n = text((l.get("cac:ProcurementProject") or {}).get("cbc:Name", "")).strip()
+            if 120 <= len(n) < 300 and n.lower() != objet and n not in lots and a_cle(metier, n):
+                lots.append(n)
     amounts = []
     for v in walk(d, {"cbc:EstimatedOverallContractAmount", "estimationValeur", "valeurEstimee"}, []):
         raw = v.get("valeur", v.get("#text")) if isinstance(v, dict) else v

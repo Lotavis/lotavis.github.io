@@ -532,7 +532,8 @@ def a_accent(t: str) -> str:
     Sauf la lettre qui désigne un bâtiment ou un lot (« Bâtiment A », « lots A et B »)."""
     def un(m):
         avant = t[max(0, m.start() - 14):m.start()].lower()
-        if re.search(r"(?<![a-zà-ÿ])" + _LETTRE + r"\s*$", avant):
+        # « lot 13 A CVC » : la lettre du lot ; « lots n° 1 A 9 » : un vrai « à »
+        if re.search(r"(?<![a-zà-ÿ])" + _LETTRE + (r"\s*$" if t[m.end():].lstrip()[:1].isdigit() else r"(?:\s*\d+)?\s*$"), avant):
             return m.group(0)
         # contrôle n° 42 (Limoges) : « bâtiment du Forum A … bâtiment Forum B », le même mot porte une autre lettre
         mot = re.search(r"([A-Za-zÀ-ÿ]{3,})\s*$", t[:m.start()])
@@ -779,6 +780,8 @@ def nom_acheteur(nom: str) -> str:
     t = propre(" ".join((nom or "").split()), 10_000)
     # contrôle n° 27 : « Intercommunald'Énergies » (espace oublié par la source), « Caisse des dépots »
     t = re.sub(r"(?<=[a-zà-ÿ]{4})([dl]['’])(?=[A-ZÀ-Ý])", r" \1", t)
+    # contrôle n° 55 : nom abrégé par la source ; « Semdas » dans ses avis (22-54277, 22-107057)
+    t = re.sub(r"(?i)^SOC Econom Mixte pour Devell Aunis Saint.*$", "Semdas, société d'économie mixte (Aunis et Saintonge)", t)
     t = re.sub(r"\b([Dd])[ée]pots?\b", lambda m: m.group(0)[0] + "épôt" + ("s" if m.group(0).endswith("s") else ""), t)
     # « 29 CHI » : un sigle seul derrière un numéro de département
     m = re.fullmatch(r"(\d{2,3}|2[AB])\s*[-–]?\s*(CHI|CHU|CHR|CHRU|CH)", t, flags=re.I)
@@ -1703,12 +1706,15 @@ def etiquette_lot(lot: str, ao: dict) -> str:
     return f"Lot {num} : {t}"
 
 
+AUTRES_LOTS = "et d'autres lots dans l'avis"
+
+
 def etiquettes_utiles(ao: dict) -> list:
     """Les trois premières étiquettes de lot, sans celles qui répètent le titre (regard extérieur du 24/12, CHU de Lyon :
     19 fiches). « Construction d'un bâtiment EFS … Lot 13 : courants forts » garde la partie qui commence à « Lot 13 »."""
     def nu(t):
         return re.sub(r"[^a-z0-9]+", " ", sans_accent(html.unescape(t)).lower()).strip()
-    titre, gardees = nu(objet_lisible(ao["objet"], TABLE_ACCENTS)), []
+    titre, gardees, repetees = nu(objet_lisible(ao["objet"], TABLE_ACCENTS)), [], False
     for l in ao["lots_elec"][:3]:
         if l.startswith("Marché entier"):
             continue
@@ -1716,8 +1722,13 @@ def etiquettes_utiles(ao: dict) -> list:
         t = re.sub(r"^.{25,}?[\s,–-]+(?=lot\s*(?:n\s*°\s*)?(?:\d+|unique)\s*[:–-]\s*\w{4})", "", t, flags=re.I | re.S)
         t = t[:1].upper() + t[1:]
         if len(nu(t)) > 25 and nu(t) in titre:
+            repetees = True
             continue
         gardees.append(t)
+    gardees.sort(key=lambda t: int(m.group(1)) if (m := re.match(r"Lot (\d+)", t)) else 999)
+    # Contrôle n° 55 (Vouvray) : le lot 2 seul faisait croire que le lot 1, celui du titre, n'était pas proposé
+    if repetees and gardees:
+        gardees.append(AUTRES_LOTS)
     return gardees
 
 
@@ -2218,8 +2229,8 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
                  + (f" : {esc(', '.join(noms_zone[:-1]))} et {esc(noms_zone[-1])}" if len(zone) <= 8 else "") + "</span>")
     lots = "".join(f'<span class="tag">{esc(courants(t))}</span>' for t in etiquettes_utiles(ao))
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
-    if en_plus:
-        lots += '<span class="tag">et d\'autres lots dans l\'avis</span>'
+    if en_plus and esc(AUTRES_LOTS) not in lots:
+        lots += f'<span class="tag">{esc(AUTRES_LOTS)}</span>'
     titre, cadre = titre_clair(objet_lisible(ao["objet"], TABLE_ACCENTS))
     if cadre:
         lots += CADRE_TAG
