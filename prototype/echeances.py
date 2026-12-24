@@ -75,6 +75,10 @@ RELANCES_LUES = {
 # et du même métier ont été lues une par une le 23/12/2026. {(SIREN, référence, signature): (nouveau, signé le, note)} :
 # la date est dans la clé, « 20230 » désigne deux contrats différents à Rouen.
 REATTRIBUES_LUS = {
+    # Contrôle n° 54 : nouveau contrat « maintenance chauffage et climatisation », 60 mois, classé par la source sous le code
+    # de l'électricité (09310000), que notre recherche de relances ne lit pas. Gardé avec doute : l'avis groupé
+    # (26-34005, lot 5 Pyrénées-Atlantiques) ne nomme pas la commune.
+    ("216401323", "2023S00002", "2023-08-02"): ("202642L01", "2026-07-07", "Bizanos, chauffage : 60 mois, autre entreprise"),
     # Contrôle n° 48 (24/12/2026)
     ("219505047", "2024004", "2023-12-22"): ("2024013", "2024-09-16", "Presles, installations électriques : même entreprise, 100 000 € (24-74215)"),
     ("225700012", "2023SA009500000", "2023-09-21"): ("2025A010", "2025-12-23", "Moselle, postes à haute tension (25-85228, 25-142874)"),
@@ -390,6 +394,9 @@ DUREES_DOUTEUSES |= {
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {("217500016", "2026T01870"),
+               # Dreux : 250 000 € est le lot 1, « diagnostic et renouvellement des bornes », un chantier unique ; l'entretien est le
+               # lot 2, 50 000 €, absent de la source (23-67748, contrôle n° 54)
+               ("212801344", "2023mpa230600"),
                # CAF du Nord : copie du contrat 2623709 codée « menuiserie », au titre sans « accord-cadre » ; elle le remplaçait
                ("534175179", "2023xg0_0rX1xy00"),
                # Behren-lès-Forbach : 36 mois dans la dernière consultation avant la signature (22-168838), 48 déclarés ;
@@ -570,6 +577,16 @@ COPIES_REPRISES = {("200039782", "201919164900"),     # Bar-le-Duc : copie au mo
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # contrôle n° 54 : la source a échangé le nom de deux lots ; numéro de marché, entreprise et montant sont ceux de l'autre
+    # lot dans l'avis d'attribution (23-179752 ; 22-71400). Mesuré sur 131 groupes de lots : ces deux cas.
+    ("224900019", "170359933312200"): "Exploitation et maintenance des installations de chauffage, ventilation, eau chaude sanitaire et "
+                                      "climatisation des bâtiments départementaux de Maine-et-Loire - Secteur Saumur",
+    ("224900019", "170359933314700"): "Exploitation et maintenance des installations de chauffage, ventilation, eau chaude sanitaire et "
+                                      "climatisation des bâtiments départementaux de Maine-et-Loire - Secteur Cholet",
+    **{("200033579", r_): "Exploitation du chauffage de la piscine Desbin, 2022-2027"
+       for r_ in ("202210774", "20221077400", "20221077401", "20221077402")},
+    **{("200033579", r_): "Exploitation du chauffage de la piscine Daullé, 2022-2027"
+       for r_ in ("202210775", "20221077500", "20221077501", "20221077502")},
     # contrôle n° 52 : titres à deux numéros de lots, caractères abîmés, sigle du bailleur
     ("219733029", "202424DCV001"): "Entretien et maintenance de la signalisation lumineuse tricolore de la ville de Cayenne",
     ("130006513", "20232023S2773100"): "Maintenance des installations de chauffage, ventilation, climatisation et relevage des eaux "

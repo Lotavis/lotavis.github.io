@@ -1267,24 +1267,27 @@ MONTANTS_ECRITS = {
     ("26-117980", "electricite"): ("Au plus 2 000 000 € (lot 1, entretien), 2 525 000 € (lot 2, travaux neufs)",
                                    (2000000, 2525000), True),
     ("26-118842", "electricite"): ("Lot 1 : 120 000 € estimés, plus 40 000 € au plus sur commande", (120000, 40000), None),
-    ("26-119124", "electricite"): ("Au plus, par an : 180 000 € (lot 1), 100 000 € (lot 2)", (180000, 100000), False),
+    ("26-119124", "electricite"): ("Estimé pour toute la durée : 120 000 € (lot 1), 72 000 € (lot 2)", (120000, 72000), False),
     ("26-119575", "cvc"): ("Au plus 200 000 €, toute la durée", (200000,), None),
     ("26-120818", "couverture"): ("Au plus, par an : de 1 125 000 à 1 565 000 € selon le lot", (1125000, 1565000), True),
     ("26-121437", "electricite"): ("Sur commande, au plus par an : 150 000 € ou 250 000 € selon le lot", (150000, 250000), None),
     ("26-121623", "electricite"): ("Estimé par an : 200 000 €", (200000,), False),
     ("26-121623", "peinture"): ("Estimé par an : 225 000 €", (225000,), False),
     ("26-121623", "couverture"): ("Estimé par an : 50 000 €", (50000,), False),
-    ("26-122127", "cvc"): ("Lot 3 : 470 000 €", (470000,), None),
-    ("26-122127", "electricite"): ("Lot 4 : 300 000 €", (300000,), None),
+    ("26-122232", "cvc"): ("Au plus 400 000 € par an et par lot", (400000,), None),    # contrôle n° 54 : le champ dit « estimation »
     ("26-123004", "couverture"): ("Estimés : 338 658 € (lot 3), 615 807 € (lot 4)", (338658, 615807), None),
     ("26-123004", "peinture"): ("Estimé : 67 595 €", (67595,), None),
     ("26-123004", "cvc"): ("Estimé : 1 318 037 €", (1318037,), None),
     ("26-123004", "electricite"): ("Estimé : 151 631 €", (151631,), None),
     ("26-123185", "menuiserie"): ("Au plus 2 000 000 € pour la première période", (2000000,), None),
+    ("26-124245", "couverture"): ("Au plus 10 000 000 € sur 3 ans (lot 2, toitures)", (10000000,), True),
+    ("26-124985", "cvc"): ("Estimé : 388 000 €", (388000,), None),
     ("26-124098", "electricite"): ("Au plus, par an : 400 000 € (lots 1 et 3), 1 000 000 € (lot 2)", (400000, 1000000), None),
 }
 # Lus le 24/12/2026 : le montant ne concerne qu'une partie du marché, un autre lot, ou n'est pas celui du marché.
-MONTANTS_SANS_OBJET = {"26-112972", "26-114432", "26-114585", "26-122627", "26-122945", "26-123715"}
+# 26-122127 (Gironde) : la colonne donne le chiffre d'affaires exigé des candidats, affiché à tort comme montant le 24/12
+# au soir (contrôle n° 54).
+MONTANTS_SANS_OBJET = {"26-112972", "26-114432", "26-114585", "26-122127", "26-122627", "26-122945", "26-123715"}
 SOMME_ECRITE = re.compile(r"\d[\d .,\u202f\xa0]{3,} ?(?:€|euros?\b|EUR\b)", re.I)
 
 
@@ -1970,7 +1973,9 @@ JOURS_RECENTS = 7
 
 def paru_recent(ao: dict) -> date | None:
     """Date de parution quand l'avis a moins d'une semaine. Deux regards extérieurs (24/12) : « rien ne montre ce qui est
-    nouveau ». La fiche dit « paru le », pas « nouveau » : un avis republié remplace parfois un avis plus ancien."""
+    nouveau ». Un avis correctif n'est pas récent : le marché était déjà ouvert (contrôle n° 54 : 10 avis sur 154)."""
+    if ao.get("etat") == "RECTIFICATIF":
+        return None
     try:
         paru = date.fromisoformat((ao.get("dateparution") or "")[:10])
     except ValueError:
@@ -2048,7 +2053,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
                    f'<dd>{somme}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
     if not montant_txt and ao.get("_maximum") and ao.get("_annuel") != "flou":
         montant_txt = f'<div><dt>{ao["_maximum"][0]}</dt><dd>{euro(ao["_maximum"][1])}</dd></div>'
-    if not montant_txt and ao.get("_ecrit"):
+    if ao.get("_ecrit"):        # lu à la main : il prime (26-122232 : le champ « estimation » porte en fait le plafond)
         montant_txt = f'<div><dt>Montant écrit dans l\'avis</dt><dd>{esc(ao["_ecrit"][0])}</dd></div>'
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
     futures = [x for x in ao.get("_limites") or [] if x > datetime.now(timezone.utc)]
