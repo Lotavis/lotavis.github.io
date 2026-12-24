@@ -110,6 +110,9 @@ DOUBLONS_LUS = {
     "202223MP050200": "2023MP0500000002",   # Biot, lot 2 plomberie : 100 000 € (par an) et 400 000 € (4 ans)
     "202223MP050300": "2023MP0500000003",   # Biot, lot 3 peinture : idem
     "20232023-12": "2023S00027",            # Haut-Bugey, chauffage : même entreprise, signés les 17 et 18/07/2023
+    "2023230140001200": "202323F014001",    # Antibes, chauffage : « 23F014 » des deux côtés, 322 574 € à l'attribution (23-73494)
+    "VMC2025202411": "VMC20252024",         # Grand Sud Tarn-et-Garonne : même contrat sur deux portails, 25 000 € des deux côtés
+    "2023202300": "202320230066",           # Gennevilliers, éclairage de sécurité : référence coupée, même jour, même titre
     "2023uaNnyLYS8t00": "202323MF10",       # Saint-Barthélemy, éclairage public : « 23MF10 » des deux côtés
 }
 # Paires lues et gardées toutes les deux (23/12/2026) : lots, secteurs ou prestations distincts.
@@ -119,6 +122,9 @@ DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
     ("202316_L01", "202316_L0300"), ("202222374", "20222237300"),         # lots 1 et 3 ; communes différentes
     ("2023S23772", "20232023S2377000"), ("2023S23772", "20232023S2375200"),   # Lille : Littoral, Bassin minier, Métropole
     ("2023230074", "23"),   # Hautes-Pyrénées : 615 838 € (lot 1) et 463 310 € (lot non écrit) : doute, gardées
+    ("202323POR3400", "202323DST3300"),     # Palavas : le port (24-3693) et la ville (24-3605)
+    ("2023000112", "2023000112307702"),     # Terres de Loire : référence coupée, lots à 860 000 et 594 000 € suivis à part
+    *(("202401", f"2024013{n}") for n in (1, 2, 5, 7, 8)),      # Valence : lots 1 à 8 du même marché, « 202401 » est le 3
 )}
 
 # Lieu lu dans l'avis BOAMP quand les données essentielles ne donnent que l'adresse du siège : {(SIREN, référence):
@@ -193,7 +199,12 @@ MONTANTS_ANNUELS = {
     ("216301242", "2023018400"): 4,      # Cournon-d'Auvergne, électricité
     # 784 contrats cherchés dans les avis de leurs acheteurs (407 acheteurs, 49 lectures en échec) : 45 sortis, 4 sûrs
     ("211300777", "2023TRA19000"): 4,    # Port-de-Bouc, électricité : « maximum annuel : 100 000 » (23-90375)
-    ("213000326", "202391tc30000000"): 4,    # Beaucaire, menuiseries aluminium : 5 600 000 € attribués (23-175766)
+    # Beaucaire, menuiseries aluminium : retiré le 24/12. Les 5 600 000 € de l'avis 23-175766 sont ceux du gros œuvre ; le lot
+    # alu vaut 350 000 € par an, soit 1 400 000 €, déjà le montant de la source.
+    ("210600045", "202424F149001"): 3,   # Antibes, signalisation : 1 000 000 € par an, maximum 3 000 000 € (24-145353)
+    ("211101456", "2023-10100"): 4,      # Fleury, lot 1 : 2 000 000 € dans l'avis (23-50645), comme le lot 2
+    # Grand Sud Tarn-et-Garonne : « 25 000 euros H.T maximum par an » pour les réparations ; le forfait n'est pas publié (24-71081)
+    ("200066652", "VMC20252024"): 3,
     # Rouen, lot 7 plomberie-chauffage : « maximum annuel : 1 300 000 » (22-155014) ; « 20230 » désigne plusieurs contrats
     ("217605401", "20230", "2023-03-29"): 4,
     ("213803828", "202322CT2300"): 4,    # Saint-Égrève, CVC : 173 534,28 € attribués (23-154099)
@@ -239,6 +250,18 @@ CONTRATS_LUS = {
     ("198013443", "2023232031", "2023-11-29"): (1705373, 61),
     # Tremblay-en-France, piscine (20-96635) : 94 mois à compter du 01/10/2020, « soit jusqu'au 31 juillet 2028 »
     ("219300738", "2020JqmlxemIov00", "2020-11-02"): (1209102, 93),
+    # 24/12 : 774 contrats comparés aux avis de leurs acheteurs, 309 avis retrouvés. Deux dates de fin écrites :
+    # Caluire (20-149282), « prend fin le 31/07/27, la durée est ferme », trois lots ;
+    ("216900340", "202120200270100", "2021-04-26"): (468058, 75),
+    ("216900340", "202120200270200", "2021-04-26"): (1221566, 75),
+    ("216900340", "202120200270400", "2021-04-26"): (89311, 75),
+    # Gennevilliers, éclairage de sécurité : 655 000 € par an ; copie 20230066 à jour au 22/11/2024, avis 23-108751
+    ("219200367", "202320230066", "2023-11-29"): (2622000, 48),
+    # Lyon, portiques : « 2 ans ferme reconductible de manière tacite 1 fois 2 ans », 4 000 000 € (25-128664). La source
+    # n'enregistre que la période ferme : le contrat court jusqu'en novembre 2029, il sort de la fenêtre.
+    ("200046977", "2025", "2025-11-20"): (4000000, 48),
+    # Antibes, chauffage (23-22147), « sans que ce délai ne puisse excéder le 31 mars 2027 ».
+    ("210600045", "202323F014001", "2023-05-22"): (320000, 46),
 }
 
 # Lieu ajouté au titre une fois toutes les comparaisons faites : ajouté avant, « Hendaye » faisait passer les menuiseries en
@@ -248,6 +271,11 @@ LIEU_AU_TITRE = {("267500452", r): " (Hôpital marin de Hendaye)" for r in ("202
 # Deux durées pour le même contrat dans la source, sans avis pour trancher : la fiche dit les deux (contrôle n° 45,
 # Baugé-en-Anjou : 36 mois dans une copie, 48 dans l'autre, 3 lots).
 DUREES_DOUTEUSES = {("200052702", r): 48 for r in ("202409STT08001", "202409STT08002", "202409STT08003")}
+# 24/12 : la durée écrite dans l'avis n'est pas celle du contrat signé, et rien ne dit laquelle s'applique.
+DUREES_DOUTEUSES |= {
+    ("213700503", "202424026VOI"): 48,      # Chambray-lès-Tours, éclairage : 48 mois dans l'avis 24-98048, 35 signés
+    ("218300192", "20242023-29"): 48,       # Bormes-les-Mimosas, climatisation : 48 mois dans l'avis 24-7934, 36 signés
+}
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {("217500016", "2026T01870"),
@@ -257,6 +285,8 @@ RETIRES_LUS = {("217500016", "2026T01870"),
 CHIFFRES_DU_TEXTE = {("198013443", "2023202033000000"), ("198013443", "2023232032000000"), ("198013443", "2023232031000000"),
                      ("198013443", "2023232031"), ("219300738", "2020JqmlxemIov00"),
                      ("860200310", "202"), ("662012491", "2025T13645"),
+                     *(("216900340", f"202120200270{n}00") for n in (1, 2, 4)), ("210600045", "202323F014001"),
+                     ("219200367", "202320230066"),
                      ("267500452", "20232023T1883300"), ("267500452", "20232023T1883500")}
 
 # Les bonnes copies de Saint-Barthélemy ne disent pas « entretien » dans leur titre : fusionnées avec la fiche, elles la
@@ -322,18 +352,23 @@ def a_lire_attribution(contrats: list) -> None:
 
 
 def doublons_possibles(fiches: list) -> None:
-    """Même acheteur, même entreprise, même date et même durée, mais deux portails : sans doute un seul contrat
-    déclaré deux fois. Écrit « à relire » dans le journal de la mise à jour ; rien n'est retiré sans lecture."""
+    """Même acheteur, même entreprise, dates et durées voisines, mais deux portails : sans doute un seul contrat
+    déclaré deux fois. Écrit « à relire » dans le journal de la mise à jour ; rien n'est retiré sans lecture.
+    Une copie peut taire l'entreprise et compter un mois de plus (Antibes 23F014, 47 et 48 mois)."""
     par: dict = {}
     for f in fiches:
-        par.setdefault((f["_qui"], f["notifie_le"], f["duree_mois"]), []).append(f)
+        par.setdefault(f["_qui"], []).append(f)
     n = 0
     for g in par.values():
         for i, a in enumerate(g):
             for b in g[i + 1:]:
                 if frozenset((a["reference"], b["reference"])) in DOUBLONS_ECARTES:
                     continue
-                if a["_portail"] != b["_portail"] and (a["_tits"] - {""}) & (b["_tits"] - {""}):
+                if abs((date.fromisoformat(str(a["notifie_le"])[:10]) - date.fromisoformat(str(b["notifie_le"])[:10])).days) > 5 \
+                        or abs(a["duree_mois"] - b["duree_mois"]) > 2:
+                    continue
+                ta, tb = a["_tits"] - {""}, b["_tits"] - {""}
+                if a["_portail"] != b["_portail"] and (ta & tb or a["metier"] == b["metier"] and not (ta and tb)):
                     n += 1
                     print(f"  à relire : doublon possible {a['reference']} ({a['montant']} €) {a['objet'][:90]!r} / "
                           f"{b['reference']} ({b['montant']} €) {b['objet'][:90]!r}")

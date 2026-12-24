@@ -947,7 +947,7 @@ def card_fin(c: dict) -> str:
                  f'<a href="{esc(ao_.get("url") or "")}" target="_blank" rel="noopener">Voir l\'avis ↗</a></span>')
     fin2 = fin_autre(c)
     if fin2:
-        tags += (f'<span class="tag fort">La source donne deux durées, {c["duree_mois"]} et {c["duree_autre"]} mois : fin en '
+        tags += (f'<span class="tag fort">Deux durées publiées ({c["duree_mois"]} et {c["duree_autre"]} mois) : fin en '
                  f"{fin2[0]} ou {fin2[1]}. Demandez la date à l'acheteur</span>")
     if annees:
         tags += (f'<span class="tag fort">Le titre annonce {annees[0]} à {annees[1]} : le contrat finit peut-être '
