@@ -34,6 +34,9 @@ from metiers import controle_seul, MOTS_METIER, du_metier, hors_metier, plat as 
 # Relances lues à la main sur boamp.fr, que le rapprochement automatique ne voit pas (titre codé, autre format).
 # Chaque ligne : avis lu en entier, même acheteur (SIRET), même prestation, même zone.
 RELANCES_LUES = {
+    # SDIS de l'Hérault, douze lots de 2023 ramenés à 24 mois (avenant du 03/03/2025), puis réattribués en deux secteurs
+    **{r_: ("202525M037", "2025-05-20", "Exploitation des installations de chauffage, ventilation, climatisation […] SDIS 34, lot 2 : secteur Est")
+       for r_ in ("168853891073500", "168853891087400")},
     # contrôle n° 33 : lot 7 « Maintenance des groupes électrogènes - Régional » (SGAR ARA, 2023). Avis d'attribution
     # 26-75659 du 30/07/2026, « AC_GROUPES_ELEC_ARA_2026 », SIRET 17690000900034 : maintenance préventive et corrective
     # des groupes électrogènes des services de l'État en Auvergne-Rhône-Alpes, attribué le 01/06/2026. Lu le 22/12/2026.
@@ -176,6 +179,9 @@ LIEUX_LUS = {
 # Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
+    # 24/12/2026, contrats dont le code contredit le titre, relances lues lot par lot
+    ("213000326", "2023cohgb0000000"): ("26-23369", True),   # Beaucaire : relance du lot 5, cloisons et peinture, attribuée
+    ("213304496", "2022MAPA05500"): ("24-118551", True),     # Saint-Médard-en-Jalles : lot « Électricité »
     # Contrôle n° 50 : caché par un rapprochement faux avec la piscine de Beaucaire-Tarascon (25-67770)
     ("213000326", "20235fftk0000000"): ("26-111653", True),   # Beaucaire, bâtiments communaux, clos le 17/12/2026
     # Contrôle n° 42, lus sur le texte des avis (titre qui ne nomme pas le métier, ou acheteur écrit autrement)
@@ -251,6 +257,7 @@ MONTANTS_ANNUELS = {
     # Rouen, lot 7 plomberie-chauffage : « maximum annuel : 1 300 000 » (22-155014) ; « 20230 » désigne plusieurs contrats
     ("217605401", "20230", "2023-03-29"): 4,
     ("213803828", "202322CT2300"): 4,    # Saint-Égrève, CVC : 173 534,28 € attribués (23-154099)
+    ("217804236", "202323B020100"): 4,   # lot 1 peinture : « seuil annuel […] maximum de 200 000 € » (23-111040)
     ("217804236", "202323B020200"): 4,   # Montigny-le-Bretonneux, lot 2 : seuil annuel, maximum 200 000 € (23-111040)
 }
 
@@ -317,6 +324,7 @@ CONTRATS_LUS = {
     ("279200224", "2023-9161-01", "2023-05-03"): (1982632, 48),    # lot 1 : signature
     # CPAM de Bourgogne-Franche-Comté : « soit le 31 décembre 2027 » (23-72768), signature en octobre 2023
     ("778600114", "20232023S2143400", "2023-10-23"): (146871, 50),
+    ("778600114", "20232023S2017500", "2023-10-23"): (42413, 50),
     # Saint-Barthélemy, climatiseurs : copies 202424MF09LT01 à LT07, modifiées en 2026 ; plafonds de l'avis 24-110862.
     ("219711231", "2024w2zrm0000000", "2024-09-23"): (456156, 36),
     ("219711231", "2024u24z80000000", "2024-09-23"): (161004, 36),
@@ -382,6 +390,8 @@ DUREES_DOUTEUSES |= {
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {("217500016", "2026T01870"),
+               # CAF du Nord : copie du contrat 2623709 codée « menuiserie », au titre sans « accord-cadre » ; elle le remplaçait
+               ("534175179", "2023xg0_0rX1xy00"),
                # Behren-lès-Forbach : 36 mois dans la dernière consultation avant la signature (22-168838), 48 déclarés ;
                # à 36 mois le contrat est fini depuis 02/2026 (contrôle n° 52)
                ("215700584", "2022-2200"),
@@ -512,6 +522,9 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    # SIEDA (Aveyron), éclairage public : « DATE_DEBUT 2024-01-01, DATE_FIN 2027-12-31 » (23-110756 et 23-156353)
+    # … et leurs copies d'origine, au suffixe « 00 »
+    **{("200052090", f"2024EEP24LOT{n}{z}"): "2027-12-31" for n in ("1", "1B", "2", "2B", *range(3, 13)) for z in ("", "00")},
     ("252701974", "2023SMEP100"): "2027-06-30", ("252701974", "2023SMEP200"): "2027-06-30",      # 23-29198
     ("252701974", "2023SMEP300"): "2027-06-30", ("252701974", "2023SMEP400"): "2027-06-30",
     ("252701974", "2023SMEP500"): "2027-06-30", ("252701974", "2023SMEP600"): "2027-06-30",
@@ -531,7 +544,7 @@ FINS_LUES = {
     ("218300507", "1782726279d4lqr4ti9b6t"): "2027-10-16",      # Draguignan, 26-64005
 }
 
-CHIFFRES_DU_TEXTE = {("397758459", "2021L50001000000"), ("397758459", "2021L50002000000"), ("397758459", "2021L50003000000"),
+CHIFFRES_DU_TEXTE = {("778600114", "20232023S2017500"), ("397758459", "2021L50001000000"), ("397758459", "2021L50002000000"), ("397758459", "2021L50003000000"),
                      ("397758459", "2021L50010000000"), ("397758459", "2021L50011000000"), ("397758459", "2021L50012000000"),
                      ("397758459", "2021L50014000000"), ("397758459", "2021L50015000000"), ("110000015", "20232023S0344400"),
                      ("110000015", "20232023S0344500"), ("110000015", "20232023S0344600"), ("110000015", "20232023S0344700"),
@@ -621,6 +634,8 @@ OBJETS_LUS = {
     ("214401093", "2022F00052"): "Maintenance des groupes électrogènes sur les sites de la Ville de Nantes et de Nantes Métropole",
     ("211301106", "2023222200"): "Travaux courants d'entretien, de grosses réparations et d'investissement dans les bâtiments et "
                                  "sites divers de la commune de Trets - Lot 6 : étanchéité des toitures, terrasses",
+    ("778600114", "20232023S2017500"): "Maintenance des installations de ventilation des Caisses primaires d'assurance maladie "
+                                       "de Bourgogne-Franche-Comté (lot 2)",      # 42 412,80 € au lot 2 (23-150744)
     ("778600114", "20232023S2143400"): "Maintenance des installations de climatisation des Caisses primaires d'assurance maladie "
                                        "de Bourgogne-Franche-Comté (lot 3)",      # 146 870,68 € au lot 3 (23-150744)
     # Nord : dix lots aux titres codés (« DBDK _ LOT 4 _ Maintenance insta. chauffage ») ; seul Cambrai est écrit.
@@ -817,6 +832,9 @@ def metier_objet(objet: str | None) -> str | None:
         return None
     return min(trouves)[1]
 
+
+# Métier lu dans l'avis quand le code de la source est faux.
+METIERS_LUS = {("778600114", "20232023S2017500"): "cvc"}      # CPAM : ventilation codée « électricité » (23-150744)
 
 # Codes trop larges pour le métier (contrôle qualité n° 2 du 21/12/2026) : ascenseurs, câblage informatique,
 # stores, faux plafonds, vitrerie.
@@ -1380,6 +1398,9 @@ def main() -> None:
             or sans_titulaire(objet, titulaire)
         metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None) \
             or (metier_objet(objet) if cpv.startswith(CPV_LARGES) else None)
+        metier = METIERS_LUS.get(((siret or "")[:9], ref), metier)
+        if metier and hors_metier(metier, objet):       # le code contredit le titre (CPAM, ventilation codée « électricité »)
+            metier = None if re.search(r"photovolt|solaire|\boeuvre (?:suite|d.art)\b", _plat(objet)) else metier_objet(objet)
         if not metier or hors_metier(metier, objet) or ponctuel(objet) or controle_seul(objet):
             continue
         if len(re.findall(r"[a-zà-ÿ]{4,}", (objet or "").lower())) < 1:   # objet vide ou réduit à un code
@@ -1498,12 +1519,14 @@ def main() -> None:
     vus_m: dict = {}
     garde_ = []
     for f in sorted(out, key=lambda f: f["fin_estimee"]):
-        k = (f["metier"], f["dep"], f["_qui"], f["montant"])
-        autre = vus_m.get(k)
-        if f["montant"] % 1000 and autre and (date.fromisoformat(f["fin_estimee"])
-                                              - date.fromisoformat(autre["fin_estimee"])).days <= 62:
+        # … et pas deux numéros de lot différents (CAF du Nord : lot 1 zone nord effacé par le lot 2 zone sud, 24/12/2026).
+        # Comparé à tous les contrats déjà vus : une copie du lot 1 peut arriver après le lot 2.
+        vus_k = vus_m.setdefault((f["metier"], f["dep"], f["_qui"], f["montant"]), [])
+        if f["montant"] % 1000 and any(
+                not (f["_lots"] and g["_lots"] and f["_lots"] != g["_lots"])
+                and (date.fromisoformat(f["fin_estimee"]) - date.fromisoformat(g["fin_estimee"])).days <= 62 for g in vus_k):
             continue
-        vus_m[k] = f
+        vus_k.append(f)
         garde_.append(f)
     out = garde_
     # R. Le contrat a-t-il déjà été relancé ? On cherche, chez le même acheteur et dans le même métier, un

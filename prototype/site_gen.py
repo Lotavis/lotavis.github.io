@@ -1800,6 +1800,22 @@ def objet_montant(ao: dict) -> str:
 MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé)"
 
 
+def venu_d_ailleurs(ao: dict, dep: str) -> bool:
+    """Avis étalé sur au moins trois départements, vu depuis un autre que celui de l'acheteur."""
+    return len(ao.get("_deps") or []) >= 3 and bool(ao.get("_dep_acheteur")) and ao["_dep_acheteur"] != dep
+
+
+def dep_acheteur(ao: dict) -> str | None:
+    """Département de l'adresse de l'acheteur. Pas `code_departement`, dont l'ordre ne dit rien (CHU de Lyon : 38, 42, 69)."""
+    try:
+        d = ao.get("donnees")
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    cp = _cp_acheteur_eforms(d) or next((v for c, v in _feuilles(d) if re.search(r"organisme/(?:adr/)?cp$", c)), None)
+    return _dep_cp(cp) if cp else None
+
+
 def card_ouvert(ao: dict) -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
@@ -1859,6 +1875,13 @@ def card_ouvert(ao: dict) -> str:
                  "qui remettront ensuite une offre</span>")
     else:
         rect += visite_txt(ao)
+    # Montreuil (93) affichée en Isère sans explication (regard extérieur, 26-112464) : l'avis place chaque lot dans six
+    # départements. La fiche le dit ; au-delà de huit, le nombre suffit (la Région Auvergne-Rhône-Alpes, douze).
+    zone = ao.get("_deps") or []
+    if len(zone) >= 2:
+        noms_zone = [DEPS[d] for d in zone]
+        rect += (f'<span class="tag">D\'après l\'avis, travaux dans {len(zone)} départements'
+                 + (f" : {esc(', '.join(noms_zone[:-1]))} et {esc(noms_zone[-1])}" if len(zone) <= 8 else "") + "</span>")
     lots = "".join(f'<span class="tag">{esc(etiquette_lot(l, ao))}</span>' for l in ao["lots_elec"][:3]
                    if not l.startswith("Marché entier"))
     # contrôle n° 37 (Nièvre) : 3 lots de menuiserie affichés sur 9, sans le dire
@@ -2613,6 +2636,7 @@ def charger_ouverts(sources: list) -> dict:
         maintenant = datetime.now(timezone.utc)
         aos = [a for a in aos if not _clos(a, maintenant) and not _candidatures_closes(a, maintenant)]
         lieux = {a.get("idweb"): lieu_deps(a) for a in aos}   # lu AVANT : la notation retire `donnees`
+        chez = {a.get("idweb"): dep_acheteur(a) for a in aos}
         titres = {a.get("idweb"): _titre_avis(a) for a in aos}
         complets = {a.get("idweb"): _objet_complet(a) for a in aos}
         noms = {a.get("idweb"): acheteur_avis(a) for a in aos}      # avant `analyse`, qui retire `donnees`
@@ -2635,6 +2659,7 @@ def charger_ouverts(sources: list) -> dict:
         for a in aos:
             a["_lieu"] = lieux.get(a.get("idweb"), ([], "inconnu"))
             a["_acheteur"] = noms.get(a.get("idweb"))
+            a["_dep_acheteur"] = chez.get(a.get("idweb"))
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
@@ -2714,9 +2739,9 @@ def charger_ouverts(sources: list) -> dict:
                     a["datelimitereponse"] = nouvelle
                 a["rectifie_le"] = None if nouvelle or not parle_date else parue
             deps, a["lieu_source"] = a.pop("_lieu", None) or lieu_deps(a)
-            for d in deps:
-                if d in DEPS:
-                    groups[(metier, d)].append(a)
+            a["_deps"] = sorted((d for d in deps if d in DEPS), key=dep_tri)
+            for d in a["_deps"]:
+                groups[(metier, d)].append(a)
     for v in groups.values():
         v.sort(key=lambda a: a.get("datelimitereponse") or "9999")
     return groups
@@ -2821,6 +2846,9 @@ def main() -> None:
         # --- appels d'offres ouverts ---
         items, f = ouv.get((metier, dep), []), f"{metier}-{dep}.html"
         if items:
+            # regard extérieur (24/12, couvreur, Isère) : la mairie de Montreuil en première fiche, il partait. Un avis étalé
+            # sur trois départements ou plus passe après les chantiers du coin, sauf dans le département de l'acheteur.
+            items = sorted(items, key=lambda a: venu_d_ailleurs(a, dep))      # tri stable : l'ordre des dates est gardé
             grands = [a for a in items if gros_avis(a)]
             normaux = [a for a in items if not gros_avis(a)]
             corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} en ce moment.'
@@ -3078,8 +3106,9 @@ ponctuel n'est pas relancé. Les données d'origine peuvent contenir des erreurs
 <p>Lotavis n'est pas un service de l'administration et ne dépose aucune offre à votre place. Le site ne pose
 aucun cookie et ne collecte aucune donnée sur ses visiteurs.</p>
 <h2>Qui fait Lotavis</h2>
-<p>Lotavis est un projet indépendant en cours de lancement. Les mentions légales complètes (éditeur, contact)
-seront publiées ici avant toute offre commerciale.</p>"""
+<p>Lotavis est fait par Hugo, avec l'aide d'un agent IA. Le site est gratuit et n'a aucune offre payante
+aujourd'hui.</p>
+<p>Il n'y a pas encore d'adresse de contact ni de mentions légales complètes : elles seront ajoutées sur cette page.</p>"""
 
 
 if __name__ == "__main__":

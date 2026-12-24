@@ -79,8 +79,10 @@ def hors_metier(metier: str, texte: str) -> bool:
         return True
     # contrôle n° 31 : « Lot n°5 maçonnerie – VRD – sols durs – faïences – étanchéité » (Péone) : l'étanchéité d'un lot
     # de maçon ou de gros œuvre n'est pas un travail de couvreur (3 lots sur les pages couverture).
+    # 24/12/2026 (piscine de Wattrelos) : « étanchéité liquide, carrelage, faïence » est un lot de carreleur.
     if metier == "couverture" and re.search(r"etanch", o) \
-            and re.search(r"\b(maconnerie|gros.oeuvre|demolition|curage|vrd)\b", o) \
+            and (re.search(r"\b(maconnerie|gros.oeuvre|demolition|curage|vrd)\b", o)
+                 or re.search(r"\b(carrelages?|faiences?)\b", o) and not re.search(r"\bterrasses?\b", o)) \
             and not re.search(r"couv|toit|zing|charpent", o):
         return True
     # contrôle n° 30 : « Peinture, isolation par l'extérieur, ravalement, bardage, sols souples » (Lattes, lot 6) en
