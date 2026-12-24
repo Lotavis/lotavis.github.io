@@ -1249,10 +1249,10 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
     ("26-112899", "couverture"): ("Au plus, par an : 150 000 € (lot 2), 100 000 € (lot 7)", (150000, 100000), False),
-    ("26-112899", "peinture"): ("Au plus 150 000 € par an", (150000,), False),
-    ("26-112899", "cvc"): ("Au plus 80 000 € par an", (80000,), False),
-    ("26-112899", "electricite"): ("Au plus 80 000 € par an", (80000,), False),
-    ("26-112899", "menuiserie"): ("Au plus 50 000 € par an", (50000,), False),
+    ("26-112899", "peinture"): ("Au plus 150 000 € par an (lot 3)", (150000,), False),
+    ("26-112899", "cvc"): ("Au plus 80 000 € par an (lot 4)", (80000,), False),
+    ("26-112899", "electricite"): ("Au plus 80 000 € par an (lot 5)", (80000,), False),
+    ("26-112899", "menuiserie"): ("Au plus 50 000 € par an (lot 6)", (50000,), False),
     ("26-113549", "cvc"): ("Au plus 300 000 €", (300000,), None),
     ("26-115558", "electricite"): ("Au plus, lot 1 : 200 000 € (Le Mans Métropole) et 1 100 000 € (ville du Mans)",
                                    (200000, 1100000), None),
@@ -2029,6 +2029,37 @@ def dep_acheteur(ao: dict) -> str | None:
     return _dep_cp(cp) if cp else None
 
 
+# {nom sans accent ni tiret: nom officiel}, geo.api.gouv.fr le 24/12/2026. Une ville absente de la liste ne s'affiche pas.
+_NOMS_COMMUNES = json.loads((Path(__file__).parent / "noms_communes.json").read_text())
+
+
+def _cle_ville(t: str) -> str:
+    t = " ".join(re.sub(r"[^a-z]+", " ", sans_accent(t.replace("œ", "oe").replace("Œ", "OE")).lower()).split())
+    return re.sub(r"\bst(e?)\b", r"saint\1", t)
+
+
+def ville_acheteur(ao: dict) -> str:
+    """Ville du siège de l'acheteur, lue dans l'avis. Regard extérieur du 24/12 (électricien, Bouches-du-Rhône) : « ni ACCM,
+    ni où c'est ». Mesuré : 131 fiches sur 519 montraient un lieu. Rien si le champ n'est pas un nom de ville."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return ""
+    ville = _cp_acheteur_eforms(d, "cbc:CityName") or next((v for c, v in _feuilles(d) if c.endswith("organisme/ville")), "")
+    ville = _cle_ville(re.sub(r"(?i)\bc[ée]dex\b.*|\(.*", " ", html.unescape(str(ville or ""))))
+    return _NOMS_COMMUNES.get(ville) or _NOMS_COMMUNES.get(re.sub(r" (e|er|eme|martinique|guadeloupe)$", "", ville)) or ""
+
+
+def siege(ao: dict, nom: str, lieu: str) -> str:
+    """« , siège : Arles » si la ville n'est écrite nulle part ailleurs sur la fiche."""
+    ville = ao.get("_ville") or ""
+    # « Ville du Mans », « Grand-Bornand (le) » : comparé sans l'article
+    cherche = re.sub(r"^(le|la|les|l) ", "", _cle_ville(ville))
+    ailleurs = _cle_ville(f"{ao.get('objet') or ''} | {nom} | {lieu or ''}")
+    return f", siège : {ville}" if ville and not re.search(rf"\b{cherche}\b", ailleurs) else ""
+
+
 def card_ouvert(ao: dict, dep: str = "") -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
@@ -2077,6 +2108,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         # contrôle n° 29 : le site est généré le matin ; l'après-midi, l'avis de midi est clos. La page le dit.
         ferme = f' data-ferme="{int(h.timestamp() * 1000)}" data-heure="{h:%H}h{h:%M}"'
     ref, lieu = ao.get("_reperes") or (None, None)
+    qui = re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao))
     lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(sans_faute(lieu.replace('LIBOUNRE', 'LIBOURNE')))}</dd></div>" if lieu else ""
     duree_txt = f"<div><dt>Durée du marché</dt><dd>{ao['_duree']}</dd></div>" if ao.get("_duree") else ""
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>. Elle sert à retrouver le dossier '
@@ -2112,10 +2144,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     if en_plus:
         lots += '<span class="tag">et d\'autres lots dans l\'avis</span>'
     return avec_sigles(f"""<li class="c"{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
-<p class="qui">{esc(re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao)))}</p>
+<p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
 <dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{rect}{lots}</div>{ref_txt}{ligne_contact(ao)}
-<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="repondre.html">Comment répondre, en 6 étapes</a></div></li>""")
+<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li>""")
 
 
 def liste_deps(prefixe: str, comptes: dict, mot: str) -> str:
@@ -2878,6 +2910,7 @@ def charger_ouverts(sources: list) -> dict:
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
+        villes = {a.get("idweb"): ville_acheteur(a) for a in aos}
         ecrits = {a.get("idweb"): montant_ecrit(a, metier, texte_avis(a)) for a in aos}
         sommes = {a.get("idweb"): sommes_non_lues(texte_avis(a)) for a in aos if (a.get("idweb"), metier) not in MONTANTS_ECRITS
                   and a.get("idweb") not in MONTANTS_SANS_OBJET}
@@ -2887,6 +2920,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_acheteur"] = noms.get(a.get("idweb"))
             a["_ecrit"], a["_sommes"] = ecrits.get(a.get("idweb")), sommes.get(a.get("idweb"))
             a["_dep_acheteur"] = chez.get(a.get("idweb"))
+            a["_ville"] = villes.get(a.get("idweb"))
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
@@ -3100,6 +3134,8 @@ def main() -> None:
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
+                     + (f' <a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} à renouveler</a> ici dans les '
+                        "12 mois : l'acheteur peut être contacté avant l'annonce." if fin.get((metier, dep)) else "")
                      # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
                      + (" Un « lot » est une partie du chantier : en général, vous pouvez répondre pour le vôtre seul."
                         if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
@@ -3117,6 +3153,8 @@ def main() -> None:
                            "votre lot peut être plus petit."
                            if any(not re.search(MONTANT_AFFICHE, card_ouvert(a)) for a in grands) else "") + "</p>"
                         '<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in grands) + "</ul>" if grands else "")
+                     + ("<p class=\"note\">« Au plus » et « Maximum » : l'acheteur commande selon ses besoins, sans dépasser cette somme. "
+                        "Ce n'est pas une somme garantie.</p>" if any(re.search(r"<dt>Maximum|<dd>[^<]*Au plus", x) for x in map(card_ouvert, items)) else "")
                      + ("<p class=\"note\">Pas de montant sur une fiche ? L'avis n'en donne pas, ou pas clairement pour votre "
                         "lot. La durée, quand elle est écrite, est celle de tout le marché.</p>" if any(not re.search(MONTANT_AFFICHE, x) for x in map(card_ouvert, items)) else ""))
         else:
