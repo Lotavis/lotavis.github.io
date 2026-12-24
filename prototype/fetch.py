@@ -96,6 +96,16 @@ def lire(q: str) -> dict:
     raise AssertionError("inatteignable")
 
 
+def date_douteuse(r: dict) -> bool:
+    """Date limite à plus de 8 mois de la parution, sans que l'avis parle d'un système ouvert en permanence (SAD) : faute
+    de frappe le plus souvent. Lus le 24/12/2026 : « 28/06/2202 », « 24/03/2055 », travaux de bureaux clos en « 2029 »."""
+    d, p = (r.get("datelimitereponse") or "")[:10], (r.get("dateparution") or "")[:10]
+    if not d or not p or (dt.date.fromisoformat(d) - dt.date.fromisoformat(p)).days <= 240:
+        return False
+    t = r.get("donnees") if isinstance(r.get("donnees"), str) else json.dumps(r.get("donnees") or "", ensure_ascii=False)
+    return not re.search(r"(?i)acquisition dynamique|\bSAD\b|\"dps-(?:list|nlist)", f"{r.get('objet')} {t}")
+
+
 def fetch(metier: str, days: int) -> list[dict]:
     since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
     recent = (dt.date.today() - dt.timedelta(days=min(days, 14))).isoformat()
@@ -119,6 +129,10 @@ def fetch(metier: str, days: int) -> list[dict]:
         batch = data.get("results", [])
         for r in batch:
             r["datelimitereponse"] = date_reportee(r, r.get("donnees"))
+            if date_douteuse(r):
+                print(f"date limite douteuse, avis écarté : {r['idweb']} paru le {r['dateparution']}, "
+                      f"limite {r['datelimitereponse'][:10]} : {(r.get('objet') or '')[:80]}")
+                continue
             if metier not in TITRES or de_la_categorie(metier, r):
                 out.append(r)
             elif titre_du_metier(metier, r):
@@ -126,6 +140,16 @@ def fetch(metier: str, days: int) -> list[dict]:
         offset += len(batch)
         if not batch or offset >= data.get("total_count", 0):
             return out
+
+
+def anciens_ouverts(avant: str) -> list[str]:
+    """Avis gardés aujourd'hui et parus avant cette date : leurs rectificatifs sont cherchés à part, par numéro."""
+    ids = set()
+    for metier in ("electricite", "cvc", "couverture", "peinture", "menuiserie"):
+        f = Path(__file__).parent / "out" / f"{metier}-{dt.date.today().isoformat()}.json"
+        if f.exists():
+            ids |= {r["idweb"] for r in json.loads(f.read_text()) if (r.get("dateparution") or avant) < avant}
+    return sorted(ids)
 
 
 def rectificatifs(days: int) -> list[dict]:
@@ -137,6 +161,8 @@ def rectificatifs(days: int) -> list[dict]:
     # Trois consultations closes restaient affichées comme ouvertes.
     where = (f"dateparution>='{since}' AND (etat in ('RECTIFICATIF','ANNULATION') OR nature='ANNULATION' "
              f"OR nature='ATTRIBUTION' AND (donnees like 'sans suite' OR donnees like 'clos-nw'))")
+    if vieux := anciens_ouverts(since):
+        where = f"({where}) OR nature!='APPEL_OFFRE' AND annonce_lie in ({','.join(repr(i) for i in vieux)})"
     out, offset = [], 0
     while True:
         q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "dateparution asc, idweb asc",

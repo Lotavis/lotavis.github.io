@@ -26,7 +26,7 @@ jobs:
       - name: Récupérer et noter les appels d'offres
         run: |
           cd prototype
-          for M in electricite cvc couverture peinture menuiserie; do python fetch.py $M 60; done
+          for M in electricite cvc couverture peinture menuiserie; do python fetch.py $M 120; done
           python fetch.py rectificatifs 60 || echo "Rectificatifs : indisponibles aujourd'hui"
           D=$(date +%F)
           pip install -q duckdb

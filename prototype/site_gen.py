@@ -610,6 +610,8 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     t = re.sub(r"^CVC_4_ARA_2023 - Maintenance/Exploitation CVC des logements de Gendarmerie du ",
                "Chauffage, ventilation et climatisation des logements de gendarmerie : maintenance et exploitation, ", t)
     t = re.sub(r"\bEntrtetien\b", "Entretien", t)
+    t = re.sub(r"\bdes installation\s*$", "des installations", t)          # LMH, 5 contrats : « garantie totale des installation »
+    t = re.sub(r"[ .]*(?:Les prestations sont les suivantes\s*:\s*){2,}.*$", "", t, flags=re.S)     # Lille, Pont de Bois : la liste est coupée
     t = re.sub(r"(?i)\b(vent)ill(ation)", r"\1il\2", t)
     t = re.sub(r"(?<=[A-Za-zÀ-ÿ])\?(?=[A-Za-zÀ-ÿ])", "'", t)          # « D?ENTRETIEN »
     # contrôle n° 33 : « terrassesAccord-cadre », « d'AzurTravaux », « DrômArdèche » (retour à la ligne perdu).
@@ -692,6 +694,61 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     if t.count("(") > t.count(")") and not t.endswith("…"):   # parenthèse jamais fermée dans la source
         t = t.rstrip(" -–:,;") + ")"
     return re.sub(r"[A-Za-zÀ-ÿ]+", lambda m: m.group(0).upper() if m.group(0).lower() in SIGLES else m.group(0), t)
+
+
+_LIEN = (r"(?:(?:est |sont )?relati(?:f|ve)s?(?: à l['’]|(?: à la| aux?| à des| à) )|concernant (?:l['’]|(?:la|le|les) )?|pour (?:l['’]|(?:la|le|les|des) )?"
+         r"|de (?:la |l['’])?|d['’]|des |du )")
+_CADRE = re.compile(
+    r"(?i)^(?:march[ée] )?(?:d['’])?accord[- ]cadre(?: composite)?(?:,? (?:mono|multi)[- ]attributaires?)?(?: à bons? de commandes?)?"
+    r"(?:,? (?:mono|multi)[- ]attributaires?,?)?(?: (?:et )?à marchés subséquents(?: (?:mono|multi)[- ]attributaires?)?)?"
+    r"(?: sur bordereaux? de prix unitaires?)?,?(?: ?[:–-] ?(?:pour (?:l['’]|(?:la|le|les|des) ))?| " + _LIEN + r"| (?=travaux\b|entretien\b))")
+_FORMULES = [re.compile("(?i)^" + f) for f in (
+    r"march[ée] de travaux sous forme d['’]un accord[- ]cadre (?:multi|mono)[- ]attributaire à bons de commande ayant pour objet (?:l['’]|(?:la|le|les|des) )",
+    r"avis de publicité (?:mapa )?(?:de |pour )?(?:la |le |les |l['’])?",
+    r"(?:le (?:présent )?march[ée]|la (?:présente )?consultation|l['’]accord[- ]cadre|(?:[àa] )?présente consultation) (?:a pour objet|concerne|porte sur) ?:? ?"
+    r"(?:l['’]|d['’]|(?:la|le|les|des|un|une) )?",
+    r"march[ée] public (?:de |relatif aux? )(?=travaux|prestations)", r"march[ée] public relatif aux? ",
+    r"march[ée] de (?=travaux|prestations)", r"les prestations sont relatives à (?:des |la |l['’])?",
+    r"travaux relatifs (?:à l['’]opération de |à la |à l['’]|au )(?=re|ré|dé|con|cré|amé|ext|mis)")]
+
+
+CADRE_TAG = '<span class="tag">Accord-cadre : travaux commandés au fur et à mesure</span>'
+
+
+def courants(t: str) -> str:
+    """« CFO/CFA » écrit en entier. Seulement les deux ensemble : « CFA » seul est aussi un centre d'apprentis."""
+    if re.search(r"(?i)courants? forts?\b.*courants? faibles?|forts et faibles", t):      # déjà écrit : « … faibles (CFO/CFA) »
+        return " ".join(re.sub(r"(?i)\s*\(\s*CF[OA] ?/ ?CF[OA]\s*\)", "", t).split())
+    sep = r"(?:\s|[,/–&+-]|\bet\b)+"
+    t = re.sub(rf"(?i)-?\bCFO{sep}CFA\b", " courants forts et faibles", t)
+    return " ".join(re.sub(rf"(?i)-?\bCFA{sep}CFO\b", " courants faibles et forts", t).replace("( courants", "(courants").split())
+
+
+def titre_clair(t: str) -> tuple[str, bool]:
+    """(titre sans la formule administrative du début, vrai si c'était un accord-cadre). Pour l'affichage seulement : le
+    message à l'acheteur, les rapprochements et les montants gardent l'objet entier.
+    Regard extérieur du 24/12 (électricien) : « alloti en sept (7) lots », « Avis de publicité MAPA » ne disent rien du chantier."""
+    entier, cadre = t, False
+    for _ in range(3):
+        avant = t
+        for f in (_CADRE, *_FORMULES):
+            m = f.match(t)
+            # il doit rester un vrai titre : 2 mots au moins, et pas un simple numéro de lot
+            if m and len(re.findall(r"[A-Za-zÀ-ÿ]{3,}", t[m.end():])) >= 2 and not re.match(r"(?i)\s*(?:lots?\b|consultation|\d)", t[m.end():]):
+                cadre |= f is _CADRE or "accord" in m.group(0).lower()
+                t = t[m.end():].lstrip(" :-–")
+        if t == avant:
+            break
+    if t != entier:     # « l'entretien et la maintenance » : le premier article est parti, les suivants aussi
+        for _ in range(4):
+            t = re.sub(r"(?i)^((?:(?!des?\b|du\b|sur\b|pour\b|dans\b|en\b)[\wÀ-ÿ]+(?: (?!et\b|des?\b|du\b|sur\b|pour\b|dans\b|en\b)[\wÀ-ÿ]+)?(?:, | et ))+)"
+                       r"(?:à la |aux? |de (?:la )?|les |la |le |[ld]['’])", r"\1", t)
+    t = re.sub(r"(?i)[ ,]+allotis?e?s? en \w+(?: \(\d+\))? lots", "", t)
+    t = re.sub(r"(?i)\bprocédure de MAPA (?=petits lots$)", "", t)
+    t = re.sub(r"(?i)\s*[-–(]*\s*(?:procédure (?:de )?)?\bMAPA\)?$", "", t)
+    t = courants(t)
+    t = t[:1].upper() + t[1:]
+    return (t, cadre) if t else (entier, False)
 
 
 SIGLES_ACHETEUR = {
@@ -936,8 +993,16 @@ def etat_acheteur(siret: str | None) -> tuple:
 # Qui a remplacé un acheteur fermé : {SIREN fermé: (nom à demander, SIRET)}. Lu le 24/12/2026 dans le répertoire des
 # entreprises (même ville, même activité, dates qui se suivent) ; Lille : communiqué de la Caisse des Dépôts de 07/2025.
 # Pas de successeur prouvé : Le Logement Dunois, Office Auxerrois de l'Habitat, aviation civile de Saint-Pierre.
+# Quand le nom du lot de la relance ne dit pas qu'il couvre ce contrat. Regard extérieur du 24/12 (plombier, Nord) : « ni
+# Littoral ni Bassin minier dans les lots de l'avis ». Descriptions des lots lues dans l'avis le 24/12/2026.
+_GRFRT = ("Dans cet avis, cherchez le lot « GRFRT » : il regroupe Arras, Douai, Valenciennes, Gravelines, Wimereux, Outreau, "
+          "Roubaix, Tourcoing et Villeneuve-d'Ascq")
+LOTS_RELANCE = {("2023S23772", "26-102749"): _GRFRT, ("20232023S2377000", "26-102749"): _GRFRT,
+                ("20232023S2375200", "26-102749"): _GRFRT}
+
+
 SUCCESSEURS = {
-    "413782509": ("Lille Métropole Habitat, devenu société d'économie mixte", "98241496300024"),
+    "413782509": ("la société d'économie mixte qui a gardé le nom Lille Métropole Habitat", "98241496300024"),
     "398729004": ("Troyes Aube Habitat", "34149806100017"),
     "200006336": ("Archéologie Alsace, devenue syndicat mixte", "20009474600019"),
     "197517188": ("l'université Paris-Panthéon-Assas", "13002995200012"),
@@ -1056,6 +1121,9 @@ def card_fin(c: dict) -> str:
                  if ao_.get("date_limite") else "")
         tags += (f'<span class="tag fort">Déjà remis en concurrence : l\'appel d\'offres est ouvert, répondez{quand}. '
                  f'<a href="{esc(ao_.get("url") or "")}" target="_blank" rel="noopener">Voir l\'avis ↗</a></span>')
+        lot_ = LOTS_RELANCE.get((c.get("reference"), ao_.get("idweb")))
+        if lot_:
+            tags += f'<span class="tag">{esc(lot_)}</span>'
     fin2 = fin_autre(c)
     if fin2:
         tags += (f'<span class="tag fort">Deux durées publiées ({c["duree_mois"]} et {c["duree_autre"]} mois) : fin en '
@@ -1127,7 +1195,10 @@ def card_fin(c: dict) -> str:
     if fin2:        # regard extérieur du 23/12 (couvreur, Baugé) : « c'est à moi de le calculer »
         bas, haut = sorted(round(c["montant"] * 12 / n) for n in (c["duree_mois"], c["duree_autre"]))
         par_an = f"<br><small>soit {euro(bas)} à {euro(haut)} par an, selon la durée</small>"
-    return avec_sigles(f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
+    titre, cadre = titre_clair(c.get("objet_lisible") or propre(c["objet"]))
+    if cadre and "Accord-cadre" not in tags:
+        tags += CADRE_TAG
+    return avec_sigles(f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
@@ -1785,7 +1856,7 @@ def fiches_fin(liste: list) -> str:
         ouvert = (f'<p><span class="tag fort">Déjà remis en concurrence{"" if len(dates) == len(g) else f" pour {len(dates)} des {len(g)} {voir}"} : '
                   f'répondez{quand}</span></p>'
                   if dates else "")
-        out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><details><summary><p class="quoi">{esc(titre)}</p>'
+        out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><details><summary><p class="quoi">{esc(titre_clair(titre)[0])}</p>'
                    f'<p class="qui">{esc(g[0].get("acheteur_lisible") or nom_acheteur(g[0]["acheteur"]))}</p>'
                    f'<p>{len(g)} {quoi}, {montants} chacun.</p>{ouvert}'
                    f'<span class="ouvrir">Voir les {len(g)} {voir}</span></summary>'
@@ -2145,11 +2216,14 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         noms_zone = [DEPS[d] for d in zone]
         rect += (f'<span class="tag">D\'après l\'avis, travaux dans {len(zone)} départements'
                  + (f" : {esc(', '.join(noms_zone[:-1]))} et {esc(noms_zone[-1])}" if len(zone) <= 8 else "") + "</span>")
-    lots = "".join(f'<span class="tag">{esc(t)}</span>' for t in etiquettes_utiles(ao))
+    lots = "".join(f'<span class="tag">{esc(courants(t))}</span>' for t in etiquettes_utiles(ao))
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
     if en_plus:
         lots += '<span class="tag">et d\'autres lots dans l\'avis</span>'
-    return avec_sigles(f"""<li class="c"{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
+    titre, cadre = titre_clair(objet_lisible(ao["objet"], TABLE_ACCENTS))
+    if cadre:
+        lots += CADRE_TAG
+    return avec_sigles(f"""<li class="c"{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
 <dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{rect}{lots}</div>{ref_txt}{ligne_contact(ao)}
@@ -2850,7 +2924,7 @@ def avis_abandonnes(avis: list) -> set:
             elif etat == "SANS SUITE" and i in par_id:
                 if r.get("lots_clos", 0) >= nb_lots(par_id[i]):
                     out.add(i)
-                else:
+                elif (par_id[i].get("datelimitereponse") or "9")[:10] >= date.today().isoformat():      # déjà clos : rien à relire
                     print(f"  à relire : {i} en partie sans suite d'après {r['idweb']} "
                           f"({r.get('lots_clos', 0)} lots sur {nb_lots(par_id[i])})")
     # l'original annulé emporte son rectificatif, et l'inverse
@@ -3143,7 +3217,7 @@ def main() -> None:
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
                      + (f' <a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} à renouveler</a> : '
-                        "l'acheteur se contacte avant l'annonce." if fin.get((metier, dep)) else "")
+                        "contactez l'acheteur avant l'annonce." if fin.get((metier, dep)) else "")
                      # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
                      + (" Un « lot » est une partie du chantier : en général, on peut répondre pour un seul."
                         if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
