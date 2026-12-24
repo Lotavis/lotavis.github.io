@@ -258,8 +258,10 @@ NOMS_PROPRES_COMPOSES = ("Monte Cristo", "Deux Rives", "Porte Océane", "Porte d
 # sur 774 citaient un autre département que le leur ; 5 couvrent vraiment plusieurs départements, les autres sont des
 # « lot », « Loire », « Rhône » d'un nom de lieu ou d'organisme.
 ZONES_LUES = {
+    ("362801011", "2022i6yp80000000"): ["54", "57"],      # Vivest : Saint-Avold, Forbach, Nancy (contrôle n° 49)
     ("775685316", "2771964"): ["81", "64", "12"],         # Sécurité sociale des mines : Tarn, Pyrénées-Atlantiques, Aveyron
     ("160000170", "2023120008678300"): ["75", "78"],    # musées de France : « deux sites (Paris et Versailles) »
+    ("305918732", "2023jsj5i0000000"): ["90", "70"],      # Neolia : idem, la source dit 67 (contrôle n° 48)
     ("305918732", "2021w9cju0000000"): ["90", "70"],      # Neolia : « Territoire de Belfort et Haute-Saône »
     ("305918732", "20236ru180000000"): ["90", "70"],      # Neolia : lieu « 90 ET 70 » dans la source
     ("436880520", "2023unugr0000000"): ["69", "01"],      # SDH : « Agence de Lyon, Rhône Ain »
@@ -471,7 +473,12 @@ def casse(t: str) -> str:
         if sum(c.isupper() for c in forme) >= 2 and not mot.isupper():      # « Ddfip » → « DDFiP »
             return forme
         return forme if mot.islower() and sans_accent(forme).lower() == sans_accent(mot).lower() else mot
-    return re.sub(r"[A-Za-zÀ-ÖØ-öø-ÿ]{3,}", un, t)
+    t = re.sub(r"[A-Za-zÀ-ÖØ-öø-ÿ]{3,}", un, t)
+    # contrôle n° 50 : « bois-Colombes », « bras-Panon », « ventilations-Lot 2 »
+    t = re.sub(r"(?<=[a-zà-ÿ]{4})-(?=Lots? )", " - ", t)
+    t = re.sub(r"\b(Saint|Sainte)-([a-zà-ÿ])", lambda m: f"{m.group(1)}-{m.group(2).upper()}", t)      # « Saint-mihiel »
+    return re.sub(r"\b(bois(?=-Colombes)|bras(?=-Panon)|quimper(?=-Cornouaille)|est(?=-Hérault))",
+                  lambda m: m.group(0).capitalize(), t)
 
 
 SIGLES = {"tgbt", "vmc", "cvc", "ssi", "gtb", "gtc", "cta", "ecs", "pmr", "erp", "sdis", "ccas", "chu", "hlm",
@@ -553,11 +560,31 @@ def abreviations_sures(t: str) -> str:
     return t
 
 
+# Mots entiers des objets, pour reconnaître un mot coupé par la source (« site de la Mét », « toitures terrass ») : contrôle n° 49.
+MOTS_ENTIERS: set = set()
+
+
 def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) -> str:
     """Objet relu : entités et balises HTML retirées, apostrophes réparées, accents remis, sigles en capitales."""
     t = html.unescape(html.unescape(texte or ""))
     t = re.sub(r"<[^>]{0,20}>", " ", t)
     t = re.sub(r"(?:&|(?<=[ldLD])et)?#8217[,;]?", "'", t)              # « let#8217,agence » = « l&#8217;agence »
+    # contrats aux codes larges (24/12/2026) : « menuiserie et#8211, hygiène », « terrassesnnLa consultation est divisée »,
+    # « quincailleries. nPhase 1 Candidatures. », objet répété après « La présente consultation concerne », sigles internes.
+    t = re.sub(r"\s*(?:&|et)#8211[,;]?", " –", t)
+    avant = t
+    t = re.sub(r"\.?\s*n{1,2}(?:La consultation est divisée|Phase \d).*$", "", t)
+    t = re.sub(r"(?<=\w{4}[ )])- La présente consultation concerne un marché de .*$", "", t)
+    t = re.sub(r"\s*\(Montant annuel forfaitaire.*$", "", t)
+    if t != avant:                       # la fin coupée par la source vient d'être retirée : le reste est entier
+        decp = False
+    t = re.sub(r"^AO (?=Maintenance)", "", t)
+    t = re.sub(r'^CVC_4_ARA_2023 - Maintenance/Exploitation CVC "services" du ',
+               "Chauffage, ventilation et climatisation des services de l'État : maintenance et exploitation, ", t)
+    t = re.sub(r"^CVC_4_ARA_2023 - Maintenance/Exploitation CVC des logements de Gendarmerie du ",
+               "Chauffage, ventilation et climatisation des logements de gendarmerie : maintenance et exploitation, ", t)
+    t = re.sub(r"\bEntrtetien\b", "Entretien", t)
+    t = re.sub(r"(?i)\b(vent)ill(ation)", r"\1il\2", t)
     t = re.sub(r"(?<=[A-Za-zÀ-ÿ])\?(?=[A-Za-zÀ-ÿ])", "'", t)          # « D?ENTRETIEN »
     # contrôle n° 33 : « terrassesAccord-cadre », « d'AzurTravaux », « DrômArdèche » (retour à la ligne perdu).
     # Pas dans un code (« 2021-MaintClim-00 », « BAMAC-2026-353-TravauxChevaleret ») : précédé d'un tiret, on laisse.
@@ -623,6 +650,11 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
                  or re.search(r"(?i)\s(à|de|du|des|la|le|les|et|pour|en|sur|aux|au|par|avec)$", (texte or "").strip())) \
             and not re.search(r"[.)!»…]\s*$", t):
         t = re.sub(r"\s+[a-zà-ÿ]{1,2}$", "", t)     # « Le lot 2 c » (contrôle n° 28) : un reste de mot, sans sens
+        fin = re.search(r"[A-Za-zÀ-ÿ]+$", t)
+        # début d'un mot connu, sans en être un : « terrass ». Un nom entier mais inconnu (« Morlaix ») reste.
+        if fin and fin.group(0).lower() not in MOTS_ENTIERS \
+                and any(m.startswith(fin.group(0).lower()) for m in MOTS_ENTIERS):
+            t = t[:fin.start()].rstrip()
         t = t.rstrip(" ,;:-–/'’") + "…"
     t = re.sub(r"(?<=\b[dlDL]['’])Une?\b", lambda m: m.group(0).lower(), t)   # « modification d'Un bâtiment »
     t = re.sub(r"^[A-H]\s?\d\s*[-–]\s+(?=[A-ZÀ-Ý][A-Za-zà-ÿ]{3})", "", t)   # « 16 - D 6 - Petits… » : « 16 - » retiré plus haut
@@ -689,6 +721,7 @@ def nom_acheteur(nom: str) -> str:
     t = noms_lieux(casse(re.sub(r"\s*\((Mairie)\)$", "", t)))
     # Sigles d'acheteurs : « Région aura Dpgil » se lisait comme un verbe (contrôle n° 6).
     t = re.sub(r"[A-Za-zÀ-ÿ]+", lambda m: m.group(0).upper() if m.group(0).lower() in SIGLES_ACHETEUR else m.group(0), t)
+    t = re.sub(r"\bsecr[ée]tariat gen\b(?: pour)?", "secrétariat général pour les", t, flags=re.I)      # contrôle n° 52, 16 fiches
     t = re.sub(r"\b(Sce|Ctre|Dpt|Cte)\b\.?", lambda m: {"sce": "Service", "ctre": "Centre", "dpt": "Département",
                                                        "cte": "Communauté"}[m.group(1).lower()], t, flags=re.I)
     # après « Commune de », « Ville de », « Mairie de » vient un nom propre
@@ -874,8 +907,25 @@ def etat_acheteur(siret: str | None) -> tuple:
     return "actif", None
 
 
+# Qui a remplacé un acheteur fermé : {SIREN fermé: (nom à demander, SIRET)}. Lu le 24/12/2026 dans le répertoire des
+# entreprises (même ville, même activité, dates qui se suivent) ; Lille : communiqué de la Caisse des Dépôts de 07/2025.
+# Pas de successeur prouvé : Le Logement Dunois, Office Auxerrois de l'Habitat, aviation civile de Saint-Pierre.
+SUCCESSEURS = {
+    "413782509": ("Lille Métropole Habitat, devenu société d'économie mixte", "98241496300024"),
+    "398729004": ("Troyes Aube Habitat", "34149806100017"),
+    "200006336": ("Archéologie Alsace, devenue syndicat mixte", "20009474600019"),
+    "197517188": ("l'université Paris-Panthéon-Assas", "13002995200012"),
+    "130008857": ("Manufactures nationales - Sèvres et Mobilier national", "93910627400011"),
+    "582008728": ("CDC Habitat Social", "55204648400325"),
+    "130012354": ("la DRIEAT Île-de-France (environnement, aménagement, transports)", "13002932500011"),
+}
+
+
 def lien_adresse(siret: str | None) -> str:
     etat, _ = etat_acheteur(siret)
+    if etat == "dissous" and (siret or "")[:9] in SUCCESSEURS:
+        return (f'<a href="https://annuaire-entreprises.data.gouv.fr/etablissement/{SUCCESSEURS[siret[:9]][1]}" '
+                'target="_blank" rel="noopener">Adresse postale de l\'organisme qui l\'a remplacé ↗</a>')
     if not siret or not re.fullmatch(r"\d{14}", siret) or etat == "dissous":
         return ""
     # établissement fermé, organisme actif : la fiche de l'organisme donne l'adresse du siège actuel
@@ -963,10 +1013,14 @@ def card_fin(c: dict) -> str:
     etat, quand = etat_acheteur(c.get("acheteur_siret"))
     if etat == "dissous":
         q = f" le {datetime.fromisoformat(quand):%d/%m/%Y}" if quand else ""
-        tags += (f'<span class="tag fort">Cet acheteur a cessé d\'exister{q} : le contrat a pu passer à '
+        suite = SUCCESSEURS.get((c.get("acheteur_siret") or "")[:9])
+        tags += (f'<span class="tag fort">Cet acheteur a changé de structure{q}. Adressez-vous à {esc(suite[0])}</span>'
+                 if suite else
+                 f'<span class="tag fort">Cet acheteur a cessé d\'exister{q} : le contrat a pu passer à '
                  "l'organisme qui l'a repris</span>")
     # Regard extérieur du 23/12 (menuisier, Cournon) : « 800 000 €, c'est garanti ? c'est un maximum ? »
-    if re.search(r"accords?[ -]cadres?|bons? de commande", o_):
+    # Contrôle n° 48 : la source le déclare pour des centaines de contrats dont le titre ne le dit pas.
+    if c.get("accord_cadre") or re.search(r"accords?[ -]cadres?|bons? de commande", o_):
         tags += ("<span class=\"tag\">Accord-cadre : l'acheteur commande les travaux au fur et à mesure. "
                  "Le montant est en général un maximum, pas une somme garantie</span>")
     if petit(c):
@@ -1875,6 +1929,8 @@ def charger_fin() -> dict:
         coupes = {r["objet"][-30:] for r in rows if len(r["objet"]) == 100 and not re.search(r"[.)!»…]\s*$", r["objet"])}
         table = apprendre([r["objet"] for r in rows] + [r["acheteur"] for r in rows]
                           + [r.get("ville") or "" for r in rows])
+        # le dernier mot de chaque objet est laissé de côté : c'est lui qui peut être coupé
+        MOTS_ENTIERS.update(m.lower() for r in rows for m in re.findall(r"[A-Za-zÀ-ÿ]+", objet_lisible(r["objet"], table))[:-1])
         for r in rows:
             if r["metier"] in COURT:
                 # Une seule relecture, ici ; toutes les pages affichent ces deux champs.
@@ -2798,7 +2854,7 @@ def main() -> None:
 
     # --- accueil ---
     exemples = sorted((c for c in {id(c): c for v in fin.values() for c in v}.values()
-                       if petit(c) and c.get("offres_recues") == 1
+                       if petit(c)
                        and 30 < len(c["objet"]) < 130 and mois_restants(c["fin_estimee"]) >= 3),
                       key=lambda c: c["fin_estimee"])
     # deux métiers et deux acheteurs différents (regard extérieur : deux fiches de menuiserie presque identiques)

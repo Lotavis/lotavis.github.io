@@ -27,6 +27,13 @@
    "6fbe9abc-b0c2-454e-9ed2-468d71a2b589"
   ]
  },
+ "13001476400018": {
+  "acheteur": "Direction Départementale Finances Publiques Isère",
+  "annuaire": "Direction départementale des finances publiques (DDFIP) - Isère",
+  "fiches": [
+   "3c30e098-c33e-4197-88a3-e77566e583c0"
+  ]
+ },
  "13002033200016": {
   "acheteur": "Secrétariat Général pour l'Administration du Ministère de l'Intérieur Sud-Est",
   "annuaire": "Secrétariat général pour l'administration du ministère de l'Intérieur - Zone de défense Sud-Est",
@@ -49,6 +56,13 @@
    "f0fda2e7-9014-44bd-8461-0275d78bbd7c"
   ]
  },
+ "17920001900018": {
+  "acheteur": "Préfecture de Département Hauts-de-Seine",
+  "annuaire": "Préfecture - Hauts-de-Seine",
+  "fiches": [
+   "0d56064a-bf03-4ef4-a8b0-85d882fa4677"
+  ]
+ },
  "18004601300017": {
   "acheteur": "Centre des Monuments Nationaux (Hôtel Bethune-Sully)",
   "annuaire": "Centre des monuments nationaux",
@@ -62,6 +76,13 @@
   "fiches": [
    "1d8cacbb-88e0-43a0-b8ee-2b5ba9b9b208",
    "8a787d4b-2fad-4870-9baf-f9387defaf28"
+  ]
+ },
+ "18007003901803": {
+  "acheteur": "Institut National de Recherche pour l'Agriculture l'Alimentation et l'Environnement (Inrae Centre-Siege Paris 07)",
+  "annuaire": "Institut national de recherche pour l’agriculture, l’alimentation et l’environnement - Paris",
+  "fiches": [
+   "599da94e-8306-4e97-ab75-15d7a59af088"
   ]
  },
  "18008901306657": {
@@ -111,6 +132,13 @@
   "annuaire": "Métropole - Rouen Normandie",
   "fiches": [
    "c5883058-7a68-4314-98fb-0d07ddee2349"
+  ]
+ },
+ "20002702700016": {
+  "acheteur": "Communauté de Communes ARC Sud Bretagne",
+  "annuaire": "Communauté de communes - Arc Sud Bretagne",
+  "fiches": [
+   "7c804cca-e793-4551-ada9-129ba8b9ca58"
   ]
  },
  "20003052600012": {
@@ -202,6 +230,13 @@
   "annuaire": "Communauté d'agglomération - Roissy Pays de France",
   "fiches": [
    "95e36cb4-6046-46b8-95d5-1397a63520ab"
+  ]
+ },
+ "20005588700018": {
+  "acheteur": "Mayenne Communauté",
+  "annuaire": "Communauté de communes - Mayenne Communauté",
+  "fiches": [
+   "d098051a-8ed6-4269-b3dd-a7052203d3c4"
   ]
  },
  "20005638000013": {
@@ -309,6 +344,13 @@
    "c727e91b-1c70-40e2-becd-6749aa7bcd40"
   ]
  },
+ "20007210600012": {
+  "acheteur": "Communauté de Communes Adour Madiran",
+  "annuaire": "Communauté de communes - Adour Madiran",
+  "fiches": [
+   "1a85d3a4-75fb-4d31-aacc-41c33033086f"
+  ]
+ },
  "20007254400055": {
   "acheteur": "CC des Deux Morin",
   "annuaire": "Communauté de communes - Deux Morin",
@@ -379,6 +421,13 @@
    "8680041f-e03b-4067-b12b-9af7fee58aba"
   ]
  },
+ "22490001900015": {
+  "acheteur": "Département de Maine et Loire (Conseil Départemental)",
+  "annuaire": "Conseil départemental - Maine-et-Loire",
+  "fiches": [
+   "ccf23617-d255-4ff5-9585-5370592d0f4e"
+  ]
+ },
  "23130002100012": {
   "acheteur": "Région Provence-Alpes-Côte d'Azur (Conseil Régional P.A.C.A.)",
   "annuaire": "Conseil régional - Provence-Alpes-Côte d'Azur",
@@ -440,6 +489,13 @@
   "annuaire": "Métropole - Tours Val de Loire",
   "fiches": [
    "b6a8d424-7c48-4e0e-aa0e-ce5e8e3c9c35"
+  ]
+ },
+ "24380060400346": {
+  "acheteur": "Communauté d'Agglomération Porte de l'Isère",
+  "annuaire": "Communauté d'agglomération - Porte de l'Isère",
+  "fiches": [
+   "bb1045cd-6eb2-4af1-ad91-d564e0ed2450"
   ]
  },
  "24440040400129": {
@@ -512,6 +568,13 @@
    "a61432f9-b1eb-47b7-9dea-6d9a3ecbd23b"
   ]
  },
+ "24840025100158": {
+  "acheteur": "Communauté d'Agglomération du Grand Avignon",
+  "annuaire": "Communauté d'agglomération - Grand Avignon",
+  "fiches": [
+   "56b52a62-107f-4d3e-bf21-3b7a899676ef"
+  ]
+ },
  "24890033400033": {
   "acheteur": "CA du Grand Senonais",
   "annuaire": "Communauté d'agglomération - Grand Sénonais",
@@ -526,6 +589,13 @@
    "4a664769-1a44-49fe-aab5-b7c4b350db34"
   ]
  },
+ "26130236800301": {
+  "acheteur": "Ctre COM Action Sociale de Marseille",
+  "annuaire": "Centre communal d'action sociale (CCAS) - Marseille",
+  "fiches": [
+   "29b51c8b-17d4-4394-ad21-b05effff71e1"
+  ]
+ },
  "26220050400088": {
   "acheteur": "Centre Communal d'Action Sociale",
   "annuaire": "Centre communal d'action sociale (CCAS) - Lannion",
@@ -533,11 +603,32 @@
    "5f00eee0-6e67-4606-9bc5-0d50e75697d8"
   ]
  },
+ "26240035100017": {
+  "acheteur": "Centre Communal d'Action Sociale",
+  "annuaire": "Centre communal d'action sociale (CCAS) - Bergerac",
+  "fiches": [
+   "477ec8aa-42c4-4ead-9a0c-fac259c3a430"
+  ]
+ },
+ "26250056400014": {
+  "acheteur": "Centre Communal d'Action Sociale",
+  "annuaire": "Centre communal d'action sociale (CCAS) - Besançon",
+  "fiches": [
+   "8818e1e7-808c-452d-87aa-829267420de2"
+  ]
+ },
  "26340028500197": {
   "acheteur": "Centre Communal d'Action Sociale",
   "annuaire": "Centre communal d'action sociale (CCAS) - Montpellier",
   "fiches": [
    "5024170d-055d-4b03-be1d-e5efbd971872"
+  ]
+ },
+ "26370028800255": {
+  "acheteur": "Centre Communal d'Action Sociale (CCAS)",
+  "annuaire": "Centre communal d'action sociale (CCAS) - Tours",
+  "fiches": [
+   "43a75603-3113-449f-8f55-d7e02e7ec417"
   ]
  },
  "26620193800203": {
@@ -561,6 +652,13 @@
   "annuaire": "Centre communal d'action sociale (CCAS) - Toulon",
   "fiches": [
    "a1cb4036-0997-4535-9332-c2b614dd8069"
+  ]
+ },
+ "26870853400014": {
+  "acheteur": "Centre Communal d'Action Sociale",
+  "annuaire": "Centre communal d'action sociale (CCAS) - Limoges",
+  "fiches": [
+   "0a2605c9-eaad-4744-9839-e1a455e07c41"
   ]
  },
  "78359503600014": {

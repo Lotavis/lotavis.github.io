@@ -21,6 +21,7 @@ import json
 import re
 import unicodedata
 from datetime import date, timedelta
+from functools import lru_cache
 from pathlib import Path
 
 import duckdb
@@ -57,6 +58,13 @@ RELANCES_LUES = {
                          "CVC, traitement d'eau et groupe électrogène pour le SDIS 30"),
     "202121F410000000": ("26-107797", "2026-11-07", "Marché d'exploitation et maintenance des installations ECS / "
                          "CVC, traitement d'eau et groupe électrogène pour le SDIS 30"),
+    # Codes larges, avis lus le 24/12/2026.
+    "202221030": ("26-97275", "2026-10-09", "Contrat P2 de maintenance et d'exploitation et suivi sanitaire des "
+                  "installations CVC et production d'ECS de la commune de Mauguio Carnon"),
+    "2023S00051": ("26-109472", "2026-11-12", "Maintenance et exploitation des installations techniques des piscines "
+                   "de Guingamp-Paimpol Agglomération"),
+    "2023O4375A": ("26-98818", "2026-10-14", "Maintenance et exploitation d'installations techniques du Palais "
+                   "Saint-Pierre (CVC, CFO, GTC)"),
 }
 
 # Contrat déjà réattribué, vu dans les DECP (contrôle n° 38 : Castelnaudary, SDIS 34). Le rapprochement automatique
@@ -64,6 +72,12 @@ RELANCES_LUES = {
 # et du même métier ont été lues une par une le 23/12/2026. {(SIREN, référence, signature): (nouveau, signé le, note)} :
 # la date est dans la clé, « 20230 » désigne deux contrats différents à Rouen.
 REATTRIBUES_LUS = {
+    # Contrôle n° 48 (24/12/2026)
+    ("219505047", "2024004", "2023-12-22"): ("2024013", "2024-09-16", "Presles, installations électriques : même entreprise, 100 000 € (24-74215)"),
+    ("225700012", "2023SA009500000", "2023-09-21"): ("2025A010", "2025-12-23", "Moselle, postes à haute tension (25-85228, 25-142874)"),
+    ("273000018", "20235065XX", "2023-11-02"): ("2026546001XXXXXX", "2026-10-26", "Habitat du Gard, pompes à chaleur : 3 lots par agence, 48 mois"),
+    ("260600309", "20232023-20", "2023-10-25"): ("20262026-14", "2026-11-02", "Cannes CCAS, climatisation : 48 mois, autre entreprise"),
+    ("341246122", "2023XTuFZtL5T700", "2023-09-14"): ("20257WhUPGoAdf00", "2025-12-15", "CPRP, plomberie : reprise dans « CVC et plomberie » (25-95356)"),
     ("211100763", "170359569504900", "2023-12-22"): ("176848777043800", "2026-01-05", "Castelnaudary, toitures et chéneaux : 240 000 €, 48 mois, autre entreprise"),
     ("265703546", "2023tzma60000000", "2023-04-17"): ("20250000000470", "2025-12-23", "Moselle, hôpital de Jury : lot 3 « EPSM METZ JURY »"),
     ("211702998", "2023323180000", "2023-10-27"): ("2024324", "2024-10-15", "Rochefort, chaufferie bois et réseau de chaleur : même prestation, 48 mois"),
@@ -101,6 +115,12 @@ REATTRIBUTIONS_ECARTEES = Path(__file__).parent / "reattributions_ecartees.json"
 # contrats ? »). Paires lues dans la source : même acheteur, même entreprise (SIREN), même date, même durée, même
 # prestation. {référence retirée: référence gardée} ; rien n'est retiré si la fiche gardée n'est pas là.
 DOUBLONS_LUS = {
+    "202210160060000": "2022101600600",     # Nord, lot 6 : 137 467 € depuis la version de septembre 2026
+    "2023270510001": "20232705100",         # Essonne, gouttières : même entreprise, même jour, même durée
+    "2401": "2024240101402",                # Roanne, patinoire et Nauticum : 1 434 054 € = 4/3 de 1 075 541 € (4 ans ou 3)
+    "2022556028000000": "202255602802",     # Besançon CCAS, chauffage : 104 085 € depuis l'avenant de 2024
+    "20235075XXXXXX00": "20235075XX",       # Habitat du Gard, photovoltaïque : 54 545 € depuis l'avenant de 2026
+    "2022DALKIA01": "2023dalkia01",         # Aurec-sur-Loire : même signature ; ici la commune est saisie comme entreprise
     # L'Étang-la-Ville, éclairage : même entreprise, même jour, même objet ; 2023MP03 porte l'avenant de 2025.
     "2023olu3XiKhFs00": "2023MP03",
     "2022S00107": "2022088",                # Pyrénées-Atlantiques, secteur Ouest : 291 900 € à la signature des deux
@@ -119,6 +139,18 @@ DOUBLONS_LUS = {
 }
 # Paires lues et gardées toutes les deux (23/12/2026) : lots, secteurs ou prestations distincts.
 DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
+    # Codes larges, lus le 24/12/2026 : lots du Nord, zones du CHR d'Orléans, secteurs d'Ekidom à Poitiers.
+    ("2022101600800", "202210160100000"),
+    ("2022101600800", "202210160090000"),
+    ("2023S18060", "20232023S1800500"),
+    ("2021L50002000000", "2021L50010000000"),
+    ("2021L50002000000", "2021L50014000000"),
+    ("2021L50001000000", "2021L50010000000"),
+    ("2021L50001000000", "2021L50014000000"),
+    ("2021L50010000000", "2021L50015000000"),
+    ("2021L50012000000", "2021L50017000000"),
+    ("2021L50012000000", "2021L50016000000"),
+    ("2021L50015000000", "2021L50014000000"),
     ("2023K23022", "2023K2302101"), ("202309ACTVX1", "2023T00009"),       # lots 1 et 2 ; menuiserie alu et bois
     ("202300112", "20230011301"), ("202300112", "20230011400"),           # Vaucresson : P3, P3O, bons de commande
     ("202316_L01", "202316_L0300"), ("202222374", "20222237300"),         # lots 1 et 3 ; communes différentes
@@ -132,12 +164,20 @@ DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
 # Lieu lu dans l'avis BOAMP quand les données essentielles ne donnent que l'adresse du siège : {(SIREN, référence):
 # département}. Contrôle n° 36 : les 93 contrats à code postal particulier (CEDEX) ont été lus, un seul est faux.
 LIEUX_LUS = {
+    # Contrôle n° 48 : la source écrit 56 pour quatre lots de l'accord Bretagne ; le titre nomme le département.
+    ("173500018", "2023130019055000"): "22",
+    ("173500018", "2023130019053100"): "29",
+    ("173500018", "2023130019068100"): "35",
+    ("174400002", "20232023S2480200"): "35",
+    ("305918732", "2023jsj5i0000000"): "90",    # Neolia : « Territoire de Belfort et Haute-Saône », la source dit 67
     ("775615511", "20232023-03100"): "88",      # Carsat Nord-Est, lot 2 : agences d'Épinal et Saint-Dié (23-127170)
 }
 
 # Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
+    # Contrôle n° 50 : caché par un rapprochement faux avec la piscine de Beaucaire-Tarascon (25-67770)
+    ("213000326", "20235fftk0000000"): ("26-111653", True),   # Beaucaire, bâtiments communaux, clos le 17/12/2026
     # Contrôle n° 42, lus sur le texte des avis (titre qui ne nomme pas le métier, ou acheteur écrit autrement)
     ("200058782", "2022S2"): ("26-99807", True),   # Saint-Quentin-en-Yvelines : même titre
     ("200065597", "202323U24300"): ("26-107481", True),   # Caen la Mer, signalisation tricolore : même titre
@@ -192,6 +232,7 @@ RELANCES_BOAMP_ECARTEES = Path(__file__).parent / "relances_ecartees.json"
 # Montant annuel saisi comme montant total : {(SIREN, référence): années}. Contrôle n° 37 : 803 contrats comparés aux
 # avis d'attribution de la même période, 40 rapprochements lus un par un, 3 vrais (les autres : avis d'un autre marché).
 MONTANTS_ANNUELS = {
+    ("200056463", "2023FCS00700"): 4,    # Auneau-Bleury : 50 000 € déclarés, 200 000 € estimés sur 4 ans (23-73739)
     ("213301195", "2023T00009"): 4,      # Cenon, lot 4 : « Montant maxi annuel 90 000 euro HT » (23-92383)
     ("213301195", "202309ACTVX1"): 4,    # Cenon, lot 3 : « Montant maxi annuel 160 000 euro HT » (23-92383)
     ("213301195", "2023T00008"): 4,      # le même lot 3 de Cenon, déclaré une seconde fois
@@ -216,6 +257,66 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Contrôle n° 51. Ekidom : montant publié plus tard (03/2022, 08 et 09/2024) sur une ligne que la source ne marque pas courante
+    ("397758459", "2021L50001000000", "2021-12-20"): (703468, 72),
+    ("397758459", "2021L50002000000", "2021-12-20"): (938204, 72),
+    ("397758459", "2021L50003000000", "2021-12-20"): (324821, 72),
+    ("397758459", "2021L50010000000", "2021-12-20"): (231300, 72),
+    ("397758459", "2021L50011000000", "2021-12-20"): (430098, 72),
+    ("397758459", "2021L50012000000", "2021-12-20"): (491555, 72),
+    ("397758459", "2021L50014000000", "2021-12-20"): (116013, 72),
+    ("397758459", "2021L50015000000", "2021-12-20"): (350015, 72),
+    # Assemblée nationale : avis d'attribution 23-31729, forfait et commandes réunis
+    ("110000015", "20232023S0344400", "2023-02-28"): (465878, 48),
+    ("110000015", "20232023S0344500", "2023-02-28"): (324516, 48),
+    ("110000015", "20232023S0344600", "2023-02-28"): (128217, 48),
+    ("110000015", "20232023S0344700", "2023-03-02"): (91191, 48),
+    # Verdun, lot 2 : 702 906 € par an (déduit : au même avis 20-2562, le lot 1 vaut 191 531 €, corrigé ensuite en 1 525 128 €
+    # pour 95 mois, soit douze mois multipliés par 95/12)
+    ("200039782", "202019165000", "2019-11-25"): (5564672, 95),
+    # Université de Caen : maximum de 1 000 000 € (23-76112, 23-76076), que la source partage entre 2 et 3 entreprises
+    ("191414085", "20232023S1035000", "2023-05-25"): (1000000, 48),
+    ("191414085", "20232023S1035100", "2023-06-02"): (1000000, 48),
+    ("191414085", "20232023S1035200", "2023-05-25"): (1000000, 48),
+    ("191414085", "20232023S1035300", "2023-06-01"): (1000000, 48),
+    ("191414085", "20232023S1035400", "2023-05-25"): (1000000, 48),
+    ("130023385", "20232023S1015400", "2023-06-26"): (400000, 48),    # Sorbonne, toitures gonflables : maximum, 23-89806
+    ("311844997", "2023S28904", "2023-09-05"): (40855, 48),           # Mulhouse, lot 5, 23-139396
+    ("219200763", "202300112", "2023-06-29"): (417465, 48),        # Vaucresson : P2 + P3 + travaux, dernières versions DECP
+    ("200094332", "2023S00554", "2023-07-26"): (720000, 48),       # Alsace, Eurométropole : 16 500 € déclarés (23-111501)
+    ("200094332", "2023S00555", "2023-07-25"): (320000, 50),       # Alsace, Haguenau : 80 000 € déclarés (23-111501)
+    # Contrôle n° 50. Nord, chauffage : montant de chaque lot dans l'avis d'attribution 22-136531 (la source en garde un
+    # tiers environ, sans dire de quoi il s'agit).
+    ("225900018", "2022101600100", "2022-10-05"): (1496163, 60),
+    ("225900018", "2022101600200", "2022-10-05"): (1093276, 60),
+    ("225900018", "2022101600300", "2022-10-05"): (705840, 60),
+    ("225900018", "2022101600400", "2022-10-04"): (529635, 60),
+    ("225900018", "2022101600500", "2022-10-04"): (627755, 60),
+    ("225900018", "2022101600600", "2022-10-04"): (329093, 60),
+    ("225900018", "2022101600700", "2022-10-04"): (888748, 60),
+    ("225900018", "2022101600800", "2022-10-04"): (576552, 60),
+    ("225900018", "202210160090000", "2022-10-04"): (571945, 60),
+    ("225900018", "202210160100000", "2022-10-04"): (867270, 60),
+    ("200040277", "20234200", "2023-07-18"): (167883, 48),        # Piscine de Vernouillet : la source garde un an (23-102238)
+    # Contrôle n° 49 : la source n'enregistre que la période ferme ; durée de l'avis, renouvellements compris. 420 contrats
+    # sur 954 comparés à un avis de leur acheteur, puis recherche par titre pour les contrats de moins de 48 mois.
+    ("180089013", "2712094", "2025-04-07"): (101464, 48),          # CNRS Nantes : 24 mois + 2 renouvellements (24-122712)
+    ("229200506", "2024", "2025-11-06"): (601510, 48),             # Musée Albert-Kahn : 2 ans, « une fois pour 2 ans » (25-36622)
+    ("253003347", "2026202502401", "2025-09-17"): (210312, 48),    # Piscine Beaucaire-Tarascon : « durée totale de 4 années » (25-106145)
+    ("214202236", "2024202424_020", "2024-08-12"): (48736, 72),    # Saint-Genest-Lerpt : « ne pourra excéder 6 ans » (24-46275)
+    ("200035731", "2024240101402", "2024-10-08"): (1075541, 48),   # Roannais : 3 ans fermes + 1 an (24-52366)
+    ("200035731", "2024240101401", "2024-10-08"): (74625, 48),
+    ("200035731", "2401", "2024-10-08"): (1434054, 48),            # copie des deux précédents, sous une seule référence
+    ("228300018", "202420231448", "2024-01-15"): (240000, 48),     # Var : 1 an renouvelable 3 fois (24-7162)
+    ("228300018", "202320230105", "2023-08-28"): (1000000, 48),    # Var : idem (23-121465)
+    ("210600045", "202424F109001", "2024-11-20"): (120000, 37),    # Antibes : maximum 120 000 € (24-132421), « ne puisse excéder le 31 décembre 2027 » (24-82072)
+    ("261400931", "20222022S0833600", "2022-06-13"): (548339, 59), # Argentan : fin au 31/05/2027 (22-25778)
+    # Montant du dernier avenant affiché à la place de celui du contrat.
+    ("264500091", "2023S18060", "2023-09-06"): (340200, 49),       # CHU d'Orléans : 340 200 € (23-126417), début au 01/11/2023 (23-64303)
+    ("279200224", "2023-9164-00", "2023-05-03"): (1647132, 48),    # Hauts-de-Seine Habitat, lot 4 : signature ; 95 658 €/an + commandes (23-61339)
+    ("279200224", "2023-9161-01", "2023-05-03"): (1982632, 48),    # lot 1 : signature
+    # CPAM de Bourgogne-Franche-Comté : « soit le 31 décembre 2027 » (23-72768), signature en octobre 2023
+    ("778600114", "20232023S2143400", "2023-10-23"): (146871, 50),
     # Saint-Barthélemy, climatiseurs : copies 202424MF09LT01 à LT07, modifiées en 2026 ; plafonds de l'avis 24-110862.
     ("219711231", "2024w2zrm0000000", "2024-09-23"): (456156, 36),
     ("219711231", "2024u24z80000000", "2024-09-23"): (161004, 36),
@@ -281,10 +382,168 @@ DUREES_DOUTEUSES |= {
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {("217500016", "2026T01870"),
+               # Behren-lès-Forbach : 36 mois dans la dernière consultation avant la signature (22-168838), 48 déclarés ;
+               # à 36 mois le contrat est fini depuis 02/2026 (contrôle n° 52)
+               ("215700584", "2022-2200"),
+               # Copies de contrats dont la fiche est corrigée à la main (contrôle n° 50) : sous un autre titre ou un autre
+               # montant, elles ne fusionnent plus avec elle. Nord, Eure.
+               *(("225900018", r) for r in (
+                   "202210160010000 202210160010001 202210160020000 202210160020001 202210160020002 "
+                   "202210160030000 202210160030001 202210160040000 202210160040001 202210160040002 "
+                   "202210160040003 202210160050000 202210160050001 202210160050002 202210160060000 "
+                   "202210160060001 202210160060002 202210160060003 202210160070000 202210160070001 "
+                   "202210160070002 202210160070003 202210160080000 202210160080001 202210160090001 "
+                   "202210160100002 202210160100003 202210160100004 ").split()),
+               *(("252701974", f"2023SMEP{n}") for n in range(1, 7)),
+               # Vaucresson : un seul contrat déclaré en quatre parts (P2, P3, travaux, bons de commande), une seule fiche
+               *(("219200763", r) for r in ("202300111 20230011100 20230011101 20230011200 20230011201 202300113 20230011300 "
+                                            "20230011301 202300114 20230011400 2023S06187").split()),
+               # Saint-Denis : illuminations de Noël, écartées partout ailleurs ; une coquille (« illuminutions ») les sauvait
+               ("219300662", "202323-00159"), ("219300662", "202323-0015900"),
+               # Université de Rouen : onduleurs Galaxy et logiciels APC, tenus par leur fabricant, seul à répondre (22-103303)
+               ("197619042", "2022Z09nFIe2yw00"),
+               # Collèges du Nord, programme de travaux « au titre de l'année 2022 », « aucune reconduction » (23-29834, 23-29835)
+               ("225900018", "202304380280000"), ("225900018", "2023032501700"),
+               # Givors : 24 mois et 3 renouvellements de durée non précisée (25-44282) : fin réelle inconnue
+               ("216900910", "2025A"), ("216900910", "2025AO0"),
+               ("219400413", "2025S01926"),       # Ivry : location de décors de fête
+               ("446320285", "202289982800"),      # L'Avesnoise : même contrat que 26-1146627 (Promocil, qui l'a absorbée)
+               # Parts de la police, de la gendarmerie et des finances dans les accords régionaux Auvergne-Rhône-Alpes :
+               # mêmes numéros de lots (D3, E4, 7-1B) que les fiches de la préfecture de région, seule à relancer.
+               ("157000340", "2024130019260800"),
+               ("130020332", "2023130019170100"),
+               ("130020332", "2023130019176000"),
+               ("157000340", "2024130019278100"),
+               ("130020332", "2023130019177000"),
+               ("157000340", "2024130019278200"),
+               ("130020332", "2023130019175200"),
+               ("157000340", "2024130019265900"),
+               ("157000340", "2024130019272300"),
+               ("130020332", "2023120009056000"),
+               ("130020332", "2023120009151000"),
+               ("130020332", "2023120009054200"),
+               ("130020332", "2023120009049200"),
+               ("130020332", "2023120009051300"),
+               ("130020332", "2023130019173100"),
+               ("130020332", "2023130019174000"),
+               ("130020332", "2023130019176100"),
+               ("130020332", "2023130019175100"),
+               ("130010119", "2023170012549000"),
+               ("130010119", "2023170012537100"),
+               ("263400160", "20232023S0779600"),  # CHU de Montpellier : révision de pompes et moteurs
+               # Part d'un service dans un accord-cadre régional de l'État : même entreprise que le lot régional, déjà
+               # affiché, et rien à gagner seul (1 050 € sur 4 ans à Montbard). Lu dans la source le 24/12/2026.
+               ("157000340", "2023120008803500"), ("157000340", "2023120008813300"), ("157000340", "2023120008937300"), ("157000340", "2023120008813400"),
+               ("110000288", "2023120008930400"),
+               ("130027568", "2023180007514100"),
+               ("130026883", "2024130019379100"),
+               ("176902310", "2023130018480200"), ("176902310", "2023130018470400"),
+               ("110010014", "2023120008991300"), ("110010014", "2023120008987700"), ("110010014", "2023120008996100"),
                ("212801344", "20222022m1600")}   # Dreux, tribune du parc des expositions : pas un travail d'électricien
 
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
-CHIFFRES_DU_TEXTE = {("198013443", "2023202033000000"), ("198013443", "2023232032000000"), ("198013443", "2023232031000000"),
+# Accords-cadres à bons de commande selon leur avis, que la source n'indique pas (contrôle n° 49, avis lus un par un).
+ACCORDS_LUS = {(s, r) for s, refs in {
+    "130029796": "2023oqNcljJfwD00",
+    "227300019": "2023041 2023039",
+    "262600133": "2023008800 202401 20240135 20240132 20240137 20240131 20240138",
+    "225005024": "202302",
+    "266900257": "20230179 20230150",
+    "220600019": "202323A0025L01 202323A0025L02",
+    "244500468": "2023M23164GR 2023M23168GR 2023M23166GR 2023M23170GR 2023M23171GR 2023M23174GR",
+    "214502346": "2023V23173GR 2023V23174GR",
+    "214500688": "20",
+    "200067205": "2023K23022",
+    "200063345": "2024AO-01-G3 2024AO-01-G012",
+    "265613372": "20232023S2707900",
+    "217401736": "202323_117",
+    "219740156": "2023147",
+    "211301106": "2023222000 2023222200",
+    "228300018": "202320230105 202320230106",
+    "218300507": "1782726279d4lqr4ti9b6t",
+    "783169196": "2023PA36XiqLcr00",
+    # contrôle n° 50, avis lus : 23-93222, 23-109104, 24-88303, 24-42043, 24-121057, 23-93117, 23-66645, 22-167642, 23-740,
+    # 22-128593, 20-115244, 23-56882. Les marchés mixtes (forfait et bons de commande) n'y sont pas : le forfait est sûr.
+    "264400136": "20232023T3058400 20232023T3056600 20232023T3056900",
+    "229501275": "2023T07109 2023T07110",
+    "272800046": "2024_82700000000",
+    "214400459": "24-1026275",
+    "214501694": "20240140",
+    "217402882": "2023002023320100",
+    "180090045": "20232023S1831500",
+    "280600511": "2023_033",
+    "219711231": "202323MF02",
+    "200089456": "202322109ADPL",
+    "266201938": "202020560300",
+    "219300662": "202323-00159",
+    "263700288": "202323_08",
+    "213301195": "202309ACTVX1 202309ACTVX4 202309ACTVX6",
+}.items() for r in refs.split()}
+
+# Nombre d'entreprises ayant répondu : la source donne souvent le total de la consultation, tous lots réunis (contrôle n° 50 :
+# 16 fiches contredites par leur avis d'attribution sur 70 comparées). Il n'est affiché que si l'avis le confirme.
+OFFRES_LUES = {(s, r) for s, refs in {
+    "198013443": "202524198000",
+    "200023414": "2023M2306600",
+    "200040277": "20234200",
+    "200042935": "2023S00027",
+    "213400575": "2022S00039",
+    "213401292": "202525SC06",
+    "213702814": "20214ENGIE",
+    "213803828": "202322CT2300",
+    "214400368": "2019201910",
+    "214501694": "20240140",
+    "216902569": "202316_L01 202508_L2",
+    "217605401": "20230",
+    "219102019": "2022DC2212",
+    "219200763": "202300112",
+    "219300662": "202323-00159",
+    "219711231": "202525MF05",
+    "219733029": "202424DCV001",
+    "225005024": "202302",
+    "225900018": "2022101600100 2022101600200 2022101600300 2022101600400 2022101600500 2022101600600 2022101600700 2022101600800 202210160090000 202210160100000",
+    "226500015": "2023230074",
+    "229102280": "20232705100",
+    "247100589": "2023S00021",
+    "262600133": "202401 20240131 20240132 20240137 20240138",
+    "279200224": "2023-9161-01 2023-9164-00",
+}.items() for r in refs.split()}
+
+# Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
+# souvent après la signature). 420 contrats comparés à leur avis.
+FINS_LUES = {
+    ("252701974", "2023SMEP100"): "2027-06-30", ("252701974", "2023SMEP200"): "2027-06-30",      # 23-29198
+    ("252701974", "2023SMEP300"): "2027-06-30", ("252701974", "2023SMEP400"): "2027-06-30",
+    ("252701974", "2023SMEP500"): "2027-06-30", ("252701974", "2023SMEP600"): "2027-06-30",
+    ("110000023", "2610299"): "2027-01-31", ("110000023", "2610289"): "2027-01-31",             # Sénat, 22-134433
+    ("200042935", "2023S00027"): "2027-09-30",          # Haut-Bugey, début au 01/10/2023 (23-35936)
+    ("261400931", "2740758"): "2027-04-30",             # CHU de Caen, 25-31736
+    ("200089456", "202322109ADPL"): "2026-12-31",       # Seine-Eure, 22-128593
+    ("130029754", "2522837"): "2027-10-31",             # Université de Lille, 24-42624
+    ("216902569", "202316_L01"): "2027-06-30", ("216902569", "202316_L0300"): "2027-06-30",      # Vaulx-en-Velin, 23-142686
+    ("216902569", "202508_L2"): "2027-06-30",           # Vaulx-en-Velin, 25-87725
+    ("218902633", "2023S00004"): "2027-06-30",          # Monéteau, 23-78407
+    ("200057859", "2022AOBAT0"): "2027-08-31",          # Cœur d'Essonne, 22-40865
+    ("349338111", "2023000112312600"): "2027-12-31", ("349338111", "2023000112312700"): "2027-12-31",      # 23-93785
+    ("349338111", "2023000112312800"): "2027-12-31",
+    ("267200517", "202323A04501"): "2027-06-30",        # CCAS, appels malades, 23-103940
+    ("217701119", "2023_3300"): "2028-01-04", ("217701119", "2023380000000001"): "2028-01-04",   # Chessy, 23-128046
+    ("218300507", "1782726279d4lqr4ti9b6t"): "2027-10-16",      # Draguignan, 26-64005
+}
+
+CHIFFRES_DU_TEXTE = {("397758459", "2021L50001000000"), ("397758459", "2021L50002000000"), ("397758459", "2021L50003000000"),
+                     ("397758459", "2021L50010000000"), ("397758459", "2021L50011000000"), ("397758459", "2021L50012000000"),
+                     ("397758459", "2021L50014000000"), ("397758459", "2021L50015000000"), ("110000015", "20232023S0344400"),
+                     ("110000015", "20232023S0344500"), ("110000015", "20232023S0344600"), ("110000015", "20232023S0344700"),
+                     ("200039782", "202019165000"), *(("191414085", f"20232023S1035{n}00") for n in range(5)),
+                     ("130023385", "20232023S1015400"), ("311844997", "2023S28904"), ("200040277", "20234200"), ("219200763", "202300112"), ("200094332", "2023S00554"),
+                     ("200094332", "2023S00555"), *(("225900018", r) for r in (
+                         "2022101600100", "2022101600200", "2022101600300", "2022101600400",
+                         "2022101600500", "2022101600600", "2022101600700", "2022101600800",
+                         "202210160090000", "202210160100000")),
+                     ("228300018", "202320230105"), ("210600045", "202424F109001"), ("261400931", "20222022S0833600"),
+                     ("264500091", "2023S18060"), ("279200224", "2023-9164-00"), ("279200224", "2023-9161-01"),
+                     ("778600114", "20232023S2143400"), ("198013443", "2023202033000000"), ("198013443", "2023232032000000"), ("198013443", "2023232031000000"),
                      ("198013443", "2023232031"), ("219300738", "2020JqmlxemIov00"),
                      ("860200310", "202"), ("662012491", "2025T13645"),
                      *(("216900340", f"202120200270{n}00") for n in (1, 2, 4)), ("210600045", "202323F014001"),
@@ -293,10 +552,104 @@ CHIFFRES_DU_TEXTE = {("198013443", "2023202033000000"), ("198013443", "202323203
 
 # Les bonnes copies de Saint-Barthélemy ne disent pas « entretien » dans leur titre : fusionnées avec la fiche, elles la
 # faisaient retirer. Leurs chiffres sont déjà repris ci-dessus.
-COPIES_REPRISES = {("219711231", f"202424MF09LT0{n}") for n in range(1, 8)}
+COPIES_REPRISES = {("200039782", "201919164900"),     # Bar-le-Duc : copie au montant d'une année (contrôle n° 51)
+                   *(("219711231", f"202424MF09LT0{n}") for n in range(1, 8))}
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # contrôle n° 52 : titres à deux numéros de lots, caractères abîmés, sigle du bailleur
+    ("219733029", "202424DCV001"): "Entretien et maintenance de la signalisation lumineuse tricolore de la ville de Cayenne",
+    ("349338111", "2023000112307702"): "Entretien avec garantie totale des installations gaz individuelles (chauffage, eau chaude, VMC gaz "
+                                       "collectives) et à énergie renouvelable du patrimoine de Terres de Loire Habitat",
+    ("883333783", "2026-2026070238"): "Travaux d'entretien du patrimoine locatif et administratif de DOMANYS : menuiseries bois, secteur Yonne Nord",
+    ("883333783", "2026-2026070329"): "Travaux d'entretien du patrimoine locatif et administratif de DOMANYS : menuiseries PVC, agence d'Auxerre",
+    ("883333783", "2026-2026070330"): "Travaux d'entretien du patrimoine locatif et administratif de DOMANYS : menuiseries PVC, agence d'Avallon",
+    ("883333783", "2026-2026070331"): "Travaux d'entretien du patrimoine locatif et administratif de DOMANYS : menuiseries PVC, agence de Joigny",
+    ("883333783", "2026-2026070332"): "Travaux d'entretien du patrimoine locatif et administratif de DOMANYS : menuiseries PVC, agence de Sens",
+    # La Réunion, SEMAC : le texte des trois lots était collé à chaque titre (contrôle n° 51)
+    ("380572453", "2024lvfba0000000"): "Entretien et maintenance des installations d'eau chaude sanitaire du patrimoine de la SEMAC, "
+                                       "lot 1 : Saint-Benoît, Sainte-Anne, Sainte-Rose, Plaine-des-Palmistes",
+    ("380572453", "2024xbtfi0000000"): "Entretien et maintenance des installations d'eau chaude sanitaire du patrimoine de la SEMAC, "
+                                       "lot 2 : Saint-André, Sainte-Suzanne, Bras-Panon, Sainte-Marie, Saint-Denis",
+    ("380572453", "2024pfi3s0000000"): "Entretien et maintenance des installations d'eau chaude sanitaire du patrimoine de la SEMAC, "
+                                       "lot 3 : Saint-Joseph, Saint-Pierre, Le Tampon, La Possession, La Saline, Petite-Île",
+    # nom du titulaire au milieu du titre (24/12/2026) : tout le fichier comparé aux titulaires, deux cas
+    ("200052264", "20230105500"): "Accord-cadre relatif aux travaux d'entretien courant, de maintenance et de mise en conformité, lot 11",
+    ("200052264", "202301055"): "Accord-cadre relatif aux travaux d'entretien courant, de maintenance et de mise en conformité, lot 11",
+    ("271400020", "202392770800"): "Accord-cadre à bons de commande, travaux de remise en état des logements après les états des "
+                                   "lieux de sortie, lot 5",
+    ("219200763", "202300112"): "Exploitation et maintenance des équipements de génie climatique des bâtiments communaux, avec "
+                                "garantie totale",
+    # contrôle n° 50 : secteurs des lots repris des avis 23-29198, 23-111501, 23-127274, 23-128953, 22-141507 et 22-136531
+    ("252701974", "2023SMEP100"): "Maintenance des installations d'éclairage public de l'Eure, lot 1 : secteurs "
+                                    "Verneuil d'Avre et d'Iton, Mesnils-sur-Iton et Saint-André-de-l'Eure",
+    ("252701974", "2023SMEP200"): "Maintenance des installations d'éclairage public de l'Eure, lot 2 : secteurs "
+                                    "Louviers, Les Andelys, Gisors et Vernon",
+    ("252701974", "2023SMEP300"): "Maintenance des installations d'éclairage public de l'Eure, lot 3 : secteurs "
+                                    "Le Neubourg et Brionne",
+    ("252701974", "2023SMEP400"): "Maintenance des installations d'éclairage public de l'Eure, lot 4 : secteurs "
+                                    "Pont-Audemer et Bourg-Achard",
+    ("252701974", "2023SMEP500"): "Maintenance des installations d'éclairage public de l'Eure, lot 5 : secteurs "
+                                    "Bernay et Mesnil-en-Ouche",
+    ("252701974", "2023SMEP600"): "Maintenance des installations d'éclairage public de l'Eure, lot 6 : secteurs "
+                                    "Évreux, Conches-en-Ouche et Pacy-sur-Eure",
+    ("200094332", "2023S00554"): "Maintenance et réparation des installations de chauffage des bâtiments de la Collectivité "
+                                  "européenne d'Alsace, secteur Eurométropole",
+    ("200094332", "2023S00555"): "Maintenance et réparation des installations de chauffage des bâtiments de la Collectivité "
+                                  "européenne d'Alsace, secteur Haguenau",
+    ("200094332", "2023S00557"): "Maintenance et réparation des installations de chauffage des bâtiments de la Collectivité "
+                                  "européenne d'Alsace, secteur Saverne",
+    ("200094332", "2023S00558"): "Maintenance et réparation des installations de chauffage des bâtiments de la Collectivité "
+                                  "européenne d'Alsace, secteur Sélestat",
+    ("227605409", "202337700"): "Accord-cadre à bons de commande pour l'entretien, la réparation et le remplacement de stores, "
+                                 "volets et fermetures, zones de Rouen et de Dieppe (lot 1)",
+    ("227605409", "202337900"): "Accord-cadre à bons de commande pour l'entretien, la réparation et le remplacement de stores, "
+                                 "volets et fermetures, zone du Havre (lot 2)",
+    ("130025810", "2177896"): "Maintenance préventive et corrective des chéneaux des bâtiments administratifs de l'académie de "
+                               "Normandie. Un des deux lots : Seine-Maritime et Eure, ou Calvados (la source ne dit pas lequel)",
+    ("130025810", "2177901"): "Maintenance préventive et corrective des chéneaux des bâtiments administratifs de l'académie de "
+                               "Normandie. Un des deux lots : Seine-Maritime et Eure, ou Calvados (la source ne dit pas lequel)",
+    # contrôle n° 49 : phrase répétée, sigle interne (« FEP »), titres coupés complétés par l'avis 22-39797
+    ("177504602", "2023120008912100"): "Maintenance préventive et curative des courants forts et faibles de la basilique "
+                                       "Saint-Denis - Télésurveillance et levée de doute",
+    ("219502416", "2024M0004"): "Gestion, maintenance, rénovation et petites extensions des installations d'éclairage public et "
+                                "sportif et de mise en lumière de Fontenay-en-Parisis",
+    ("214401093", "2022F00051"): "Maintenance des postes de transformation haute tension et des batteries de condensateurs sur les "
+                                 "sites de la Ville de Nantes et de Nantes Métropole",
+    ("214401093", "2022F00052"): "Maintenance des groupes électrogènes sur les sites de la Ville de Nantes et de Nantes Métropole",
+    ("211301106", "2023222200"): "Travaux courants d'entretien, de grosses réparations et d'investissement dans les bâtiments et "
+                                 "sites divers de la commune de Trets - Lot 6 : étanchéité des toitures, terrasses",
+    ("778600114", "20232023S2143400"): "Maintenance des installations de climatisation des Caisses primaires d'assurance maladie "
+                                       "de Bourgogne-Franche-Comté (lot 3)",      # 146 870,68 € au lot 3 (23-150744)
+    # Nord : dix lots aux titres codés (« DBDK _ LOT 4 _ Maintenance insta. chauffage ») ; seul Cambrai est écrit.
+    ("225900018", "2022101600500"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 5 (Flandre intérieure)",
+    ("225900018", "2022101600600"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 6 (Lille centre)",
+    ("225900018", "2022101600400"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 4 (Dunkerque)",
+    ("225900018", "2022101600800"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 8 (Lille nord)",
+    ("225900018", "2022101600700"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 7 (Lille est)",
+    ("225900018", "202210160100000"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 10 (Valenciennes)",
+    ("225900018", "202210160090000"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 9 (Lille ouest)",
+    ("225900018", "2022101600300"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 3 (Douai)",
+    ("225900018", "2022101600100"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 1 (Avesnes)",
+    ("225900018", "2022101600200"): "Entretien et exploitation du chauffage, de la ventilation et de la climatisation "
+                                "des bâtiments du Département, lot 2 (Cambrai)",
+    ("229102280", "20232705100"): "Entretien des gouttières et chéneaux des bâtiments départementaux (hors collèges)",
+    ("305918732", "2023ht49u0000000"): "Entretien des chaudières individuelles, VMC sanitaires et gaz, installations "
+                                       "électriques et énergies renouvelables des logements en Alsace",
+    ("305918732", "2023jsj5i0000000"): "Entretien des chaudières individuelles, VMC sanitaires et gaz, installations "
+                                       "électriques et énergies renouvelables des logements du Territoire de Belfort et de Haute-Saône",
+    # Ivry-sur-Seine : le titre recopiait l'objet des trois lots ; celui-ci est le lot 1 (avis 22-163611, 4 ans).
+    ("219400413", "2025S01925"): "Entretien et exploitation des installations électriques : éclairage public, feux "
+                                 "tricolores, éclairage des stades et des cités HLM",
     # L'Étang-la-Ville : apostrophes perdues par la source (« DINSTALLATION ET DENTRETIEN DE LÉCLAIRAGE »).
     ("217802248", "2023MP03"): "Installation et entretien de l'éclairage extérieur des espaces publics et des terrains "
                                "sportifs, de la signalisation tricolore et des illuminations festives",
@@ -313,6 +666,11 @@ OBJETS_LUS = {
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
+    # Eure : éclairage « isolé sans tranchée », des travaux en 14 lots, pas la maintenance (26-6213)
+    *((f"2023SMEP{n}00", "26-6213") for n in range(1, 7)),
+    # Codes larges, lus le 24/12/2026 : hélium, second œuvre, chaudières individuelles.
+    ("2023130019072200", "26-120406"),      # Bretagne : électricité, plomberie, menuiserie, peinture ; pas le chauffage
+    ("20232023S1633600", "26-67444"), ("2023130019055000", "26-120406"), ("2023130019053100", "26-120406"), ("2023-9164-00", "26-20993"), ("2023-9161-01", "26-20993"),
     ("20232023T0522700", "26-123899"),      # AP-HP : restructuration Larrey à Bobigny, pas l'entretien du GHU Centre
     ("20232023T3058400", "26-78477"), ("20232023T3056600", "26-78477"), ("20232023T3056900", "26-78477"),  # GHT 44 Est
     ("2023230140001200", "26-8141"), ("2023008800", "26-28375"), ("2024-OCC041-02", "25-136067"),
@@ -420,6 +778,44 @@ CPV = {
     "peinture": ["4544"],                        # peinture, vitrerie
     "menuiserie": ["4542"],                      # menuiserie, charpenterie
 }
+# Codes d'entretien trop larges pour dire le métier (« réparation et entretien », « d'installations de bâtiments »).
+# Mesuré le 24/12/2026 : 679 lignes nomment un de nos métiers sous ces codes et n'étaient pas lues. Le métier vient alors
+# de l'objet, avec des mots stricts : le premier métier nommé l'emporte, et ce qui n'est pas un travail d'artisan sort.
+CPV_LARGES = ("5000", "5070", "50710", "50712", "50760", "5080")
+OBJET_METIER = {
+    "cvc": r"chauffage|chaufferies?\b|chaudieres?\b|\bcvc|climatisation|climatiseurs?|genie climatique|plomberie|\bvmc\b"
+           r"|ventilations?\b|pompes? a chaleur|installations? thermiques?|eau chaude sanitaire|traitement d.air",
+    "electricite": r"electricite|(?:installations?|equipements?|reseaux?|armoires?) electriques?|eclairages?\b|haute tension"
+                   r"|\bhta?\b|basse tension|onduleurs?|groupes? electrogenes?|courants? (?:forts?|faibles?)|photovoltaique",
+    "couverture": r"toitures?\b|couvertures?\b|etancheites?\b|gouttieres?|cheneaux|zinguerie",
+    "menuiserie": r"menuiseries?\b|volets? roulants?|huisseries?",
+    "peinture": r"peintures?\b",
+}
+PAS_ARTISAN = re.compile(
+    r"medica|echograph|endoscop|monitorage|anesthes|biomedic|imagerie|extincteur|ascenseur|elevateur"
+    r"|portes? (?:automatique|de garage|de parking|coupe|section)|cabines? sanitaire|mobilier urbain|vehicules?|engins?"
+    r"|carrosserie|informatique|serveurs?|telephoni|video|detection gaz|gaz echappement|\bfontaines?\b"
+    r"|signalisation horizontale|navires?|aeronef|electromenager|horloge|cloches?|hydroelectri|deratisation"
+    r"|desinsectisation|chloration|guillotines?|stands? de tir")
+# Ces mots n'écartent le contrat que s'ils viennent AVANT le métier : « dégraissage des hottes et VMC » sort, « chauffage,
+# ventilation et traitement d'eau » reste. Exclus partout, ils retiraient 35 bons contrats sur 66 (liste lue le 24/12/2026 :
+# logements CDC Habitat, toitures de Sorbonne Université, chauffage du Passage-d'Agen).
+A_COTE = re.compile(
+    r"laboratoire|sorbonne|hottes?\b|cuisine|degraissage|incendie|\bssi\b|desenfumage|barrieres?|portails?|piscine|patinoire"
+    r"|traitement d.eau|assainissement|relevage|sanitaires? (?:public|automat)|robinetterie|adoucisseurs?")
+
+
+def metier_objet(objet: str | None) -> str | None:
+    """Métier nommé en premier dans l'objet d'un contrat au code large, ou None."""
+    o = _plat(objet)
+    if PAS_ARTISAN.search(o):
+        return None
+    trouves = [(m.start(), k) for k, r in OBJET_METIER.items() if (m := re.search(r, o))]
+    if not trouves or ((a := A_COTE.search(o)) and a.start() < min(trouves)[0]):
+        return None
+    return min(trouves)[1]
+
+
 # Codes trop larges pour le métier (contrôle qualité n° 2 du 21/12/2026) : ascenseurs, câblage informatique,
 # stores, faux plafonds, vitrerie.
 CPV_ECLUS = ("453131", "4531432", "45421143", "45421146", "45441")
@@ -696,11 +1092,15 @@ _MOTS_ACHETEUR = set("ville commune communes mairie communaute urbaine agglomera
                      "academie college lycee association sem epl ehpad".split())
 
 
+@lru_cache(maxsize=None)
+def _mots_propres(nom: str | None) -> frozenset:
+    return frozenset(w for w in re.findall(r"[a-z0-9]{3,}", _plat(nom or "")) if w not in _MOTS_ACHETEUR)
+
+
 def _acheteur_proche(a: str | None, b: str | None) -> bool:
     """« CU Caen la Mer » et « Communauté Urbaine Caen La Mer » : les mots propres de l'un sont tous chez l'autre.
     Une ressemblance, pas une preuve (contrôle n° 42) : elle ne sert qu'à proposer des paires à relire."""
-    propres = lambda n: {w for w in re.findall(r"[a-z0-9]{3,}", _plat(n or "")) if w not in _MOTS_ACHETEUR}
-    x, y = propres(a), propres(b)
+    x, y = _mots_propres(a), _mots_propres(b)
     return bool(x and y) and (x <= y or y <= x)
 
 
@@ -725,17 +1125,20 @@ _MOTS_CONTRAT = set("de du des la le les et en a au aux l d pour dans sur par un
 
 
 def reattributions_possibles(f: dict, recents: list) -> list:
-    """Contrats du même acheteur (SIREN) et du même métier, signés au moins un an après le nôtre, qui reviennent et
-    partagent au moins la moitié des mots propres du plus court des deux titres. Une liste à lire, jamais un retrait."""
-    mots = lambda o: {w[:7] for w in re.findall(r"[a-z0-9]{3,}", _plat(html.unescape(o or ""))) if w not in _MOTS_CONTRAT}
+    """Contrats du même acheteur (SIREN) et du même métier, signés au moins trois mois après le nôtre, qui reviennent et
+    partagent au moins la moitié des mots propres du plus court des deux titres. Une liste à lire, jamais un retrait.
+    Contrôle n° 48 : avec un an, Presles (nouveau contrat au bout de 269 jours) passait ; et les numéros internes
+    (« 2025-SA0109 ») comptaient comme des mots propres, ce qui cachait la relance de la Moselle."""
+    mots = lambda o: {w[:7] for w in re.findall(r"[a-z0-9]{3,}", _plat(html.unescape(o or "")))
+                      if w not in _MOTS_CONTRAT and not re.search(r"\d", w)}
     chez = mots(f["acheteur"])
     nos, signe, out = mots(f["objet"]) - chez, date.fromisoformat(f["notifie_le"]), []
     for qui, ref2, objet2, signe2, cpv2 in recents:
-        if qui != f["_qui"] or not signe2 or (signe2 - signe).days < 365 or _meme_ref(ref2, f["reference"]):
+        if qui != f["_qui"] or not signe2 or (signe2 - signe).days < 90 or _meme_ref(ref2, f["reference"]):
             continue
         t = _plat(html.unescape(objet2 or ""))
         m2 = next((m for m, ps in CPV.items() if any((cpv2 or "").startswith(p) for p in ps)), None)
-        if not (m2 == f["metier"] or du_metier(f["metier"], t)) or not _REVIENT.search(t) or _UN_CHANTIER.search(t):
+        if not (m2 == f["metier"] or du_metier(f["metier"], t) or f["metier"] == metier_objet(objet2)) or not _REVIENT.search(t) or _UN_CHANTIER.search(t):
             continue
         leurs = mots(objet2) - chez
         if len(nos & leurs) >= 0.5 * max(1, min(len(nos), len(leurs))):
@@ -749,6 +1152,9 @@ def ponctuel(objet: str | None) -> bool:
     o = _plat(objet)
     # contrôle n° 40 (Aubagne) : réserves et désordres « sur une opération de 20 maisons » : fini une fois levées.
     if re.search(r"levees? des? reserves", o):
+        return True
+    # contrôle n° 49 (collèges du Nord) : « PROG 2022 » est le programme de travaux d'une année, sans reconduction.
+    if re.search(r"\bprog(ramme)?\.? 20\d\d\b", o):
         return True
     # Seul un marché à bons de commande excuse ces mots : « maintenance » ou « accord-cadre » dans l'objet
     # ne font pas d'un lot de réhabilitation un contrat qui revient (contrôle n° 7 : Élysée, faculté d'Angers).
@@ -795,7 +1201,8 @@ def reserve(objet: str) -> bool:
     L'accord-cadre lui-même (« accord-cadre à marchés subséquents ») est gardé : lui sera remis en concurrence.
     Règle écrite après lecture des 98 objets concernés le 21/12/2026 (accord de Hugo le même jour)."""
     o = "".join(c for c in unicodedata.normalize("NFD", (objet or "").lower()) if unicodedata.category(c) != "Mn")
-    if "consulter le titulaire" in o or re.match(r"\s*mso?\s?\d", o):
+    # « NORM - MS lot3 », « … MS2 : DADS » (passé sans mise en concurrence) : lus dans la source le 24/12/2026.
+    if "consulter le titulaire" in o or re.match(r"\s*mso?\s?\d", o) or re.search(r"\bms ?(?:lot ?)?\d", o):
         return True
     return any(not _CADRE.search(o[max(0, m.start() - 25):m.start()]) for m in _MS.finditer(o))
 
@@ -859,7 +1266,7 @@ def main() -> None:
     fin = date.today() + timedelta(days=365)
     con = duckdb.connect()
     con.execute("INSTALL httpfs; LOAD httpfs;")
-    cpv_sql = " OR ".join(f"codeCPV LIKE '{p}%'" for ps in CPV.values() for p in ps)
+    cpv_sql = " OR ".join(f"codeCPV LIKE '{p}%'" for ps in [*CPV.values(), CPV_LARGES] for p in ps)
     rec_sql = " OR ".join(f"lower(objet) LIKE '%{m}%'" for m in RECURRENT)
     # Dans la source, une ligne par version du marché : `modification_id` 0 = signature, 1, 2… = avenants.
     # `dateNotification` d'une ligne d'avenant est la date de l'avenant. La fin se calcule donc depuis la
@@ -924,7 +1331,8 @@ def main() -> None:
                lieuExecution_code, lieuExecution_typeCode,
                id, acheteur_id, acheteur_commune_nom, titulaire_nom, s.derniere, s.titulaires, nature, procedure,
                CASE WHEN titulaire_typeIdentifiant = 'SIRET' AND length(titulaire_id) >= 9 THEN left(titulaire_id, 9) END,
-               s.arrives, s.restes, sourceDataset
+               s.arrives, s.restes, sourceDataset,
+               coalesce(lower(nature), '') LIKE 'accord%' OR coalesce(lower(techniques), '') LIKE '%accord-cadre%'
         FROM read_parquet('{URL}') t JOIN signature s USING (uid)
         WHERE donneesActuelles
           AND dureeMois BETWEEN 1 AND 120
@@ -933,7 +1341,7 @@ def main() -> None:
           -- montant que la source elle-même juge suspect ou aberrant par rapport aux marchés comparables
           AND montant_anomalie IS NULL
           AND ({cpv_sql})
-          AND ({rec_sql} OR lower(nature) LIKE 'accord%' OR codeCPV LIKE '507%' OR codeCPV LIKE '50232%')
+          AND ({rec_sql} OR lower(nature) LIKE 'accord%' OR codeCPV LIKE '507%' OR codeCPV LIKE '500%' OR codeCPV LIKE '50232%')
           AND coalesce(lower(nature), '') NOT LIKE '%subs%'
           AND (idAccordCadre IS NULL OR idAccordCadre = '' OR idAccordCadre = id)
           AND NOT regexp_matches(coalesce(lower(lieuExecution_typeCode), ''), 'r[ée]gion|pays')
@@ -950,7 +1358,7 @@ def main() -> None:
     reserves = 0
     a_jour = versions_a_jour(con)
     for cpv, ach, dep, objet, montant, duree, notif, fin_e, offres, lieu, lieu_type, ref, siret, ville, \
-            titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes, portail in rows:
+            titulaire, derniere, nb_tit, nature, procedure, tit_siren, arrives, restes, portail, cadre in rows:
         nb_tit = (nb_tit or 1) - sum(1 for n in (arrives or []) if restes and meme_entreprise(n, restes))
         if ((siret or "")[:9], ref) in COPIES_REPRISES or ((siret or "")[:9], ref) in RETIRES_LUS:
             continue
@@ -968,7 +1376,8 @@ def main() -> None:
             montant, duree = lu
         objet = OBJETS_LUS.get(((siret or "")[:9], ref)) or OBJETS_LUS.get(((siret or "")[:9], ref, str(notif))) \
             or sans_titulaire(objet, titulaire)
-        metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None)
+        metier = next((m for m, ps in CPV.items() if any(cpv.startswith(p) for p in ps)), None) \
+            or (metier_objet(objet) if cpv.startswith(CPV_LARGES) else None)
         if not metier or hors_metier(metier, objet) or ponctuel(objet) or controle_seul(objet):
             continue
         if len(re.findall(r"[a-zà-ÿ]{4,}", (objet or "").lower())) < 1:   # objet vide ou réduit à un code
@@ -988,17 +1397,19 @@ def main() -> None:
             if chez_elle in DEPS_CONNUS:
                 lieu_dep = chez_elle
         lieu_dep = LIEUX_LUS.get(((siret or "")[:9], ref), lieu_dep)
+        if lieu_dep not in DEPS_CONNUS:      # « 20 » (Corse, contrôle n° 48) : le département de l'acheteur
+            lieu_dep = dep
         out.append({
             "metier": metier, "dep": lieu_dep, "dep_acheteur": dep, "acheteur": ach, "objet": objet,
             "montant": round(montant), "duree_mois": duree, "notifie_le": str(notif),
-            "fin_estimee": str(fin_e), "offres_recues": offres,
+            "fin_estimee": str(fin_e), "offres_recues": offres if ((siret or "")[:9], ref) in OFFRES_LUES else None,
             "reference": ref, "acheteur_siret": siret, "ville": ville,
             # Champs de travail, retirés avant l'écriture (le nom du titulaire n'est pas publié).
             "_tit": tit_siren or re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), "_derniere": str(derniere), "_nb": nb_tit or 1,
             "_mots": " ".join(re.findall(r"[a-z0-9]+", _plat(objet))),
             "_noms": {(tit_siren or re.sub(r"[^A-Z0-9]", "", _plat(titulaire).upper()), titulaire or "")},
             "_qui": (siret or "")[:9] or (ach or ""), "_portail": portail or "",
-            "_accord": "accord" in (nature or "").lower(),
+            "_accord": "accord" in (nature or "").lower(), "accord_cadre": bool(cadre) or ((siret or "")[:9], ref) in ACCORDS_LUS,
             # colonne `procedure` des DECP : « Marché passé sans publicité ni mise en concurrence préalable »
             # (contrôle n° 17 : CCAS de Lannion). Dit sur la fiche : l'acheteur peut reprendre le titulaire.
             "sans_concurrence": bool(re.search(r"sans publicit", procedure or "", re.I)),
@@ -1076,6 +1487,8 @@ def main() -> None:
                                                   - date.fromisoformat(f["notifie_le"])).days) <= 548 for n in g["_noms"]}
     # La fenêtre (fin dans 60 à 365 jours, durée de 12 à 96 mois) s'applique APRÈS : sinon une vieille version
     # du contrat, dont la fin tombe dans la fenêtre, remplaçait la version à jour qui n'y tombe plus.
+    for f in out:
+        f["fin_estimee"] = FINS_LUES.get(((f["acheteur_siret"] or "")[:9], f["reference"]), f["fin_estimee"])
     out = [f for f in out if str(debut) <= f["fin_estimee"] <= str(fin) and 12 <= f["duree_mois"] <= 96]
     hors = lus - versions - len(out)
     # A ter. Même contrat sous deux références proches (« 20220800 » et « 2022_800 ») : même acheteur, même
@@ -1228,7 +1641,10 @@ def main() -> None:
     for h in tous_avis.values():
         # Contrôle n° 38 : 1 952 avis sur 9 619 n'ont aucun SIREN d'acheteur (Vouvray, Savoie, Région Grand Est) et
         # n'étaient comparés à rien. On les rapproche par le nom, mot pour mot, hors « ville de », « mairie »…
-        if not h.get("sirens") and h.get("parution") and rec_boamp.search(_plat(h["objet"])):
+        # Contrôle n° 48 (Moselle, 25-85228) : le seul SIREN de l'avis peut être celui d'un tribunal ou d'une plateforme
+        # (443928874 sous 316 noms d'acheteurs). Tous les avis sont donc aussi comparés par le nom, à relire.
+        # Avec un SIREN, le nom doit être le même (« Nord » attirait MSA Nord, CAF du Nord : 130 paires lues, 0 relance).
+        if h.get("parution") and rec_boamp.search(_plat(h["objet"])):
             sans_siren.append(h)
         for s_ in h.get("sirens") or sirens_du_nom.get(_nom_acheteur(h.get("acheteur")), ()):
             avis_par_siren.setdefault(s_, []).append(h)
@@ -1315,7 +1731,9 @@ def main() -> None:
             deja_vus = {h["idweb"] for h in candidats}
             a_lire += [(f"{siren}|{f['reference']}|{h['idweb']}", f, h) for h in sans_siren
                        if h["idweb"] not in deja_vus and date.fromisoformat(h["parution"][:10]) >= seuil
-                       and _acheteur_proche(f["acheteur"], h.get("acheteur")) and _titres_proches(f, h, 2, rares)]
+                       and (_acheteur_proche(f["acheteur"], h.get("acheteur")) if not h.get("sirens")
+                            else _nom_acheteur(f["acheteur"]) == _nom_acheteur(h.get("acheteur")) != frozenset())
+                       and _titres_proches(f, h, 2, rares)]
         # sans date limite écrite (427 des 16 205 avis anciens), un avis est tenu pour clos 4 mois après sa parution
         fin_avis = avis and (avis.get("date_limite") or (date.fromisoformat(avis["parution"][:10])
                                                          + timedelta(days=120)).isoformat())[:10]
