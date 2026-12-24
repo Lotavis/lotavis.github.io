@@ -408,6 +408,7 @@ def propre(texte: str, maxi: int = 300) -> str:
         for nom in NOMS_PROPRES_COMPOSES:
             t = re.sub(re.escape(nom), nom, t, flags=re.I)
         t = re.sub(r"\b([DL])(?=['’])", lambda m: m.group(1).lower(), t)
+    t = re.sub(r"\bPuy[ -]l['’][ée]v[êèe]que\b", "Puy-l'Évêque", t, flags=re.I)      # 26-118798, 26-107237
     t = t[:1].upper() + t[1:]
     return couper(t, maxi)
 
@@ -976,6 +977,41 @@ def bloc_contact(c: dict) -> str:
 
 
 
+# Regards extérieurs (22 au 24/12) : « ACOSS », « SMMAG », « GHT » ne disent pas qui appelle. Seulement des sigles d'un
+# seul sens, relevés sur les fiches affichées ; ceux du métier (CVC, TGBT, CFO) n'y sont pas : l'artisan les connaît.
+SIGLES_DITS = {
+    "ACOSS": "caisse nationale des Urssaf", "ANSM": "agence nationale de sécurité du médicament",
+    "ASNR": "autorité de sûreté nucléaire et de radioprotection",
+    "C2RMF": "centre de recherche et de restauration des musées de France", "CGSS": "caisse générale de sécurité sociale",
+    "CPAM": "caisse primaire d'assurance maladie", "CREPS": "centre public de formation sportive",
+    "CROUS": "logements et restaurants étudiants", "DISP": "direction interrégionale des services pénitentiaires",
+    "DRAC": "direction régionale des affaires culturelles", "EFS": "établissement français du sang",
+    "EPSM": "établissement public de santé mentale", "GHT": "groupement hospitalier de territoire",
+    "GHU": "groupe hospitalier universitaire", "INRAE": "institut public de recherche agricole",
+    "IRVE": "bornes de recharge pour véhicules électriques", "MAPA": "marché à procédure adaptée",
+    "OPH": "office public de l'habitat", "PMI": "protection maternelle et infantile",
+    "SDIS": "service départemental d'incendie et de secours", "SDMIS": "service d'incendie et de secours du Rhône",
+    "SGAMI": "services administratifs du ministère de l'Intérieur", "SID": "service d'infrastructure de la défense",
+    "SMMAG": "syndicat mixte des mobilités de l'aire grenobloise", "TCE": "tous corps d'état",
+    "UGECAM": "établissements de soins de l'assurance maladie",
+}
+
+
+def avec_sigles(fiche: str) -> str:
+    """Ajoute « Sigles : … » à une fiche qui en porte, sauf si elle écrit déjà le nom en entier."""
+    visible = "".join(re.findall(r'<p class="qu(?:oi|i)">.*?</p>|<span class="tag">.*?</span>', fiche, re.S))
+    texte = html.unescape(re.sub(r"<[^>]+>", " ", visible))
+    plat = " ".join(sans_accent(texte).lower().replace("’", "'").split())
+    dits = [f"{k} = {v}" for k, v in SIGLES_DITS.items()
+            if re.search(rf"(?<![\w.-]){k}(?![\w.])", texte) and sans_accent(v).lower() not in plat
+            and not (k == "EPSM" and "epms" in plat)]       # Carhaix : « EPSM » écrit pour l'Epms, un établissement médico-social
+    if not dits:
+        return fiche
+    note = f'<p class="note">{"Sigles" if len(dits) > 1 else "Sigle"} : {esc(" ; ".join(dits))}.</p>'
+    avant, balise, apres = fiche.partition('<div class="tags">')
+    return avant + note + balise + apres
+
+
 def card_fin(c: dict) -> str:
     d = datetime.fromisoformat(c["fin_estimee"])
     reste = mois_restants(c["fin_estimee"])
@@ -1064,13 +1100,13 @@ def card_fin(c: dict) -> str:
     if fin2:        # regard extérieur du 23/12 (couvreur, Baugé) : « c'est à moi de le calculer »
         bas, haut = sorted(round(c["montant"] * 12 / n) for n in (c["duree_mois"], c["duree_autre"]))
         par_an = f"<br><small>soit {euro(bas)} à {euro(haut)} par an, selon la durée</small>"
-    return f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
+    return avec_sigles(f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(c.get('objet_lisible') or propre(c['objet']))}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
 <div><dt>Montant, toute la durée</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']}{f" ou {c['duree_autre']}" if fin2 else ""} mois</dd></div></dl>
 <div class="tags">{tags}</div>
-{bloc_contact(c)}{message_pret(c)}{ref}</li>"""
+{bloc_contact(c)}{message_pret(c)}{ref}</li>""")
 
 
 TABLE_ACCENTS = apprendre([])   # table apprise sur toute la source (accents_table.json)
@@ -1816,7 +1852,7 @@ def dep_acheteur(ao: dict) -> str | None:
     return _dep_cp(cp) if cp else None
 
 
-def card_ouvert(ao: dict) -> str:
+def card_ouvert(ao: dict, dep: str = "") -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
     lim_titre = "Répondre avant le"
@@ -1874,11 +1910,18 @@ def card_ouvert(ao: dict) -> str:
         rect += (f'<span class="tag fort">D\'abord une candidature : l\'acheteur retient {ao["_restreinte"]}, '
                  "qui remettront ensuite une offre</span>")
     else:
+        if not lim and ao.get("_candidatures"):     # avis européens sans date d'offre : 6 avis lus, tous en deux temps
+            rect += ('<span class="tag fort">D\'abord une candidature : l\'acheteur invite ensuite les entreprises retenues '
+                     "à remettre une offre</span>")
         rect += visite_txt(ao)
     # Montreuil (93) affichée en Isère sans explication (regard extérieur, 26-112464) : l'avis place chaque lot dans six
     # départements. La fiche le dit ; au-delà de huit, le nombre suffit (la Région Auvergne-Rhône-Alpes, douze).
     zone = ao.get("_deps") or []
-    if len(zone) >= 2:
+    if dep and venu_d_ailleurs(ao, dep):
+        # deux regards extérieurs (24/12) prenaient la fiche pour une erreur, même avec la liste des départements
+        rect += (f'<span class="tag">Acheteur d\'un autre département ({esc(DEPS.get(ao["_dep_acheteur"], ao["_dep_acheteur"]))}). Son avis cite '
+                 f"{len(zone)} départements, dont celui-ci : demandez-lui où sont les travaux</span>")
+    elif len(zone) >= 2:
         noms_zone = [DEPS[d] for d in zone]
         rect += (f'<span class="tag">D\'après l\'avis, travaux dans {len(zone)} départements'
                  + (f" : {esc(', '.join(noms_zone[:-1]))} et {esc(noms_zone[-1])}" if len(zone) <= 8 else "") + "</span>")
@@ -1888,11 +1931,11 @@ def card_ouvert(ao: dict) -> str:
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
     if en_plus:
         lots += '<span class="tag">et d\'autres lots dans l\'avis</span>'
-    return f"""<li class="c"{ferme}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
+    return avec_sigles(f"""<li class="c"{ferme}><p class="quoi">{esc(objet_lisible(ao['objet'], TABLE_ACCENTS))}</p>
 <p class="qui">{esc(re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao)))}</p>
 <dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{rect}{lots}</div>{ref_txt}{ligne_contact(ao)}
-<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="repondre.html">Comment répondre, en 6 étapes</a></div></li>"""
+<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="repondre.html">Comment répondre, en 6 étapes</a></div></li>""")
 
 
 def liste_deps(prefixe: str, comptes: dict, mot: str) -> str:
@@ -2858,11 +2901,15 @@ def main() -> None:
                      # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
                      + (" Un « lot » est une partie du chantier : en général, vous pouvez répondre pour le vôtre seul."
                         if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
-                     + ('<ul class="fiches">' + "".join(card_ouvert(a) for a in normaux) + "</ul>" if normaux else "")
+                     + ('<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in normaux) + "</ul>" if normaux else "")
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
                         f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
-                        "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p>"
-                        '<ul class="fiches">' + "".join(card_ouvert(a) for a in grands) + "</ul>" if grands else "")
+                        "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance."
+                        # regard extérieur (24/12, Eybens) : « aucun montant : d'où ça sort ? » 31 avis rangés sur une moyenne
+                        + (" Sans montant sur la fiche, le classement repose sur une moyenne par lot ou un plafond : "
+                           "votre lot peut être plus petit."
+                           if any(not re.search(MONTANT_AFFICHE, card_ouvert(a)) for a in grands) else "") + "</p>"
+                        '<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in grands) + "</ul>" if grands else "")
                      + ("<p class=\"note\">Pas de montant sur une fiche ? L'avis n'en donne pas, ou pas clairement pour votre "
                         "lot. La durée, quand elle est écrite, est celle de tout le marché.</p>" if any(not re.search(MONTANT_AFFICHE, x) for x in map(card_ouvert, items)) else ""))
         else:
