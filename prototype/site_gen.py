@@ -1530,6 +1530,19 @@ def etiquette_lot(lot: str, ao: dict) -> str:
     return f"Lot {num} : {t}"
 
 
+REPETEES = (" Elle sert à retrouver le dossier sur la plateforme de téléchargement, dont l'adresse est dans l'avis.",
+            " Les questions sur le dossier se posent en général sur la plateforme où il se télécharge.")
+
+
+def une_seule_fois(corps: str) -> str:
+    """Les deux phrases sur la plateforme restent sur la première fiche de la page seulement (regard extérieur du 24/12 :
+    « répétée à chaque fiche » ; mesuré : 1 797 fois sur 396 pages, jusqu'à 21 fois sur une page)."""
+    for phrase in REPETEES:
+        tete, sep, suite = corps.partition(phrase)
+        corps = tete + sep + suite.replace(phrase, "")
+    return corps
+
+
 def ligne_contact(ao: dict) -> str:
     tel, mel = ao.get("_contact") or ("", "")
     liens = [f'<a href="tel:{tel.replace(" ", "")}">{esc(tel)}</a>'] if tel else []
@@ -2935,7 +2948,7 @@ def main() -> None:
                f"{m} — {nom} : {pluriel(len(items), 'marché public ouvert', 'marchés publics ouverts')}, "
                "mis à jour chaque matin. Date limite et lien vers l'avis officiel.",
                fil(("Accueil", "./"), (m, f"ouverts-{metier}.html"), (nom, None))
-               + f"<h1>{m} : appels d'offres ouverts — {esc(nom)}</h1>" + corps
+               + f"<h1>{m} : appels d'offres ouverts — {esc(nom)}</h1>" + une_seule_fois(corps)
                + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
 
     # --- pages métier + cartes d'accueil (compteurs = fiches réellement affichées) ---
