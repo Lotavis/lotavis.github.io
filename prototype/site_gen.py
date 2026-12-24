@@ -675,9 +675,12 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     # n° 31), et un objet BOAMP coupé est déjà remplacé par l'intitulé complet (`_objet_complet`).
     # Et à 196 octets, sur « … terrassesAccord-cadre à » (Trets, contrôle n° 33) : un objet qui finit sur un mot
     # outil est coupé, quelle que soit sa longueur (1 objet de plus sur tout le fichier).
-    if decp and (len((texte or "").encode()) >= 250 or len(texte or "") == 100
+    # Contrôle n° 55 : 63 titres finissaient par « … », 9 sans être coupés (plus de 257 signes, guillemet fermant, lot entier).
+    if decp and (len((texte or "").encode()) >= 250 and len(texte or "") <= 257
+                 and not re.search(r"(?i)installations (?:collectives tertiaires|pour logements individuels)$", texte.strip())
+                 or len(texte or "") == 100
                  or re.search(r"(?i)\s(à|de|du|des|la|le|les|et|pour|en|sur|aux|au|par|avec)$", (texte or "").strip())) \
-            and not re.search(r"[.)!»…]\s*$", t):
+            and not re.search(r"[.)!»”\"…]\s*$", t):
         t = re.sub(r"\s+[a-zà-ÿ]{1,2}$", "", t)     # « Le lot 2 c » (contrôle n° 28) : un reste de mot, sans sens
         fin = re.search(r"[A-Za-zÀ-ÿ]+$", t)
         # début d'un mot connu, sans en être un : « terrass ». Un nom entier mais inconnu (« Morlaix ») reste.

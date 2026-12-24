@@ -271,6 +271,12 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Contrôle n° 55, Université de Lille : « sans montant minimum mais avec un montant maximum de … sur toute la durée du
+    # marché », lot par lot (23-102959, repris dans l'attribution 23-146735). La source porte 56 395, 46 151 et 20 682 €.
+    ("130029754", "20232023S2375200", "2023-10-16"): (180000, 48), ("130029754", "20232023S2377000", "2023-10-16"): (157500, 48),
+    ("130029754", "20232023S2377200", "2023-10-16"): (112500, 48), ("130029754", "2023S23772", "2023-10-16"): (112500, 48),
+    # Vannes et EPSM du Morbihan, ventilation : maximum par an, du 01/07/2023 au 30/06/2027 (23-52207)
+    ("265613372", "20232023S1732100", "2023-09-11"): (632000, 48), ("265613372", "20232023S1732200", "2023-09-11"): (120000, 48),
     # Contrôle n° 55 : « ne peut pas excéder quarante-huit (48) MOIS à compter de sa date de notification » (23-80977), 49 à la source
     ("174400002", "20232023S1741400", "2023-09-08"): (2600000, 48),
     # Contrôle n° 51. Ekidom : montant publié plus tard (03/2022, 08 et 09/2024) sur une ligne que la source ne marque pas courante
@@ -467,6 +473,7 @@ RETIRES_LUS = {("217500016", "2026T01870"),
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
 # Accords-cadres à bons de commande selon leur avis, que la source n'indique pas (contrôle n° 49, avis lus un par un).
 ACCORDS_LUS = {(s, r) for s, refs in {
+    "130029754": "20232023S2375200 20232023S2377000 20232023S2377200 2023S23772",
     "130029796": "2023oqNcljJfwD00",
     "227300019": "2023041 2023039",
     "262600133": "2023008800 202401 20240135 20240132 20240137 20240131 20240138",
@@ -535,6 +542,7 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    ("265613372", "20232023S1732100"): "2027-06-30", ("265613372", "20232023S1732200"): "2027-06-30",      # 23-52207
     # Contrôle n° 55 : la durée est celle de l'avis, la fin aussi ; le contrat commence après (ou avant) la signature.
     ("264500091", "2023S18060"): "2027-10-31", ("261400931", "20222022S0833600"): "2027-05-31",
     ("778600114", "20232023S2143400"): "2027-12-31", ("778600114", "20232023S2017500"): "2027-12-31",
@@ -572,6 +580,8 @@ CHIFFRES_DU_TEXTE = {("778600114", "20232023S2017500"), ("397758459", "2021L5000
                          "2022101600500", "2022101600600", "2022101600700", "2022101600800",
                          "202210160090000", "202210160100000")),
                      ("228300018", "202320230105"), ("210600045", "202424F109001"), ("261400931", "20222022S0833600"),
+                     *(("130029754", r) for r in ("20232023S2375200", "20232023S2377000", "20232023S2377200", "2023S23772")),
+                     ("265613372", "20232023S1732100"), ("265613372", "20232023S1732200"),
                      ("264500091", "2023S18060"), ("279200224", "2023-9164-00"), ("279200224", "2023-9161-01"),
                      ("778600114", "20232023S2143400"), ("198013443", "2023202033000000"), ("198013443", "2023232032000000"), ("198013443", "2023232031000000"),
                      ("198013443", "2023232031"), ("219300738", "2020JqmlxemIov00"),
@@ -587,6 +597,11 @@ COPIES_REPRISES = {("200039782", "201919164900"),     # Bar-le-Duc : copie au mo
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # contrôle n° 55 : fin coupée par la source, nom du lot complet dans l'avis 23-80977
+    **{("174400002", ref): "Exploitation et maintenance des installations de chauffage-ventilation-climatisation des services et des établissements publics de l’État en régions Bretagne et Pays de la Loire. - " + lot
+       for ref, lot in (("20232023S1740800", "Lot 1A Loire-Atlantique (44) Métropole nantaise, installations collectives tertiaires"),
+                        ("20232023S1741000", "Lot 2A Loire-Atlantique (44) hors Métropole nantaise, installations collectives tertiaires"),
+                        ("20232023S1741100", "Lot 2.B Loire-Atlantique (44) hors Métropole nantaise, installations pour logements individuels"))},
     # contrôle n° 54 : la source a échangé le nom de deux lots ; numéro de marché, entreprise et montant sont ceux de l'autre
     # lot dans l'avis d'attribution (23-179752 ; 22-71400). Mesuré sur 131 groupes de lots : ces deux cas.
     ("224900019", "170359933312200"): "Exploitation et maintenance des installations de chauffage, ventilation, eau chaude sanitaire et "
