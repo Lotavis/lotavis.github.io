@@ -1757,14 +1757,15 @@ def etiquettes_utiles(ao: dict) -> list:
     19 fiches). « Construction d'un bâtiment EFS … Lot 13 : courants forts » garde la partie qui commence à « Lot 13 »."""
     def nu(t):
         return re.sub(r"[^a-z0-9]+", " ", sans_accent(html.unescape(t)).lower()).strip()
-    titre, gardees, repetees = nu(objet_lisible(ao["objet"], TABLE_ACCENTS)), [], False
+    # le titre affiché, pas l'objet entier : Triel 26-119111, lot 3 aluminium écrit nulle part (contrôle n° 57)
+    titre, gardees, repetees = nu(titre_clair(objet_lisible(ao["objet"], TABLE_ACCENTS))[0]), [], False
     for l in ao["lots_elec"][:3]:
         if l.startswith("Marché entier"):
             continue
         t = etiquette_lot(l, ao)
         t = re.sub(r"^.{25,}?[\s,–-]+(?=lot\s*(?:n\s*°\s*)?(?:\d+|unique)\s*[:–-]\s*\w{4})", "", t, flags=re.I | re.S)
         t = t[:1].upper() + t[1:]
-        if len(nu(t)) > 25 and nu(t) in titre:
+        if len(nu(t)) > 25 and (nu(t) in titre or nu(titre_clair(t)[0]) in titre):
             repetees = True
             continue
         gardees.append(t)

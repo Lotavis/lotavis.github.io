@@ -1139,7 +1139,11 @@ def compter_titres(con, fiches: list) -> None:
         for ref, s_, tits, montant in groupes.get((f["acheteur_siret"], _titre(f["objet"])), ()):
             if abs((s_ - signe).days) <= 183 and not any(_meme_declaration(*d, ref, tits, montant) for d in distincts):
                 distincts.append((ref, tits, montant))
-        f["memes_titres"] = max(len(distincts), 1)
+        # jamais moins que ce que la page montre (Erilia, 25/12/2026 : « au moins 7 » dans un groupe de 9 fiches)
+        montres = {g["reference"] for g in fiches if g["acheteur_siret"] == f["acheteur_siret"]
+                   and _titre(g["objet"]) == _titre(f["objet"])
+                   and abs((date.fromisoformat(g["notifie_le"]) - signe).days) <= 183}
+        f["memes_titres"] = max(len(distincts), len(montres), 1)
 
 
 @lru_cache(maxsize=None)       # comparé à chaque avis pour chaque contrat : des millions de fois les mêmes noms
@@ -1502,10 +1506,26 @@ def main() -> None:
     def _version(a: dict, b: dict) -> bool:
         x, y = (re.sub(r"[^a-z0-9]", "", (f["reference"] or "").lower()) for f in (a, b))
         tronc = lambda r: re.sub(r"0\d$", "", r)
+        if a.get("_num") and b.get("_num") and a["_num"] != b["_num"]:
+            return False
         return a["montant"] == b["montant"] or a["_portail"] != b["_portail"] or not x or not y \
             or x.startswith(y) or y.startswith(x) or tronc(x) == tronc(y) \
             or abs((date.fromisoformat(a["notifie_le"]) - date.fromisoformat(b["notifie_le"])).days) > 60
 
+    # Contrôle n° 57 (Erilia, peinture : 2023-2014, -2017 et -2018 à 60 000 €) : sans nom d'entreprise, des numéros
+    # différents de la même source, signés le même jour sous le même titre, sont des lots, même à montant égal.
+    # Sauf si une copie du même montant nomme l'entreprise : là, rien ne dit de quel numéro elle est la copie.
+    cle_num = lambda f: (f["metier"], f["dep"], f["_qui"], f["_mots"], f["montant"])
+    nommes = {cle_num(f) for f in out if f["_tit"]}
+    memes_num: dict[tuple, list] = {}
+    for f in out:
+        x = f["reference"] or ""
+        if not f["_tit"] and x.isdigit() and cle_num(f) not in nommes:
+            memes_num.setdefault((*cle_num(f), f["notifie_le"], f["_portail"], len(x)), []).append(f)
+    for g in memes_num.values():
+        if len({re.sub(r"0\d$", "", f["reference"]) for f in g}) > 1:
+            for f in g:
+                f["_num"] = re.sub(r"0\d$", "", f["reference"])
     gardes_a: dict[tuple, list] = {}
     for f in out:
         g = gardes_a.setdefault((f["metier"], f["dep"], f["_qui"], f["_tit"], f["_mots"]), [])
@@ -1843,7 +1863,7 @@ def main() -> None:
     #    titulaires différents. Une fiche, avec le nombre d'entreprises réellement différentes.
     unis: dict[tuple, dict] = {}
     for f in out:
-        k = (f["metier"], f["dep"], f["_qui"], f["_mots"], f["fin_estimee"], f["montant"])
+        k = (f["metier"], f["dep"], f["_qui"], f["_mots"], f["fin_estimee"], f["montant"], f.get("_num"))
         if k in unis:
             unis[k]["_tits"].add(f["_tit"])
             unis[k]["_noms"] |= f["_noms"]
@@ -1865,7 +1885,7 @@ def main() -> None:
         # Contrôle n° 29 : 28 fusions relues. Même objet et autre montant = un autre lot (LOT300 / LOT500, lot 6
         # plomberie / lot 1 maçonnerie au Havre) : on ne fusionne plus. Même montant, mais deux numéros de lot dans
         # la référence (248242Lot01 / Lot0200) : deux lots aussi.
-        k = (f["metier"], f["dep"], f["_qui"], f["_mots"], f["montant"])
+        k = (f["metier"], f["dep"], f["_qui"], f["_mots"], f["montant"], f.get("_num"))
         if k in memes and _lot_ref(memes[k]) and _lot_ref(f) and _lot_ref(memes[k]) != _lot_ref(f):
             k = k + (f["reference"],)
         if k in memes:
@@ -1945,6 +1965,7 @@ def main() -> None:
                          if (t["notifie_le"], t["montant"], t["duree_mois"]) == (f["notifie_le"], f["montant"], f["duree_mois"])
                          and ((t["_tits"] & f["_tits"]) or not (t["_tits"] - {""}) or not (f["_tits"] - {""}))
                          and (not _lot(t) or not _lot(f) or _lot(t) == _lot(f))
+                         and (not t.get("_num") or not f.get("_num") or t["_num"] == f["_num"])
                          and (not _zone(t) or not _zone(f) or _zone(t) == _zone(f))
                          and len(_propres(t) & _propres(f)) >= 2), None)
             if tete:
