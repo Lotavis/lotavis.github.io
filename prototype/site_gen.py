@@ -2022,6 +2022,16 @@ def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
     deps = {str(x).zfill(2) for x in ao.get("code_departement") or []}      # la source écrit « 5 », pas « 05 »
     bon = cps and all({a, a + b[0], *(("2A", "2B") if a == "20" else ())} & deps for a, b in cps)
     bon = bon and len(lieu) <= 110 and re.search(r"[A-Za-zÀ-ÿ]{3}", lieu)      # « 63670 » seul n'aide pas
+    if not bon and "EFORMS" not in d and ao.get("idweb") not in VILLES_ECARTEES:
+        ville = commune_du_chantier(d, deps)
+        connu = _cle_commune(f"{ao.get('nomacheteur') or ''} {acheteur_avis(ao)} {ao.get('objet') or ''}")
+        # déjà dans le titre : affichée quand même si le siège est ailleurs (« siège : Levallois-Perret », travaux à Issy)
+        ici = ville_acheteur(ao)
+        titre = f" {_cle_commune(ao.get('objet') or '')} "
+        if ville and (i := titre.find(f" {_cle_commune(ville)} ")) >= 0:      # « Saint-Julien » : le titre dit « -en-Genevois »
+            ville = _commune_en_tete(titre[i:]) or ville
+        if ville and (f" {_cle_commune(ville)} " not in f" {connu} " or (ici and ici != ville)):
+            return ref, ville
     return ref, (_lieu_lisible(lieu) if bon else None)
 
 
@@ -2211,11 +2221,50 @@ def dep_acheteur(ao: dict) -> str | None:
 
 # {nom sans accent ni tiret: nom officiel}, geo.api.gouv.fr le 24/12/2026. Une ville absente de la liste ne s'affiche pas.
 _NOMS_COMMUNES = json.loads((Path(__file__).parent / "noms_communes.json").read_text())
+_DEPS_COMMUNES = json.loads((Path(__file__).parent / "communes.json").read_text())      # noms portés par une seule commune
 
 
 def _cle_commune(t: str) -> str:
     t = " ".join(re.sub(r"[^a-z]+", " ", sans_accent(t.replace("œ", "oe").replace("Œ", "OE")).lower()).split())
     return re.sub(r"\bst(e?)\b", r"saint\1", t)
+
+
+def commune_du_chantier(d: dict, deps: set) -> str | None:
+    """Commune des travaux écrite dans les champs « lieu d'exécution » des avis FNSimple et MAPA, lots compris. Regard extérieur
+    du 25/12 (électricien de Melun, 26-121346) : « siège : Melun », alors que chaque lot dit Gurcy-le-Châtel. Rien si un
+    champ nomme une autre commune, plusieurs lieux, ou un lieu qu'on ne sait pas lire."""
+    noms_deps, vus = {_cle_commune(x) for x in DEPS.values()} - {"paris"}, {}
+    for chemin, v in _feuilles(d):
+        if "lieuExecution" not in chemin or re.search(r"/(?:numvoie|typvoie|nomvoie|voie|cp|numero|type)(?:/|$)", chemin):
+            continue
+        v = " ".join(html.unescape(v).split()).strip(" .")
+        v = re.sub(r"^(?:FR[A-Z0-9]{0,3}\s*-\s*[^,]+(?:,\s*|$)|\(\d[\dAB]\d?\)\s*[^,]+(?:,\s*|$))", "", v)
+        cle = _cle_commune(v)
+        if not cle or v.isdigit() or cle in noms_deps:
+            continue
+        # « Plusieurs lieux » à côté de l'adresse de la mairie (26-109124) ; « l'agglomération, dont le siège est à Arles »
+        if re.search(r"\b(?:plusieurs|siege|ensemble|territoire|agglomeration|divers|differents?|autres?|perimetre)\b", cle):
+            return None
+        cp = [(x, n) for x, n in re.findall(r"(?<!\d)(\d{2}\s?\d{3})(?!\d)[\s,-]*([A-Za-zÀ-ÿŒœ'’ -]{2,45})", v)]
+        noms = {_commune_en_tete(n) for _, n in cp}
+        if not cp:      # « GUIGNES 77 », « Pessac (33) », « Commune de Meyreuil » : rien d'autre que le nom
+            nu = re.sub(r"^(?:la )?(?:commune|ville|territoire) (?:de |d |du )", "", cle)
+            noms = {_NOMS_COMMUNES.get(nu)}
+            if (dep := _DEPS_COMMUNES.get(nu)) and dep not in deps:      # commune d'un autre département : à relire, pas à afficher
+                return None
+        if any(_dep_cp(re.sub(r"\s", "", x)) not in deps for x, _ in cp) or None in noms or len(noms) != 1:
+            return None
+        dit = re.findall(r"(?<!\d)(\d{2})(?!\d)", v) if not cp else []
+        if any(x not in deps for x in dit):
+            return None
+        vus[noms.pop()] = True
+    return next(iter(vus)) if len(vus) == 1 else None
+
+
+def _commune_en_tete(t: str) -> str | None:
+    """La plus longue commune connue au début du texte : « GURCY-LE-CHÂTEL Date prévisionnelle » donne Gurcy-le-Châtel."""
+    mots = _cle_commune(t).split()
+    return next((_NOMS_COMMUNES[c] for n in range(len(mots), 0, -1) if (c := " ".join(mots[:n])) in _NOMS_COMMUNES), None)
 
 
 def ville_acheteur(ao: dict) -> str:

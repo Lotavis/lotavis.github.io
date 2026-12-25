@@ -616,6 +616,8 @@ COPIES_REPRISES = {("200039782", "201919164900"),     # Bar-le-Duc : copie au mo
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # regard extérieur du 25/12 (électricien de Melun) : « secteur nord de… nord de quoi ? » La source coupe après « nord de la »
+    ("784971301", "20232023T1720400"): "Réalisation de travaux neufs, d’entretien et de maintenance d’électricité, d’éclairage et courants fort et faible sur l’ensemble du patrimoine immobilier de la Caisse Primaire d’Assurance Maladie de Seine-et-Marne - Secteur nord",
     # contrôle n° 58 : la fourniture du bois n'est que dans le lot 1 (23-121171, 24-6998)
     ("231300021", "2023231963"): "Maintenance et exploitation des installations de chauffage et de ventilation, avec fourniture du bois combustible, du lycée Monte-Cristo à Allauch, contrat de type P1 MCI P2 P3 - Lot 1",
     ("231300021", "2023231964"): "Maintenance et exploitation des installations de chauffage et de ventilation du lycée Jean d’Ormesson à Châteaurenard, contrat de type P2 P3 avec intéressement - Lot 2",
