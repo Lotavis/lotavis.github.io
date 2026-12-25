@@ -397,7 +397,7 @@ def message_pret(c: dict) -> str:
 
 # Fautes de frappe recopiées des avis (regard extérieur du 24/12 : « textes mal relus »). Trouvées en comparant chaque mot
 # rare des fiches aux mots fréquents, puis relues une par une.
-FAUTES = {"aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
+FAUTES = {"chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
           "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
           "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
           "ventilaiton": "ventilation"}
@@ -2297,6 +2297,51 @@ def siege(ao: dict, nom: str, lieu: str) -> str:
     return f", siège : {ville}" if ville and not re.search(rf"\b{cherche}\b", ailleurs) else ""
 
 
+# Ce que l'avis exige de l'entreprise. Regard extérieur du 25/12 (électricien de Melun) : « je suis seul, est-ce pour moi ? »
+# Chiffre d'affaires minimum : lu avis par avis, avec le lot du métier ; un avis nouveau est signalé dans le journal.
+CA_LUS = {
+    ("26-108806", None): "1 500 000 €",
+    ("26-121345", None): "plus de 5 000 000 €",
+    ("26-118325", None): "1,5 fois le montant des travaux",
+    ("26-116187", "cvc"): "l'avis le demande pour la plomberie et le chauffage (lot 14), sans dire combien",
+    ("26-122127", "cvc"): "470 000 € par an en moyenne pour la plomberie et le chauffage (lot 3), en comptant vos partenaires",
+    ("26-120060", "electricite"): "80 000 € par an en moyenne pour l'électricité (lot 7), en comptant vos partenaires",
+    ("26-120060", "cvc"): "par an en moyenne, 100 000 € pour le chauffage et la climatisation (lot 8), 20 000 € pour la plomberie (lot 9), en comptant vos partenaires",
+    ("26-120060", "peinture"): "45 000 € par an en moyenne pour la peinture (lot 10), en comptant vos partenaires",
+}
+# lus le 25/12/2026 : le mot « minimum » ou « exigé » y parle d'autre chose, ou d'un lot d'un autre métier
+CA_ECARTES = {"26-120259", "26-120490", "26-121536", "26-122198", "26-116187", "26-122127", "26-120060", "26-112607"}
+# un point entre deux chiffres (« 1.5 », « 1.500.000 ») ne finit pas la phrase
+_PHRASE = r"(?:[^.]|(?<=\d)\.(?=\d))"
+_CA_EXIGE = re.compile(rf"(?i)chiffres?\s+d.affaires?{_PHRASE}{{0,160}}?(?:minim|exig|au moins|sup[ée]rieur)"
+                       rf"|(?:minim\w*|exig\w*){_PHRASE}{{0,60}}chiffres?\s+d.affaires?")
+_ORGANISMES = (("Qualibat", r"(?i:qualibat)"), ("Qualifelec", r"(?i:qualif[ée]lec)"), ("QualiPAC", r"(?i:qualipac)"),
+               ("QualiPV", r"(?i:qualipv)"), ("RGE", r"\bRGE\b"))
+
+
+def qualifications_avis(a: dict) -> list:
+    """Organismes de qualification cités par l'avis. Un code Qualibat en 1 (démolition, désamiantage, échafaudage,
+    terrassement) ne concerne aucun de nos métiers ; « classe d'effectif » n'est pas une qualification."""
+    t = re.sub(r"(?i)classe d.effectif\s*\(r[ée]f[ée]rentiel qualibat\)", " ", texte_avis(a))
+    noms = [n for n, p in _ORGANISMES if re.search(p, t)]
+    if "Qualibat" in noms:
+        suites = [t[m.end():m.end() + 45] for m in re.finditer(r"(?i)qualibat", t)]
+        codes = [re.search(r"\b(\d)\.?\d\.?\d{1,2}\b", x) for x in suites]
+        if codes and all(c and c.group(1) == "1" for c in codes):
+            noms.remove("Qualibat")
+    return noms
+
+
+def exigences_txt(ao: dict) -> str:
+    out = ""
+    if ca := ao.get("_ca"):
+        out += f'<span class="tag fort">Chiffre d\'affaires minimum exigé : {esc(re.sub(r"(?<=[0-9]) (?=[0-9€])", chr(160), ca))}</span>'
+    if noms := ao.get("_qualifs"):
+        out += (f'<span class="tag">L\'avis cite une qualification ({esc(", ".join(noms))}) : vérifiez si elle est demandée '
+                "pour votre lot</span>")
+    return out
+
+
 def card_ouvert(ao: dict, dep: str = "") -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
@@ -2379,6 +2424,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         noms_zone = [DEPS[d] for d in zone]
         rect += (f'<span class="tag">D\'après l\'avis, travaux dans {len(zone)} départements'
                  + (f" : {esc(', '.join(noms_zone[:-1]))} et {esc(noms_zone[-1])}" if len(zone) <= 8 else "") + "</span>")
+    rect += exigences_txt(ao)
     lots = "".join(f'<span class="tag">{esc(courants(t))}</span>' for t in etiquettes_utiles(ao))
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
     if en_plus and esc(AUTRES_LOTS) not in lots:
@@ -3215,6 +3261,8 @@ def charger_ouverts(sources: list) -> dict:
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
         ou_visites = {a.get("idweb"): ou_visiter(a) for a in aos if (visites.get(a.get("idweb")) or (0, 1))[1] is None}
         cases_non = {a.get("idweb"): case_visite_non(a) for a in aos}
+        qualifs = {a.get("idweb"): qualifications_avis(a) for a in aos}
+        ca_vus = {a.get("idweb") for a in aos if _CA_EXIGE.search(texte_avis(a))}
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
@@ -3253,6 +3301,9 @@ def charger_ouverts(sources: list) -> dict:
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
             a["_case_non"] = cases_non.get(a.get("idweb"))
+            a["_qualifs"] = qualifs.get(a.get("idweb"))
+            a["_ca"] = CA_LUS.get((a.get("idweb"), metier)) or CA_LUS.get((a.get("idweb"), None))
+            a["_ca_a_lire"] = a.get("idweb") in ca_vus and not a["_ca"] and a.get("idweb") not in CA_ECARTES
             a["_ou_visiter"] = ou_visites.get(a.get("idweb"))
             a["_restreinte"] = restreintes.get(a.get("idweb"))
             a["_fourchette"] = fourchettes.get(a.get("idweb"))
@@ -3343,6 +3394,9 @@ def main() -> None:
     signales = set()
     for (metier, _), avis in ouv.items():
         for a in avis:      # un montant écrit que la fiche ne montre pas : à lire, puis à ranger dans l'une des deux tables
+            if a.get("_ca_a_lire") and (a["idweb"], "ca") not in signales:
+                signales.add((a["idweb"], "ca"))
+                print(f"  chiffre d'affaires exigé à relire : {a['idweb']} (CA_LUS ou CA_ECARTES)")
             if a.get("_sommes") and (a["idweb"], metier) not in signales and not re.search(MONTANT_AFFICHE, card_ouvert(a)):
                 signales.add((a["idweb"], metier))
                 print(f"  montant écrit à relire : {a['idweb']} ({metier}) … {a['_sommes'][0][-120:]}")
@@ -3458,11 +3512,15 @@ def main() -> None:
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
-                     + (f' <a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} à renouveler</a> : '
-                        "contactez l'acheteur avant l'annonce." if fin.get((metier, dep)) else "")
+                     # regard extérieur (25/12, électricien seul) : c'était écrit dans le guide, pas ici
+                     + " Une entreprise d'une seule personne peut répondre aussi, seule ou à plusieurs."
                      # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
                      + (" Un « lot » est une partie du chantier : en général, on peut répondre pour un seul."
                         if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
+                     # regard extérieur (25/12, plomberie, Toulon) : « la vraie raison de venir, et j'ai failli la rater »
+                     + (f'<p class="aide"><strong><a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} '
+                        "d'entretien à renouveler</a></strong> dans ce département : appelez l'acheteur avant l'annonce."
+                        "</p>" if fin.get((metier, dep)) else "")
                      # regard extérieur (24/12, plombier, Rhône) : « 7 avis parus, mais pas lesquels » ; « l'ordre n'est écrit
                      # nulle part ». La case ne garde que les avis récents ; rien à cocher s'ils le sont tous.
                      + (f'<div class="outil"><label><input type="checkbox" id="recents"> Voir seulement les avis parus depuis '
