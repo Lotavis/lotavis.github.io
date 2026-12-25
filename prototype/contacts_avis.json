@@ -55,6 +55,14 @@
   "telephone": "03 74 68 75 73",
   "vus": 4
  },
+ "13002247800015": {
+  "courriel": null,
+  "idweb": "26-92670",
+  "nom": "Cci Occitanie Pyrenees-Mediterranee",
+  "paru": "2026-09-25",
+  "telephone": "05 62 74 20 00",
+  "vus": 6
+ },
  "13002338500011": {
   "courriel": null,
   "idweb": "26-97163",
@@ -127,6 +135,14 @@
   "telephone": "01 58 50 00 00",
   "vus": 20
  },
+ "18004602100028": {
+  "courriel": "achat@centrepompidou.fr",
+  "idweb": "26-124125",
+  "nom": "CENTRE POMPIDOU",
+  "paru": "2026-12-24",
+  "telephone": "01 44 78 12 33",
+  "vus": 13
+ },
  "18006003002117": {
   "courriel": null,
   "idweb": "26-97355",
@@ -142,6 +158,14 @@
   "paru": "2026-12-13",
   "telephone": "04 67 61 34 34",
   "vus": 1
+ },
+ "18150001800039": {
+  "courriel": "marches@cantal.cci.fr",
+  "idweb": "26-113709",
+  "nom": "CCI Cantal",
+  "paru": "2026-11-24",
+  "telephone": "04 72 11 33 47",
+  "vus": 5
  },
  "18830001600014": {
   "courriel": "marches.publics@var.cci.fr",
@@ -359,6 +383,14 @@
   "telephone": "02 97 29 21 05",
   "vus": 20
  },
+ "26620925300019": {
+  "courriel": "cellule.marches@gh-artoisternois.fr",
+  "idweb": "26-114955",
+  "nom": "Centre Hospitalier d'Arras",
+  "paru": "2026-11-28",
+  "telephone": "03 21 21 16 11",
+  "vus": 4
+ },
  "26690025700046": {
   "courriel": null,
   "idweb": "26-114723",
@@ -382,6 +414,14 @@
   "paru": "2026-11-26",
   "telephone": "05 49 78 22 10",
   "vus": 15
+ },
+ "26840009000018": {
+  "courriel": "bal-celluledesmarches@ch-montfavet.fr",
+  "idweb": "26-1663",
+  "nom": "Centre Hospitalier de Montfavet",
+  "paru": "2026-01-07",
+  "telephone": "04 90 03 95 36",
+  "vus": 13
  },
  "26870851800017": {
   "courriel": "celluledesmarches@chu-limoges.fr",
@@ -527,6 +567,14 @@
   "telephone": null,
   "vus": 2
  },
+ "42362826200234": {
+  "courriel": "service.marches.ug-hdf@ugecam.assurance-maladie.fr",
+  "idweb": "25-137589",
+  "nom": "UGECAM HAUTS DE FRANCE",
+  "paru": "2025-12-16",
+  "telephone": "03 59 51 11 28",
+  "vus": 8
+ },
  "43688052000024": {
   "courriel": "marches@sdh-constructeur.fr",
   "idweb": "26-96246",
@@ -550,6 +598,14 @@
   "paru": "2026-01-07",
   "telephone": "04 92 40 27 27",
   "vus": 4
+ },
+ "47990473200019": {
+  "courriel": null,
+  "idweb": "26-110779",
+  "nom": "Oph Var Habitat",
+  "paru": "2026-11-13",
+  "telephone": "04 94 61 55 00",
+  "vus": 3
  },
  "51740578300013": {
   "courriel": "achats-budgets.cpam-meurtheetmoselle@assurance-maladie.fr",

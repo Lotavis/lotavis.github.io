@@ -47,7 +47,8 @@ GROS_MARCHE = 300_000   # par an et par entreprise : au-delà, rangé en bas de 
 
 def par_annee(c: dict) -> float:
     """Montant par an, celui que la fiche affiche (« soit 38 304 € par an »). Moins d'un an : le montant entier."""
-    return c["montant"] / max(c["duree_mois"] / 12, 1)
+    # un avenant qui raccourcit le contrat sans changer le montant : le montant était prévu pour la durée signée
+    return c["montant"] / max(c["duree_mois"] / 12, (c.get("duree_origine") or 0) / 12, 1)
 
 
 def petit(c: dict) -> bool:
@@ -266,6 +267,9 @@ NOMS_PROPRES_COMPOSES = ("Monte Cristo", "Deux Rives", "Porte Océane", "Porte d
 # sur 774 citaient un autre département que le leur ; 5 couvrent vraiment plusieurs départements, les autres sont des
 # « lot », « Loire », « Rhône » d'un nom de lieu ou d'organisme.
 ZONES_LUES = {
+    # CCI Occitanie, chauffage : lot 1 toute la région sauf Aveyron et Lozère, lot 2 ces deux-là (23-67535, contrôle n° 59)
+    ("130022478", "20232023S1367200"): ["31", "09", "11", "30", "32", "34", "46", "65", "66", "81", "82"],
+    ("130022478", "20232023S1367400"): ["12", "48"],
     ("362801011", "2022i6yp80000000"): ["54", "57"],      # Vivest : Saint-Avold, Forbach, Nancy (contrôle n° 49)
     ("775685316", "2771964"): ["81", "64", "12"],         # Sécurité sociale des mines : Tarn, Pyrénées-Atlantiques, Aveyron
     ("130029754", "20232023S2377000"): ["59", "62"],      # Université de Lille, « Bassin minier » : Arras, Douai, Valenciennes (23-102959)
@@ -1238,6 +1242,10 @@ def card_fin(c: dict) -> str:
     if fin2:        # regard extérieur du 23/12 (couvreur, Baugé) : « c'est à moi de le calculer »
         bas, haut = sorted(round(c["montant"] * 12 / n) for n in (c["duree_mois"], c["duree_autre"]))
         par_an = f"<br><small>soit {euro(bas)} à {euro(haut)} par an, selon la durée</small>"
+    if c.get("duree_origine"):    # contrôle n° 59
+        par_an = f'<br><small>montant prévu à la signature pour {c["duree_origine"]} mois</small>'
+        tags += (f'<span class="tag">Durée changée en cours de contrat : {c["duree_origine"]} mois à la signature, '
+                 f'{c["duree_mois"]} aujourd\'hui</span>')
     if c.get("montant_flou"):     # contrôle n° 58 : une année ou toute la durée, la source ne permet pas de trancher
         par_an = ""
         tags = ('<span class="tag fort">Montant à vérifier : la source ne dit pas s\'il vaut pour un an ou pour toute la '
@@ -1615,7 +1623,7 @@ BOITE_DE_SERVICE = re.compile(r"(?:^|[._+-])(?:mairie|accueil|secretaria|secreta
                               r"juridique|courrier|dst|dgs|direction|comptabilite|logistique|unite|cellule|contact|"
                               r"(?:serv|cell|sec)(?![a-z]))|marches?(?![a-z])|achats?(?![a-z])|commande[-_.]?pub|publics?(?![a-z])|consultation")
 PAS_L_ACHETEUR = re.compile(r"(?i)@(?:.*\.)?(?:aws-france|marches-publics\.info|achatpublic|maximilien|e-marchespublics|klekoon|"
-                            r"dematis|juradm|megalis|ternum-bfc|mpe)\b|greffe|tribunal|ne-pas-repondre|no-?reply")
+                            r"dematis|juradm|megalis|ternum-bfc|mpe)\b|greffe|tribunal|accueil-[a-z-]+@justice\.fr|ne-pas-repondre|no-?reply")
 
 
 # numéro mal tapé dans l'avis : 03 29 21 67 31, alors que deux autres avis du Pas-de-Calais donnent 03 21 21 67 31

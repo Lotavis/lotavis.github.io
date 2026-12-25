@@ -171,6 +171,8 @@ DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
 # Lieu lu dans l'avis BOAMP quand les données essentielles ne donnent que l'adresse du siège : {(SIREN, référence):
 # département}. Contrôle n° 36 : les 93 contrats à code postal particulier (CEDEX) ont été lus, un seul est faux.
 LIEUX_LUS = {
+    ("130022478", "20232023S1367200"): "31",      # CCI Occitanie, lot 1 : toute la région sauf 12 et 48, siège à Blagnac (23-67535)
+    ("130022478", "20232023S1367400"): "12",      # CCI Occitanie, lot 2 : Aveyron et Lozère, pas l'Ariège (23-67535, contrôle n° 59)
     # Contrôle n° 48 : la source écrit 56 pour quatre lots de l'accord Bretagne ; le titre nomme le département.
     ("173500018", "2023130019055000"): "22",
     ("173500018", "2023130019053100"): "29",
@@ -271,6 +273,10 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Contrôle n° 59, Marseille, Vieille Charité : la source porte le « cadre d'offre » (51 656 € et 32 980 €). L'attribution
+    # 23-105722 donne le maximum : 400 000 € (lot 1) et 600 000 € (lot 2) sur 48 mois.
+    ("211300553", "2023S10000", "2023-07-19"): (400000, 48), ("211300553", "2023S10001", "2023-07-19"): (600000, 48),
+    ("200071884", "2024CC06", "2024-09-02"): (41694, 36),      # Grand Charolais : les avenants n'enregistrent qu'une année, 13 898 €
     # Contrôle n° 58, CPCAM de Marseille : la source met le total des deux lots (267 741 €) sur chacun. Attribution 23-57651 :
     # lot 1 entretien 61 284 €, lot 2 étanchéité 206 457 €. Le code 45261900 (réparation et entretien) est celui du lot 1.
     ("782885735", "20232023T0960600", "2023-04-17"): (61284, 48), ("782885735", "20232023T0960700", "2023-04-17"): (206457, 48),
@@ -413,6 +419,7 @@ DUREES_DOUTEUSES |= {
 # Montant peut-être annuel, sans avis pour trancher : la fiche le dit et ne divise pas (contrôle n° 58). SIS du Haut-Rhin : les
 # 5 lots de 2023 font 47 932 € déclarés sur 48 mois ; le contrat d'avant, les mêmes 5 lots, 39 853 € sur 12 mois (2022S00006).
 MONTANTS_FLOUS = {("286800230", f"2023S0008{n}") for n in range(2, 7)}
+MONTANTS_FLOUS |= {("213805625", "2023_010")}      # Vizille : 34 389 € à la signature, le double dans la version de 2025
 # Deux montants publiés pour le même contrat, sans rien pour trancher : (autre montant, avis). Région PACA, lycées d'Allauch et
 # de Châteaurenard : 401 569 € et 220 031 € dans la source, 42 672 € et 16 043 € dans l'attribution 24-6998 (contrôle n° 58).
 MONTANTS_DOUBLES = {("231300021", "2023231963"): (42672, "24-6998"), ("231300021", "2023231964"): (16043, "24-6998")}
@@ -422,7 +429,21 @@ TITRE_GRAND_EST = "ACCORD-CADRE RELATIF AUX TRAVAUX D’ENTRETIEN COURANT, DE MA
 LOTS_GRAND_EST = {"45330000": "plomberie", "45331000": "chauffage, ventilation et climatisation"}
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
-RETIRES_LUS = {("217500016", "2026T01870"),
+RETIRES_LUS = {
+               # Code 50324 (« maintenance préventive », rangé en informatique), lu le 25/12/2026 : pas un travail de nos métiers
+               ("193113842", "2023okBH7b1zaq00"),     # Université de Toulouse : machines des ateliers
+               ("243100518", "2025M"), ("243100518", "2025M09"),                # Stadium de Toulouse : toile tendue
+               ("215905076", "2023S00016"),           # Ronchin : hottes de cuisine
+               ("110014016", "2023120008672000"),     # Intérieur : matériels des sites radars
+               # déjà remis en concurrence, ou trop douteux pour être affiché
+               ("750475360", "2021bnyIg4Oxqo01"),     # CARSAT Alsace-Moselle : ventilation du restaurant, sites repris par 26-23120
+               ("176701209", "2024130019459100"),     # Prisons Grand Est : Bas-Rhin réattribué en janvier 2026 (lots 9 et 23)
+               ("256701152", "2023S0374MPAOC"), ("256701152", "2023S0374MPAOC00"),       # Même objet réattribué en avril 2026 (2026S0114MPAOC)
+               ("397758459", "2023Q00056000000"),     # Ekidom, Poitiers : réattribué le 16/10/2026 (2026Q00496000000)
+               ("397758459", "2023Q00057000000"),     # Ekidom, Poitiers : réattribué le 19/10/2026 (2026Q00497000000)
+               ("261400931", "20250079001000"),       # EPSM de Caen : 268 254 €, le même contrat que 2812937 (63 713 €, comme le précédent)
+               ("218300911", "2024"), ("218300911", "202408"),   # Pierrefeu : 19 563 € par an, le même contrat que 20240801 (3 ans)
+              ("217500016", "2026T01870"),
                # Dreux : 250 000 € est le lot 1, « diagnostic et renouvellement des bornes », un chantier unique ; l'entretien est le
                # lot 2, 50 000 €, absent de la source (23-67748, contrôle n° 54)
                ("212801344", "2023mpa230600"),
@@ -559,6 +580,10 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    ("219200763", "20230013"): "2027-06-30",      # Vaucresson : 4 ans à compter du 01/07/2023 (23-39785)
+    ("220800049", "20250000163291"): "2027-11-01",      # Ardennes, onduleurs : reconduit au 02/11/2025 et au 02/11/2026 (25-63461)
+    # Haute-Saône, chauffage : jusqu'au 30/06/2024, puis 3 reconductions d'un an (23-110927)
+    **{("227000015", f"20231{n}00"): "2027-06-30" for n in (22, 23, 24, 25)},
     ("200023414", "2023M2306600"): "2027-09-30",      # Rouen, « Début d'exécution : octobre 2023 », 48 mois (23-50328)
     ("265613372", "20232023S1732100"): "2027-06-30", ("265613372", "20232023S1732200"): "2027-06-30",      # 23-52207
     # Contrôle n° 55 : la durée est celle de l'avis, la fin aussi ; le contrat commence après (ou avant) la signature.
@@ -587,7 +612,7 @@ FINS_LUES = {
     ("218300507", "1782726279d4lqr4ti9b6t"): "2027-10-16",      # Draguignan, 26-64005
 }
 
-CHIFFRES_DU_TEXTE = {("782885735", "20232023T0960600"), ("782885735", "20232023T0960700"),
+CHIFFRES_DU_TEXTE = {("211300553", "2023S10000"), ("211300553", "2023S10001"), ("200071884", "2024CC06"), ("782885735", "20232023T0960600"), ("782885735", "20232023T0960700"),
                      ("778600114", "20232023S2017500"), ("397758459", "2021L50001000000"), ("397758459", "2021L50002000000"), ("397758459", "2021L50003000000"),
                      ("397758459", "2021L50010000000"), ("397758459", "2021L50011000000"), ("397758459", "2021L50012000000"),
                      ("397758459", "2021L50014000000"), ("397758459", "2021L50015000000"), ("110000015", "20232023S0344400"),
@@ -611,11 +636,20 @@ CHIFFRES_DU_TEXTE = {("782885735", "20232023T0960600"), ("782885735", "20232023T
 
 # Les bonnes copies de Saint-Barthélemy ne disent pas « entretien » dans leur titre : fusionnées avec la fiche, elles la
 # faisaient retirer. Leurs chiffres sont déjà repris ci-dessus.
-COPIES_REPRISES = {("200039782", "201919164900"),     # Bar-le-Duc : copie au montant d'une année (contrôle n° 51)
+COPIES_REPRISES = {("200003200", "20230013"),     # Haras Lupin : le contrat commun avec Vaucresson, déjà affiché
+                   ("200039782", "201919164900"),     # Bar-le-Duc : copie au montant d'une année (contrôle n° 51)
                    *(("219711231", f"202424MF09LT0{n}") for n in range(1, 8))}
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    ("130022478", "20232023S1367200"): "Maintenance des installations de chauffage, ventilation et climatisation de l’ensemble des CCI de l’Occitanie, hors Aveyron et Lozère",
+    ("130022478", "20232023S1367400"): "Maintenance et entretien des installations de chauffage, ventilation et climatisation des CCI de l’Aveyron et de la Lozère",
+    # Haute-Saône : un titre commun aux 4 lots ; leurs noms sont dans l'avis 23-110927
+    ("227000015", "202312200"): "Maintenance des installations de chauffage des bâtiments du Département de la Haute-Saône - Lot 1 : sites vésuliens",
+    ("227000015", "202312300"): "Maintenance des installations de chauffage des bâtiments du Département de la Haute-Saône - Lot 2 : sites de l’est du département",
+    ("227000015", "202312400"): "Maintenance des installations de chauffage des bâtiments du Département de la Haute-Saône - Lot 3 : sites de l’ouest du département",
+    ("227000015", "202312500"): "Maintenance des installations de climatisation des bâtiments du Département de la Haute-Saône - Lot 4",
+    ("784971301", "20232023T1720300"): "Réalisation de travaux neufs, d’entretien et de maintenance d’électricité, d’éclairage et courants fort et faible sur l’ensemble du patrimoine immobilier de la Caisse Primaire d’Assurance Maladie de Seine-et-Marne - Secteur sud",
     # regard extérieur du 25/12 (électricien de Melun) : « secteur nord de… nord de quoi ? » La source coupe après « nord de la »
     ("784971301", "20232023T1720400"): "Réalisation de travaux neufs, d’entretien et de maintenance d’électricité, d’éclairage et courants fort et faible sur l’ensemble du patrimoine immobilier de la Caisse Primaire d’Assurance Maladie de Seine-et-Marne - Secteur nord",
     # contrôle n° 58 : la fourniture du bois n'est que dans le lot 1 (23-121171, 24-6998)
@@ -752,6 +786,7 @@ OBJETS_LUS = {
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
+    ("202323R028000028", "26-122517"), ("2505621", "26-161"),      # CSTB Nantes, pas Grenoble ; Inserm Montpellier, un chantier
     # Eure : éclairage « isolé sans tranchée », des travaux en 14 lots, pas la maintenance (26-6213)
     *((f"2023SMEP{n}00", "26-6213") for n in range(1, 7)),
     # Codes larges, lus le 24/12/2026 : hélium, second œuvre, chaudières individuelles.
@@ -867,7 +902,7 @@ CPV = {
 # Codes d'entretien trop larges pour dire le métier (« réparation et entretien », « d'installations de bâtiments »).
 # Mesuré le 24/12/2026 : 679 lignes nomment un de nos métiers sous ces codes et n'étaient pas lues. Le métier vient alors
 # de l'objet, avec des mots stricts : le premier métier nommé l'emporte, et ce qui n'est pas un travail d'artisan sort.
-CPV_LARGES = ("5000", "5070", "50710", "50712", "50760", "5080")
+CPV_LARGES = ("5000", "50324", "5070", "50710", "50712", "50760", "5080")
 OBJET_METIER = {
     "cvc": r"chauffage|chaufferies?\b|chaudieres?\b|\bcvc|climatisation|climatiseurs?|genie climatique|plomberie|\bvmc\b"
            r"|ventilations?\b|pompes? a chaleur|installations? thermiques?|eau chaude sanitaire|traitement d.air",
@@ -1035,6 +1070,31 @@ def _meme_ref(a: str | None, b: str | None) -> bool:
     a, b = (re.sub(r"[^A-Z0-9]", "", (x or "").upper()) for x in (a, b))
     court, long_ = sorted((a, b), key=len)
     return bool(court) and (long_.startswith(court) or (len(court) >= 8 and court[:8] == long_[:8]))
+
+
+# La source y écrit 84 mois à la signature, puis 12 de moins chaque année : un cumul des reconductions, pas un changement.
+# Les avis disent 4 ans en tout (Vaucresson 23-39785, Cenon 23-32810).
+DUREES_CONFIRMEES = {("219200763", "20230013"), ("213301195", "202309ACTVX1"), ("213301195", "202309ACTVX4"),
+                     ("213301195", "202309ACTVX6")}
+
+
+def durees_changees(con, fiches: list) -> None:
+    """Un avenant a changé la durée sans changer le montant : `duree_origine` garde la durée signée. Contrôle n° 59
+    (Montpellier, étanchéité : 4 020 000 € pour 48 mois, ramenés à 36) : diviser par la nouvelle durée donnait un
+    montant par an faux. La fiche dit le changement et n'affiche plus de montant par an."""
+    origine: dict = {}
+    for siren, ref, montant, duree in con.execute(f"""
+            SELECT DISTINCT left(acheteur_id, 9), id, round(montant)::BIGINT, dureeMois::INT
+            FROM read_parquet('{URL}')
+            WHERE coalesce(try_cast(modification_id AS INT), 0) = 0 AND montant IS NOT NULL AND dureeMois IS NOT NULL
+            """).fetchall():
+        origine.setdefault((siren, ref), set()).add((montant, duree))
+    for f in fiches:
+        cle = ((f["acheteur_siret"] or "")[:9], f["reference"])
+        signees = {d for m, d in origine.get(cle, ()) if abs(m - f["montant"]) <= 1}
+        if cle not in DUREES_CONFIRMEES and len(signees) == 1 and f["duree_mois"] not in signees and "duree_autre" not in f \
+                and (*cle, f["notifie_le"]) not in CONTRATS_LUS:
+            f["duree_origine"] = signees.pop()
 
 
 def versions_a_jour(con) -> dict:
@@ -2101,6 +2161,7 @@ def main() -> None:
             f["montant_autre"], f["montant_autre_avis"] = double
         if autre := DUREES_DOUTEUSES.get(((f["acheteur_siret"] or "")[:9], f["reference"])):
             f["duree_autre"] = autre
+    durees_changees(con, out)
     dest = Path(__file__).parent / "out" / "echeances.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=1))

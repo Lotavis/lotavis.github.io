@@ -681,5 +681,26 @@
   "fiches": [
    "ab334b07-745b-4d07-a5bd-e7a34840e6d9"
   ]
+ },
+ "20006791600011": {
+  "acheteur": "CC Coeur de Loire",
+  "annuaire": "Communauté de communes - Coeur de Loire",
+  "fiches": [
+   "49ec768b-c110-4a94-9e77-3b52dddeccbe"
+  ]
+ },
+ "20007188400106": {
+  "acheteur": "CC le Grand Charolais",
+  "annuaire": "Communauté de communes - Le Grand Charolais",
+  "fiches": [
+   "b2002776-dd3e-4db2-a0b2-7b3884b70ff4"
+  ]
+ },
+ "77568822900027": {
+  "acheteur": "Ctre Scientifique Technique du Bâtiment",
+  "annuaire": "Centre scientifique et technique du bâtiment (CSTB)",
+  "fiches": [
+   "caf96dcf-432b-488b-8b18-7aa0dca9f14e"
+  ]
  }
 }
