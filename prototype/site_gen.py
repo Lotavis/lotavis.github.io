@@ -973,13 +973,29 @@ def coordonnees(nom_source: str, ville: str | None) -> dict | None:
     return _ANNUAIRE.get(m.group(1)) if m else None
 
 
-def coordonnees_contrat(c: dict) -> dict | None:
+def coordonnees_annuaire(c: dict) -> dict | None:
     """La fiche trouvée par le nom d'abord ; sinon celle qui porte le SIRET de l'acheteur (annuaire.py)."""
     co = coordonnees(c["acheteur"], c.get("ville"))
     if co is None:
         _ = coordonnees("", None)  # charge le fichier
         co = (_ANNUAIRE or {}).get(f"siret:{c.get('acheteur_siret')}")
     return co
+
+
+_AVIS_CONTACTS = None
+
+
+def coordonnees_contrat(c: dict) -> dict | None:
+    """L'annuaire de l'administration d'abord ; s'il n'a ni téléphone ni e-mail, le contact de service que l'acheteur
+    écrit dans ses appels d'offres (contacts_avis.json, relu à la main, écrit par avis_contacts.py)."""
+    global _AVIS_CONTACTS
+    co = coordonnees_annuaire(c)
+    if co and (co.get("telephone") or co.get("courriel")):
+        return co
+    if _AVIS_CONTACTS is None:
+        f = Path(__file__).parent / "contacts_avis.json"
+        _AVIS_CONTACTS = json.loads(f.read_text()) if f.exists() else {}
+    return _AVIS_CONTACTS.get(c.get("acheteur_siret")) or co
 
 
 def contact_verifie(nom_source: str, ville: str | None) -> str | None:
@@ -1077,6 +1093,10 @@ def bloc_contact(c: dict) -> str:
         source = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">annuaire officiel ↗</a>' if fiche
                   else "annuaire officiel")
         quand = f", fiche mise à jour le {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
+        if co.get("idweb"):      # contact lu dans un appel d'offres du même acheteur, pas dans l'annuaire
+            quoi = quoi.replace("de l'accueil", "de l'acheteur")
+            source = (f'<a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(co["idweb"])}" target="_blank" rel="noopener">'
+                      f'un de ses appels d\'offres ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
         out += (f'<p class="source">{quoi} : demandez le service technique ou le service des marchés. '
                 f'Source : {source}{quand}.</p>')
         if tel and not deja_ouvert(c):
@@ -3518,7 +3538,7 @@ GUIDE = """
 <p>Dans une mairie ou un établissement public, deux services comptent : le <strong>service technique</strong>
 (il connaît le besoin) et le <strong>service des marchés</strong>, parfois appelé « commande publique »
 (il lance la procédure). Sur chaque fiche Lotavis, vous avez le téléphone et l'e-mail de l'accueil quand
-l'annuaire officiel de l'administration les donne : demandez l'un de ces deux services. Dans une petite commune, écrivez au secrétariat de mairie.</p>
+l'annuaire officiel de l'administration ou un avis récent de l'acheteur les donne : demandez l'un de ces deux services. Dans une petite commune, écrivez au secrétariat de mairie.</p>
 
 <h2 id="message">2. Présentez-vous en quelques lignes</h2>
 <p>Sur chaque fiche, ce message est déjà rempli avec le contrat : ouvrez « Lire ou copier le message prêt ».
