@@ -53,7 +53,7 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .faits dd{margin:0;font-weight:700;font-size:17px}
 .tags{margin-top:10px}.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:14px;
-background:var(--soft);margin:0 6px 6px 0}.tag.fort{background:var(--fort);font-weight:700}
+background:var(--soft);margin:0 6px 6px 0}.tag.lot{background:none;border:1px solid var(--muted);font-weight:700}.tag.fort{background:var(--fort);font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:15px}
 .actions a{display:inline-block;padding:6px 0}
 .ref{color:var(--muted);font-size:13px;margin:6px 0 0}
@@ -196,4 +196,16 @@ var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
 document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
 li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd’hui à '+li.dataset.heure+' : trop tard pour répondre'}});
+// Avis nouveaux depuis la dernière visite : la liste des avis vus reste dans le navigateur, rien n'est envoyé.
+(function(){var p=document.getElementById('nouveaux');if(!p)return;try{
+var l=[].slice.call(document.querySelectorAll('li[data-id]')),ids=l.map(function(x){return x.dataset.id});
+var c='lotavis:'+location.pathname.split('/').pop(),a=JSON.parse(localStorage.getItem(c)||'null');
+var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+var n={j:j,v:ids};if(a){if(a.j===j){n.b=a.b;n.k=a.k}else{n.b=a.v;n.k=a.j}}
+localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
+var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
+t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
+var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
+p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'.';
+p.hidden=false}catch(e){}})();
 </script></body></html>
