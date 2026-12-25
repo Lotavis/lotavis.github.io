@@ -271,6 +271,9 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Contrôle n° 56, éclairage des routes d'Île-de-France, secteur Ouest : 16 000 000 € dans l'attribution (23-177036), soit le
+    # maximum de 4 000 000 € par an de l'appel d'offres (23-36842) ; la source a perdu un zéro
+    ("130012354", "2023130018963500", "2023-11-28"): (16000000, 48),
     # Contrôle n° 55, Université de Lille : « sans montant minimum mais avec un montant maximum de … sur toute la durée du
     # marché », lot par lot (23-102959, repris dans l'attribution 23-146735). La source porte 56 395, 46 151 et 20 682 €.
     ("130029754", "20232023S2375200", "2023-10-16"): (180000, 48), ("130029754", "20232023S2377000", "2023-10-16"): (157500, 48),
@@ -542,6 +545,7 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    ("200023414", "2023M2306600"): "2027-09-30",      # Rouen, « Début d'exécution : octobre 2023 », 48 mois (23-50328)
     ("265613372", "20232023S1732100"): "2027-06-30", ("265613372", "20232023S1732200"): "2027-06-30",      # 23-52207
     # Contrôle n° 55 : la durée est celle de l'avis, la fin aussi ; le contrat commence après (ou avant) la signature.
     ("264500091", "2023S18060"): "2027-10-31", ("261400931", "20222022S0833600"): "2027-05-31",
@@ -581,7 +585,7 @@ CHIFFRES_DU_TEXTE = {("778600114", "20232023S2017500"), ("397758459", "2021L5000
                          "202210160090000", "202210160100000")),
                      ("228300018", "202320230105"), ("210600045", "202424F109001"), ("261400931", "20222022S0833600"),
                      *(("130029754", r) for r in ("20232023S2375200", "20232023S2377000", "20232023S2377200", "2023S23772")),
-                     ("265613372", "20232023S1732100"), ("265613372", "20232023S1732200"),
+                     ("265613372", "20232023S1732100"), ("265613372", "20232023S1732200"), ("130012354", "2023130018963500"),
                      ("264500091", "2023S18060"), ("279200224", "2023-9164-00"), ("279200224", "2023-9161-01"),
                      ("778600114", "20232023S2143400"), ("198013443", "2023202033000000"), ("198013443", "2023232032000000"), ("198013443", "2023232031000000"),
                      ("198013443", "2023232031"), ("219300738", "2020JqmlxemIov00"),
@@ -1138,6 +1142,7 @@ def compter_titres(con, fiches: list) -> None:
         f["memes_titres"] = max(len(distincts), 1)
 
 
+@lru_cache(maxsize=None)       # comparé à chaque avis pour chaque contrat : des millions de fois les mêmes noms
 def _nom_acheteur(nom: str | None) -> frozenset:
     """Nom d'acheteur comparable : sans parenthèse ni mot de statut. « Ville de Lattes » = « Commune de Lattes (Mairie) »."""
     vides = {"de", "du", "des", "la", "le", "les", "l", "d", "et", "mairie", "siege", "commune", "ville"}

@@ -1365,6 +1365,19 @@ MONTANTS_ECRITS = {
     ("26-123185", "menuiserie"): ("Au plus 2 000 000 € pour la première période", (2000000,), None),
     ("26-124245", "couverture"): ("Au plus 10 000 000 € sur 3 ans (lot 2, toitures)", (10000000,), True),
     ("26-124985", "cvc"): ("Estimé : 388 000 €", (388000,), None),
+    # contrôle n° 56 : le champ « estimation » porte le maximum écrit dans le texte (21 avis dont l'estimation côtoie un maximum, lus)
+    ("26-104878", "electricite"): ("Au plus 4 000 000 € par an", (4000000,), None),
+    ("26-107481", "electricite"): ("Au plus 500 000 € par période, 2 000 000 € en tout", (500000, 2000000), None),
+    ("26-114304", "electricite"): ("Au plus 1 000 000 €, toute la durée", (1000000,), None),
+    ("26-118515", "electricite"): ("Estimé par an : 1 319 400 €", (1319400,), None),
+    ("26-123474", "electricite"): ("Commandes : au plus 500 000 €, le forfait d'entretien s'y ajoute", (500000,), None),
+    ("26-103651", "cvc"): ("Commandes : au plus 175 000 €, l'exploitation s'y ajoute", (175000,), None),
+    ("26-104171", "cvc"): ("Au plus 200 000 € les 2 premières années, puis 100 000 € par an", (200000, 100000), None),
+    ("26-105252", "cvc"): ("Au plus 690 000 €, toute la durée", (690000,), None),
+    ("26-118881", "cvc"): ("Au plus 3 000 000 € par an", (3000000,), None),
+    ("26-123842", "cvc"): ("Estimé : 60 000 € ; au plus 300 000 €, toute la durée", (60000, 300000), None),
+    ("26-112770", "couverture"): ("Au plus 700 000 € par période, 1 400 000 € en tout", (700000, 1400000), None),
+    ("26-106485", "peinture"): ("Au plus 160 000 € par an", (160000,), None),
     ("26-124098", "electricite"): ("Au plus, par an : 400 000 € (lots 1 et 3), 1 000 000 € (lot 2)", (400000, 1000000), None),
 }
 # Lus le 24/12/2026 : le montant ne concerne qu'une partie du marché, un autre lot, ou n'est pas celui du marché.
@@ -1517,7 +1530,8 @@ def estime_avis(ao: dict) -> tuple:
         if any(hautes) and not any(recond) and re.search(r"(?i)reconduct|renouvel(?:able|é)", dit):
             ans = max(ans, 4)       # Champigny (26-118149) : 1,6 M€, 12 mois reconductibles, nombre non donné
         # le plafond sert au rangement ; il n'est pas écrit comme une estimation
-        return round(montant), montant / ans, lots > 1 or bool(any(hautes))
+        # contrôle n° 56 : il l'était, 7 avis à lot unique disaient « Montant estimé » (26-123020) ; `maximum_avis` l'écrit
+        return round(montant), montant / ans, True
     return round(montant), montant / ans, lots > 1
 
 
@@ -1535,8 +1549,10 @@ def maximum_avis(ao: dict) -> tuple | None:
     if any(c.endswith("valeurEstimee/fourchette/valeurHaute") for c in chemins):
         return "Montant estimé, au plus", montant
     texte = html.unescape(html.unescape(json.dumps(d, ensure_ascii=False)))
-    if re.search(r"(?i)partie\W{1,4}(?:accord-cadre|à bons de commande)", texte):   # SYTRAL 26-123715 : le reste s'y ajoute
+    if re.search(r"(?i)partie\W{1,4}(?:accord-cadre|à bons de commande|unitaire)", texte):   # SYTRAL 26-123715 : le reste s'y ajoute
         return None
+    if any(c.endswith("efbc:FrameworkMaximumAmount/#text") for c in chemins):    # reconductions comprises (champ BT-709)
+        return "Maximum, toute la durée", montant
     return ("Maximum, toute la durée" if plafonds_ecrits(texte) else "Maximum par an"), montant
 
 
