@@ -2336,6 +2336,31 @@ def resume_fin(items: list) -> str:
             "demandez à l'acheteur en citant la référence.</p>")
 
 
+# Départements qui se touchent, une seule fois par paire (l'autre sens est déduit). L'outre-mer n'a pas de voisin.
+_FRONTIERES = """01 38 39 69 71 73 74|02 08 51 59 60 77 80|03 18 23 42 58 63 71|04 05 06 26 83 84|05 26 38 73|06 83|07 26 30 38 42 43 48 84|
+08 51 55|09 11 31 66|10 21 51 52 77 89|11 31 34 66 81|12 15 30 34 46 48 81 82|13 30 83 84|14 27 50 61 76|15 19 43 46 48 63|16 17 24 79 86 87|
+17 24 33 79 85|18 23 36 41 45 58|19 23 24 46 63 87|21 39 52 58 70 71 89|22 29 35 56|23 36 63 87|24 33 46 47 87|25 39 70 90|26 38 84|
+27 28 60 61 76 78 95|28 41 45 61 72 78 91|29 56|2A 2B|30 34 48 84|31 32 65 81 82|32 40 47 64 65 82|33 40 47|34 81|35 44 49 50 53 56|36 37 41 86 87|
+37 41 49 72 86|38 42 69 73|39 70 71|40 47 64|41 45 72|42 43 63 69 71|43 48 63|44 49 56 85|45 58 77 89 91|46 47 82|47 82|49 53 72 79 85 86|50 53 61|
+51 52 55 77|52 55 70 88|53 61 72|54 55 57 67 88|55 88|57 67|58 71 89|59 62 80|60 76 77 80 95|61 72|62 80|64 65|67 68 88|68 88 90|69 71|70 88 90|
+73 74|75 92 93 94|76 80|77 89 91 93 94 95|78 91 92 95|79 85 86|81 82|83 84|86 87|91 92 94|92 93 94 95|93 94 95"""
+VOISINS: dict = {}
+for _ligne in _FRONTIERES.replace("\n", "").split("|"):
+    _a, *_bs = _ligne.split()
+    for _b in _bs:
+        VOISINS.setdefault(_a, set()).add(_b)
+        VOISINS.setdefault(_b, set()).add(_a)
+
+
+def voisins(metier: str, dep: str, prefixe: str, data: dict, mot: str, mots: str) -> str:
+    """Le même métier et la même liste dans les départements qui touchent celui-ci, les plus fournis d'abord. Demandé par
+    deux regards extérieurs, puis par celui du 25/12 (Drôme : 1 avis, et l'Ardèche à côté trouvée par hasard)."""
+    n = {d: len(data.get((metier, d), [])) for d in VOISINS.get(dep, ())}
+    liens = [f'<li><a href="{prefixe}{metier}-{d}.html">{esc(dep_nom(d))} : {pluriel(n[d], mot, mots)}</a></li>'
+             for d in sorted(n, key=lambda d: (-n[d], dep_tri(d))) if n[d]]
+    return f'<h2>{COURT[metier]}, dans les départements voisins</h2><ul class="liens">{"".join(liens)}</ul>' if liens else ""
+
+
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
     """Maillage : même département, autres métiers et autre liste (seulement les pages qui ont des fiches)."""
     liens = []
@@ -3270,7 +3295,8 @@ def main() -> None:
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
                      + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong>"
                      # regard extérieur (23/12, Saumur) : trois fiches de la même mairie, trois appels ? À lire avant les fiches
-                     + (" Un seul appel peut suffire pour tous les contrats d'un même acheteur." if acheteurs < len(items) else "")
+                     + (f""" Un seul {'appel' if any('href="tel:' in b for b in blocs) else 'message'} peut suffire pour tous les contrats d'un même acheteur."""
+                        if acheteurs < len(items) else "")
                      # regard extérieur (23/12, peintre, Gironde) : 6 appels d'offres ouverts, trouvés par hasard tout en bas
                      + (f' Ouvert en ce moment : <a href="{metier}-{dep}.html">'
                         f"""{pluriel(len(ouv.get((metier, dep), [])), "appel d'offres", "appels d'offres")}</a>."""
@@ -3282,8 +3308,8 @@ def main() -> None:
                         if 0 < petits < len(items) else "")
                      + "".join(blocs)
                      + '<p class="note">La date de fin est une estimation : date de signature + durée déclarée par '
-                       "l'acheteur. Un contrat peut être prolongé ou ne pas être relancé. Un appel à l'acheteur "
-                       "permet de le vérifier.</p>")
+                       "l'acheteur. Un contrat peut être prolongé ou ne pas être relancé : seul l'acheteur "
+                       "peut vous le dire.</p>")
         else:
             # regard extérieur du 22/12 (couvreur, Dordogne) : page vide, il partait sans voir les 2 appels
             # d'offres ouverts du département, cités tout en bas. On les met en premier.
@@ -3299,6 +3325,7 @@ def main() -> None:
                fil(("Accueil", "./"), (m, f"fin-{metier}.html"), (nom, None))
                + f"<h1>{m} : contrats publics à renouveler — {esc(nom)}</h1>"
                + confiance("données publiques de l'État (data.gouv.fr)") + corps
+               + voisins(metier, dep, "fin-", fin, "contrat à renouveler", "contrats à renouveler")
                + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
         # --- appels d'offres ouverts ---
         items, f = ouv.get((metier, dep), []), f"{metier}-{dep}.html"
@@ -3358,6 +3385,7 @@ def main() -> None:
                fil(("Accueil", "./"), (m, f"ouverts-{metier}.html"), (nom, None))
                + f"<h1>{m} : appels d'offres ouverts — {esc(nom)}</h1>"
                + confiance("BOAMP, bulletin officiel") + une_seule_fois(corps)
+               + voisins(metier, dep, "", ouv, "appel d'offres ouvert", "appels d'offres ouverts")
                + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
 
     # --- pages métier + cartes d'accueil (compteurs = fiches réellement affichées) ---
