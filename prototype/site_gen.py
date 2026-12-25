@@ -268,6 +268,11 @@ NOMS_PROPRES_COMPOSES = ("Monte Cristo", "Deux Rives", "Porte Océane", "Porte d
 ZONES_LUES = {
     ("362801011", "2022i6yp80000000"): ["54", "57"],      # Vivest : Saint-Avold, Forbach, Nancy (contrôle n° 49)
     ("775685316", "2771964"): ["81", "64", "12"],         # Sécurité sociale des mines : Tarn, Pyrénées-Atlantiques, Aveyron
+    ("130029754", "20232023S2377000"): ["59", "62"],      # Université de Lille, « Bassin minier » : Arras, Douai, Valenciennes (23-102959)
+    ("130029754", "20232023S2377200"): ["59", "62"],      # idem, « Littoral » : Gravelines, Outreau, Wimereux
+    ("130029754", "2023S23772"): ["59", "62"],
+    ("130012354", "2023130018963500"): ["78", "91", "92", "93", "94", "95"],     # routes d'Île-de-France : lieu écrit dans 23-36842
+    ("263400160", "20232023S0837200"): ["34", "12"],      # hôpitaux Est-Hérault et Sud-Aveyron (contrôle n° 56)
     ("160000170", "2023120008678300"): ["75", "78"],    # musées de France : « deux sites (Paris et Versailles) »
     ("305918732", "2023jsj5i0000000"): ["90", "70"],      # Neolia : idem, la source dit 67 (contrôle n° 48)
     ("305918732", "2021w9cju0000000"): ["90", "70"],      # Neolia : « Territoire de Belfort et Haute-Saône »
@@ -1159,7 +1164,7 @@ def card_fin(c: dict) -> str:
         tags += ("<span class=\"tag\">Accord-cadre : l'acheteur commande les travaux au fur et à mesure. "
                  "Le montant est en général un maximum, pas une somme garantie</span>")
     if petit(c):
-        tags += '<span class="tag">Petit marché : moins de ' + euro(PETIT_MARCHE) + ' par an</span>'
+        tags += '<span class="tag">Moins de ' + euro(PETIT_MARCHE) + ' par an</span>'
     zone = deps_contrat(c)
     if len(zone) > 1:   # regard extérieur : un lot de 3 départements, le même titulaire doit couvrir les trois
         tags += (f'<span class="tag">Un seul titulaire pour {len(zone)} départements : '
@@ -2018,6 +2023,13 @@ def visite_txt(ao: dict) -> str:
     sans_numero = (isinstance(lots, list) and bool(ao.get("lots_elec"))
                    and not all(re.search(r"(?i)\blot\s*(?:n\s*°\s*)?\d", etiquette_lot(l, ao)) for l in ao["lots_elec"]))
     if not fin:
+        ou = None if rects else ao.get("_ou_visiter")
+        if ou:
+            suite = ("le contact pour la visite est dans l'avis" if ou == "contact" else
+                     "à demander sur la plateforme de l'acheteur" if ou == "plateforme" else
+                     "l'avis ne donne pas les dates. Cherchez-les dans le dossier à télécharger, au « règlement de la consultation »")
+            lot = ". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else ""
+            return f'<span class="tag">{debut} : {suite}{lot}</span>'
         return f'<span class="tag">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier</span>'
     if fin < date.today():
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
@@ -2930,6 +2942,36 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     return lots and (quels or True), fin
 
 
+def ou_visiter(a: dict) -> str | None:
+    """Où l'artisan trouve la visite quand aucune date n'est lisible. Regard extérieur du 25/12 (couvreur, Rhône) : « si je
+    rate la visite je suis dehors, et on ne me dit pas où regarder ». « contact » : un téléphone ou un e-mail suit le mot
+    visite ; « plateforme » : la visite se demande par la messagerie du site de l'acheteur ; « dossier » : l'avis ne donne ni date, ni jour, ni contact. None : on ne tranche pas."""
+    # « article 6.2 du règlement » n'est pas une date
+    t = re.sub(r"\b(?:art(?:icles?|\.)?|points?|§) ?(?:n° ?)?(?:[ivx]+\.)?\d+(?:[.\-]\d+)*", "article",
+               sans_accent(texte_avis(a)).lower())
+    # « visiteDetail » est la case officielle de la visite : une fois sur trois, elle est la seule à en parler
+    zones = [t[max(0, m.start() - 120):m.end() + 300]
+             for m in re.finditer(r"\bvisites?(?:detail)?\b|\bvisiter\b", t)]
+    if not zones:
+        return None
+    contact = (r"(?:(?:\+33 ?\(?0?\)? ?|\b0)[1-9](?:[ .\-]?\d\d){4}\b|[\w.\-]+ ?@[\w\-]+\.\w+|"
+               r"\b0\d{3}[ .]\d\d[ .]\d\d[ .]\d\d\b)")
+    if any(re.search(r"\bvisite(?:s|r|detail)?\b(?:(?!renseignement|autresinform|recours|tribunal|procedure).){0,230}?" + contact, z)
+           for z in zones):
+        return "contact"
+    if any(re.search(r"(?:solliciter|demanderont) (?:une visite|un rendez-vous).{0,80}(?:messagerie|plate-?forme)", z) for z in zones):
+        return "plateforme"
+    if any(re.search(r"dates sont proposees|visiteront donc librement|\bvacant\b|\b\d{1,2} ?[/.] ?\d{1,2}\b|"
+                     r"\b\d{1,2}(?:er)? (?:" + "|".join(_NOMS_MOIS) + r")|\b\d{1,2} ?h(?:\d\d|eures?)?\b|"
+                     r"\b(?:lundi|mardi|mercredi|jeudi|vendredi)s?\b", z) for z in zones):
+        return None
+    if any(re.search(r"\breglement\b|\brc\b|\bdce\b", z) for z in zones):
+        return "dossier"
+    if any(re.search(r"contacter|aupres d|prendre contact|prendre rendez", z) for z in zones):
+        return None
+    return "dossier"
+
+
 def nb_lots(a: dict) -> int:
     """Nombre de lots écrits dans l'avis (1 s'il n'est pas alloti)."""
     try:
@@ -3016,6 +3058,7 @@ def charger_ouverts(sources: list) -> dict:
         reperes = {a.get("idweb"): reperes_avis(a) for a in aos}
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
+        ou_visites = {a.get("idweb"): ou_visiter(a) for a in aos if (visites.get(a.get("idweb")) or (0, 1))[1] is None}
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
@@ -3039,6 +3082,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
+            a["_ou_visiter"] = ou_visites.get(a.get("idweb"))
             a["_restreinte"] = restreintes.get(a.get("idweb"))
             a["_fourchette"] = fourchettes.get(a.get("idweb"))
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
@@ -3323,6 +3367,10 @@ def main() -> None:
     # --- accueil ---
     exemples = sorted((c for c in {id(c): c for v in fin.values() for c in v}.values()
                        if petit(c)
+                       # regard extérieur du 25/12 (couvreur) : « patrimoine d'ICF Novedis sis en IDF » en vitrine, incompréhensible
+                       and re.match(r"(?:commune|mairie|ville|lycee|college|centre hospitalier|hopital)\b",
+                                    sans_accent(nom_acheteur(c["acheteur"])).lower())
+                       and not re.search(r"\b[A-Z]{2,}\b|\b[A-Z]\d+\b|\bsis\b|patrimoine|\b[Ll]ots?\b", c["objet"])
                        and 30 < len(c["objet"]) < 130 and mois_restants(c["fin_estimee"]) >= 3),
                       key=lambda c: c["fin_estimee"])
     # deux métiers et deux acheteurs différents (regard extérieur : deux fiches de menuiserie presque identiques)
