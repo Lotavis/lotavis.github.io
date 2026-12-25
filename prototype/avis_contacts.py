@@ -33,6 +33,8 @@ ECARTES = {
     "18007003901803",  # INRAE : un service par centre
     "13002622200013",  # Institut Agro : quatre sites
     "13001235400010",  # DRIEAT : quatre numéros
+    "90878042200014",  # société de l'Eurométropole de Metz : avis de Troyes Aube Habitat
+    "18008904700070",  # Inria : un service par centre, l'avis de Grenoble donne l'e-mail de Bordeaux
 }
 # Un seul numéro à garder quand le plus fréquent n'est pas le bon : Erilia, 04 93 27 65 20 est à Nice, le siège à Marseille
 TEL_LU = {"05881167000015": "04 91 18 45 44"}
@@ -42,7 +44,7 @@ MELS_FAUX = {"dreets-hdf.direction@dreets.gouv.fr", "contactmarche@auvergnerhone
 
 # Mots entiers : « march » seul prenait Mme Marchand pour un service (relecture du 25/12/2026)
 SERVICE = re.compile(r"(?i)\b(?:achats?|march[ée]s?|commandes?|services?|directions?|d[ée]partements?|dpt|p[ôo]les?|cellules?|bureaux?|"
-                     r"secr[ée]tariat|accueil|unit[ée]s?|plateforme|pfra|conservation|dstte|maire|pr[ée]sidente?|d[ée]l[ée]gu[ée]e? r\w+)\b"
+                     r"secr[ée]tariat|accueil|unit[ée]s?|plateforme|pfra|dacp|conservation|dstte|maire|pr[ée]sidente?|d[ée]l[ée]gu[ée]e? r\w+)\b"
                      r"|\bd\.n\.a|@|https?:|\d")
 
 

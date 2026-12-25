@@ -37,7 +37,7 @@
   "nom": "ONIRIS",
   "paru": "2025-10-12",
   "telephone": "02 40 68 77 94",
-  "vus": 4
+  "vus": 7
  },
  "13001309700071": {
   "courriel": "marches.publics@supmaritime.fr",
@@ -61,7 +61,7 @@
   "nom": "Cci Occitanie Pyrenees-Mediterranee",
   "paru": "2026-09-25",
   "telephone": "05 62 74 20 00",
-  "vus": 6
+  "vus": 9
  },
  "13002338500011": {
   "courriel": null,
@@ -77,7 +77,7 @@
   "nom": "CCI Côte-d'Or Saône-et-Loire",
   "paru": "2026-03-27",
   "telephone": "03 80 60 40 17",
-  "vus": 1
+  "vus": 5
  },
  "13002975400012": {
   "courriel": null,
@@ -89,11 +89,11 @@
  },
  "13002979600013": {
   "courriel": "dagi-marches-publics@umontpellier.fr",
-  "idweb": "26-27274",
+  "idweb": "26-89193",
   "nom": "UNIVERSITE DE MONTPELLIER",
-  "paru": "2026-03-16",
-  "telephone": null,
-  "vus": 2
+  "paru": "2026-09-16",
+  "telephone": "04 34 43 31 50",
+  "vus": 5
  },
  "17350001800028": {
   "courriel": null,
@@ -109,7 +109,7 @@
   "nom": "SGAR PFRA",
   "paru": "2026-10-14",
   "telephone": "04 72 61 62 25",
-  "vus": 3
+  "vus": 7
  },
  "17750460200075": {
   "courriel": null,
@@ -118,14 +118,6 @@
   "paru": "2026-12-09",
   "telephone": "01 56 06 50 00",
   "vus": 5
- },
- "17975640800029": {
-  "courriel": null,
-  "idweb": "26-4677",
-  "nom": "SAC SPM",
-  "paru": "2026-01-16",
-  "telephone": "05 08 41 10 30",
-  "vus": 2
  },
  "18002002600019": {
   "courriel": "demande-achat@caissedesdepots.fr",
@@ -169,11 +161,11 @@
  },
  "18830001600014": {
   "courriel": "marches.publics@var.cci.fr",
-  "idweb": "25-121025",
-  "nom": "CCI DU VAR",
-  "paru": "2025-10-29",
-  "telephone": "04 94 22 80 51",
-  "vus": 4
+  "idweb": "25-125818",
+  "nom": "CCI  du Var",
+  "paru": "2025-11-14",
+  "telephone": "04 94 22 80 64",
+  "vus": 7
  },
  "19141408500016": {
   "courriel": "marches.publics@unicaen.fr",
@@ -185,11 +177,11 @@
  },
  "19350937900015": {
   "courriel": "achatsmarches@univ-rennes2.fr",
-  "idweb": "26-101526",
+  "idweb": "26-70175",
   "nom": "Université Rennes 2",
-  "paru": "2026-10-21",
-  "telephone": "02 99 14 11 49",
-  "vus": 3
+  "paru": "2026-07-16",
+  "telephone": "02 99 14 11 87",
+  "vus": 7
  },
  "19624401600016": {
   "courriel": "marches.achats@univ-artois.fr",
@@ -205,7 +197,15 @@
   "nom": "Ctre Nat. d'Enseignement à Distance",
   "paru": "2026-12-18",
   "telephone": "05 49 49 36 32",
-  "vus": 13
+  "vus": 20
+ },
+ "19761904200017": {
+  "courriel": "marchepublic@univ-rouen.fr",
+  "idweb": "26-124260",
+  "nom": "Université de Rouen Normandie",
+  "paru": "2026-12-24",
+  "telephone": "02 35 14 70 06",
+  "vus": 10
  },
  "19801344300017": {
   "courriel": null,
@@ -225,19 +225,19 @@
  },
  "20001120300011": {
   "courriel": "chan.cellule.marches@ght58.fr",
-  "idweb": "26-107829",
+  "idweb": "26-115915",
   "nom": "Centre Hospitalier de l&#039;Agglomération de Nevers",
-  "paru": "2026-11-05",
+  "paru": "2026-12-02",
   "telephone": "03 86 93 74 53",
-  "vus": 7
+  "vus": 20
  },
  "20001803400013": {
-  "courriel": "ght.cellue-des-marches@ght-gpne.fr",
-  "idweb": "26-76952",
+  "courriel": "gpne.dpmsi-marches@ght-gpne.fr",
+  "idweb": "26-118956",
   "nom": "GHT GPNE",
-  "paru": "2026-07-31",
-  "telephone": "01 49 20 72 50",
-  "vus": 2
+  "paru": "2026-12-10",
+  "telephone": "01 49 20 30 36",
+  "vus": 9
  },
  "20002305900013": {
   "courriel": "cellule.marches@chu-brest.fr",
@@ -246,6 +246,14 @@
   "paru": "2026-11-12",
   "telephone": "02 98 22 33 55",
   "vus": 8
+ },
+ "20002709200010": {
+  "courriel": null,
+  "idweb": "25-77402",
+  "nom": "HOPITAUX PARIS EST VAL-DE-MARNE",
+  "paru": "2025-07-09",
+  "telephone": "01 43 96 64 37",
+  "vus": 2
  },
  "20003689500015": {
   "courriel": "contact@teflandre.fr",
@@ -257,11 +265,11 @@
  },
  "20003978200012": {
   "courriel": null,
-  "idweb": "26-111501",
+  "idweb": "26-124406",
   "nom": "CH Verdun Saint-Mihiel",
-  "paru": "2026-11-17",
+  "paru": "2026-12-24",
   "telephone": "03 29 76 87 48",
-  "vus": 8
+  "vus": 20
  },
  "20004216600013": {
   "courriel": "marches.publics@chru-nancy.fr",
@@ -271,13 +279,29 @@
   "telephone": "03 83 85 11 98",
   "vus": 3
  },
+ "20004716500010": {
+  "courriel": null,
+  "idweb": "26-55847",
+  "nom": "EPDAHAA",
+  "paru": "2026-06-07",
+  "telephone": "03 21 23 81 88",
+  "vus": 3
+ },
+ "20005797400012": {
+  "courriel": null,
+  "idweb": "26-94663",
+  "nom": "EPT GPSO",
+  "paru": "2026-10-02",
+  "telephone": "01 46 29 29 58",
+  "vus": 2
+ },
  "21060088800015": {
   "courriel": null,
-  "idweb": "26-113841",
-  "nom": "Commune de Nice",
-  "paru": "2026-11-24",
-  "telephone": "04 97 13 37 60",
-  "vus": 1
+  "idweb": "26-122742",
+  "nom": "VILLE DE NICE",
+  "paru": "2026-12-20",
+  "telephone": "04 97 13 37 74",
+  "vus": 14
  },
  "25060187900068": {
   "courriel": "marches@sictiam.fr",
@@ -289,11 +313,11 @@
  },
  "25270197400021": {
   "courriel": "marches.publics@siege27.fr",
-  "idweb": "26-778",
-  "nom": "SIEGE 27",
-  "paru": "2026-01-06",
+  "idweb": "26-110245",
+  "nom": "Syndicat Intercommunal de l'Électricité et du Gaz de l'Eure",
+  "paru": "2026-11-14",
   "telephone": "02 32 39 82 00",
-  "vus": 1
+  "vus": 6
  },
  "25380402500042": {
   "courriel": null,
@@ -333,7 +357,7 @@
   "nom": "GH SAINTES - SAINT JEAN D'ANGELY",
   "paru": "2026-12-16",
   "telephone": "05 46 95 12 30",
-  "vus": 19
+  "vus": 20
  },
  "26260013300082": {
   "courriel": null,
@@ -359,6 +383,22 @@
   "telephone": "02 40 84 68 87",
   "vus": 14
  },
+ "26440259500013": {
+  "courriel": "contact@cap-lan.fr",
+  "idweb": "25-104578",
+  "nom": "ESAT FOYERS LA SOUBRETIERE",
+  "paru": "2025-09-21",
+  "telephone": null,
+  "vus": 1
+ },
+ "26440307200012": {
+  "courriel": null,
+  "idweb": "25-106548",
+  "nom": "EHPAD Mer Et Pins",
+  "paru": "2025-09-26",
+  "telephone": "02 51 74 71 12",
+  "vus": 1
+ },
  "26450009100014": {
   "courriel": "cellule.marches-dal@chu-orleans.fr",
   "idweb": "26-65038",
@@ -383,6 +423,14 @@
   "telephone": "02 97 29 21 05",
   "vus": 20
  },
+ "26620193800203": {
+  "courriel": "secretariat@ccas-calais.fr",
+  "idweb": "26-121764",
+  "nom": "CCAS de Calais",
+  "paru": "2026-12-18",
+  "telephone": null,
+  "vus": 1
+ },
  "26620925300019": {
   "courriel": "cellule.marches@gh-artoisternois.fr",
   "idweb": "26-114955",
@@ -392,11 +440,11 @@
   "vus": 4
  },
  "26690025700046": {
-  "courriel": null,
-  "idweb": "26-114723",
-  "nom": "CENTRE HOSPITALIER DE VILLEFRANCHE SUR SAONE",
-  "paru": "2026-11-26",
-  "telephone": "04 74 09 67 70",
+  "courriel": "cellule.marches@hno.fr",
+  "idweb": "26-122273",
+  "nom": "Centre hospitalier de Villefranche sur Saône",
+  "paru": "2026-12-19",
+  "telephone": "04 74 09 24 82",
   "vus": 2
  },
  "26710076600109": {
@@ -421,7 +469,7 @@
   "nom": "Centre Hospitalier de Montfavet",
   "paru": "2026-01-07",
   "telephone": "04 90 03 95 36",
-  "vus": 13
+  "vus": 15
  },
  "26870851800017": {
   "courriel": "celluledesmarches@chu-limoges.fr",
@@ -437,7 +485,7 @@
   "nom": "GCS Mangot Vulcin",
   "paru": "2026-10-16",
   "telephone": "05 96 48 81 37",
-  "vus": 4
+  "vus": 6
  },
  "27280004600018": {
   "courriel": "oph.direction@nogent-perche-habitat.fr",
@@ -447,6 +495,14 @@
   "telephone": "02 37 52 45 29",
   "vus": 5
  },
+ "27540004200014": {
+  "courriel": "marches-oph-siaba@troyes-aube-habitat.fr",
+  "idweb": "25-122848",
+  "nom": "TROYES AUBE HABITAT",
+  "paru": "2025-11-06",
+  "telephone": "03 25 71 17 17",
+  "vus": 1
+ },
  "27560004700011": {
   "courriel": "marches@morbihan-habitat.fr",
   "idweb": "26-70181",
@@ -455,13 +511,21 @@
   "telephone": "02 97 01 59 91",
   "vus": 9
  },
+ "27770004300015": {
+  "courriel": "servicemarches@valduloinghabitat.fr",
+  "idweb": "26-63021",
+  "nom": "VAL DU LOING HABITAT",
+  "paru": "2026-06-26",
+  "telephone": "01 64 45 54 39",
+  "vus": 2
+ },
  "27920022400012": {
   "courriel": "marches@hdshabitat.fr",
-  "idweb": "26-123965",
+  "idweb": "26-105648",
   "nom": "Hauts-de-Seine Habitat - OPH",
-  "paru": "2026-12-22",
-  "telephone": null,
-  "vus": 6
+  "paru": "2026-11-01",
+  "telephone": "01 71 15 26 73",
+  "vus": 3
  },
  "28060051100024": {
   "courriel": null,
@@ -473,27 +537,27 @@
  },
  "28360012000036": {
   "courriel": "commande-publique@sdis36.org",
-  "idweb": "26-114757",
+  "idweb": "26-110855",
   "nom": "Service Départemental d'Incendie et de Secours de l'Indre",
-  "paru": "2026-11-26",
-  "telephone": null,
-  "vus": 14
+  "paru": "2026-11-17",
+  "telephone": "02 54 25 20 70",
+  "vus": 6
  },
  "28510001200043": {
   "courriel": "marches.publics@sdis51.fr",
-  "idweb": "26-89255",
+  "idweb": "26-24662",
   "nom": "SDIS51",
-  "paru": "2026-09-15",
-  "telephone": null,
-  "vus": 17
+  "paru": "2026-03-12",
+  "telephone": "03 26 26 67 80",
+  "vus": 2
  },
  "28670017400035": {
   "courriel": "marches.publics@sis67.alsace",
-  "idweb": "26-4514",
-  "nom": "SERVICE D'INCENDIE ET DE SECOURS DU BAS RHIN",
-  "paru": "2026-01-14",
-  "telephone": null,
-  "vus": 2
+  "idweb": "26-108820",
+  "nom": "SIS du Bas-Rhin",
+  "paru": "2026-11-10",
+  "telephone": "03 90 20 70 93",
+  "vus": 9
  },
  "28680023000026": {
   "courriel": "marches@sdis68.fr",
@@ -526,6 +590,14 @@
   "paru": "2026-10-29",
   "telephone": "02 51 81 77 00",
   "vus": 20
+ },
+ "34200781200023": {
+  "courriel": "marches@slh-habitat.fr",
+  "idweb": "25-104319",
+  "nom": "Sèvre Loire Habitat",
+  "paru": "2025-09-21",
+  "telephone": "02 41 75 25 33",
+  "vus": 1
  },
  "34918561100010": {
   "courriel": "marches@oph74.fr",
@@ -573,7 +645,15 @@
   "nom": "UGECAM HAUTS DE FRANCE",
   "paru": "2025-12-16",
   "telephone": "03 59 51 11 28",
-  "vus": 8
+  "vus": 9
+ },
+ "43276694700019": {
+  "courriel": "qe-direction-des-achats@francetv.fr",
+  "idweb": "25-112970",
+  "nom": "France Télévisions",
+  "paru": "2025-10-12",
+  "telephone": "01 56 22 60 00",
+  "vus": 1
  },
  "43688052000024": {
   "courriel": "marches@sdh-constructeur.fr",
@@ -607,13 +687,21 @@
   "telephone": "04 94 61 55 00",
   "vus": 3
  },
+ "49271391200011": {
+  "courriel": null,
+  "idweb": "25-93049",
+  "nom": "Côte d'Azur Habitat (OPAM de Nice)",
+  "paru": "2025-08-20",
+  "telephone": "04 93 18 75 13",
+  "vus": 8
+ },
  "51740578300013": {
   "courriel": "achats-budgets.cpam-meurtheetmoselle@assurance-maladie.fr",
   "idweb": "26-102098",
   "nom": "CPAM DE MEURTHE ET MOSELLE",
   "paru": "2026-10-22",
   "telephone": null,
-  "vus": 2
+  "vus": 4
  },
  "53417517900074": {
   "courriel": "achats@caf59.caf.fr",
@@ -621,23 +709,47 @@
   "nom": "CAF DU NORD",
   "paru": "2025-10-09",
   "telephone": "03 27 22 14 09",
-  "vus": 1
+  "vus": 2
  },
  "77555215100273": {
   "courriel": "marches.cpam-alpes-maritimes@assurance-maladie.fr",
-  "idweb": "26-7585",
-  "nom": "CAISSE PRIMAIRE D'ASSURANCE MALADIE DES ALPES MARITIMES",
-  "paru": "2026-01-23",
-  "telephone": null,
-  "vus": 1
+  "idweb": "25-100131",
+  "nom": "CPAM DES ALPES MARITIMES",
+  "paru": "2025-09-10",
+  "telephone": "04 92 09 41 07",
+  "vus": 2
+ },
+ "77555911500016": {
+  "courriel": null,
+  "idweb": "26-3125",
+  "nom": "Carsat Sud-Est",
+  "paru": "2026-01-13",
+  "telephone": "04 91 85 99 07",
+  "vus": 5
+ },
+ "77561551100018": {
+  "courriel": "pole.marches@carsat-nordest.fr",
+  "idweb": "26-112468",
+  "nom": "CARSAT NORD EST",
+  "paru": "2026-11-20",
+  "telephone": "03 83 34 47 82",
+  "vus": 4
+ },
+ "77562456200366": {
+  "courriel": "pamarches@carsat-nordpicardie.fr",
+  "idweb": "25-35312",
+  "nom": "CARSAT HAUTS DE FRANCE",
+  "paru": "2025-03-30",
+  "telephone": "03 20 05 74 26",
+  "vus": 2
  },
  "77567145600082": {
   "courriel": "achats.paris@inrs.fr",
-  "idweb": "26-86122",
-  "nom": "INSTITUT NATIONAL DE RECHERCHE ET DE SECURITE",
-  "paru": "2026-09-04",
+  "idweb": "26-115604",
+  "nom": "INRS CENTRE DE PARIS",
+  "paru": "2026-12-01",
   "telephone": "01 40 44 30 25",
-  "vus": 3
+  "vus": 17
  },
  "77568531600017": {
   "courriel": "service.marches@filieris.fr",
@@ -653,7 +765,7 @@
   "nom": "CPAM DU VAR",
   "paru": "2026-06-24",
   "telephone": "04 94 46 86 42",
-  "vus": 3
+  "vus": 5
  },
  "77860011400012": {
   "courriel": "achats_marches.cpam-saone-et-loire@assurance-maladie.fr",
@@ -661,7 +773,7 @@
   "nom": "Cpam de Saône-et-Loire",
   "paru": "2026-06-09",
   "telephone": null,
-  "vus": 2
+  "vus": 3
  },
  "77918639400028": {
   "courriel": null,
@@ -677,7 +789,7 @@
   "nom": "Entité adjudicatrice",
   "paru": "2025-01-13",
   "telephone": "03 87 34 44 44",
-  "vus": 1
+  "vus": 2
  },
  "78071617100027": {
   "courriel": "cellule.marches.cpam-calvados@assurance-maladie.fr",
@@ -685,15 +797,15 @@
   "nom": "CPAM DU CALVADOS",
   "paru": "2026-12-22",
   "telephone": "02 31 45 71 27",
-  "vus": 5
+  "vus": 6
  },
  "78288573500020": {
   "courriel": "521.dpt.juridique.cpam-marseille@assurance-maladie.fr",
-  "idweb": "26-117298",
+  "idweb": "26-105805",
   "nom": "CPCAM DES BOUCHES-DU-RHONE",
-  "paru": "2026-12-03",
-  "telephone": "04 88 77 74 53",
-  "vus": 4
+  "paru": "2026-11-01",
+  "telephone": "04 91 38 75 01",
+  "vus": 8
  },
  "78497130100022": {
   "courriel": "achats.marches.cpam-seine-et-marne@assurance-maladie.fr",
@@ -701,7 +813,15 @@
   "nom": "CPAM de Seine et Marne",
   "paru": "2026-11-25",
   "telephone": null,
-  "vus": 1
+  "vus": 5
+ },
+ "88265086400011": {
+  "courriel": "marchespublics@habitat-pm.fr",
+  "idweb": "25-112986",
+  "nom": "HABITAT PERPIGNAN MEDITERRANEE",
+  "paru": "2025-10-12",
+  "telephone": "04 68 66 29 87",
+  "vus": 10
  },
  "89961480400024": {
   "courriel": null,

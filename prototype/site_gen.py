@@ -137,7 +137,7 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .faits dd{margin:0;font-weight:700;font-size:17px}
 .tags{margin-top:10px}.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:14px;
-background:var(--soft);margin:0 6px 6px 0}.tag.fort{background:var(--fort);font-weight:700}
+background:var(--soft);margin:0 6px 6px 0}.tag.lot{background:none;border:1px solid var(--muted);font-weight:700}.tag.fort{background:var(--fort);font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:15px}
 .actions a{display:inline-block;padding:6px 0}
 .ref{color:var(--muted);font-size:13px;margin:6px 0 0}
@@ -202,6 +202,18 @@ var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
 document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
 li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd\u2019hui à '+li.dataset.heure+' : trop tard pour répondre'}});
+// Avis nouveaux depuis la dernière visite : la liste des avis vus reste dans le navigateur, rien n'est envoyé.
+(function(){var p=document.getElementById('nouveaux');if(!p)return;try{
+var l=[].slice.call(document.querySelectorAll('li[data-id]')),ids=l.map(function(x){return x.dataset.id});
+var c='lotavis:'+location.pathname.split('/').pop(),a=JSON.parse(localStorage.getItem(c)||'null');
+var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+var n={j:j,v:ids};if(a){if(a.j===j){n.b=a.b;n.k=a.k}else{n.b=a.v;n.k=a.j}}
+localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
+var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
+t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
+var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
+p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'.';
+p.hidden=false}catch(e){}})();
 </script>""".replace("SEUIL", str(PETIT_MARCHE))
 
 
@@ -1136,7 +1148,7 @@ SIGLES_DITS = {
 
 def avec_sigles(fiche: str) -> str:
     """Ajoute « Sigles : … » à une fiche qui en porte, sauf si elle écrit déjà le nom en entier."""
-    visible = "".join(re.findall(r'<p class="qu(?:oi|i)">.*?</p>|<span class="tag">.*?</span>', fiche, re.S))
+    visible = "".join(re.findall(r'<p class="qu(?:oi|i)">.*?</p>|<span class="tag(?: lot)?">.*?</span>', fiche, re.S))
     texte = html.unescape(re.sub(r"<[^>]+>", " ", visible))
     plat = " ".join(sans_accent(texte).lower().replace("’", "'").split())
     dits = [f"{k} = {v}" for k, v in SIGLES_DITS.items()
@@ -1676,14 +1688,19 @@ def contact_avis(ao: dict) -> tuple | None:
             tels.append(lire(c, "coord", "tel"))
             mels.append(lire(c, "coord", "mel"))
     else:
-        acheteurs = [lire(p, "cac:Party", "cac:PartyIdentification", "cbc:ID", "#text") for p in cherche(d, "cac:ContractingParty")]
+        # L'identifiant est tantôt {"#text": "ORG-0001"}, tantôt « ORG-0001 » seul, des deux côtés (26-112464, regard
+        # extérieur du 25/12 : 36 avis sur 518 n'avaient aucun contact alors que l'acheteur en donne un).
+        def numero(o, *cles):
+            return lire(o, *cles, "cac:PartyIdentification", "cbc:ID", "#text") or lire(o, *cles, "cac:PartyIdentification", "cbc:ID")
+        acheteurs = [numero(p, "cac:Party") for p in cherche(d, "cac:ContractingParty")]
         for o in cherche(d, "efac:Company"):
-            if acheteurs and lire(o, "cac:PartyIdentification", "cbc:ID", "#text") == acheteurs[0]:
+            if acheteurs and acheteurs[0] and numero(o) == acheteurs[0]:
                 tels.append(lire(o, "cac:Contact", "cbc:Telephone"))
                 mels.append(lire(o, "cac:Contact", "cbc:ElectronicMail"))
     tel = mel = ""
     for t in tels:
         n = re.sub(r"\D", "", re.sub(r"\(0\)", "", t or ""))
+        n = n[2:] if n.startswith("3333") and len(n) == 13 else n          # « +33 33148706000 »
         n = "0" + n[2:].lstrip("0") if n.startswith("33") and len(n) >= 11 else n
         if not tel and re.fullmatch(r"0[1-59]\d{8}", n) and len(set(n[1:])) > 2 and n not in TELS_TRIBUNAUX:
             tel = " ".join(re.findall("..", n))
@@ -1788,11 +1805,44 @@ def numeros_lots(ao: dict) -> dict:
     return numeros if len(numeros) > 1 else {}
 
 
+# Un lot nommé « Fluides » ne dit pas le travail (regard extérieur du 25/12, plombière de Toulon : « rien ne dit ce qu'il y a
+# dedans »). Son code officiel de prestation le dit ; libellés de la nomenclature européenne (CPV), abrégés.
+_FLUIDES = {"45331000": "chauffage, ventilation, climatisation", "45330000": "plomberie",
+            "45315000": "chauffage et autres équipements électriques", "45332000": "plomberie, pose de tuyaux",
+            "45331100": "chauffage central", "45331200": "ventilation, climatisation"}
+
+
+def fluides_avis(ao: dict) -> str:
+    """Ce que recouvre le seul lot « Fluides » de l'avis, d'après son code ; vide si deux lots portent ce nom."""
+    d = ao.get("donnees")
+    try:
+        feuilles = _feuilles(json.loads(d) if isinstance(d, str) else d or {})
+    except ValueError:
+        return ""
+    trouves, ouvert = [], False
+    for chemin, v in feuilles:
+        v = html.unescape(html.unescape(str(v)))
+        if chemin.endswith("/lot/description"):
+            ouvert = bool(re.match(r"""(?i)\W*(?:lot\s*)?(?:\d+\s*[:–-]\s*)?(?:travaux\s*)?["«\s]*fluides?\W*(?:$|\. )""", v))
+        elif ouvert and chemin.endswith("/lot/codeCPV/objetPrincipal/classPrincipale"):
+            trouves.append(_FLUIDES.get(v[:8], ""))
+            ouvert = False
+    return trouves[0] if len(trouves) == 1 else ""
+
+
 def etiquette_lot(lot: str, ao: dict) -> str:
     """L'étiquette lisible, précédée du numéro du champ prévu quand le titre n'en a aucun."""
     t, num = lot_lisible(lot, ao.get("_metier")), (ao.get("_numeros") or {}).get(lot)
     t = re.sub(r"^\s*[-–•]\s*(?=lot\b)", "", t, flags=re.I)                 # contrôle n° 57 : « - Lot 02 : menuiseries PVC »
     t = re.sub(r"(?<=\w) Ce lot comporte .*$", "", t, flags=re.S)      # contrôle n° 53 : une phrase collée au nom du lot
+    t = re.sub(r"^(lot\s*\w+\s*:)\s*:\s*", r"\1 ", t, flags=re.I)             # 26-117684 : « Lot 16 : : CVC »
+    t = re.sub(r"\b(\w{5,}) \1\b", r"\1", t, flags=re.I)                    # 26-117914 : « Électricité électricité »
+    if ao.get("_fluides") and re.search(r"""(?i)\bfluides?["»\s]*$""", t):
+        t = f"{t} ({ao['_fluides']})"
+    # « Lot 3 : Macro-LOT C : Charpente » (26-124675, regard extérieur du 25/12) : la lettre est celle du dossier de l'acheteur
+    t = re.sub(r"^(?:lot\s*\d+\s*:\s*)?macro[\s-]*lot\s*(?:n\s*°\s*)?([A-Z]|\d+)\s*[:–-]\s*(?=\w{3})", r"Lot \1 : ", t, flags=re.I)
+    if re.match(r"Lot [A-Z] : ", t):
+        return t
     if not num or re.search(r"(?i)^\s*\d|\blot\s*(?:n\s*°\s*)?\d", t):
         return t
     return f"Lot {num} : {t}"
@@ -2303,6 +2353,11 @@ CA_LUS = {
     ("26-108806", None): "1 500 000 €",
     ("26-121345", None): "plus de 5 000 000 €",
     ("26-118325", None): "1,5 fois le montant des travaux",
+    ("26-124675", "couverture"): "6 000 000 € par an pour la charpente bois et la couverture (lot C), 7 500 000 € pour le lot de l'étanchéité (lot B)",
+    ("26-124675", "cvc"): "2 200 000 € par an pour la plomberie, le chauffage et la ventilation (lot G)",
+    ("26-124675", "electricite"): "1 600 000 € par an pour l'électricité (lot H)",
+    ("26-124675", "menuiserie"): "3 600 000 € par an pour les menuiseries intérieures (lot D)",
+    ("26-124675", "peinture"): "3 600 000 € par an pour la peinture (lot D)",
     ("26-116187", "cvc"): "l'avis le demande pour la plomberie et le chauffage (lot 14), sans dire combien",
     ("26-122127", "cvc"): "470 000 € par an en moyenne pour la plomberie et le chauffage (lot 3), en comptant vos partenaires",
     ("26-120060", "electricite"): "80 000 € par an en moyenne pour l'électricité (lot 7), en comptant vos partenaires",
@@ -2425,17 +2480,19 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         rect += (f'<span class="tag">D\'après l\'avis, travaux dans {len(zone)} départements'
                  + (f" : {esc(', '.join(noms_zone[:-1]))} et {esc(noms_zone[-1])}" if len(zone) <= 8 else "") + "</span>")
     rect += exigences_txt(ao)
-    lots = "".join(f'<span class="tag">{esc(courants(t))}</span>' for t in etiquettes_utiles(ao))
+    lots = "".join(f'<span class="tag lot">{esc(courants(t))}</span>' for t in etiquettes_utiles(ao))
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
     if en_plus and esc(AUTRES_LOTS) not in lots:
-        lots += f'<span class="tag">{esc(AUTRES_LOTS)}</span>'
+        lots += f'<span class="tag lot">{esc(AUTRES_LOTS)}</span>'
     titre, cadre = titre_clair(objet_lisible(ao["objet"], TABLE_ACCENTS))
     if cadre:
         lots += CADRE_TAG
-    return avec_sigles(f"""<li class="c"{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(titre)}</p>
+    # un avis rectifié change de numéro sans être nouveau : il n'a pas de repère
+    repere = "" if ao.get("etat") == "RECTIFICATIF" else f' data-id="{esc(ao.get("idweb") or "")}"'
+    return avec_sigles(f"""<li class="c"{repere}{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
 <dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
-<div class="tags">{rect}{lots}</div>{ref_txt}{ligne_contact(ao)}
+<div class="tags">{lots}{rect}</div>{ref_txt}{ligne_contact(ao)}
 <div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li>""")
 
 
@@ -3261,6 +3318,7 @@ def charger_ouverts(sources: list) -> dict:
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
         ou_visites = {a.get("idweb"): ou_visiter(a) for a in aos if (visites.get(a.get("idweb")) or (0, 1))[1] is None}
         cases_non = {a.get("idweb"): case_visite_non(a) for a in aos}
+        fluides = {a.get("idweb"): fluides_avis(a) for a in aos}
         qualifs = {a.get("idweb"): qualifications_avis(a) for a in aos}
         ca_vus = {a.get("idweb") for a in aos if _CA_EXIGE.search(texte_avis(a))}
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
@@ -3301,6 +3359,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
             a["_case_non"] = cases_non.get(a.get("idweb"))
+            a["_fluides"] = fluides.get(a.get("idweb"))
             a["_qualifs"] = qualifs.get(a.get("idweb"))
             a["_ca"] = CA_LUS.get((a.get("idweb"), metier)) or CA_LUS.get((a.get("idweb"), None))
             a["_ca_a_lire"] = a.get("idweb") in ca_vus and not a["_ca"] and a.get("idweb") not in CA_ECARTES
@@ -3525,7 +3584,9 @@ def main() -> None:
                      # nulle part ». La case ne garde que les avis récents ; rien à cocher s'ils le sont tous.
                      + (f'<div class="outil"><label><input type="checkbox" id="recents"> Voir seulement les avis parus depuis '
                         f'{JOURS_RECENTS} jours ({recents} sur {len(items)})</label></div>' if 0 < recents < len(items) else "")
-                     + (f'<p class="note">Classement : {ordre}.</p>' if ordre else "")
+                     # demandé par quatre regards extérieurs (24 et 25/12) : « rien ne me dit lesquelles sont nouvelles »
+                     + '<p class="aide" id="nouveaux" hidden></p>'
+                     + (f'<details class="note"><summary>Comment les fiches sont classées</summary>{ordre[:1].upper() + ordre[1:]}.</details>' if ordre else "")
                      + ('<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in normaux) + "</ul>" if normaux else "")
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
                         f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
@@ -3788,7 +3849,8 @@ l'acheteur. Nous ne gardons que les contrats d'entretien, de maintenance et les 
 ponctuel n'est pas relancé. Les données d'origine peuvent contenir des erreurs de saisie des acheteurs.</p>
 <h2>Ce que Lotavis n'est pas</h2>
 <p>Lotavis n'est pas un service de l'administration et ne dépose aucune offre à votre place. Le site ne pose
-aucun cookie et ne collecte aucune donnée sur ses visiteurs.</p>
+aucun cookie et ne collecte aucune donnée sur ses visiteurs. Pour vous signaler les nouveaux avis, votre navigateur garde la liste de ceux que vous
+avez déjà vus. Elle reste sur votre appareil : nous ne la recevons pas.</p>
 <h2>Qui fait Lotavis</h2>
 <p>Lotavis est fait par Hugo, avec l'aide d'un agent IA. Le site est gratuit et n'a aucune offre payante
 aujourd'hui.</p>
