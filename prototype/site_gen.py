@@ -486,6 +486,10 @@ def noms_lieux(t: str) -> str:
 _CASSE = None
 
 
+_SIGLES_LUS = re.compile(r"\b(?:Cma|Epms|Arac|Uer|Pmpp|Sebl|Cavp|Stfr|Cnea|Semec|Chbt|Ngap|Aml|Aelb|Sagpc|Chdlc|Psvl|Mci|Tdlh|"
+                         r"Siemp|Cerp|Aooe|Chlv|Ghh|Driea|Macte|Dgeep|Chisc|Gbat|Pss|Cosor|Cpes|Siel|Etfe|Esh|Gs|Madd)\b")
+
+
 def casse(t: str) -> str:
     """Rend leur majuscule aux noms propres et leurs capitales aux sigles (table apprise par casse_source.py).
     Ne touche qu'aux mots écrits tout en minuscules, ou aux sigles écrits « Sdis »."""
@@ -508,6 +512,10 @@ def casse(t: str) -> str:
     # contrôle n° 50 : « bois-Colombes », « bras-Panon », « ventilations-Lot 2 »
     t = re.sub(r"(?<=[a-zà-ÿ]{4})-(?=Lots? )", " - ", t)
     t = re.sub(r"\b(Saint|Sainte)-([a-zà-ÿ])", lambda m: f"{m.group(1)}-{m.group(2).upper()}", t)      # « Saint-mihiel »
+    # contrôle n° 57 : « Sites de la Cma », « bâtiments du Min d'Angers ». Relevé sur toutes les fiches, formes exactes.
+    t = _SIGLES_LUS.sub(lambda m: m.group(0).upper(), t)
+    t = re.sub(r"\bdu Min (?=d['’])", "du MIN ", t)
+    t = re.sub(r"\bà les[- ]Clayes-sous-[bB]ois\b", "aux Clayes-sous-Bois", t)
     return re.sub(r"\b(bois(?=-Colombes)|bras(?=-Panon)|quimper(?=-Cornouaille)|est(?=-Hérault))",
                   lambda m: m.group(0).capitalize(), t)
 
@@ -718,7 +726,8 @@ _FORMULES = [re.compile("(?i)^" + f) for f in (
     r"(?:l['’]|d['’]|(?:la|le|les|des|un|une) )?",
     r"march[ée] public (?:de |relatif aux? )(?=travaux|prestations)", r"march[ée] public relatif aux? ",
     r"march[ée] de (?=travaux|prestations)", r"les prestations sont relatives à (?:des |la |l['’])?",
-    r"travaux relatifs (?:à l['’]opération de |à la |à l['’]|au )(?=re|ré|dé|con|cré|amé|ext|mis)")]
+    r"travaux relatifs (?:à l['’]opération de |à la |à l['’]|au )(?=re|ré|dé|con|cré|amé|ext|mis)",
+    r"le projet consiste en (?:la |le |les |l['’]|une? )")]
 
 
 CADRE_TAG = '<span class="tag">Accord-cadre : travaux commandés au fur et à mesure</span>'
@@ -753,6 +762,9 @@ def titre_clair(t: str) -> tuple[str, bool]:
             t = re.sub(r"(?i)^((?:(?!des?\b|du\b|sur\b|pour\b|dans\b|en\b)[\wÀ-ÿ]+(?: (?!et\b|des?\b|du\b|sur\b|pour\b|dans\b|en\b)[\wÀ-ÿ]+)?(?:, | et ))+)"
                        r"(?:à la |aux? |de (?:la )?|les |la |le |[ld]['’])", r"\1", t)
     t = re.sub(r"(?i)[ ,]+allotis?e?s? en \w+(?: \(\d+\))? lots", "", t)
+    t = re.sub(r"(?i)\.? les prestations attendues sont détaillées dans le CCAP\.?$", "", t)      # contrôle n° 57
+    # « …, décomposé en 5 lots : - Lot 01 : installation… » : les lots du métier sont en étiquettes
+    t = re.sub(r"(?i)[ ,]+décomposée?s? en (?:\d+|\w+) lots ?: ?- ?lot .*$", "", t)
     t = re.sub(r"(?i)\bprocédure de MAPA (?=petits lots$)", "", t)
     t = re.sub(r"(?i)\s*[-–(]*\s*(?:procédure (?:de )?)?\bMAPA\)?$", "", t)
     t = courants(t)
@@ -1348,6 +1360,12 @@ MONTANTS_ECRITS = {
                            (200000, 1400000), None),
     ("26-115640", "electricite"): ("Estimés par an : 800 000 € (lot 1), 1 600 000 € (lot 2)", (800000, 1600000), True),
     ("26-116654", "electricite"): ("De 111 200 à 210 400 € selon le secteur (10 lots)", (111200, 210400), False),
+    # Lattes, contrôle n° 57 : « les montants comprennent les prestations similaires et les reconductions »
+    ("26-116812", "cvc"): ("Estimé : 600 000 € par lot, reconductions comprises", (600000,), None),
+    ("26-116812", "electricite"): ("Estimé : 1 000 000 €, reconductions comprises", (1000000,), None),
+    ("26-116812", "menuiserie"): ("Estimé : 1 200 000 €, reconductions comprises", (1200000,), None),
+    ("26-116812", "peinture"): ("Estimé : 1 600 000 €, reconductions comprises", (1600000,), None),
+    ("26-116812", "couverture"): ("Estimé : 2 000 000 €, reconductions comprises", (2000000,), None),
     ("26-117120", "electricite"): ("Au plus 150 000 € la première période, puis 75 000 € par période", (150000, 75000), None),
     ("26-117144", "electricite"): ("Bons de commande : au plus 168 000 € par lot, toute la durée", (168000,), None),
     ("26-117323", "electricite"): ("Au plus, par an : 350 000 € (lot 1), 150 000 € (lot 2)", (350000, 150000), None),
@@ -1724,6 +1742,7 @@ def numeros_lots(ao: dict) -> dict:
 def etiquette_lot(lot: str, ao: dict) -> str:
     """L'étiquette lisible, précédée du numéro du champ prévu quand le titre n'en a aucun."""
     t, num = lot_lisible(lot, ao.get("_metier")), (ao.get("_numeros") or {}).get(lot)
+    t = re.sub(r"^\s*[-–•]\s*(?=lot\b)", "", t, flags=re.I)                 # contrôle n° 57 : « - Lot 02 : menuiseries PVC »
     t = re.sub(r"(?<=\w) Ce lot comporte .*$", "", t, flags=re.S)      # contrôle n° 53 : une phrase collée au nom du lot
     if not num or re.search(r"(?i)^\s*\d|\blot\s*(?:n\s*°\s*)?\d", t):
         return t
@@ -2243,7 +2262,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         if not lim and ao.get("_candidatures"):     # avis européens sans date d'offre : 6 avis lus, tous en deux temps
             rect += ('<span class="tag fort">D\'abord une candidature : l\'acheteur invite ensuite les entreprises retenues '
                      "à remettre une offre</span>")
-        rect += visite_txt(ao)
+        visite = visite_txt(ao)
+        rect += visite
+        if visite and ao.get("_case_non"):
+            rect += '<span class="tag">Une case de l\'avis dit « non » pour la visite, son texte la dit obligatoire : suivez le texte</span>'
     paru = paru_recent(ao)
     if paru:
         rect = f'<span class="tag">Avis paru le {paru:%d/%m/%Y}</span>' + rect
@@ -2849,6 +2871,15 @@ def case_visite(d: dict) -> str | None:
     return f"visite obligatoire{' pour ' + lots.group(1).strip() if lots else ''} : {t}"
 
 
+def case_visite_non(a: dict) -> bool:
+    """La case officielle de la visite dit « non » (avis FNSimple). Contrôle n° 57 : un texte qui la contredit est signalé."""
+    try:
+        d = json.loads(a["donnees"]) if isinstance(a.get("donnees"), str) else (a.get("donnees") or {})
+        return "non" in d["FNSimple"]["initial"]["informComplementaire"]
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     """(pour certains lots seulement ?, dernière date de visite écrite ou None) si l'avis impose une visite du site, sinon
     None. Contrôle n° 39 (crèche d'Auxerre) : visite obligatoire les 14 et 15/12, passée, et la fiche n'en disait rien. Un
@@ -3059,6 +3090,7 @@ def charger_ouverts(sources: list) -> dict:
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
         ou_visites = {a.get("idweb"): ou_visiter(a) for a in aos if (visites.get(a.get("idweb")) or (0, 1))[1] is None}
+        cases_non = {a.get("idweb"): case_visite_non(a) for a in aos}
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
@@ -3082,6 +3114,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
+            a["_case_non"] = cases_non.get(a.get("idweb"))
             a["_ou_visiter"] = ou_visites.get(a.get("idweb"))
             a["_restreinte"] = restreintes.get(a.get("idweb"))
             a["_fourchette"] = fourchettes.get(a.get("idweb"))

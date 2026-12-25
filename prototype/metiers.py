@@ -106,6 +106,11 @@ def hors_metier(metier: str, texte: str) -> bool:
     # couverture par l'acheteur. Seul cas sur 805 contrats ; l'électricité (feux, éclairage) n'est pas concernée.
     if metier != "electricite" and re.search(r"\btravaux de voirie\b", o):
         return True
+    # contrôle n° 57 (CHU de Nantes, lot 4) : « cloisons sèches, plateries staff » est un lot de plaquiste. « cloison » seul
+    # reste (cloisons modulables ou de bureaux : agenceur), « cloisons sèches - portes intérieures bois » aussi.
+    if metier == "menuiserie" and re.search(r"cloisons? seches?|plat(?:r)?eries?\b|plaquiste", o) \
+            and not any(re.search(rf"\b{m}", o) for m in MOTS_METIER["menuiserie"] if m != "cloison"):
+        return True
     garde, mots = HORS_METIER.get(metier, ((), ()))
     if any(m in o for m in mots) and not any(re.search(rf"\b{g}", o) for g in garde):
         return True
