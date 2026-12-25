@@ -1715,7 +1715,7 @@ def contact_avis(ao: dict) -> tuple | None:
 
 
 # Contrat renouvelable ou à tranches : le champ « durée » donne tantôt la première période, tantôt le total.
-DUREE_VARIABLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )recondu[ci]|renouvelables? (?:\d|une|deux|trois|tacite|par|pour|annuel|expres)|"
+DUREE_VARIABLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?<!sans qu.aucune )recondu[ci]|renouvelables? (?:\d|une|deux|trois|tacite|par|pour|annuel|expres)|"
                             r"renouvellements? possible|periodes confondues|duree maximale|duree maximum|tranches? (?:optionnelle|conditionnelle)")
 DELAI_ECRIT = re.compile(r"(?:delai|duree)((?:(?!delai|duree)[^.;]){0,90}?)\b(\d{1,3})(?:[.,]\d+)?\s*(?:\([^)]{1,20}\)\s*)?(mois|semaines|jours|ans?)\b")
 PAS_LES_TRAVAUX = re.compile(r"validite|recours|offre|garantie|preparation|attestation|paiement|refere|tribunal|contest|publi|moins de|avant|conge")
@@ -1748,7 +1748,14 @@ def duree_avis(ao: dict) -> str | None:
     texte = sans_accent(" | ".join(v for _, v in feuilles)).lower()
     if not 1 <= mois <= 120 or DUREE_VARIABLE.search(texte):
         return None
-    for entre, n, unite in DELAI_ECRIT.findall(texte):
+    for m in DELAI_ECRIT.finditer(texte):
+        entre, n, unite = m.groups()
+        # Regard extérieur du 26/12 (peinture, Saint-Denis, 26-113399) : « dans un délai de 2 mois » est un recours, un paiement
+        # ou un marché similaire. 24 avis affichés en perdaient leur durée. Gardé si la phrase parle d'exécuter les travaux.
+        avant = texte[max(0, m.start() - 80):m.start()]
+        if re.search(r"(?:\bdans (?:un|le) |\bdispose d.un |preparation d.une )$", avant) and not re.search(r"travaux|execut|realis|livr", avant) \
+                or "suspension de signature" in entre:
+            continue
         if not PAS_LES_TRAVAUX.search(entre) and abs(int(n) * EN_MOIS[unite] - mois) > 1:
             return None
     rond = round(mois)
@@ -2164,7 +2171,21 @@ def visite_txt(ao: dict) -> str:
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                 "Demandez à l'acheteur avant de répondre</span>")
     return (f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}'
+            + (", à condition de prévenir l'acheteur avant : inscription ou rendez-vous, voir l'avis" if ao.get("_inscription") else "")
             + (". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else "") + "</span>")
+
+
+_INSCRIPTION = re.compile(r"(?i)\bs['’]\s?(?:inscri|enregistr)|\binscriptions?\b(?! (?:au|sur (?:un|le|l.un des)|à (?:un|l.un des)) (?:registre|r[ôo]le|tableau|ordre|répertoire))|contacter préalablement|"
+                          r"(?:confirm|indiqu)er (?:leur|votre|sa) (?:présence|venue|participation)|prévenir au moins|"
+                          r"(?:prise|prendre|prendront|fixer|demand\w*)(?: \w+){0,2} (?:de |d['’])?(?:un )?(?:rendez.?vous|rdv)|"
+                          r"(?:sur|par) (?:prise de )?(?:rendez.?vous|rdv)|(?:prendre|prendront) (?:contact|attache)")
+
+
+def visite_sur_inscription(texte: str) -> bool:
+    """L'avis demande de s'inscrire ou de prendre rendez-vous pour la visite. Regard extérieur du 26/12 (peinture,
+    Saint-Denis, 26-123742) : « je pourrais rater la visite ». Lu le 26/12/2026 sur 78 avis ; « lieu du rendez-vous » et
+    « rendez-vous à l'école » ne sont pas une inscription."""
+    return any(_INSCRIPTION.search(texte[max(0, m.start() - 120):m.end() + 420]) for m in re.finditer(r"(?i)\bvisites?\b", texte))
 
 
 def fourchette_avis(ao: dict) -> tuple | None:
@@ -2206,6 +2227,23 @@ def objet_montant(ao: dict) -> str:
     if not lots or None in lots or len({m[0] for m in lots}) > 1:
         return "Montant estimé"             # un des lots affichés n'a pas ce montant : on ne tranche pas
     return "Montant estimé du lot" if len(lots) == 1 else "Montant estimé de chaque lot"
+
+
+def periode_montant(ao: dict, texte: str) -> str:
+    """« toute la durée » ou « 12 mois », seulement quand l'avis l'écrit. Regard extérieur du 25/12 (couvreur, Isère) :
+    « 4 000 000 €, par an ou en tout ? » Lus le 26/12/2026 : 8 avis sur 95 qui affichent un montant estimé le disent, et
+    celui de Nice (26-115215) vaut pour 12 mois quand les 7 autres couvrent toutes les reconductions."""
+    if re.search(r"(?i)estimation[^.;]{0,60}\b(?:[^.;]|(?<=\d)\.(?=\d)){0,60}\(établie sur une durée de 12 mois\)", texte):
+        return "pour 12 mois"
+    if re.search(r"(?i)montants? estimatifs? [^.;]{0,60}comprennent la totalité des périodes de reconduction|"
+                 r"valeur estimée [^.;]{0,140}pour la durée totale maximale", texte):
+        return "pour toute la durée"
+    est = (ao.get("_estime") or (None,))[0] or (ao.get("_maximum") or (None, None))[1]
+    # le total écrit « pour la durée totale » doit être le montant affiché, pas celui d'un autre lot
+    if est and re.search(rf"(?i)(?<!\d){re.escape(f'{round(est):,}'.replace(',', ' '))}(?:[.,]00)? (?:€|euro\(?s?\)?)(?: HT)? "
+                         r"(?:sur|pour) la durée (?:totale|globale) du marché", re.sub(r"[\u202f\xa0]", " ", texte)):
+        return "pour toute la durée"
+    return ""
 
 
 MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé|Montant écrit)"
@@ -2418,9 +2456,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     f = ao.get("_fourchette")
     somme = f"{euro(f[0])} à {euro(f[1])}" if f and est[0] == f[0] else euro(est[0]) if est[0] else ""
     montant_txt = (f'<div><dt>{"Maximum par an" if ao.get("_annuel") == "an" else objet_montant(ao)}</dt>'
-                   f'<dd>{somme}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
+                   f'<dd>{somme}{" " + ao["_periode"] if ao.get("_periode") and ao.get("_annuel") != "an" else ""}</dd></div>' if est[0] and not est[2] and ao.get("_annuel") != "flou" else "")
     if not montant_txt and ao.get("_maximum") and ao.get("_annuel") != "flou":
-        montant_txt = f'<div><dt>{ao["_maximum"][0]}</dt><dd>{euro(ao["_maximum"][1])}</dd></div>'
+        montant_txt = (f'<div><dt>{ao["_maximum"][0]}</dt><dd>{euro(ao["_maximum"][1])}'
+                       + (" " + ao["_periode"] if ao.get("_periode") and ao["_maximum"][0].startswith("Montant") else "") + "</dd></div>")
     if ao.get("_ecrit"):        # lu à la main : il prime (26-122232 : le champ « estimation » porte en fait le plafond)
         montant_txt = f'<div><dt>Montant écrit dans l\'avis</dt><dd>{esc(ao["_ecrit"][0])}</dd></div>'
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
@@ -2479,6 +2518,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         noms_zone = [DEPS[d] for d in zone]
         rect += (f'<span class="tag">D\'après l\'avis, travaux dans {len(zone)} départements'
                  + (f" : {esc(', '.join(noms_zone[:-1]))} et {esc(noms_zone[-1])}" if len(zone) <= 8 else "") + "</span>")
+    # Regard extérieur du 25/12 (couvreur, Isère) : rénovation d'école sans montant, « trop gros pour moi ». Le nombre de lots
+    # dit la taille du chantier, et qu'on n'en prend qu'un. En dessous de 8, les chantiers sont de toutes tailles.
+    # « dans cet avis » : 8 avis sur 36 ne reprennent pas tous les lots du marché (26-105760 : 9 sur 13).
+    if (ao.get("_combien") or 1) >= 8:
+        rect += f'<span class="tag">{ao["_combien"]} lots dans cet avis : vous pouvez répondre pour un seul</span>'
     rect += exigences_txt(ao)
     lots = "".join(f'<span class="tag lot">{esc(courants(t))}</span>' for t in etiquettes_utiles(ao))
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
@@ -3236,7 +3280,9 @@ def nb_lots(a: dict) -> int:
         d = json.loads(a["donnees"]) if isinstance(a.get("donnees"), str) else (a.get("donnees") or {})
     except ValueError:
         return 1
-    return max(1, sum(bool(re.search(r"ProcurementProjectLot/cbc:ID/#text$|lots/lot/description$", c)) for c, _ in _feuilles(d)))
+    # « GLO-0001 » est un groupe de lots, pas un lot (26-115803)
+    return max(1, sum(bool(re.search(r"ProcurementProjectLot/cbc:ID/#text$|lots/lot/description$", c)) and not str(v).startswith("GLO-")
+                      for c, v in _feuilles(d)))
 
 
 def avis_abandonnes(avis: list) -> set:
@@ -3327,6 +3373,7 @@ def charger_ouverts(sources: list) -> dict:
         durees = {a.get("idweb"): duree_avis(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
         combien = {a.get("idweb"): nb_lots(a) for a in aos}
+        textes = {a.get("idweb"): texte_avis(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -3341,6 +3388,8 @@ def charger_ouverts(sources: list) -> dict:
             du lot de serrurerie, non affiché, faisait taire celui du lot de menuiserie)."""
             a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
+            a["_periode"] = periode_montant(a, textes[a.get("idweb")])
+            a["_combien"] = combien.get(a.get("idweb"), 1)
             # le montant de chaque lot affiché, pour dire de quoi parle « Montant estimé » (à un seul lot : du marché)
             a["_par_lot"] = {l: estime_metier({**a, "lots_elec": [l]}, par_lot.get(a.get("idweb")))
                              for l in a.get("lots_elec") or []} if combien.get(a.get("idweb"), 1) > 1 else {}
@@ -3358,6 +3407,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
+            a["_inscription"] = visite_sur_inscription(textes[a.get("idweb")])
             a["_case_non"] = cases_non.get(a.get("idweb"))
             a["_fluides"] = fluides.get(a.get("idweb"))
             a["_qualifs"] = qualifs.get(a.get("idweb"))
@@ -3369,6 +3419,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_annuel"] = annuels.get(a.get("idweb"))
             chiffrer(a)
             a["_maximum"] = maximums.get(a.get("idweb"))
+            a["_periode"] = periode_montant(a, textes[a.get("idweb")])      # à refaire : le maximum n'était pas encore connu
             a["_contact"] = joindre.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
             a["_numeros"] = numeros.get(a.get("idweb"))
