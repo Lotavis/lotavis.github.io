@@ -1242,6 +1242,11 @@ def card_fin(c: dict) -> str:
         par_an = ""
         tags = ('<span class="tag fort">Montant à vérifier : la source ne dit pas s\'il vaut pour un an ou pour toute la '
                 'durée. Demandez-le à l\'acheteur</span>') + tags
+    if c.get("montant_autre"):
+        par_an = ""
+        tags = (f'<span class="tag fort">Deux montants publiés : {euro(c["montant"])} dans les données des contrats signés, '
+                f'{euro(c["montant_autre"])} dans <a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(c["montant_autre_avis"])}" '
+                'target="_blank" rel="noopener">l\'avis d\'attribution ↗</a>. Demandez à l\'acheteur lequel est le bon</span>') + tags
     titre, cadre = titre_clair(c.get("objet_lisible") or propre(c["objet"]))
     titre = re.sub(r"\bsis (?=du (?:Haut|Bas)-Rhin)", "SIS ", titre)      # service d'incendie et de secours (contrôle n° 58)
     if cadre and "Accord-cadre" not in tags:
@@ -1249,7 +1254,7 @@ def card_fin(c: dict) -> str:
     return avec_sigles(f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
-<div><dt>{"Montant publié" if c.get("montant_flou") else "Montant, toute la durée"}</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
+<div><dt>{"Montant publié" if c.get("montant_flou") or c.get("montant_autre") else "Montant, toute la durée"}</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']}{f" ou {c['duree_autre']}" if fin2 else ""} mois</dd></div></dl>
 <div class="tags">{tags}</div>
 {bloc_contact(c)}{message_pret(c)}{ref}</li>""")
@@ -1617,6 +1622,17 @@ PAS_L_ACHETEUR = re.compile(r"(?i)@(?:.*\.)?(?:aws-france|marches-publics\.info|
 TELS_FAUX = {"26-116805"}
 
 
+# Numéros de tribunaux, que des acheteurs recopient dans leur propre case (25/12/2026 : AP-HP 26-117068, CPAM de Meurthe-et-
+# Moselle 26-102098). Relevés dans 1 537 avis : donnés pour un tribunal par au moins deux acheteurs, plus Nancy, lu à la main.
+TELS_TRIBUNAUX = set("""
+    0130173400 0139205400 0144325151 0144594400 0149202000 0160566630 0223212820 0223212828 0231707272 0232081270
+    0235583500 0238775900 0240994600 0255101002 0262924360 0269611856 0299635684 0322336170 0326668687 0359542342
+    0380739100 0381826000 0383174343 0383908500 0388212323 0466273700 0467548100 0472607012 0473146100 0476429000
+    0478141010 0487635000 0489978600 0491134813 0494427930 0495328866 0549607919 0555339155 0556993800 0559849440
+    0562735757 0590384900 0590814538 0596716667
+""".split())
+
+
 def contact_avis(ao: dict) -> tuple | None:
     """(téléphone, e-mail) de l'acheteur écrits dans l'avis. Regard extérieur du 23/12 (plombier) : « demandez à
     l'acheteur, mais où ? » Au format eForms, l'avis donne aussi le tribunal et l'éditeur de la plateforme : seul
@@ -1661,7 +1677,7 @@ def contact_avis(ao: dict) -> tuple | None:
     for t in tels:
         n = re.sub(r"\D", "", re.sub(r"\(0\)", "", t or ""))
         n = "0" + n[2:].lstrip("0") if n.startswith("33") and len(n) >= 11 else n
-        if not tel and re.fullmatch(r"0[1-59]\d{8}", n) and len(set(n[1:])) > 2:
+        if not tel and re.fullmatch(r"0[1-59]\d{8}", n) and len(set(n[1:])) > 2 and n not in TELS_TRIBUNAUX:
             tel = " ".join(re.findall("..", n))
     for m in mels:
         m = (m or "").strip().lower()

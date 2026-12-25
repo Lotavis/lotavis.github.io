@@ -405,6 +405,7 @@ LIEU_AU_TITRE = {("267500452", r): " (Hôpital marin de Hendaye)" for r in ("202
 DUREES_DOUTEUSES = {("200052702", r): 48 for r in ("202409STT08001", "202409STT08002", "202409STT08003")}
 # 24/12 : la durée écrite dans l'avis n'est pas celle du contrat signé, et rien ne dit laquelle s'applique.
 DUREES_DOUTEUSES |= {
+    ("231300021", "2023231963"): 44, ("231300021", "2023231964"): 44,      # Région PACA : 44 mois dans l'avis 23-121171, 45 signés
     ("200083228", "20230322090000"): 58,    # Ancenis : 01/10/2023 au 30/06/2028 dans l'avis 23-39411, 49 mois signés
     ("213700503", "202424026VOI"): 48,      # Chambray-lès-Tours, éclairage : 48 mois dans l'avis 24-98048, 35 signés
     ("218300192", "20242023-29"): 48,       # Bormes-les-Mimosas, climatisation : 48 mois dans l'avis 24-7934, 36 signés
@@ -412,6 +413,9 @@ DUREES_DOUTEUSES |= {
 # Montant peut-être annuel, sans avis pour trancher : la fiche le dit et ne divise pas (contrôle n° 58). SIS du Haut-Rhin : les
 # 5 lots de 2023 font 47 932 € déclarés sur 48 mois ; le contrat d'avant, les mêmes 5 lots, 39 853 € sur 12 mois (2022S00006).
 MONTANTS_FLOUS = {("286800230", f"2023S0008{n}") for n in range(2, 7)}
+# Deux montants publiés pour le même contrat, sans rien pour trancher : (autre montant, avis). Région PACA, lycées d'Allauch et
+# de Châteaurenard : 401 569 € et 220 031 € dans la source, 42 672 € et 16 043 € dans l'attribution 24-6998 (contrôle n° 58).
+MONTANTS_DOUBLES = {("231300021", "2023231963"): (42672, "24-6998"), ("231300021", "2023231964"): (16043, "24-6998")}
 # Titre coupé et commun à tous les lots : le nom du lot vient du code de prestation officiel (contrôle n° 58, Grand Est).
 # Ajouté après les comparaisons, comme LIEU_AU_TITRE.
 TITRE_GRAND_EST = "ACCORD-CADRE RELATIF AUX TRAVAUX D’ENTRETIEN COURANT, DE MAINTENANCE, DE MISE EN CONFORMITE ET D’AME"
@@ -612,6 +616,9 @@ COPIES_REPRISES = {("200039782", "201919164900"),     # Bar-le-Duc : copie au mo
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # contrôle n° 58 : la fourniture du bois n'est que dans le lot 1 (23-121171, 24-6998)
+    ("231300021", "2023231963"): "Maintenance et exploitation des installations de chauffage et de ventilation, avec fourniture du bois combustible, du lycée Monte-Cristo à Allauch, contrat de type P1 MCI P2 P3 - Lot 1",
+    ("231300021", "2023231964"): "Maintenance et exploitation des installations de chauffage et de ventilation du lycée Jean d’Ormesson à Châteaurenard, contrat de type P2 P3 avec intéressement - Lot 2",
     # contrôle n° 58 : un titre commun aux deux lots ; le nom de chacun est dans l'attribution 23-57651
     ("782885735", "20232023T0960600"): "Accord-cadre d'entretien des toits terrasses et des toitures des immeubles de la CPCAM des Bouches-du-Rhône - Lot 1",
     ("782885735", "20232023T0960700"): "Accord-cadre de travaux d'étanchéité sur les toitures des immeubles de la CPCAM des Bouches-du-Rhône - Lot 2",
@@ -2088,6 +2095,8 @@ def main() -> None:
             f["objet"] = lots_nommes.get(f["reference"], f["objet"])
         if ((f["acheteur_siret"] or "")[:9], f["reference"]) in MONTANTS_FLOUS:
             f["montant_flou"] = True
+        if double := MONTANTS_DOUBLES.get(((f["acheteur_siret"] or "")[:9], f["reference"])):
+            f["montant_autre"], f["montant_autre_avis"] = double
         if autre := DUREES_DOUTEUSES.get(((f["acheteur_siret"] or "")[:9], f["reference"])):
             f["duree_autre"] = autre
     dest = Path(__file__).parent / "out" / "echeances.json"

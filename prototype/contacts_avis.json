@@ -49,11 +49,11 @@
  },
  "13002031600019": {
   "courriel": null,
-  "idweb": "26-8452",
+  "idweb": "26-66419",
   "nom": "SGAMI NORD",
-  "paru": "2026-01-23",
-  "telephone": "03 74 68 75 69",
-  "vus": 5
+  "paru": "2026-07-05",
+  "telephone": "03 74 68 75 73",
+  "vus": 4
  },
  "13002338500011": {
   "courriel": null,
@@ -62,22 +62,6 @@
   "paru": "2026-10-09",
   "telephone": "01 44 27 39 12",
   "vus": 4
- },
- "13002519000013": {
-  "courriel": null,
-  "idweb": "26-12338",
-  "nom": "SCN COMPIEGNE BLERANCOURT",
-  "paru": "2026-02-06",
-  "telephone": "03 44 38 47 08",
-  "vus": 1
- },
- "13002793100018": {
-  "courriel": null,
-  "idweb": "26-107571",
-  "nom": "CMAR Occitanie",
-  "paru": "2026-11-05",
-  "telephone": "05 62 44 01 36",
-  "vus": 5
  },
  "13002948100012": {
   "courriel": null,
@@ -97,19 +81,11 @@
  },
  "13002979600013": {
   "courriel": "dagi-marches-publics@umontpellier.fr",
-  "idweb": "26-6301",
+  "idweb": "26-27274",
   "nom": "UNIVERSITE DE MONTPELLIER",
-  "paru": "2026-01-19",
-  "telephone": "04 34 43 31 63",
-  "vus": 1
- },
- "17201000100037": {
-  "courriel": null,
-  "idweb": "25-101199",
-  "nom": "Secrétariat général pour les affaires de Corse. Plateforme régionale des achats de Corse",
-  "paru": "2025-09-13",
-  "telephone": "04 95 11 13 04",
-  "vus": 3
+  "paru": "2026-03-16",
+  "telephone": null,
+  "vus": 2
  },
  "17350001800028": {
   "courriel": null,
@@ -153,11 +129,11 @@
  },
  "18006003002117": {
   "courriel": null,
-  "idweb": "26-116017",
+  "idweb": "26-97355",
   "nom": "METEO-FRANCE",
-  "paru": "2026-12-02",
-  "telephone": "01 77 94 74 18",
-  "vus": 7
+  "paru": "2026-10-09",
+  "telephone": "05 61 07 86 03",
+  "vus": 1
  },
  "18008901308976": {
   "courriel": null,
@@ -247,14 +223,6 @@
   "telephone": "02 98 22 33 55",
   "vus": 8
  },
- "20002709200010": {
-  "courriel": null,
-  "idweb": "26-7348",
-  "nom": "Hôpitaux Paris Est Val-de-Marne",
-  "paru": "2026-01-21",
-  "telephone": "01 43 96 68 28",
-  "vus": 3
- },
  "20003689500015": {
   "courriel": "contact@teflandre.fr",
   "idweb": "25-115123",
@@ -279,22 +247,6 @@
   "telephone": "03 83 85 11 98",
   "vus": 3
  },
- "20004716500010": {
-  "courriel": null,
-  "idweb": "26-115555",
-  "nom": "EPDAHAA",
-  "paru": "2026-11-27",
-  "telephone": "03 21 23 81 82",
-  "vus": 2
- },
- "20005309800014": {
-  "courriel": null,
-  "idweb": "26-113640",
-  "nom": "Ch Agen-Nerac",
-  "paru": "2026-11-23",
-  "telephone": "05 53 69 73 68",
-  "vus": 9
- },
  "21060088800015": {
   "courriel": null,
   "idweb": "26-113841",
@@ -310,14 +262,6 @@
   "paru": "2026-10-20",
   "telephone": "04 92 96 92 92",
   "vus": 3
- },
- "25160259500026": {
-  "courriel": null,
-  "idweb": "26-59625",
-  "nom": "Syndicat Mixte du Pôle Magelis",
-  "paru": "2026-06-16",
-  "telephone": "05 45 38 51 53",
-  "vus": 4
  },
  "25270197400021": {
   "courriel": "marches.publics@siege27.fr",
@@ -335,14 +279,6 @@
   "telephone": "04 76 03 19 20",
   "vus": 7
  },
- "25620416500037": {
-  "courriel": null,
-  "idweb": "25-88242",
-  "nom": "SM Artois Mobilités",
-  "paru": "2025-08-01",
-  "telephone": "03 61 48 01 39",
-  "vus": 3
- },
  "25740008500078": {
   "courriel": null,
   "idweb": "26-114304",
@@ -350,14 +286,6 @@
   "paru": "2026-11-25",
   "telephone": "04 50 33 50 60",
   "vus": 15
- },
- "25930028300035": {
-  "courriel": null,
-  "idweb": "26-124439",
-  "nom": "Syndicat Mixte des Réseaux d'Energie Calorifique à La Courneuve",
-  "paru": "2026-12-23",
-  "telephone": "01 48 38 20 02",
-  "vus": 20
  },
  "26130002400013": {
   "courriel": "cellule.marches@ch-aubagne.fr",
@@ -407,20 +335,12 @@
   "telephone": "02 40 84 68 87",
   "vus": 14
  },
- "26440259500013": {
-  "courriel": null,
-  "idweb": "26-57960",
-  "nom": "CAP'LAN",
-  "paru": "2026-06-13",
-  "telephone": "02 40 58 90 16",
-  "vus": 4
- },
  "26450009100014": {
   "courriel": "cellule.marches-dal@chu-orleans.fr",
   "idweb": "26-65038",
   "nom": "45 CHR",
   "paru": "2026-07-02",
-  "telephone": "02 38 74 43 94",
+  "telephone": null,
   "vus": 1
  },
  "26490003600015": {
@@ -438,14 +358,6 @@
   "paru": "2026-12-18",
   "telephone": "02 97 29 21 05",
   "vus": 20
- },
- "26620193800203": {
-  "courriel": null,
-  "idweb": "25-123668",
-  "nom": "CCAS de Calais",
-  "paru": "2025-11-06",
-  "telephone": "03 21 97 30 07",
-  "vus": 2
  },
  "26690025700046": {
   "courriel": null,
@@ -508,8 +420,8 @@
   "idweb": "26-123965",
   "nom": "Hauts-de-Seine Habitat - OPH",
   "paru": "2026-12-22",
-  "telephone": "01 71 15 26 78",
-  "vus": 9
+  "telephone": null,
+  "vus": 6
  },
  "28060051100024": {
   "courriel": null,
@@ -518,14 +430,6 @@
   "paru": "2026-10-01",
   "telephone": "04 93 22 76 00",
   "vus": 18
- },
- "28290046300013": {
-  "courriel": null,
-  "idweb": "26-112870",
-  "nom": "EPCC Domaines et Musées Départementaux du Finistère",
-  "paru": "2026-11-20",
-  "telephone": "02 98 25 97 98",
-  "vus": 5
  },
  "28360012000036": {
   "courriel": "commande-publique@sdis36.org",
@@ -620,7 +524,7 @@
   "idweb": "26-107552",
   "nom": "OPH Habitat Drouais",
   "paru": "2026-11-06",
-  "telephone": "02 37 38 60 61",
+  "telephone": null,
   "vus": 2
  },
  "43688052000024": {
@@ -647,21 +551,13 @@
   "telephone": "04 92 40 27 27",
   "vus": 4
  },
- "49271391200011": {
-  "courriel": null,
-  "idweb": "25-121668",
-  "nom": "Côte d'Azur Habitat (OPAM de Nice)",
-  "paru": "2025-10-31",
-  "telephone": "04 93 18 75 02",
-  "vus": 3
- },
  "51740578300013": {
   "courriel": "achats-budgets.cpam-meurtheetmoselle@assurance-maladie.fr",
   "idweb": "26-102098",
   "nom": "CPAM DE MEURTHE ET MOSELLE",
   "paru": "2026-10-22",
-  "telephone": "03 83 90 85 00",
-  "vus": 4
+  "telephone": null,
+  "vus": 2
  },
  "53417517900074": {
   "courriel": "achats@caf59.caf.fr",
@@ -676,7 +572,7 @@
   "idweb": "26-7585",
   "nom": "CAISSE PRIMAIRE D'ASSURANCE MALADIE DES ALPES MARITIMES",
   "paru": "2026-01-23",
-  "telephone": "04 92 09 42 39",
+  "telephone": null,
   "vus": 1
  },
  "77567145600082": {
@@ -705,11 +601,11 @@
  },
  "77860011400012": {
   "courriel": "achats_marches.cpam-saone-et-loire@assurance-maladie.fr",
-  "idweb": "26-51261",
+  "idweb": "26-56547",
   "nom": "Cpam de Saône-et-Loire",
-  "paru": "2026-05-27",
-  "telephone": "03 85 39 73 72",
-  "vus": 3
+  "paru": "2026-06-09",
+  "telephone": null,
+  "vus": 2
  },
  "77918639400028": {
   "courriel": null,
@@ -750,14 +646,6 @@
   "paru": "2026-11-25",
   "telephone": null,
   "vus": 1
- },
- "83187208000013": {
-  "courriel": null,
-  "idweb": "26-67516",
-  "nom": "Régie Parcs d'Azur (06)",
-  "paru": "2026-07-07",
-  "telephone": "04 89 98 26 58",
-  "vus": 10
  },
  "89961480400024": {
   "courriel": null,

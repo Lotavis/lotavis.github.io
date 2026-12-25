@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import collections
 import json
+import re
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -39,6 +40,43 @@ TEL_LU = {"05881167000015": "04 91 18 45 44"}
 MELS_FAUX = {"dreets-hdf.direction@dreets.gouv.fr", "contactmarche@auvergnerhonealpes.fr", "contact@felixguilloux.fr"}
 
 
+# Mots entiers : « march » seul prenait Mme Marchand pour un service (relecture du 25/12/2026)
+SERVICE = re.compile(r"(?i)\b(?:achats?|march[ée]s?|commandes?|services?|directions?|d[ée]partements?|dpt|p[ôo]les?|cellules?|bureaux?|"
+                     r"secr[ée]tariat|accueil|unit[ée]s?|plateforme|pfra|conservation|dstte|maire|pr[ée]sidente?|d[ée]l[ée]gu[ée]e? r\w+)\b"
+                     r"|\bd\.n\.a|@|https?:|\d")
+
+
+def noms_du_numero(avis: list, tel: str) -> list:
+    """Noms écrits à côté de ce numéro dans les avis de l'acheteur, un par avis."""
+    fin, vus = re.sub(r"\D", "", tel)[-9:], []
+
+    def lire(o, a):
+        if isinstance(o, dict):
+            for nom, num in (("nomContact", "telContact"), ("contact", "tel"), ("correspondant", "tel"), ("cbc:Name", "cbc:Telephone")):
+                n = re.sub(r"\D", "", re.sub(r"\(0\)", "", site_gen._texte(o.get(num)) or ""))
+                if n[-9:] == fin and (x := (site_gen._texte(o.get(nom)) or "").strip()):
+                    vus.append((a["idweb"], x))
+            for v in o.values():
+                lire(v, a)
+        elif isinstance(o, list):
+            for v in o:
+                lire(v, a)
+
+    for a in avis:
+        lire(json.loads(a["donnees"]) if isinstance(a["donnees"], str) else a["donnees"], a)
+    return [x for _, x in sorted(set(vus))]
+
+
+def d_une_personne(noms: list, acheteur: str) -> bool:
+    """Contrôle n° 58 : le numéro n'est écrit qu'à côté du nom d'une seule personne, jamais d'un service ni de l'organisme.
+    Deux personnes différentes au même numéro : c'est celui d'un service."""
+    plat = lambda t: set(re.findall(r"[a-z]{3,}", site_gen.sans_accent(t).lower()))
+    if not noms or any(SERVICE.search(n) or (plat(n) and plat(n) <= plat(acheteur)) for n in noms):
+        return False
+    noms = [n for n in noms if plat(n)]      # « M. Ly » : trop court pour comparer, mais c'est une personne
+    return not noms or bool(set.intersection(*(plat(n) for n in noms)))      # un mot commun à tous : la même personne
+
+
 def chercher(siret: str) -> tuple:
     q = {"where": f'search(donnees,"{siret}") and dateparution>=date\'{DEPUIS}\' and nature="APPEL_OFFRE"',
          "order_by": "dateparution desc", "limit": 20, "select": "idweb,nomacheteur,dateparution,donnees"}
@@ -48,6 +86,13 @@ def chercher(siret: str) -> tuple:
 def choisir(siret: str, avis: list) -> dict | None:
     lus = [(a, site_gen.contact_avis(a)) for a in avis]
     lus = [(a, c) for a, c in lus if c]
+    if not lus:
+        return None
+    siens = {t for t in {c[0] for _, c in lus if c[0]} if d_une_personne(noms_du_numero(avis, t), avis[0]["nomacheteur"])}
+    for t in sorted(siens):
+        print(f"  numéro d'une personne écarté : {siret} {avis[0]['nomacheteur'][:40]} {sorted(set(noms_du_numero(avis, t)))}")
+    lus = [(a, ("" if c[0] in siens else c[0], c[1])) for a, c in lus]
+    lus = [(a, c) for a, c in lus if c[0] or c[1]]
     if not lus:
         return None
     tels = collections.Counter(c[0] for _, c in lus if c[0])      # à égalité, le plus récent : les avis arrivent triés
