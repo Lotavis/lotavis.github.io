@@ -271,6 +271,9 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Contrôle n° 58, CPCAM de Marseille : la source met le total des deux lots (267 741 €) sur chacun. Attribution 23-57651 :
+    # lot 1 entretien 61 284 €, lot 2 étanchéité 206 457 €. Le code 45261900 (réparation et entretien) est celui du lot 1.
+    ("782885735", "20232023T0960600", "2023-04-17"): (61284, 48), ("782885735", "20232023T0960700", "2023-04-17"): (206457, 48),
     # Contrôle n° 56, éclairage des routes d'Île-de-France, secteur Ouest : 16 000 000 € dans l'attribution (23-177036), soit le
     # maximum de 4 000 000 € par an de l'appel d'offres (23-36842) ; la source a perdu un zéro
     ("130012354", "2023130018963500", "2023-11-28"): (16000000, 48),
@@ -406,6 +409,13 @@ DUREES_DOUTEUSES |= {
     ("213700503", "202424026VOI"): 48,      # Chambray-lès-Tours, éclairage : 48 mois dans l'avis 24-98048, 35 signés
     ("218300192", "20242023-29"): 48,       # Bormes-les-Mimosas, climatisation : 48 mois dans l'avis 24-7934, 36 signés
 }
+# Montant peut-être annuel, sans avis pour trancher : la fiche le dit et ne divise pas (contrôle n° 58). SIS du Haut-Rhin : les
+# 5 lots de 2023 font 47 932 € déclarés sur 48 mois ; le contrat d'avant, les mêmes 5 lots, 39 853 € sur 12 mois (2022S00006).
+MONTANTS_FLOUS = {("286800230", f"2023S0008{n}") for n in range(2, 7)}
+# Titre coupé et commun à tous les lots : le nom du lot vient du code de prestation officiel (contrôle n° 58, Grand Est).
+# Ajouté après les comparaisons, comme LIEU_AU_TITRE.
+TITRE_GRAND_EST = "ACCORD-CADRE RELATIF AUX TRAVAUX D’ENTRETIEN COURANT, DE MAINTENANCE, DE MISE EN CONFORMITE ET D’AME"
+LOTS_GRAND_EST = {"45330000": "plomberie", "45331000": "chauffage, ventilation et climatisation"}
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {("217500016", "2026T01870"),
@@ -573,7 +583,8 @@ FINS_LUES = {
     ("218300507", "1782726279d4lqr4ti9b6t"): "2027-10-16",      # Draguignan, 26-64005
 }
 
-CHIFFRES_DU_TEXTE = {("778600114", "20232023S2017500"), ("397758459", "2021L50001000000"), ("397758459", "2021L50002000000"), ("397758459", "2021L50003000000"),
+CHIFFRES_DU_TEXTE = {("782885735", "20232023T0960600"), ("782885735", "20232023T0960700"),
+                     ("778600114", "20232023S2017500"), ("397758459", "2021L50001000000"), ("397758459", "2021L50002000000"), ("397758459", "2021L50003000000"),
                      ("397758459", "2021L50010000000"), ("397758459", "2021L50011000000"), ("397758459", "2021L50012000000"),
                      ("397758459", "2021L50014000000"), ("397758459", "2021L50015000000"), ("110000015", "20232023S0344400"),
                      ("110000015", "20232023S0344500"), ("110000015", "20232023S0344600"), ("110000015", "20232023S0344700"),
@@ -601,6 +612,9 @@ COPIES_REPRISES = {("200039782", "201919164900"),     # Bar-le-Duc : copie au mo
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # contrôle n° 58 : un titre commun aux deux lots ; le nom de chacun est dans l'attribution 23-57651
+    ("782885735", "20232023T0960600"): "Accord-cadre d'entretien des toits terrasses et des toitures des immeubles de la CPCAM des Bouches-du-Rhône - Lot 1",
+    ("782885735", "20232023T0960700"): "Accord-cadre de travaux d'étanchéité sur les toitures des immeubles de la CPCAM des Bouches-du-Rhône - Lot 2",
     # contrôle n° 55 : fin coupée par la source, nom du lot complet dans l'avis 23-80977
     **{("174400002", ref): "Exploitation et maintenance des installations de chauffage-ventilation-climatisation des services et des établissements publics de l’État en régions Bretagne et Pays de la Loire. - " + lot
        for ref, lot in (("20232023S1740800", "Lot 1A Loire-Atlantique (44) Métropole nantaise, installations collectives tertiaires"),
@@ -1487,6 +1501,7 @@ def main() -> None:
             # colonne `procedure` des DECP : « Marché passé sans publicité ni mise en concurrence préalable »
             # (contrôle n° 17 : CCAS de Lannion). Dit sur la fiche : l'acheteur peut reprendre le titulaire.
             "sans_concurrence": bool(re.search(r"sans publicit", procedure or "", re.I)),
+            "_cpv": cpv or "",
         })
     lus = len(out)
 
@@ -1526,6 +1541,24 @@ def main() -> None:
         if len({re.sub(r"0\d$", "", f["reference"]) for f in g}) > 1:
             for f in g:
                 f["_num"] = re.sub(r"0\d$", "", f["reference"])
+    # Contrôle n° 58 (CPCAM de Marseille, Région Grand Est) : la même entreprise signe le même jour, sous le même titre et au
+    # même plafond, deux numéros aux codes de prestation différents (chauffage et plomberie, entretien et étanchéité) : deux
+    # lots. Le code départage alors tout le groupe, y compris les autres entreprises de chaque lot.
+    groupes_cpv: dict[tuple, list] = {}
+    for f in out:
+        groupes_cpv.setdefault(cle_num(f), []).append(f)
+    lots_cpv = []
+    for g in groupes_cpv.values():
+        jumeaux: dict[tuple, dict] = {}
+        for f in g:
+            if f["_tit"]:
+                jumeaux.setdefault((f["_tit"], f["notifie_le"], f["_portail"]), {}).setdefault(f["_cpv"], set()).add(f["reference"])
+        if any(len(j) > 1 and len(set().union(*j.values())) > 1 for j in jumeaux.values()):
+            for f in g:
+                f["_num"] = f["_cpv"]
+            lots_cpv.append([{c: f[c] for c in ("reference", "acheteur", "objet", "montant", "notifie_le", "dep", "metier",
+                                                "_cpv", "_tit", "_portail")} for f in g])
+    (Path(__file__).parent / "out" / "lots_cpv.json").write_text(json.dumps(lots_cpv, ensure_ascii=False, indent=1))
     gardes_a: dict[tuple, list] = {}
     for f in out:
         g = gardes_a.setdefault((f["metier"], f["dep"], f["_qui"], f["_tit"], f["_mots"]), [])
@@ -1552,7 +1585,8 @@ def main() -> None:
         lots = re.findall(r"\blot\s*(?:n\s*°?\s*|no\s*)?(?:lot\s*)?(\d+\s?[a-z]?|[a-z])\b", _plat(f["objet"]))
         f["_lots"] = {lots[-1].replace(" ", "").lstrip("0")} if lots else set()
         meme = next((g for g in par_cle.get(k, ()) if (mots <= tous(g) or tous(g) <= mots)
-                     and len(g["_lots"] | f["_lots"]) <= 1), None)
+                     and len(g["_lots"] | f["_lots"]) <= 1
+                     and (not g.get("_num") or not f.get("_num") or g["_num"] == f["_num"])), None)
         if meme:
             meme["_lots"] |= f["_lots"]
             fusions_abis.append({"etape": "A bis", "gardee": meme["reference"], "objet_garde": meme["objet"],
@@ -1919,7 +1953,7 @@ def main() -> None:
     groupes: dict[tuple, list] = {}
     plusieurs, fusions = 0, []
     for f in sorted(memes.values(), key=lambda f: f["fin_estimee"]):
-        k = (f["metier"], f["dep"], f["_qui"], f["montant"], f["duree_mois"], _lot(f))
+        k = (f["metier"], f["dep"], f["_qui"], f["montant"], f["duree_mois"], f.get("_num"), _lot(f))
         tete = next((g for g in groupes.get(k, ()) if
                      (date.fromisoformat(f["fin_estimee"]) - date.fromisoformat(g["fin_estimee"])).days <= 7
                      and _meme_lot(f, g)), None)
@@ -2003,6 +2037,7 @@ def main() -> None:
     #    année d'un contrat reconductible, dont la vraie fin est inconnue (contrôle n° 8 : Roannais, fin 2030).
     out, ecartes = [], []
     gardees: list = []
+    lots_nommes: dict[str, str] = {}
     for g in groupes.values():
         for f in g:
             # contrôle n° 35 : deux déclarations du même marché, l'une au nom de l'entreprise qui l'a repris
@@ -2019,6 +2054,9 @@ def main() -> None:
                 paquets.append(neuf)
             f["attributaires"] = max(min(len(f["_tits"]), len(paquets) or 1), f["_nb"])
             fiche = {k: v for k, v in f.items() if not k.startswith("_")}
+            if f["_qui"] == "200052264" and f["objet"] == TITRE_GRAND_EST and f["_cpv"] in LOTS_GRAND_EST:
+                lots_nommes[f["reference"]] = ("Accord-cadre relatif aux travaux d’entretien courant, de maintenance et de mise en "
+                                               f"conformité - {LOTS_GRAND_EST[f['_cpv']]}")
             raison = ("durée de 12 mois ou moins" if f["duree_mois"] <= 12 else
                       # « Travaux de gros entretien gymnase Coubertin », marché simple de 15 mois : un chantier sur un
                       # bâtiment, pas un contrat qui revient (contrôle n° 11). Un essai plus large (tout marché simple
@@ -2046,6 +2084,10 @@ def main() -> None:
     compter_titres(con, out)
     for f in out:
         f["objet"] = f["objet"].rstrip(". ") + lieu if (lieu := LIEU_AU_TITRE.get(((f["acheteur_siret"] or "")[:9], f["reference"]))) else f["objet"]
+        if (f["acheteur_siret"] or "")[:9] == "200052264":
+            f["objet"] = lots_nommes.get(f["reference"], f["objet"])
+        if ((f["acheteur_siret"] or "")[:9], f["reference"]) in MONTANTS_FLOUS:
+            f["montant_flou"] = True
         if autre := DUREES_DOUTEUSES.get(((f["acheteur_siret"] or "")[:9], f["reference"])):
             f["duree_autre"] = autre
     dest = Path(__file__).parent / "out" / "echeances.json"

@@ -1238,13 +1238,18 @@ def card_fin(c: dict) -> str:
     if fin2:        # regard extérieur du 23/12 (couvreur, Baugé) : « c'est à moi de le calculer »
         bas, haut = sorted(round(c["montant"] * 12 / n) for n in (c["duree_mois"], c["duree_autre"]))
         par_an = f"<br><small>soit {euro(bas)} à {euro(haut)} par an, selon la durée</small>"
+    if c.get("montant_flou"):     # contrôle n° 58 : une année ou toute la durée, la source ne permet pas de trancher
+        par_an = ""
+        tags = ('<span class="tag fort">Montant à vérifier : la source ne dit pas s\'il vaut pour un an ou pour toute la '
+                'durée. Demandez-le à l\'acheteur</span>') + tags
     titre, cadre = titre_clair(c.get("objet_lisible") or propre(c["objet"]))
+    titre = re.sub(r"\bsis (?=du (?:Haut|Bas)-Rhin)", "SIS ", titre)      # service d'incendie et de secours (contrôle n° 58)
     if cadre and "Accord-cadre" not in tags:
         tags += CADRE_TAG
     return avec_sigles(f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
-<div><dt>Montant, toute la durée</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
+<div><dt>{"Montant publié" if c.get("montant_flou") else "Montant, toute la durée"}</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']}{f" ou {c['duree_autre']}" if fin2 else ""} mois</dd></div></dl>
 <div class="tags">{tags}</div>
 {bloc_contact(c)}{message_pret(c)}{ref}</li>""")
@@ -2362,7 +2367,7 @@ _FRONTIERES = """01 38 39 69 71 73 74|02 08 51 59 60 77 80|03 18 23 42 58 63 71|
 17 24 33 79 85|18 23 36 41 45 58|19 23 24 46 63 87|21 39 52 58 70 71 89|22 29 35 56|23 36 63 87|24 33 46 47 87|25 39 70 90|26 38 84|
 27 28 60 61 76 78 95|28 41 45 61 72 78 91|29 56|2A 2B|30 34 48 84|31 32 65 81 82|32 40 47 64 65 82|33 40 47|34 81|35 44 49 50 53 56|36 37 41 86 87|
 37 41 49 72 86|38 42 69 73|39 70 71|40 47 64|41 45 72|42 43 63 69 71|43 48 63|44 49 56 85|45 58 77 89 91|46 47 82|47 82|49 53 72 79 85 86|50 53 61|
-51 52 55 77|52 55 70 88|53 61 72|54 55 57 67 88|55 88|57 67|58 71 89|59 62 80|60 76 77 80 95|61 72|62 80|64 65|67 68 88|68 88 90|69 71|70 88 90|
+51 52 55 77|52 55 70 88|53 61 72|54 55 57 67 88|55 88|57 67|58 71 89|59 62 80|60 76 77 80 95|61 72|62 80|64 65|67 68 88|68 88 90|69 71|70 88 90|88 90|
 73 74|75 92 93 94|76 80|77 89 91 93 94 95|78 91 92 95|79 85 86|81 82|83 84|86 87|91 92 94|92 93 94 95|93 94 95"""
 VOISINS: dict = {}
 for _ligne in _FRONTIERES.replace("\n", "").split("|"):
@@ -3151,6 +3156,20 @@ def charger_ouverts(sources: list) -> dict:
         sommes = {a.get("idweb"): sommes_non_lues(texte_avis(a)) for a in aos if (a.get("idweb"), metier) not in MONTANTS_ECRITS
                   and a.get("idweb") not in MONTANTS_SANS_OBJET}
         aos = analyse(aos, metier=metier)
+
+        def chiffrer(a: dict) -> None:
+            """Montant des lots affichés. Refait quand une étiquette est retirée (contrôle n° 58, Clermont-Ferrand : le prix
+            du lot de serrurerie, non affiché, faisait taire celui du lot de menuiserie)."""
+            a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
+            a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
+            # le montant de chaque lot affiché, pour dire de quoi parle « Montant estimé » (à un seul lot : du marché)
+            a["_par_lot"] = {l: estime_metier({**a, "lots_elec": [l]}, par_lot.get(a.get("idweb")))
+                             for l in a.get("lots_elec") or []} if combien.get(a.get("idweb"), 1) > 1 else {}
+            if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
+                a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
+            if (a.get("idweb"), metier) in PLAFONDS_LUS:
+                a["_estime"] = (PLAFONDS_LUS[a["idweb"], metier],) * 2 + (True,)
+
         for a in aos:
             a["_lieu"] = lieux.get(a.get("idweb"), ([], "inconnu"))
             a["_acheteur"] = noms.get(a.get("idweb"))
@@ -3164,20 +3183,12 @@ def charger_ouverts(sources: list) -> dict:
             a["_ou_visiter"] = ou_visites.get(a.get("idweb"))
             a["_restreinte"] = restreintes.get(a.get("idweb"))
             a["_fourchette"] = fourchettes.get(a.get("idweb"))
-            a["_estime"] = estimes.get(a.get("idweb"), (None, None, False))
-            a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
-            # le montant de chaque lot affiché, pour dire de quoi parle « Montant estimé » (à un seul lot : du marché)
-            a["_par_lot"] = {l: estime_metier({**a, "lots_elec": [l]}, par_lot.get(a.get("idweb")))
-                             for l in a.get("lots_elec") or []} if combien.get(a.get("idweb"), 1) > 1 else {}
             a["_annuel"] = annuels.get(a.get("idweb"))
+            chiffrer(a)
             a["_maximum"] = maximums.get(a.get("idweb"))
             a["_contact"] = joindre.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
             a["_numeros"] = numeros.get(a.get("idweb"))
-            if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
-                a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
-            if (a.get("idweb"), metier) in PLAFONDS_LUS:
-                a["_estime"] = (PLAFONDS_LUS[a["idweb"], metier],) * 2 + (True,)
             if a.get("idweb") in cands:
                 a["_candidatures"] = cands[a["idweb"]]
                 a["_heure_candidatures"] = heures[a["idweb"]]
@@ -3218,6 +3229,7 @@ def charger_ouverts(sources: list) -> dict:
                          re.sub(r"[^a-z0-9]+", " ", plat(html.unescape(a.get("objet") or "")))):
                 continue
             a["_metier"] = metier
+            avant = len(a["lots_elec"])
             # une étiquette de lot exclue du métier ne s'affiche pas (contrôle n° 19 : « Charpente métallique »
             # en couverture, « Serrurerie » seule en menuiserie)
             a["lots_elec"] = [l for l in a["lots_elec"] if l.startswith("Marché entier")
@@ -3225,6 +3237,8 @@ def charger_ouverts(sources: list) -> dict:
                                       or lot_tous_corps(l))]
             if not a["lots_elec"]:
                 continue
+            if len(a["lots_elec"]) != avant:
+                chiffrer(a)
             noms = [l for l in a["lots_elec"] if not l.startswith("Marché entier")]
             if hors_metier(metier, " ".join(noms) or a.get("objet") or ""):
                 continue
