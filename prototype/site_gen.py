@@ -1816,6 +1816,18 @@ def duree_avis(ao: dict) -> str | None:
     try:
         durees = {float(n) * EN_MOIS[u] for n, u in zip(nombres, unites)} if len(nombres) == len(unites) else set()
         durees |= {float(v) for c, v in feuilles if c.endswith(("/natureMarche/dureeMois", "/duree/nbMois"))}
+        # Fiches presque vides du 26/12 : la case dit « 60 jours » en texte (26-124449) ou deux dates (26-117695, CAF du Rhône)
+        # Lues seulement si la case en mois est vide : un écart de quelques jours effacerait une durée déjà affichée.
+        if not durees:
+            for c, v in feuilles:
+                if c.endswith("/duree/txtLibre") and (m := re.fullmatch(r"\s*(\d{1,3})\s*(jour|semaine|mois|an)s?\s*\.?\s*", v, re.I)):
+                    durees.add(int(m[1]) * EN_MOIS["mois" if m[2].lower() == "mois" else m[2].lower() + "s"])
+        if not durees:
+            debut, fin = ([v[:10] for c, v in feuilles if c.endswith("/duree/" + k) and re.match(r"\d{4}-\d\d-\d\d", v)]
+                          for k in ("dateACompterDu", "dateJusquau"))
+            if len(debut) == len(fin) == 1:
+                j = (date.fromisoformat(fin[0]) - date.fromisoformat(debut[0])).days + 1
+                durees.add(round(j / 30.44) if abs(j / 30.44 - round(j / 30.44)) < 0.1 else j / 30.44)
     except (ValueError, KeyError):
         return None
     # eForms compte les reconductions dans un champ à part (26-116688 : 12 mois et 3 reconductions)
@@ -1824,7 +1836,7 @@ def duree_avis(ao: dict) -> str | None:
         return None
     mois = durees.pop()
     texte = sans_accent(" | ".join(v for _, v in feuilles)).lower()
-    if not 1 <= mois <= 120 or DUREE_VARIABLE.search(texte):
+    if not 1 <= mois <= 240 or DUREE_VARIABLE.search(texte):
         return None
     for m in DELAI_ECRIT.finditer(texte):
         entre, n, unite = m.groups()
