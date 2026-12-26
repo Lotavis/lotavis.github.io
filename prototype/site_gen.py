@@ -1450,6 +1450,10 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
+    # contrôle n° 61 : maximum d'accord-cadre propre à chaque lot (champ FrameworkMaximumAmount), que la fiche taisait
+    ("26-113654", "electricite"): ("Au plus 800 000 € pour le lot 2, toute la durée", (800000,), None),
+    ("26-123242", "electricite"): ("Au plus, toute la durée : 7 600 000 € (lots 1 et 2), 800 000 € (lot 3)", (7600000, 800000), True),
+    ("26-111095", "cvc"): ("Au plus, toute la durée : de 1 800 000 à 4 800 000 € selon le département", (1800000, 4800000), True),
     ("26-112899", "couverture"): ("Au plus, par an : 150 000 € (lot 2), 100 000 € (lot 7)", (150000, 100000), False),
     ("26-112899", "peinture"): ("Au plus 150 000 € par an (lot 3)", (150000,), False),
     ("26-112899", "cvc"): ("Au plus 80 000 € par an (lot 4)", (80000,), False),
@@ -1509,7 +1513,8 @@ MONTANTS_ECRITS = {
 # 26-122127 (Gironde) : la colonne donne le chiffre d'affaires exigé des candidats, affiché à tort comme montant le 24/12
 # au soir (contrôle n° 54).
 # 26-122523 (Gardanne, 26/12) : 16,6 M€ pour 1 an renouvelable 3 fois, l'avis ne dit pas si c'est par an ou en tout.
-MONTANTS_SANS_OBJET = {"26-112972", "26-114432", "26-114585", "26-122127", "26-122523", "26-122627", "26-122945", "26-123715"}
+# 26-118873 (Annecy) : minimum et maximum « hors prestations à prix forfaitaires »
+MONTANTS_SANS_OBJET = {"26-112972", "26-114432", "26-114585", "26-118873", "26-122127", "26-122523", "26-122627", "26-122945", "26-123715"}
 SOMME_ECRITE = re.compile(r"\d[\d .,\u202f\xa0]{3,} ?(?:€|euros?\b|EUR\b)", re.I)
 
 
@@ -1680,6 +1685,17 @@ def total_avis(ao: dict) -> tuple | None:
             except ValueError:
                 return None
     vus = {x for x in vus if x >= 1000 and x not in SEUILS_EUROPEENS}
+    if not vus:
+        bornes = {c.rsplit("/", 1)[-1]: v for c, v in _feuilles(d) if re.search(r"valeurEstimee/fourchette/valeur(Basse|Haute)$", c)}
+        try:
+            b, h = (float(str(bornes.get(k) or 0).replace(",", ".").replace(" ", "")) for k in ("valeurBasse", "valeurHaute"))
+        except ValueError:
+            b, h = 0, 0
+        if b == h:
+            vus = {h} if h >= 1000 and h not in SEUILS_EUROPEENS else set()     # Paris-Belleville (26-122198) : 1 600 000 aux deux bornes
+        elif b <= 1 and h >= 20_000 and all(abs(h - x) > 1_000 for x in SEUILS_EUROPEENS) \
+                and nb_lots(ao) > 1 and ao.get("idweb") not in MONTANTS_SANS_OBJET:
+            return (0, round(h)), par_lot                                       # Fontenay (26-121454) : « 1 à 50 000 € »
     if not vus and nb_lots(ao) > 1 and ao.get("idweb") not in MONTANTS_SANS_OBJET and (f := fourchette_avis(ao)):
         return f, par_lot           # Libourne (26-121989) : 800 000 à 1 500 000 € pour tous les lots, que la fiche taisait
     if len(vus) != 1 or nb_lots(ao) < 2 or ao.get("idweb") in MONTANTS_SANS_OBJET:
@@ -1821,6 +1837,9 @@ def contact_avis(ao: dict) -> tuple | None:
 DUREE_VARIABLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?<!sans qu.aucune )recondu[ci]|renouvelables? (?:\d|une|deux|trois|tacite|par|pour|annuel|expres)|"
                             r"renouvellements? possible|periodes confondues|duree maximale|duree maximum|tranches? (?:optionnelle|conditionnelle)")
 DELAI_ECRIT = re.compile(r"(?:delai|duree)((?:(?!delai|duree)[^.;]){0,90}?)\b(\d{1,3})(?:[.,]\d+)?\s*(?:\([^)]{1,20}\)\s*)?(mois|semaines|jours|ans?)\b")
+DELAI_EXECUTION = re.compile(r"delai (?:global |total )?d'execution(?:(?!delai|\d)[^.;|]){0,110}?(?:\best (?:fixe a|de)|\bfixe a|:)\s*:?\s*"
+                             r"(\d{1,3}(?:,\d)?) (semaines|mois)\b(?:(?!delai)[^;|]){0,90}")
+PAS_LE_DELAI = re.compile(r"garantie|parfait achevement|\bgpa\b|\+|superieur|minimum|maximum|par lot|\blots? n?.?\d|periode de preparation de \d")
 PAS_LES_TRAVAUX = re.compile(r"validite|recours|offre|garantie|preparation|attestation|paiement|refere|tribunal|contest|publi|moins de|avant|conge")
 EN_MOIS = {"MONTH": 1, "WEEK": 7 / 30.4, "DAY": 1 / 30.4, "YEAR": 12, "mois": 1, "semaines": 7 / 30.4, "jours": 1 / 30.4, "an": 12, "ans": 12}
 
@@ -1853,6 +1872,11 @@ def duree_avis(ao: dict) -> str | None:
             if len(debut) == len(fin) == 1:
                 j = (date.fromisoformat(fin[0]) - date.fromisoformat(debut[0])).days + 1
                 durees.add(round(j / 30.44) if abs(j / 30.44 - round(j / 30.44)) < 0.1 else j / 30.44)
+        # Challans (26-121455, contrôle n° 61) : « délai global d'exécution (…) fixé à : 25 semaines », case vide
+        if not durees:
+            ecrit = sans_accent(re.sub(r"\s+", " ", " | ".join(v for _, v in feuilles))).lower().replace("’", "'")
+            durees = {float(m[1].replace(",", ".")) * EN_MOIS[m[2]] for m in DELAI_EXECUTION.finditer(ecrit)
+                      if not PAS_LE_DELAI.search(m[0])}
     except (ValueError, KeyError):
         return None
     # eForms compte les reconductions dans un champ à part (26-116688 : 12 mois et 3 reconductions)
@@ -1874,6 +1898,8 @@ def duree_avis(ao: dict) -> str | None:
         if not PAS_LES_TRAVAUX.search(entre) and abs(int(n) * EN_MOIS[unite] - mois) > 1:
             return None
     rond = round(mois)
+    if mois % 1 == 0.5:                 # 26-122127 : « 11 mois et 2 semaines »
+        return f"{int(mois)} mois et demi"
     if mois >= 24 and mois % 12 == 0:
         return f"{rond // 12} ans"
     return f"{rond} mois" if abs(mois - rond) < 0.05 else f"environ {rond} mois"
@@ -2698,15 +2724,15 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         montant_txt = (f'<div><dt>{ao["_maximum"][0]}</dt><dd>{euro(ao["_maximum"][1])}'
                        + (" " + ao["_periode"] if ao.get("_periode") and ao["_maximum"][0].startswith("Montant") else "") + "</dd></div>")
     part_absente = False
-    if not montant_txt and ao.get("_total") and not ao.get("_annuel") and not any(prix for _, prix in etiquettes_utiles(ao)):
-        t = ao["_total"][0]
-        total = f"{euro(t[0])} à {euro(t[1])}" if isinstance(t, tuple) else euro(t)
-        montant_txt = f'<div><dt>Tous lots réunis, estimé</dt><dd>{total}</dd></div>'
-        # regard extérieur (26/12, couvreur, Hérault) : « et la part du menuisier ? Rien »
-        part_absente = not ao["_total"][1] and not ao.get("_ecrit") and not ao.get("_sommes")
     if not montant_txt and ao.get("_selon_lot") and not ao.get("_annuel"):
         b, m = ao["_selon_lot"]
         montant_txt = f"<div><dt>Montant estimé, selon le lot</dt><dd>de {euro(b)} à {euro(m)}</dd></div>"
+    if not montant_txt and ao.get("_total") and not ao.get("_annuel") and not any(prix for _, prix in etiquettes_utiles(ao)):
+        t = ao["_total"][0]
+        total = euro(t) if not isinstance(t, tuple) else f"{euro(t[0])} à {euro(t[1])}" if t[0] else f"au plus {euro(t[1])}"
+        montant_txt = f'<div><dt>Tous lots réunis, estimé</dt><dd>{total}</dd></div>'
+        # regard extérieur (26/12, couvreur, Hérault) : « et la part du menuisier ? Rien »
+        part_absente = not ao["_total"][1] and not ao.get("_ecrit") and not ao.get("_sommes")
     if ao.get("_ecrit"):        # lu à la main : il prime (26-122232 : le champ « estimation » porte en fait le plafond)
         montant_txt = f'<div><dt>Montant écrit dans l\'avis</dt><dd>{esc(ao["_ecrit"][0])}</dd></div>'
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
@@ -3586,7 +3612,7 @@ def pose_nommee(ao: dict, lots: list) -> bool:
 
 
 # Contrôle n° 61 (26/12/2026, Chirongui) : un rectificatif paru à part n'était repris que pour sa date et sa visite. Les 54 qui visent
-# un avis affiché sont lus ; quatre changent ce que la fiche dit. {avis visé: (rectificatif, [(texte de l'avis, texte corrigé)])}
+# un avis affiché sont lus ; cinq changent ce que la fiche dit. {avis visé: (rectificatif, [(texte de l'avis, texte corrigé)])}
 CORRIGES_LUS = {
     "26-112774": ("26-112787", [
         ('{"description": "Lot n°3 : Menuiserie aluminium / Menuiserie Bois / Metallerie",',
@@ -3594,6 +3620,7 @@ CORRIGES_LUS = {
         ('{"description": "Lot n°6 : Carrelage/ Platrerie / Peinture /NETTOYAGE",',
          '{"description": "Lot n°7 : Carrelage"}, {"description": "Lot n°8 : Plâtrerie / peinture",')]),
     "26-116631": ("26-116848", [('"dureeMois": "12"', '"dureeMois": "10"')]),
+    "26-122127": ("26-123154", [('"dureeMois": "11"', '"dureeMois": "11.5"')]),
     "26-118473": ("26-122339", [('"dureeMois": "72"', '"dureeMois": "69"')]),
     "26-115895": ("26-118935", [("0386486836", "0386466836"), ("03 86 48 68 36", "03 86 46 68 36")]),
 }
