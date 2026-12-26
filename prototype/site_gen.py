@@ -150,6 +150,7 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .lots>details>summary{cursor:pointer;list-style:none}.lots>details>summary::-webkit-details-marker{display:none}
 .lots .ouvrir{display:inline-block;margin-top:8px;text-decoration:underline}.lots details[open] .ouvrir{display:none}
 .lots ul.fiches .c{margin:10px 0 0;border-style:dashed}
+.travaux{margin:0 0 6px}.travaux .dit{margin-right:4px}
 .faits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
 .faits div{background:var(--bg);border-radius:9px;padding:8px 10px}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -237,7 +238,7 @@ localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
 var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
 t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'.';
+p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
 p.hidden=false}catch(e){}})();
 </script>""".replace("SEUIL", str(PETIT_MARCHE))
 
@@ -2169,6 +2170,14 @@ def etiquettes_utiles(ao: dict) -> list:
     return gardees
 
 
+def lots_du_dep(lots: list, dep: str) -> list:
+    """Les lots qui nomment le département de la page, quand tous finissent par des codes : « Toitures … (78–92) ». Le 27/12/2026
+    (lycées franciliens, 26-120818) la page des Yvelines montrait les lots 1 à 3 et taisait le 4, le sien."""
+    codes = [re.search(r"\(((?:\d{2}|2A|2B)(?:\s*[-–/,]\s*(?:\d{2}|2A|2B))*)\)\s*$", l) for l in lots]
+    siens = [l for l, m in zip(lots, codes) if m and dep in re.findall(r"\d{2}|2A|2B", m.group(1))]
+    return siens if siens and all(codes) else lots
+
+
 REPETEES = (" Elle sert à retrouver le dossier sur la plateforme de téléchargement, dont l'adresse est dans l'avis.",
             " Pour une question sur le dossier, écrivez plutôt sur la plateforme où il se télécharge : l'acheteur y répond en général.")
 
@@ -2198,7 +2207,10 @@ def ligne_contact(ao: dict) -> str:
     liens = [f'<a href="tel:{tel.replace(" ", "")}">{esc(tel)}</a>'] if tel else []
     liens += [f'<a href="mailto:{esc(mel)}">{esc(mel)}</a>'] if mel else []
     if not liens:
-        return ""
+        # regard extérieur (27/12, couvreur, Saint-Brevin) : « demandez à l'acheteur », sans dire comment le joindre. 117 avis,
+        # dont la moitié donnent l'adresse d'une personne : on ne la recopie pas, mais on ne dit pas qu'il n'y a rien.
+        return ('<p class="source">Contact : l\'avis n\'en donne pas, ou seulement celui d\'une personne, que nous ne recopions pas. '
+                "Ouvrez l'avis officiel, ou posez votre question sur la plateforme où se télécharge le dossier.</p>")
     return (f'<p class="source contact-avis">Contact écrit dans l\'avis : {" ou ".join(liens)}.'
             # regard extérieur (26/12, peintre, Angers) : « alors, j'appelle ou pas ? »
             f"{REPETEES[1]}</p>")
@@ -2885,10 +2897,18 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     if part_absente:
         rect += '<span class="tag">L\'avis ne donne pas le montant de chaque lot</span>'
     rect += exigences_txt(ao)
-    lots = "".join(f'<span class="tag lot">{esc(courants(t))}{f" <b>{prix}</b>" if prix else ""}</span>' for t, prix in etiquettes_utiles(ao))
-    en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
+    ici = lots_du_dep(ao["lots_elec"], dep)
+    lots = "".join(f'<span class="tag lot">{esc(courants(t))}{f" <b>{prix}</b>" if prix else ""}</span>' for t, prix in etiquettes_utiles({**ao, "lots_elec": ici}))
+    en_plus = len(ici) < len(ao["lots_elec"]) or any(not l.startswith("Marché entier") for l in ici[3:])
     if en_plus and esc(AUTRES_LOTS) not in lots:
         lots += f'<span class="tag lot">{esc(AUTRES_LOTS)}</span>'
+    # Mesuré le 27/12 : sur 309 pages de 417, le titre de la première fiche (« musée », « IUT ») ne nomme pas le métier, et le
+    # lot n'arrivait qu'après la date et le montant. Six regards extérieurs ont cru la fiche hors sujet.
+    travaux = f'<div class="travaux"><span class="dit">Vos travaux :</span> {lots}</div>\n' if lots else ""
+    if lots == f'<span class="tag lot">{esc(AUTRES_LOTS)}</span>':       # les lots affichables répètent tous le titre
+        travaux = ""
+    else:
+        lots = ""
     titre, cadre = titre_clair(objet_lisible(ao["objet"], TABLE_ACCENTS))
     # tous les lots du métier, pas les trois affichés ; sans étiquette de lot, le titre s'il nomme le lot (26-114611)
     siens = [l for l in ao["lots_elec"] if not l.startswith("Marché entier")] or [titre] * bool(re.search(r"(?i)\blot\b", titre))
@@ -2901,7 +2921,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     repere = "" if ao.get("etat") == "RECTIFICATIF" else f' data-id="{esc(ao.get("idweb") or "")}"'
     return avec_sigles(f"""<li class="c"{repere}{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
-<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
+{travaux}<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{lots}{rect}</div>{ref_txt}{ligne_contact(ao)}
 <div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li>""")
 
