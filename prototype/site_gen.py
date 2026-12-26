@@ -203,7 +203,8 @@ var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElement
 var r=document.getElementById('recents');if(r){r.addEventListener('change',function(){
 document.querySelectorAll('.fiches li.c').forEach(function(li){li.hidden=r.checked&&!li.hasAttribute('data-paru')});
 var gr=document.getElementById('gros');if(gr){var ul=gr.nextElementSibling.nextElementSibling;
-var vide=!ul.querySelector('li:not([hidden])');gr.hidden=vide;gr.nextElementSibling.hidden=vide}})}
+var vide=!ul.querySelector('li:not([hidden])');gr.hidden=vide;gr.nextElementSibling.hidden=vide}
+document.querySelectorAll('.groupe').forEach(function(g){g.hidden=!g.querySelector('li:not([hidden])')})})}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
@@ -2001,7 +2002,11 @@ def etiquettes_utiles(ao: dict) -> list:
         if len(nu(t)) > 25 and (nu(t) in titre or nu(titre_clair(t)[0]) in titre):
             repetees = True
             continue
-        gardees.append((t, prix_du_lot(ao, l)))
+        # CNRS (26-120048) : « des équipement CVC » et « des équipements CVC », deux étiquettes pour un seul lot
+        prix = prix_du_lot(ao, l)       # deux prix : deux lots, même si les noms se ressemblent
+        if any(re.sub(r"s\b", "", nu(t)) == re.sub(r"s\b", "", nu(x)) and prix == y for x, y in gardees):
+            continue
+        gardees.append((t, prix))
     gardees.sort(key=lambda t: int(m.group(1)) if (m := re.match(r"Lot (\d+)", t[0])) else 999)
     # Contrôle n° 55 (Vouvray) : le lot 2 seul faisait croire que le lot 1, celui du titre, n'était pas proposé
     if repetees and gardees:
@@ -2253,6 +2258,9 @@ def _blocs(o, cle):
                 yield from _blocs(v, cle)
 
 
+VISITE_SERREE = 14      # jours avant la date limite
+
+
 def visite_txt(ao: dict) -> str:
     """Étiquette de la visite obligatoire. Une date passée se dit, sans retirer la fiche : l'acheteur seul peut dire
     s'il reste un créneau."""
@@ -2286,14 +2294,19 @@ def visite_txt(ao: dict) -> str:
     sans_numero = (isinstance(lots, list) and bool(ao.get("lots_elec"))
                    and not all(re.search(r"(?i)\blot\s*(?:n\s*°\s*)?\d", etiquette_lot(l, ao)) for l in ao["lots_elec"]))
     if not fin:
+        # regard extérieur du 26/12 (Mauguio, réponse le 4 janvier, visite sans date) : « rien ne me dit que c'est serré »
+        lim = ao.get("datelimitereponse")
+        proche = bool(lim) and (date.fromisoformat(lim[:10]) - date.today()).days <= VISITE_SERREE
+        fort = ' fort' if proche else ''
+        serre = ". Date limite proche : vérifiez d'abord qu'une visite est encore possible" if proche else ""
         ou = None if rects else ao.get("_ou_visiter")
         if ou:
             suite = ("le contact pour la visite est dans l'avis" if ou == "contact" else
                      "à demander sur la plateforme de l'acheteur" if ou == "plateforme" else
                      "l'avis ne donne pas les dates. Cherchez-les dans le dossier à télécharger, au « règlement de la consultation »")
             lot = ". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else ""
-            return f'<span class="tag">{debut} : {suite}{lot}</span>'
-        return f'<span class="tag">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier</span>'
+            return f'<span class="tag{fort}">{debut} : {suite}{lot}{serre}</span>'
+        return f'<span class="tag{fort}">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier{serre}</span>'
     if fin < date.today():
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                 "Demandez à l'acheteur avant de répondre</span>")
@@ -3693,7 +3706,7 @@ def main() -> None:
                      f'{"se terminent" if len(items) > 1 else "se termine"} '
                      f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates," if any(map(fin_autre, items)) else "dans les 12 mois,"} chez '
                      f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}.'
-                     + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
+                     + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")} (plus de {euro(GROS_MARCHE)} par an), '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
                      + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong>"
@@ -3750,8 +3763,18 @@ def main() -> None:
             ordre = ordre.replace("; ", " ; ")
             for debut, phrase in (("à la fin, ceux", "à la fin, les avis"), ("puis les avis", "les avis du département, puis ceux")):
                 ordre = phrase + ordre[len(debut):] if ordre.startswith(debut) else ordre
+            # regard extérieur (26/12, plombière, Hérault) : après le 4 février venait le 28 décembre, l'explication étant repliée
+            groupes = ""
+            for titre_, aide, liste in (
+                    ("", "", a_temps),
+                    ("Visite obligatoire déjà passée", "Demandez à l'acheteur s'il reste un créneau avant de préparer une offre.",
+                     [a for a in proches if visite_passee(a)]),
+                    ("Avis venus d'un autre département", "", [a for a in normaux if venu_d_ailleurs(a, dep)])):
+                if liste:
+                    groupes += ((f'<div class="groupe"><h2>{titre_} ({len(liste)})</h2>' + (f'<p class="aide">{aide}</p>' if aide else "") if titre_ else "<div>")
+                                + '<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in liste) + "</ul></div>")
             corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")}.'
-                     + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, '
+                     + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")} (plus de {euro(GROS_MARCHE)} par an), '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
                      # regard extérieur (25/12, électricien seul) : c'était écrit dans le guide, pas ici
@@ -3770,7 +3793,7 @@ def main() -> None:
                      # demandé par quatre regards extérieurs (24 et 25/12) : « rien ne me dit lesquelles sont nouvelles »
                      + '<p class="aide" id="nouveaux" hidden></p>'
                      + (f'<details class="note"><summary>Comment les fiches sont classées</summary>{ordre[:1].upper() + ordre[1:]}.</details>' if ordre else "")
-                     + ('<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in normaux) + "</ul>" if normaux else "")
+                     + groupes
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
                         f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
                         "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance."
