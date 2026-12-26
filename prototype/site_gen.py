@@ -51,6 +51,13 @@ def par_annee(c: dict) -> float:
     return c["montant"] / max(c["duree_mois"] / 12, (c.get("duree_origine") or 0) / 12, 1)
 
 
+def dont_petits(items: list) -> str:
+    """« , dont 1 à moins de 50 000 € par an ». Regard extérieur du 26/12 (électricien seul) : la page montrait 1 et 2,3 millions,
+    « c'est pour les grosses boîtes », et le contrat à 35 000 € était sur l'autre page sans que rien ne le dise."""
+    n = sum(petit(c) for c in items)
+    return f", {f'dont {n} ' if n < len(items) else 'tous ' if n > 1 else ''}à moins de {euro(PETIT_MARCHE)} par an" if n else ""
+
+
 def petit(c: dict) -> bool:
     """Moins de 50 000 € par an. Regard extérieur du 23/12 (chauffagiste, 3 salariés) : le seuil sur toute la durée
     cachait un contrat de 38 304 € par an sur 4 ans, à sa taille. Aucun ancien « petit marché » n'est perdu."""
@@ -1805,7 +1812,7 @@ def duree_avis(ao: dict) -> str | None:
 _NOMBRE = r"(\d{1,2}|une?|deux|trois|quatre|douze|vingt[ -]quatre|trente[ -]six)"
 _EN_CHIFFRE = {"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "douze": 12, "vingt quatre": 24, "trente six": 36}
 _PREMIERE = re.compile(rf"(?:pour une (?:duree|periode)|(?:duree|periode) initiale|hors reconduction\)|\bpour)(?: initiale| ferme| previsionnelle)*"
-                       rf"\s*(?:est |fixee a |: )?(?:de |d.\s?)?\(?{_NOMBRE}\)?(?:\s*\(?s?\)?\s*\(?{_NOMBRE}\)?)?\s*(mois|an)\b")
+                       rf"\s*(?:est |fixee a |: )?(?:de |d.\s?)?\(?{_NOMBRE}\)?(?:\s*\(?s?\)?\s*\(?{_NOMBRE}\)?)?\s*(mois|an)s?\b")
 _FOIS = re.compile(rf"(?:reconduct|recondui|renouvel)[^.|]{{0,60}}?\b{_NOMBRE}\)?(?:\s*\({_NOMBRE}\))?\s*fois|"
                    rf"comprend {_NOMBRE}\)?(?:\s*\({_NOMBRE}\))? reconductions|"
                    rf"nombre[^.|]{{0,40}}reconduction[^.|]{{0,30}}?(?:fixee? a|:)\s*{_NOMBRE}")
@@ -1833,6 +1840,9 @@ def duree_renouvelable(ao: dict) -> str | None:
         avant = texte[max(0, m.start() - 70):m.start()]
         if re.search(r"recondui|reconduct|renouvel|fois[^.|]*$|prolong", avant.split(".")[-1].split("|")[-1]):
             continue            # la durée d'une reconduction, pas la première période
+        # « 8 000 000 € HT pour 4 ans » est un total, pas une première période
+        if m.group(0).startswith("pour ") and "pour une" not in m.group(0) and re.search(r"(?:ht|ttc|euros?|€|\(s\))\s*$", avant):
+            continue
         premieres.add(chiffre(m.group(1)) * (12 if m.group(3) == "an" else 1))
     fois = {chiffre(next(g for g in m.groups() if g)) for m in _FOIS.finditer(texte)}
     base = "cac:PlannedPeriod/cbc:"
@@ -3751,7 +3761,7 @@ def main() -> None:
                         if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
                      # regard extérieur (25/12, plomberie, Toulon) : « la vraie raison de venir, et j'ai failli la rater »
                      + (f'<p class="aide"><strong><a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} '
-                        "d'entretien à renouveler</a></strong> dans ce département : appelez l'acheteur avant l'annonce."
+                        f"d'entretien à renouveler</a></strong> dans ce département{dont_petits(fin[(metier, dep)])} : appelez l'acheteur avant l'annonce."
                         "</p>" if fin.get((metier, dep)) else "")
                      # regard extérieur (24/12, plombier, Rhône) : « 7 avis parus, mais pas lesquels » ; « l'ordre n'est écrit
                      # nulle part ». La case ne garde que les avis récents ; rien à cocher s'ils le sont tous.
