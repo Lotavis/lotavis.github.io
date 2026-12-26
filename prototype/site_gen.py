@@ -58,10 +58,20 @@ def dont_petits(items: list) -> str:
     return f", {f'dont {n} ' if n < len(items) else 'tous ' if n > 1 else ''}à moins de {euro(PETIT_MARCHE)} par an" if n else ""
 
 
+# (SIREN, montant) écrit par l'acheteur sur des contrats sans rapport : une valeur de remplissage, pas un prix. Regard
+# extérieur du 26/12 (« 240 € par an me paraît bizarre ») : l'office de tourisme d'Antibes déclare 1 000 € pour 22 contrats,
+# extincteurs, portails, ascenseurs ou chauffage. Les autres montants partagés (973 contrats lus) sont des plafonds ronds.
+MONTANTS_SYMBOLIQUES = {("414416420", 1000)}
+
+
+def symbolique(c: dict) -> bool:
+    return ((c.get("acheteur_siret") or "")[:9], c["montant"]) in MONTANTS_SYMBOLIQUES
+
+
 def petit(c: dict) -> bool:
     """Moins de 50 000 € par an. Regard extérieur du 23/12 (chauffagiste, 3 salariés) : le seuil sur toute la durée
     cachait un contrat de 38 304 € par an sur 4 ans, à sa taille. Aucun ancien « petit marché » n'est perdu."""
-    return par_annee(c) < PETIT_MARCHE
+    return par_annee(c) < PETIT_MARCHE and not symbolique(c)
 
 
 def gros(c: dict) -> bool:
@@ -1211,6 +1221,8 @@ SIGLES_DITS = {
     "CVC": "chauffage, ventilation et climatisation", "CTA": "centrale de traitement d'air", "SSI": "système de sécurité incendie",
     "GTB": "gestion technique du bâtiment", "GTC": "gestion technique centralisée", "VDI": "réseau informatique et téléphone",
     "SIS": "service d'incendie et de secours", "CCAS": "centre communal d'action sociale",
+    # regard extérieur du 26/12 (plombière, Nice) : « P2/P3 » pas compris, 27 fiches. P0 et P5 changent de sens selon l'acheteur.
+    "P1": "fourniture de l'énergie", "P2": "entretien courant et dépannage", "P3": "gros entretien et remplacement du matériel",
 }
 
 
@@ -1219,8 +1231,10 @@ def avec_sigles(fiche: str) -> str:
     visible = "".join(re.findall(r'<p class="qu(?:oi|i)">.*?</p>|<span class="tag(?: lot)?">.*?</span>', fiche, re.S))
     texte = html.unescape(re.sub(r"<[^>]+>", " ", visible))
     plat = " ".join(sans_accent(texte).lower().replace("’", "'").split())
+    # « P1, P2, P3. », « P2-P3 » : ces trois-là se lisent aussi après un tiret et avant un point
+    motif = lambda k: rf"(?<![\w.]){k}(?!\w)" if re.fullmatch("P[1-3]", k) else rf"(?<![\w.-]){k}(?![\w.])"
     dits = [f"{k} = {v}" for k, v in SIGLES_DITS.items()
-            if re.search(rf"(?<![\w.-]){k}(?![\w.])", texte) and sans_accent(v).lower() not in plat
+            if re.search(motif(k), texte) and sans_accent(v).lower() not in plat
             and not (k == "EPSM" and "epms" in plat)]       # Carhaix : « EPSM » écrit pour l'Epms, un établissement médico-social
     if not dits:
         return fiche
@@ -1330,6 +1344,9 @@ def card_fin(c: dict) -> str:
         par_an = ""
         tags = ('<span class="tag fort">Montant à vérifier : la source ne dit pas s\'il vaut pour un an ou pour toute la '
                 'durée. Demandez-le à l\'acheteur</span>') + tags
+    if symbolique(c):
+        par_an = ""
+        tags = tags.replace("Le montant est en général un maximum, pas une somme garantie", "Demandez-lui le montant")
     if c.get("montant_autre"):
         par_an = ""
         tags = (f'<span class="tag fort">Deux montants publiés : {euro(c["montant"])} dans les données des contrats signés, '
@@ -1339,10 +1356,10 @@ def card_fin(c: dict) -> str:
     titre = re.sub(r"\bsis (?=du (?:Haut|Bas)-Rhin)", "SIS ", titre)      # service d'incendie et de secours (contrôle n° 58)
     if cadre and "Accord-cadre" not in tags:
         tags += CADRE_TAG
-    return avec_sigles(f"""<li class="c" data-m="{int(par_annee(c))}"><p class="quoi">{esc(titre)}</p>
+    return avec_sigles(f"""<li class="c" data-m="{PETIT_MARCHE if symbolique(c) else int(par_annee(c))}"><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
-<div><dt>{"Montant publié" if c.get("montant_flou") or c.get("montant_autre") else "Montant, toute la durée"}</dt><dd>{euro(c['montant'])}{par_an}</dd></div>
+<div><dt>{"Montant publié" if c.get("montant_flou") or c.get("montant_autre") else "Montant, toute la durée"}</dt><dd>{"non connu<br><small>l'acheteur a écrit 1 000 € sur 22 contrats très différents</small>" if symbolique(c) else euro(c['montant']) + par_an}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']}{f" ou {c['duree_autre']}" if fin2 else ""} mois</dd></div></dl>
 <div class="tags">{tags}</div>
 {bloc_contact(c)}{message_pret(c)}{ref}</li>""")
@@ -1521,7 +1538,7 @@ MONTANTS_ECRITS = {
     ("26-104171", "cvc"): ("Au plus 200 000 € les 2 premières années, puis 100 000 € par an", (200000, 100000), None),
     ("26-105252", "cvc"): ("Au plus 690 000 €, toute la durée", (690000,), None),
     ("26-118881", "cvc"): ("Au plus 3 000 000 € par an", (3000000,), None),
-    ("26-123842", "cvc"): ("Estimé : 60 000 € ; au plus 300 000 €, toute la durée", (60000, 300000), None),
+    ("26-123842", "cvc"): ("Estimé : 60 000 €, l'avis ne dit pas si c'est par an. Au plus 300 000 € en 4 ans", (60000, 300000), None),
     ("26-112770", "couverture"): ("Au plus 700 000 € par période, 1 400 000 € en tout", (700000, 1400000), None),
     ("26-106485", "peinture"): ("Au plus 160 000 € par an", (160000,), None),
     ("26-124098", "electricite"): ("Au plus, par an : 400 000 € (lots 1 et 3), 1 000 000 € (lot 2)", (400000, 1000000), None),
@@ -2692,6 +2709,7 @@ def siege(ao: dict, nom: str, lieu: str) -> str:
 CA_LUS = {
     ("26-117290", None): "350 000 € par an en travaux électriques haute tension et courants forts",
     ("26-108806", None): "1 500 000 €",
+    ("26-124925", None): "1 500 000 €",       # rectificatif complet du précédent, même exigence
     ("26-121345", None): "plus de 5 000 000 €",
     ("26-118325", None): "1,5 fois le montant des travaux",
     ("26-124675", "couverture"): "6 000 000 € par an pour la charpente bois et la couverture (lot C), 7 500 000 € pour le lot de l'étanchéité (lot B)",
