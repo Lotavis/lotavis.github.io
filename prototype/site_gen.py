@@ -307,6 +307,7 @@ ZONES_LUES = {
     ("160000170", "2023120008678300"): ["75", "78"],    # musées de France : « deux sites (Paris et Versailles) »
     ("305918732", "2023jsj5i0000000"): ["90", "70"],      # Neolia : idem, la source dit 67 (contrôle n° 48)
     ("305918732", "2021w9cju0000000"): ["90", "70"],      # Neolia : « Territoire de Belfort et Haute-Saône »
+    ("305918732", "2023fl7iw0000000"): ["90", "70"],      # Neolia : idem, menuiserie (contrôle n° 61)
     ("305918732", "20236ru180000000"): ["90", "70"],      # Neolia : lieu « 90 ET 70 » dans la source
     ("436880520", "2023unugr0000000"): ["69", "01"],      # SDH : « Agence de Lyon, Rhône Ain »
 }
@@ -2419,7 +2420,15 @@ def visite_txt(ao: dict) -> str:
     s'il reste un créneau."""
     v = ao.get("_visite")
     if not v:
-        return ""
+        # un rectificatif qui parle de la visite a pu la rendre obligatoire : on n'affirme rien
+        if not ao.get("_visite_libre") or any(r.get("parle_visite") and ao["idweb"] in (r.get("annonce_lie") or [])
+                                              for r in RECTIFICATIFS):
+            return ""
+        mot, fin = ao["_visite_libre"]
+        quand = ("pour la faire, voir l'avis ou le dossier" if not fin else
+                 f"la dernière date écrite dans l'avis, le {fin:%d/%m/%Y}, est passée" if fin < date.today() else
+                 f"dernière date écrite dans l'avis, le {fin:%d/%m/%Y}")
+        return f'<span class="tag">Visite du site {mot} : {quand}</span>'
     lots, fin = v
     if lots == "doute":
         return ('<span class="tag">L\'avis coche « visite obligatoire », puis la dit conseillée ou facultative : '
@@ -2832,7 +2841,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
                      "à remettre une offre</span>")
         visite = visite_txt(ao)
         rect += visite
-        if visite and ao.get("_case_non"):
+        if visite and ao.get("_visite") and ao.get("_case_non"):
             rect += '<span class="tag">Une case de l\'avis dit « non » pour la visite, son texte la dit obligatoire : suivez le texte</span>'
     paru = paru_recent(ao)
     if paru:
@@ -2977,7 +2986,9 @@ def charger_fin() -> dict:
         for r in rows:
             if r["metier"] in COURT:
                 # Une seule relecture, ici ; toutes les pages affichent ces deux champs.
-                r["objet_lisible"] = objet_lisible(r["objet"], table, decp=True)
+                # Reims, 26/12/2026 : « d¿une installation […] l¿air double flux @RF7T402 » (1 contrat) : apostrophe perdue, code interne
+                r["objet_lisible"] = objet_lisible(re.sub(r"\s+@[A-Z0-9]{5,}$", "", re.sub(r"(?<=[A-Za-z])¿(?=\w)", "'", r["objet"])),
+                                                   table, decp=True)
                 # Même fin qu'un objet coupé à 100 caractères : l'acheteur a ajouté son lot au début du texte
                 # déjà coupé (« …RELATIF-SOCIETE NOUVELLE IMHOFF-LOT 11-AUX … ET D’AME », contrôle n° 26).
                 if r["objet"][-30:] in coupes and not r["objet_lisible"].endswith("…"):
@@ -3561,6 +3572,10 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
         f = texte[m.end():m.end() + 330]
         fin = _FIN_VISITE.search(f)
         for x in _DATES_VISITE.finditer(f[:fin.start()] if fin else f):
+            # « les visites auront lieu à compter du 26 novembre » (Sénat, 26-114145) : un début, pas une dernière date
+            if re.search(r"\b(?:a compter|a partir) du (?:lundi |mardi |mercredi |jeudi |vendredi )?$", f[:x.start()]):
+                dates.append(None)
+                continue
             num = x["mn"] or x["mc"]
             mois = int(num) if num else _NOMS_MOIS[x["ml"][:4]]
             an = x["an"] or x["al"]
@@ -3581,6 +3596,30 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     # une date illisible ou fautive : on ne dit pas « passée » sur la foi des autres
     fin = None if None in dates or not dates else max(dates)
     return lots and (quels or True), fin
+
+
+def visite_libre(a: dict) -> tuple | None:
+    """(« conseillée, pas obligatoire » ou « possible, pas obligatoire », dernière date écrite ou None) quand l'avis propose
+    une visite sans l'imposer à aucun lot. Regard extérieur du 26/12 (plombière, CHU de Nice, 26-123842) : « j'ai déjà perdu
+    deux fois : la visite, j'aurais voulu la voir ». 69 avis affichés parlaient d'une visite que la fiche taisait."""
+    if visite_avis(a):
+        return None
+    t = " ".join(sans_accent(re.sub(r"<[^>]+>", " ", texte_avis(a))).lower().replace("’", "'").split())
+    # imposée à certains lots, ou plus tard : ni « conseillée », ni « pas obligatoire »
+    if re.search(r"\bvisite\b[^|]{0,120}(?:libre acces|par eux.memes)|par eux.memes une visite", t):     # rien à organiser
+        return None
+    if re.search(r"visites?\b[^.|]{0,80}?(?<!non )(?<!pas )\b(?:sera|est|sont) obligatoires?\b|\bvisites? obligatoires?\b|\bobligatoire pour les? lots?\b", t):
+        return None
+    autour = [t[max(0, m.start() - 70):m.end() + 130] for m in re.finditer(r"\bvisites? ?(?!de chantier|preventive|annuelle|periodique)", t)]
+    conseil = r"conseill|recommand|preconis|\brecom"
+    if any(re.search(rf"(?:{conseil})\w*[^.|]{{0,60}}\bvisites?\b|\bvisites?\b[^.|]{{0,110}}(?:{conseil})", z) for z in autour):
+        mot = "conseillée, pas obligatoire"
+    elif any(re.search(r"\bvisites?\b[^.|]{0,60}(?:facultati|(?:non|pas) obligatoire)|facultati\w*[^.|]{0,40}\bvisites?\b", z) for z in autour):
+        mot = "possible, pas obligatoire"
+    else:
+        return None
+    lue = visite_avis(a, oblige_ailleurs=True)
+    return mot, lue and lue[1]
 
 
 def ou_visiter(a: dict) -> str | None:
@@ -3778,6 +3817,7 @@ def charger_ouverts(sources: list) -> dict:
         reperes = {a.get("idweb"): reperes_avis(a) for a in aos}
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
+        libres = {a.get("idweb"): visite_libre(a) for a in aos}
         ou_visites = {a.get("idweb"): ou_visiter(a) for a in aos if (visites.get(a.get("idweb")) or (0, 1))[1] is None}
         cases_non = {a.get("idweb"): case_visite_non(a) for a in aos}
         fluides = {a.get("idweb"): fluides_avis(a) for a in aos}
@@ -3828,6 +3868,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
             a["_visite"] = visites.get(a.get("idweb"))
+            a["_visite_libre"] = libres.get(a.get("idweb"))
             a["_inscription"] = visite_sur_inscription(textes[a.get("idweb")])
             a["_case_non"] = cases_non.get(a.get("idweb"))
             a["_relance"] = est_relance(a, textes[a.get("idweb")])
@@ -3977,22 +4018,24 @@ def main() -> None:
                 blocs.append("</ul>")
             blocs = [fiches_fin(b) if isinstance(b, list) else b for b in blocs]
             # regard extérieur (24/12, électricien) : ce paragraphe de chiffres coupait la liste après le premier mois
-            blocs.append('<div id="resume">' + resume_fin(items) +
+            resume = ('<div id="resume">' + resume_fin(items) +
                          '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
                          "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
                          'ne voie l\'annonce. <a href="guide.html">Comment se faire connaître, en 5 étapes</a></p></div>')
+            blocs += [resume] if blocs else []      # Aude : que des gros marchés, le résumé passait avant la première fiche
             if grands:
                 blocs.append(f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2><p class="aide">Plus de '
                              f"{euro(GROS_MARCHE)} par an et par entreprise. Difficile à prendre seul : à viser en "
                              'groupement ou en sous-traitance.</p><ul class="fiches">'
-                             + fiches_fin(grands) + "</ul>")
+                             + fiches_fin(grands) + "</ul>" + (resume if len(grands) == len(items) else ""))
             corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
                      # deux regards extérieurs (23/12, Baugé) : « dans les 12 mois » en haut, « 2027 ou 2028 » sur la fiche
                      f'{"se terminent" if len(items) > 1 else "se termine"} '
                      f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates," if any(map(fin_autre, items)) else "dans les 12 mois,"} chez '
                      f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}.'
-                     + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")} (plus de {euro(GROS_MARCHE)} par an), '
-                        f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
+                     # mesuré le 26/12 : première fiche sous le premier écran sur 119 pages mobiles de 311 ; le seuil est écrit plus bas
+                     + ((" Tous sont de gros marchés." if len(grands) > 1 else " C'est un gros marché.") if len(grands) == len(items) else
+                        f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, <a href="#gros">en bas de page</a>.' if grands else "")
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
                      + (" Des entreprises les ont" if len(items) > 1 else " Une entreprise l'a") + " encore"
                      + (". Quand un appel d'offres est déjà paru, la fiche le dit : répondez-y tout de suite." if annonce_deja_vue(items)
@@ -4065,23 +4108,19 @@ def main() -> None:
             corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} : '
                      # deux regards extérieurs (26/12, couvreur et peintre) : « je ne vois pas la différence avec les contrats à renouveler »
                      + ("les acheteurs attendent" if len(items) > 1 else "l'acheteur attend") + " des offres en ce moment."
-                     + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")} (plus de {euro(GROS_MARCHE)} par an), '
-                        f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
+                     # mesuré le 26/12 : première fiche sous le premier écran sur 119 pages mobiles de 311 ; le seuil est écrit plus bas
+                     + ((" Tous sont de gros marchés." if len(grands) > 1 else " C'est un gros marché.") if len(grands) == len(items) else
+                        f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, <a href="#gros">en bas de page</a>.' if grands else "")
                      # regard extérieur (26/12, électricien, Rennes) : « le 5 du haut me paraît gonflé », deux visites étaient passées
-                     + (f" Pour {n_passes if n_passes > 1 else 'un'} de ces {len(items)} marchés, la visite obligatoire est déjà passée (voir plus bas)."
+                     + (f" Pour {n_passes if n_passes > 1 else 'un autre' if grands else 'un'}, la visite obligatoire est déjà passée."
                         if 0 < n_passes < len(items) else " Attention : la visite obligatoire est déjà passée." if n_passes else "")
-                     + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
-                     # regard extérieur (25/12, électricien seul) : c'était écrit dans le guide, pas ici
-                     + " Une entreprise d'une seule personne peut répondre aussi, seule ou à plusieurs."
-                     # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
-                     + (" Un « lot » est une partie du chantier : en général, on peut répondre pour un seul."
-                        if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
+                     + "</p>"
                      # regard extérieur (25/12, plomberie, Toulon) : « la vraie raison de venir, et j'ai failli la rater »
                      + (f'<p class="aide"><strong><a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} '
-                        f"d'entretien à renouveler</a></strong> dans ce département{dont_petits(fin[(metier, dep)])} : "
-                        + ("d'autres entreprises les ont" if len(fin[(metier, dep)]) > 1 else "une autre entreprise l'a") + " encore"
-                        + (". " if annonce_deja_vue(fin[(metier, dep)]) else ", aucune annonce trouvée à ce jour. ")
-                        + "Appelez l'acheteur dès maintenant."
+                        f"d'entretien à renouveler</a></strong> ici{dont_petits(fin[(metier, dep)])} : "
+                        + ("d'autres entreprises les ont" if len(fin[(metier, dep)]) > 1 else "une autre entreprise l'a") + " encore, "
+                        + ("contactez l'acheteur." if annonce_deja_vue(fin[(metier, dep)]) else "contactez l'acheteur avant l'annonce.")
+                        +
                         "</p>" if fin.get((metier, dep)) else "")
                      # regard extérieur (24/12, plombier, Rhône) : « 7 avis parus, mais pas lesquels » ; « l'ordre n'est écrit
                      # nulle part ». La case ne garde que les avis récents ; rien à cocher s'ils le sont tous.
@@ -4089,7 +4128,18 @@ def main() -> None:
                         f'{JOURS_RECENTS} jours ({recents} sur {len(items)})</label></div>' if 0 < recents < len(items) else "")
                      # demandé par quatre regards extérieurs (24 et 25/12) : « rien ne me dit lesquelles sont nouvelles »
                      + '<p class="aide" id="nouveaux" hidden></p>'
-                     + (f'<details class="note"><summary>Comment les fiches sont classées</summary>{ordre[:1].upper() + ordre[1:]}.</details>' if ordre else "")
+                     + '<details class="note"><summary>Première fois, ou seul ? Vous pouvez répondre</summary>'
+                     # regard extérieur (25/12, électricien seul) : c'était écrit dans le guide, pas ici
+                     "Une entreprise d'une seule personne peut répondre, seule ou à plusieurs."
+                     # regard extérieur (23/12, peintre, Gironde) : « 32 sanitaires, ce n'est pas pour nous » (lot 7 peinture)
+                     + (" Un « lot » est une partie du chantier : en général, on peut répondre pour un seul."
+                        if any("Lot " in x for x in map(card_ouvert, items)) else "")
+                     + ' <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
+                     + "</details>"
+                     # regard extérieur (26/12, plombière, Nice) : l'ordre, sous « Première fois ? », n'était pas lu
+                     + (f'<details class="note"><summary>Ordre des fiches : {ordre.split(" ; ")[0]}{"…" if " ; " in ordre else ""}</summary>'
+                        f'{ordre[:1].upper() + ordre[1:]}.</details>' if " ; " in ordre else
+                        f'<p class="note">Ordre des fiches : {ordre}.</p>' if ordre else "")
                      + groupes
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
                         f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
