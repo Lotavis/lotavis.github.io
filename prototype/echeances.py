@@ -185,6 +185,15 @@ LIEUX_LUS = {
 # Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
+    # Lecture d'avance du 26/12/2026 (contrats qui entrent d'ici au 09/02/2027), sur le texte entier des avis
+    ("227900016", "2024240240000002"): ("26-53695", True),   # Deux-Sèvres, secteur Gâtine
+    ("269710414", "2023S00712"): ("26-112415", True),   # GHT Guadeloupe, plomberie : Beauperthuy
+    ("269710414", "2023S00713"): ("26-112415", True),   # Jacques Salin
+    ("269710414", "2023S00714"): ("26-112415", True),   # Sainte-Marie
+    ("210103131", "2025SCE_2025CV"): ("26-81764", True),   # Prévessin-Moëns, chauffage des sites communaux
+    ("482741071", "2025T00526"): ("26-51335", True),   # Plaine Commune Habitat, plomberie hors logements vacants
+    # Plaine Commune Habitat, peinture et sols, tout le patrimoine : les cinq déclarations des trois lots
+    **{("482741071", f"2025T000{n:02}"): ("26-46073", True) for n in (8, 10, 12, 13, 14)},
     # Contrôle n° 55 : lot 13A, chauffage de la Pitié-Salpêtrière, relancé 3 mois après la signature (« 13A CVC (PSL) »). Seul
     # contrat dont la relance paraît avant le délai du code, sur 930.
     ("267500452", "2952473"): ("26-95627", True),
@@ -275,6 +284,8 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Drancy, panneaux solaires : forfait 73 600 €, plus des commandes jusqu'à 30 000 € par an (23-157395), 120 000 € en tout
+    ("219300290", "20242024046", "2024-04-10"): (193600, 45),
     # Contrôle n° 59, Marseille, Vieille Charité : la source porte le « cadre d'offre » (51 656 € et 32 980 €). L'attribution
     # 23-105722 donne le maximum : 400 000 € (lot 1) et 600 000 € (lot 2) sur 48 mois.
     ("211300553", "2023S10000", "2023-07-19"): (400000, 48), ("211300553", "2023S10001", "2023-07-19"): (600000, 48),
@@ -432,6 +443,16 @@ LOTS_GRAND_EST = {"45330000": "plomberie", "45331000": "chauffage, ventilation e
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {
+               # Lecture d'avance des contrats qui entrent entre le 27/12/2026 et le 09/02/2027 (26/12/2026)
+               ("217701119", "2023380000000001"),     # Chessy : même contrat que 2023_3300, déclaré deux fois
+               ("210700191", "20242WrufSTfMD00"),     # Aubenas : 10 107 €, une année du contrat 2024M23_011 (40 428 € sur 4 ans)
+               ("200036465", "2025S00006"), ("200036465", "2025S00007"),   # Thann-Cernay : lots 1 et 2, déjà réunis sous 202409TEP0025
+               ("282900463", "2024S00010"),           # Musées du Finistère : même jour, même entreprise, même objet que 2024250CHAUF
+               ("219300290", "20242024046-1"),        # Drancy : la partie à bons de commande du contrat 20242024046 (23-157395)
+               ("219740115", "2026M260094"),          # Saint-Denis de La Réunion : plantations, rangées en couverture par leur code
+               ("217500016", "2026T00311"),           # Paris : travaux d'une seule école, pas un contrat à renouveler
+               # Montataire : électricité (lots 1 et 2) réattribuée le 22/12/2025, 2025T71__ et 2025T72__ ; la peinture reste
+               *(("216004101", r_) for r_ in ("2024T01__", "2024T02__", "2024T00000000001", "2024T00000000002")),
                # Code 50324 (« maintenance préventive », rangé en informatique), lu le 25/12/2026 : pas un travail de nos métiers
                ("193113842", "2023okBH7b1zaq00"),     # Université de Toulouse : machines des ateliers
                ("243100518", "2025M"), ("243100518", "2025M09"),                # Stadium de Toulouse : toile tendue
@@ -582,6 +603,7 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    ("263400111", "2024240013"): "2028-03-31",      # GHT Ouest Hérault : du 01/04/2024, reconduit 3 fois un an (23-152294)
     ("219200763", "20230013"): "2027-06-30",      # Vaucresson : 4 ans à compter du 01/07/2023 (23-39785)
     ("220800049", "20250000163291"): "2027-11-01",      # Ardennes, onduleurs : reconduit au 02/11/2025 et au 02/11/2026 (25-63461)
     # Haute-Saône, chauffage : jusqu'au 30/06/2024, puis 3 reconductions d'un an (23-110927)
@@ -614,7 +636,8 @@ FINS_LUES = {
     ("218300507", "1782726279d4lqr4ti9b6t"): "2027-10-16",      # Draguignan, 26-64005
 }
 
-CHIFFRES_DU_TEXTE = {("211300553", "2023S10000"), ("211300553", "2023S10001"), ("200071884", "2024CC06"), ("782885735", "20232023T0960600"), ("782885735", "20232023T0960700"),
+CHIFFRES_DU_TEXTE = {("219300290", "20242024046"), ("228300018", "202420231448"),
+                     ("211300553", "2023S10000"), ("211300553", "2023S10001"), ("200071884", "2024CC06"), ("782885735", "20232023T0960600"), ("782885735", "20232023T0960700"),
                      ("778600114", "20232023S2017500"), ("397758459", "2021L50001000000"), ("397758459", "2021L50002000000"), ("397758459", "2021L50003000000"),
                      ("397758459", "2021L50010000000"), ("397758459", "2021L50011000000"), ("397758459", "2021L50012000000"),
                      ("397758459", "2021L50014000000"), ("397758459", "2021L50015000000"), ("110000015", "20232023S0344400"),

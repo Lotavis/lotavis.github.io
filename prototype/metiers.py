@@ -177,6 +177,6 @@ _SIENNES = {"electricite": {"électricité"}, "cvc": {"plomberie", "chauffage"},
 
 def plusieurs_metiers(metier: str, lot: str) -> bool:
     """Le lot demande au moins deux métiers en plus du sien. Regard extérieur du 26/12 (peinture, chapelle de Saint-Denis,
-    26-123742) : « la peinture au milieu de la liste, et la fiche ne me prévient pas ». Mesuré sur 1 204 fiches : 19."""
+    26-123742) : « la peinture au milieu de la liste, et la fiche ne me prévient pas ». Mesuré : 15 avis distincts."""
     o = plat(lot)
     return sum(bool(re.search(r, o)) for f, r in _FAMILLES.items() if f not in _SIENNES[metier]) >= 2
