@@ -247,6 +247,8 @@ RELANCES_BOAMP_ECARTEES = Path(__file__).parent / "relances_ecartees.json"
 # Montant annuel saisi comme montant total : {(SIREN, référence): années}. Contrôle n° 37 : 803 contrats comparés aux
 # avis d'attribution de la même période, 40 rapprochements lus un par un, 3 vrais (les autres : avis d'un autre marché).
 MONTANTS_ANNUELS = {
+    # Fourmies, 40 bâtiments : 1 196 910 € déclarés, 5 984 550 € attribués (22-171768), du 02/01/2023 au 31/12/2027 (22-129740)
+    ("215902495", "20225vxhm0000000"): 5,
     ("200056463", "2023FCS00700"): 4,    # Auneau-Bleury : 50 000 € déclarés, 200 000 € estimés sur 4 ans (23-73739)
     ("213301195", "2023T00009"): 4,      # Cenon, lot 4 : « Montant maxi annuel 90 000 euro HT » (23-92383)
     ("213301195", "202309ACTVX1"): 4,    # Cenon, lot 3 : « Montant maxi annuel 160 000 euro HT » (23-92383)

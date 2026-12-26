@@ -80,12 +80,12 @@
   "vus": 5
  },
  "13002975400012": {
-  "courriel": null,
-  "idweb": "26-123614",
+  "courriel": "dcp-etm@univ-lille.fr",
+  "idweb": "26-109099",
   "nom": "Université de Lille",
-  "paru": "2026-12-23",
-  "telephone": "03 62 26 95 23",
-  "vus": 7
+  "paru": "2026-11-09",
+  "telephone": "03 62 26 91 97",
+  "vus": 3
  },
  "13002979600013": {
   "courriel": "dagi-marches-publics@umontpellier.fr",
@@ -96,10 +96,10 @@
   "vus": 5
  },
  "17350001800028": {
-  "courriel": null,
-  "idweb": "26-119545",
-  "nom": "SGAR PFRA",
-  "paru": "2026-12-11",
+  "courriel": "pfra@bretagne.gouv.fr",
+  "idweb": "25-76148",
+  "nom": "Prefecture de Bretagne",
+  "paru": "2025-07-06",
   "telephone": "02 57 87 15 71",
   "vus": 2
  },
@@ -112,10 +112,10 @@
   "vus": 7
  },
  "17750460200075": {
-  "courriel": null,
-  "idweb": "26-118503",
-  "nom": "MINISTERE DE LA CULTURE - DRAC ILE DE FRANCE",
-  "paru": "2026-12-09",
+  "courriel": "commande.drac.idf@culture.gouv.fr",
+  "idweb": "26-87695",
+  "nom": "DRAC ILE DE FRANCE",
+  "paru": "2026-09-11",
   "telephone": "01 56 06 50 00",
   "vus": 5
  },
@@ -136,7 +136,7 @@
   "vus": 13
  },
  "18006003002117": {
-  "courriel": null,
+  "courriel": "mp.dap-trl@meteo.fr",
   "idweb": "26-97355",
   "nom": "METEO-FRANCE",
   "paru": "2026-10-09",
@@ -144,7 +144,7 @@
   "vus": 1
  },
  "18008901308976": {
-  "courriel": null,
+  "courriel": "achatsdr13@dr13.cnrs.fr",
   "idweb": "26-120048",
   "nom": "CNRS - DR13",
   "paru": "2026-12-13",
@@ -208,12 +208,12 @@
   "vus": 10
  },
  "19801344300017": {
-  "courriel": null,
-  "idweb": "26-117141",
+  "courriel": "dcp@u-picardie.fr",
+  "idweb": "26-98405",
   "nom": "Université de Picardie Jules Verne",
-  "paru": "2026-12-03",
-  "telephone": "03 22 82 72 72",
-  "vus": 13
+  "paru": "2026-10-12",
+  "telephone": "03 22 82 72 27",
+  "vus": 6
  },
  "19860856400375": {
   "courriel": "marches@univ-poitiers.fr",
@@ -287,6 +287,14 @@
   "telephone": "03 21 23 81 88",
   "vus": 3
  },
+ "20005309800014": {
+  "courriel": "dha@ght47.fr",
+  "idweb": "25-73959",
+  "nom": "CENTRE HOSPITALIER AGEN NERAC",
+  "paru": "2025-07-02",
+  "telephone": null,
+  "vus": 4
+ },
  "20005797400012": {
   "courriel": null,
   "idweb": "26-94663",
@@ -296,7 +304,7 @@
   "vus": 2
  },
  "21060088800015": {
-  "courriel": null,
+  "courriel": "dao@nicecotedazur.org",
   "idweb": "26-122742",
   "nom": "VILLE DE NICE",
   "paru": "2026-12-20",
@@ -328,12 +336,20 @@
   "vus": 7
  },
  "25740008500078": {
-  "courriel": null,
-  "idweb": "26-114304",
+  "courriel": "info@syane.fr",
+  "idweb": "25-134001",
   "nom": "Syndicat des énergies et de l'aménagement numérique de la Haute-Savoie (Syane)",
-  "paru": "2026-11-25",
+  "paru": "2025-12-04",
   "telephone": "04 50 33 50 60",
   "vus": 15
+ },
+ "25930028300035": {
+  "courriel": "syndicat.mixte@smirec.fr",
+  "idweb": "26-124439",
+  "nom": "Syndicat Mixte des Réseaux d'Energie Calorifique à La Courneuve",
+  "paru": "2026-12-23",
+  "telephone": null,
+  "vus": 19
  },
  "26130002400013": {
   "courriel": "cellule.marches@ch-aubagne.fr",
@@ -352,7 +368,7 @@
   "vus": 13
  },
  "26170002500339": {
-  "courriel": null,
+  "courriel": "ght.contrat@gh-saintesangely.fr",
   "idweb": "26-120805",
   "nom": "GH SAINTES - SAINT JEAN D'ANGELY",
   "paru": "2026-12-16",
@@ -408,7 +424,7 @@
   "vus": 1
  },
  "26490003600015": {
-  "courriel": null,
+  "courriel": "cjcght49@chu-angers.fr",
   "idweb": "26-122301",
   "nom": "49 CHU",
   "paru": "2026-12-19",
@@ -528,7 +544,7 @@
   "vus": 3
  },
  "28060051100024": {
-  "courriel": null,
+  "courriel": "demat@sdis06.fr",
   "idweb": "26-95031",
   "nom": "Sdis des Alpes-Maritimes",
   "paru": "2026-10-01",

@@ -1659,6 +1659,8 @@ MELS_DE_SERVICE = set("""
     scp@saintjoseph.re scp@viry-chatillon.fr sde03@sde03.fr secdatel@ch-valence.fr sgaf@meuse.fr siem@siem51.fr
     sivom@mouthe.fr sjm@ght-novo.fr smp@mairie-tampon.fr spc@caenlamer.fr spl@po-amenagement.fr urbanisme@scaer.bzh
     ville@maisons-alfort.fr
+    cjcght49@chu-angers.fr commande.drac.idf@culture.gouv.fr dcp@u-picardie.fr dha@ght47.fr mp.dap-trl@meteo.fr
+    pfra@bretagne.gouv.fr sgami-nord-dagf-bmp-immo@interieur.gouv.fr syndicat.mixte@smirec.fr
 """.split())
 # numéro mal tapé dans l'avis : 03 29 21 67 31, alors que deux autres avis du Pas-de-Calais donnent 03 21 21 67 31
 TELS_FAUX = {"26-116805"}
