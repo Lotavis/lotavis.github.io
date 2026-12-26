@@ -510,7 +510,8 @@ var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElement
 var r=document.getElementById('recents');if(r){r.addEventListener('change',function(){
 document.querySelectorAll('.fiches li.c').forEach(function(li){li.hidden=r.checked&&!li.hasAttribute('data-paru')});
 var gr=document.getElementById('gros');if(gr){var ul=gr.nextElementSibling.nextElementSibling;
-var vide=!ul.querySelector('li:not([hidden])');gr.hidden=vide;gr.nextElementSibling.hidden=vide}})}
+var vide=!ul.querySelector('li:not([hidden])');gr.hidden=vide;gr.nextElementSibling.hidden=vide}
+document.querySelectorAll('.groupe').forEach(function(g){g.hidden=!g.querySelector('li:not([hidden])')})})}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
