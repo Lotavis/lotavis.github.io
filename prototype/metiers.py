@@ -111,6 +111,10 @@ def hors_metier(metier: str, texte: str) -> bool:
     if metier == "menuiserie" and re.search(r"cloisons? seches?|plat(?:r)?eries?\b|plaquiste", o) \
             and not any(re.search(rf"\b{m}", o) for m in MOTS_METIER["menuiserie"] if m != "cloison"):
         return True
+    # Regard extérieur du 26/12 : « Vitrerie, Occultation » (Saint-Denis, 26-113399) et les vitraux d'une église
+    # (26-120427) sur les pages peinture. « Peinture, vitrerie » reste.
+    if metier == "peinture" and re.search(r"\bvitr(?!if)", o) and not re.search(r"\b(?:peint|ravalement|revetement|sols?\b)", o):
+        return True
     garde, mots = HORS_METIER.get(metier, ((), ()))
     if any(m in o for m in mots) and not any(re.search(rf"\b{g}", o) for g in garde):
         return True
@@ -157,3 +161,22 @@ def lot_tous_corps(lot: str) -> bool:
     isolation, menuiseries intérieures, peinture, carrelage »), gardés."""
     o = plat(lot)
     return len({c for c in _CORPS if c in o}) >= 6
+
+
+# Familles de métiers, pour savoir combien d'autres métiers un lot demande.
+_FAMILLES = {
+    "maçonnerie": r"\b(?:macon|gros.?oeuvre|pierres?\b|beton|demolition|terrassement|vrd\b)",
+    "plâtrerie": r"\b(?:cloison|doublage|platrerie|plaquiste|plafond|faux.plafond)", "sols": r"\b(?:sols?\b|carrelage|faience)",
+    "peinture": r"\b(?:peint|ravalement)", "menuiserie": r"\bmenuis", "métallerie": r"\b(?:serrurerie|metallerie|charpente metal)",
+    "couverture": r"\b(?:couvert|toiture|zingu|etanch)", "charpente": r"\bcharpente(?! metal)",
+    "électricité": r"\b(?:electri|courants? f|cfo\b|cfa\b)", "plomberie": r"\b(?:plomb|sanitaire)",
+    "chauffage": r"\b(?:chauff|cvc\b|ventil|vmc\b|clim)"}
+_SIENNES = {"electricite": {"électricité"}, "cvc": {"plomberie", "chauffage"}, "couverture": {"couverture", "charpente"},
+            "peinture": {"peinture", "sols"}, "menuiserie": {"menuiserie", "charpente"}}
+
+
+def plusieurs_metiers(metier: str, lot: str) -> bool:
+    """Le lot demande au moins deux métiers en plus du sien. Regard extérieur du 26/12 (peinture, chapelle de Saint-Denis,
+    26-123742) : « la peinture au milieu de la liste, et la fiche ne me prévient pas ». Mesuré sur 1 204 fiches : 19."""
+    o = plat(lot)
+    return sum(bool(re.search(r, o)) for f, r in _FAMILLES.items() if f not in _SIENNES[metier]) >= 2

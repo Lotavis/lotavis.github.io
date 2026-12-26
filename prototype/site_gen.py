@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo
 
 from accents import apprendre, corriger, ville_dans_nom
 from lieux import dep_cp
-from metiers import MOTS_METIER, hors_metier, lot_electricien, lot_tous_corps, plat
+from metiers import MOTS_METIER, hors_metier, lot_electricien, lot_tous_corps, plat, plusieurs_metiers
 from score import METIERS, analyse, metier_of
 
 # Domaine acheté par Hugo le 24/12/2026. À remplir (« lotavis.fr ») seulement quand la zone DNS mène à GitHub : dès que le
@@ -1638,6 +1638,28 @@ PAS_L_ACHETEUR = re.compile(r"(?i)@(?:.*\.)?(?:aws-france|marches-publics\.info|
                             r"dematis|juradm|megalis|ternum-bfc|mpe)\b|greffe|tribunal|accueil-[a-z-]+@justice\.fr|ne-pas-repondre|no-?reply")
 
 
+# Boîtes de service aux sigles que la règle ne connaît pas (regard extérieur du 26/12, Montreuil : « l'avis donne aussi un
+# e-mail, que la fiche ne reprend pas »). Lues une par une le 26/12/2026, dans la case de l'acheteur ; copiées des avis.
+MELS_DE_SERVICE = set("""
+    appel.offres@dr12.cnrs.fr appel.offres@pariseine.fr bati.gestion@orne.fr commade.pub@cc-paysfouesnantais.fr
+    dcppa.sg.drieat-if@developpement-durable.gouv.fr dr14-sfac.immo@cnrs.fr ght.contrat@gh-saintesangely.fr moyens-generaux@pl.chambagri.fr
+    sam-occitanie@ird.fr sam.bba.rgna@gendarmerie.interieur.gouv.fr smixte.brouage@charente-maritime.fr
+    achatsdr13@dr13.cnrs.fr administration@ehpad-aubeterre.fr assainissement@siadujarnisy.fr
+    bal-smp@mairiedraveil.fr bdm@chu-clermontferrand.fr be@ville-quiberon.fr bpcommande@symadrem.fr cavp@cavp.fr
+    ccms@cc-massifdusancy.fr ccpg@cc-parthenay-gatine.fr ce.srapa@region-academique-occitanie.fr colleges@sem47.fr
+    commandebatimentaire@nouvelle-aquitaine.fr compub@mairie-thionville.fr compub@ville-menton.fr
+    cop@valdegaronne.fr cp@pithiveraisgatinais.fr da.dms-cm4p@chu-lyon.fr dacp@bordeaux-metropole.fr
+    dafsam@ille-et-vilaine.fr dajap@villejuif.fr dali.cmp@ch-annecygenevois.fr dao@nicecotedazur.org
+    dcp-etm@univ-lille.fr dcp@chelles.fr dcp@meaux.fr demandedce@paysdelaloire.fr demat@sdis06.fr
+    devpsafcp@valdemarne.fr dfa-bm4@paris.fr dl@valdemarne.fr dms-cm4p@chu-lyon.fr dtp@chu-besancon.fr
+    economat@epd-clairvivre.org finances@rilhac-rancon.fr guichet-dmp@marseille.fr immobilier@crous-nantes.fr
+    info@saint-nabord.fr info@sccu-colmar.fr info@syane.fr infos@canetenroussillon.fr
+    instances@brousurchantereine.fr mapa@guadeloupe.cci.fr marchescg@valdoise.fr marchesiaap@siaap.fr mp@ccrvv.fr
+    mp@ville-draguignan.fr sacop@montreuil.fr saj@trifyl.fr sam@ght-guadeloupe.fr sap_pbsg@finistere.fr
+    scp@saintjoseph.re scp@viry-chatillon.fr sde03@sde03.fr secdatel@ch-valence.fr sgaf@meuse.fr siem@siem51.fr
+    sivom@mouthe.fr sjm@ght-novo.fr smp@mairie-tampon.fr spc@caenlamer.fr spl@po-amenagement.fr urbanisme@scaer.bzh
+    ville@maisons-alfort.fr
+""".split())
 # numéro mal tapé dans l'avis : 03 29 21 67 31, alors que deux autres avis du Pas-de-Calais donnent 03 21 21 67 31
 TELS_FAUX = {"26-116805"}
 
@@ -1707,7 +1729,7 @@ def contact_avis(ao: dict) -> tuple | None:
     for m in mels:
         m = (m or "").strip().lower()
         if not mel and re.fullmatch(r"[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}", m) and not PAS_L_ACHETEUR.search(m) \
-                and BOITE_DE_SERVICE.search(m.split("@")[0]):
+                and (m in MELS_DE_SERVICE or BOITE_DE_SERVICE.search(m.split("@")[0])):
             mel = m
     if ao.get("idweb") in TELS_FAUX:
         tel = ""
@@ -2529,6 +2551,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     if en_plus and esc(AUTRES_LOTS) not in lots:
         lots += f'<span class="tag lot">{esc(AUTRES_LOTS)}</span>'
     titre, cadre = titre_clair(objet_lisible(ao["objet"], TABLE_ACCENTS))
+    # tous les lots du métier, pas les trois affichés ; sans étiquette de lot, le titre s'il nomme le lot (26-114611)
+    siens = [l for l in ao["lots_elec"] if not l.startswith("Marché entier")] or [titre] * bool(re.search(r"(?i)\blot\b", titre))
+    if ao.get("_metier") and siens and all(plusieurs_metiers(ao["_metier"], l) for l in siens):
+        lots += (f'<span class="tag">{"Ces lots réunissent chacun" if len(siens) > 1 else "Ce lot réunit"} plusieurs métiers : '
+                 "pensez au groupement ou à la sous-traitance</span>")
     if cadre:
         lots += CADRE_TAG
     # un avis rectifié change de numéro sans être nouveau : il n'a pas de repère
