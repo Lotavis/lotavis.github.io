@@ -1433,11 +1433,11 @@ MONTANTS_ECRITS = {
     ("26-115640", "electricite"): ("Estimés par an : 800 000 € (lot 1), 1 600 000 € (lot 2)", (800000, 1600000), True),
     ("26-116654", "electricite"): ("De 111 200 à 210 400 € selon le secteur (10 lots)", (111200, 210400), False),
     # Lattes, contrôle n° 57 : « les montants comprennent les prestations similaires et les reconductions »
-    ("26-116812", "cvc"): ("Estimé : 600 000 € par lot, reconductions comprises", (600000,), None),
-    ("26-116812", "electricite"): ("Estimé : 1 000 000 €, reconductions comprises", (1000000,), None),
-    ("26-116812", "menuiserie"): ("Estimé : 1 200 000 €, reconductions comprises", (1200000,), None),
-    ("26-116812", "peinture"): ("Estimé : 1 600 000 €, reconductions comprises", (1600000,), None),
-    ("26-116812", "couverture"): ("Estimé : 2 000 000 €, reconductions comprises", (2000000,), None),
+    ("26-116812", "cvc"): ("Estimé : 600 000 € pour chacun de ces lots, sur 4 ans au plus, soit environ 150 000 € par an", (600000,), None),
+    ("26-116812", "electricite"): ("Estimé : 1 000 000 € pour ce lot, sur 4 ans au plus, soit environ 250 000 € par an", (1000000,), None),
+    ("26-116812", "menuiserie"): ("Estimé : 1 200 000 € pour ce lot, sur 4 ans au plus, soit environ 300 000 € par an", (1200000,), None),
+    ("26-116812", "peinture"): ("Estimé : 1 600 000 € pour ce lot, sur 4 ans au plus, soit environ 400 000 € par an", (1600000,), None),
+    ("26-116812", "couverture"): ("Estimé : 2 000 000 € pour ce lot, sur 4 ans au plus, soit environ 500 000 € par an", (2000000,), None),
     ("26-117120", "electricite"): ("Au plus 150 000 € la première période, puis 75 000 € par période", (150000, 75000), None),
     ("26-117144", "electricite"): ("Bons de commande : au plus 168 000 € par lot, toute la durée", (168000,), None),
     ("26-117323", "electricite"): ("Au plus, par an : 350 000 € (lot 1), 150 000 € (lot 2)", (350000, 150000), None),
@@ -1478,7 +1478,8 @@ MONTANTS_ECRITS = {
 # Lus le 24/12/2026 : le montant ne concerne qu'une partie du marché, un autre lot, ou n'est pas celui du marché.
 # 26-122127 (Gironde) : la colonne donne le chiffre d'affaires exigé des candidats, affiché à tort comme montant le 24/12
 # au soir (contrôle n° 54).
-MONTANTS_SANS_OBJET = {"26-112972", "26-114432", "26-114585", "26-122127", "26-122627", "26-122945", "26-123715"}
+# 26-122523 (Gardanne, 26/12) : 16,6 M€ pour 1 an renouvelable 3 fois, l'avis ne dit pas si c'est par an ou en tout.
+MONTANTS_SANS_OBJET = {"26-112972", "26-114432", "26-114585", "26-122127", "26-122523", "26-122627", "26-122945", "26-123715"}
 SOMME_ECRITE = re.compile(r"\d[\d .,\u202f\xa0]{3,} ?(?:€|euros?\b|EUR\b)", re.I)
 
 
@@ -1628,6 +1629,30 @@ def estime_avis(ao: dict) -> tuple:
         # contrôle n° 56 : il l'était, 7 avis à lot unique disaient « Montant estimé » (26-123020) ; `maximum_avis` l'écrit
         return round(montant), montant / ans, True
     return round(montant), montant / ans, lots > 1
+
+
+def total_avis(ao: dict) -> tuple | None:
+    """(estimation du chantier entier, part de chaque lot donnée ou non), quand l'avis a plusieurs lots et une seule somme pour tous. Regards extérieurs du 26/12
+    (Mauguio) : « aucun montant, je ne sais pas si c'est à ma taille », alors que l'avis dit 547 200 € pour 12 lots."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    vus, par_lot = set(), False
+    for c, v in _feuilles(d):
+        if c.endswith("lots/lot/estimationValeur/valeur") or ("ProcurementProjectLot" in c and c.endswith("cbc:EstimatedOverallContractAmount/#text")):
+            par_lot = True
+        elif c.endswith("natureMarche/valeurEstimee/valeur") or (c.endswith("RequestedTenderTotal/cbc:EstimatedOverallContractAmount/#text")
+                                                               and "ProcurementProjectLot" not in c):
+            try:
+                vus.add(float(str(v).replace(",", ".").replace(" ", "")))
+            except ValueError:
+                return None
+    vus = {x for x in vus if x >= 1000 and x not in SEUILS_EUROPEENS}
+    if len(vus) != 1 or nb_lots(ao) < 2 or ao.get("idweb") in MONTANTS_SANS_OBJET:
+        return None
+    return round(vus.pop()), par_lot
 
 
 def maximum_avis(ao: dict) -> tuple | None:
@@ -2600,6 +2625,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     if not montant_txt and ao.get("_maximum") and ao.get("_annuel") != "flou":
         montant_txt = (f'<div><dt>{ao["_maximum"][0]}</dt><dd>{euro(ao["_maximum"][1])}'
                        + (" " + ao["_periode"] if ao.get("_periode") and ao["_maximum"][0].startswith("Montant") else "") + "</dd></div>")
+    part_absente = False
+    if not montant_txt and ao.get("_total") and not ao.get("_annuel") and not any(prix for _, prix in etiquettes_utiles(ao)):
+        montant_txt = f'<div><dt>Tous lots réunis, estimé</dt><dd>{euro(ao["_total"][0])}</dd></div>'
+        # regard extérieur (26/12, couvreur, Hérault) : « et la part du menuisier ? Rien »
+        part_absente = not ao["_total"][1] and not ao.get("_ecrit") and not ao.get("_sommes")
     if ao.get("_ecrit"):        # lu à la main : il prime (26-122232 : le champ « estimation » porte en fait le plafond)
         montant_txt = f'<div><dt>Montant écrit dans l\'avis</dt><dd>{esc(ao["_ecrit"][0])}</dd></div>'
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
@@ -2663,6 +2693,8 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     # « dans cet avis » : 8 avis sur 36 ne reprennent pas tous les lots du marché (26-105760 : 9 sur 13).
     if (ao.get("_combien") or 1) >= 8:
         rect += f'<span class="tag">{ao["_combien"]} lots dans cet avis : vous pouvez répondre pour un seul</span>'
+    if part_absente:
+        rect += '<span class="tag">L\'avis ne donne pas le montant de chaque lot</span>'
     rect += exigences_txt(ao)
     lots = "".join(f'<span class="tag lot">{esc(courants(t))}{f" <b>{prix}</b>" if prix else ""}</span>' for t, prix in etiquettes_utiles(ao))
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
@@ -3514,6 +3546,7 @@ def charger_ouverts(sources: list) -> dict:
         ca_vus = {a.get("idweb") for a in aos if _CA_EXIGE.search(texte_avis(a))}
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
+        totaux = {a.get("idweb"): total_avis(a) for a in aos}
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
         durees = {a.get("idweb"): duree_avis(a) or duree_renouvelable(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
@@ -3564,6 +3597,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_annuel"] = annuels.get(a.get("idweb"))
             chiffrer(a)
             a["_maximum"] = maximums.get(a.get("idweb"))
+            a["_total"] = totaux.get(a.get("idweb"))
             a["_periode"] = periode_montant(a, textes[a.get("idweb")])      # à refaire : le maximum n'était pas encore connu
             a["_contact"] = joindre.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
@@ -3798,13 +3832,13 @@ def main() -> None:
                         f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
                         "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance."
                         # regard extérieur (24/12, Eybens) : « aucun montant : d'où ça sort ? » 31 avis rangés sur une moyenne
-                        + (" Sans montant sur la fiche, le classement repose sur une moyenne par lot ou un plafond : "
+                        + (" Quand la fiche ne donne pas le montant de votre lot, le classement repose sur une moyenne par lot ou un plafond : "
                            "votre lot peut être plus petit."
                            if any(not re.search(MONTANT_AFFICHE, card_ouvert(a)) for a in grands) else "") + "</p>"
                         '<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in grands) + "</ul>" if grands else "")
                      + ("<p class=\"note\">« Au plus » et « Maximum » : l'acheteur commande selon ses besoins, sans dépasser cette somme. "
                         "Ce n'est pas une somme garantie.</p>" if any(re.search(r"<dt>Maximum|<dd>[^<]*Au plus", x) for x in map(card_ouvert, items)) else "")
-                     + ("<p class=\"note\">Pas de montant sur une fiche ? L'avis n'en donne pas, ou pas clairement pour votre "
+                     + ("<p class=\"note\">Pas de montant pour votre lot ? L'avis n'en donne pas, ou pas clairement pour ce "
                         "lot. La durée, quand elle est écrite, est celle de tout le marché.</p>" if any(not re.search(MONTANT_AFFICHE, x) for x in map(card_ouvert, items)) else ""))
         else:
             corps = ('<p class="lead">Aucun appel d\'offres ouvert aujourd\'hui pour ce métier dans ce département. '
