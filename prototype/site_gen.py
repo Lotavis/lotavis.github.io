@@ -769,6 +769,25 @@ _FORMULES = [re.compile("(?i)^" + f) for f in (
 CADRE_TAG = '<span class="tag">Accord-cadre : travaux commandés au fur et à mesure</span>'
 
 
+# Regard extérieur du 26/12 (couvreur, Hérault) : « Relance lots 05 et 09, je ne sais pas ce que ça veut dire ». La raison n'est
+# pas dite : l'avis ne la donne pas toujours. La case ProcedureRelaunchIndicator n'est pas lue : 8 avis affichés la cochent
+# sans parler d'un premier appel, dont des renouvellements (26-115296). Les phrases sur les recours citent aussi une décision « sans suite ».
+RELANCE_TAG = ('<span class="tag">Relance : l\'acheteur recommence cet appel d\'offres, en tout ou en partie. '
+               'Vous pouvez répondre même si vous n\'aviez pas répondu la première fois</span>')
+_RELANCE_TITRE = re.compile(r"(?<!plan de )(?<!plan )(?<!france )(?<![a-z])relancee?(?![a-z])(?! du marche)")
+_RELANCE_TEXTE = re.compile(r"(?:fait suite|faisant suite|par suite|consecuti\w+|relancee?s?|suite a|apres)\b[^.;|]{0,90}?(?:sans suite|infructu)|"
+                            r"(?:a|ont) ete declaree?s? (?:sans suite|infructu)|"
+                            # « Relance du marché 2022-FA-0020 » (26-122627) est un renouvellement : seuls les lots comptent
+                            r"\brelance (?:du |des |de )?lots?\b|decision de relance|intitule : relance\b(?! du marche)")
+
+
+def est_relance(ao: dict, texte: str) -> bool:
+    titre, t = sans_accent(ao.get("objet") or "").lower(), sans_accent(texte).lower()
+    if _RELANCE_TITRE.search(titre):
+        return True
+    return any(not re.search(r"recours|contest|\bpeut\b|\bpeuvent\b|\bpourra|\breserve", t[max(0, m.start() - 100):m.end()]) for m in _RELANCE_TEXTE.finditer(t))
+
+
 def courants(t: str) -> str:
     """« CFO/CFA » écrit en entier. Seulement les deux ensemble : « CFA » seul est aussi un centre d'apprentis."""
     if re.search(r"(?i)courants? forts?\b.*courants? faibles?|forts et faibles", t):      # déjà écrit : « … faibles (CFO/CFA) »
@@ -2609,11 +2628,26 @@ def qualifications_avis(a: dict) -> list:
     return noms
 
 
+_EQUIVALENT = re.compile(r"equivalen|\bou (?:par |a defaut )?(?:des |de |les |leurs )?references|tout (?:autre )?moyen de preuve")
+
+
+def qualif_ou_equivalent(texte: str) -> bool:
+    """L'avis accepte-t-il autre chose que le certificat ? Regard extérieur du 26/12 (peintre, Angers, 26-119213) : « mon mari
+    n'a peut-être pas Qualibat, est-ce éliminatoire ? ». L'avis écrit « ou des références de travaux »."""
+    t = sans_accent(texte).lower()
+    return any(_EQUIVALENT.search(t[max(0, m.start() - 200):m.end() + 250]) for m in re.finditer(r"qualibat|qualifelec|\brge\b", t))
+
+
 def exigences_txt(ao: dict) -> str:
     out = ""
     if ca := ao.get("_ca"):
         out += f'<span class="tag fort">Chiffre d\'affaires minimum exigé : {esc(re.sub(r"(?<=[0-9]) (?=[0-9€])", chr(160), ca))}</span>'
-    if noms := ao.get("_qualifs"):
+    # Qualifelec ne concerne que l'électricité (même regard : affiché sur une fiche de peinture)
+    noms = [n for n in ao.get("_qualifs") or [] if n != "Qualifelec" or ao.get("_metier") in ("electricite", "cvc")]
+    if noms and ao.get("_equivalent"):
+        out += (f'<span class="tag">Qualification citée : {esc(", ".join(noms))} ou équivalent. Si vous ne l\'avez pas, demandez '
+                "à l'acheteur si vos références de chantiers suffisent</span>")
+    elif noms:
         out += (f'<span class="tag">L\'avis cite une qualification ({esc(", ".join(noms))}) : vérifiez si elle est demandée '
                 "pour votre lot</span>")
     return out
@@ -2712,6 +2746,8 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     # « dans cet avis » : 8 avis sur 36 ne reprennent pas tous les lots du marché (26-105760 : 9 sur 13).
     if (ao.get("_combien") or 1) >= 8:
         rect += f'<span class="tag">{ao["_combien"]} lots dans cet avis : vous pouvez répondre pour un seul</span>'
+    if ao.get("_relance"):
+        rect += RELANCE_TAG
     if part_absente:
         rect += '<span class="tag">L\'avis ne donne pas le montant de chaque lot</span>'
     rect += exigences_txt(ao)
@@ -3606,8 +3642,10 @@ def charger_ouverts(sources: list) -> dict:
             a["_visite"] = visites.get(a.get("idweb"))
             a["_inscription"] = visite_sur_inscription(textes[a.get("idweb")])
             a["_case_non"] = cases_non.get(a.get("idweb"))
+            a["_relance"] = est_relance(a, textes[a.get("idweb")])
             a["_fluides"] = fluides.get(a.get("idweb"))
             a["_qualifs"] = qualifs.get(a.get("idweb"))
+            a["_equivalent"] = bool(a["_qualifs"]) and qualif_ou_equivalent(textes[a.get("idweb")])
             a["_ca"] = CA_LUS.get((a.get("idweb"), metier)) or CA_LUS.get((a.get("idweb"), None))
             a["_ca_a_lire"] = a.get("idweb") in ca_vus and not a["_ca"] and a.get("idweb") not in CA_ECARTES
             a["_ou_visiter"] = ou_visites.get(a.get("idweb"))
