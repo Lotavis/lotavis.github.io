@@ -1191,6 +1191,10 @@ SIGLES_DITS = {
     "SGAMI": "services administratifs du ministère de l'Intérieur", "SID": "service d'infrastructure de la défense",
     "SMMAG": "syndicat mixte des mobilités de l'aire grenobloise", "TCE": "tous corps d'état",
     "UGECAM": "établissements de soins de l'assurance maladie",
+    # regards extérieurs du 24 et du 26/12 : « CVC », « SSI », pas compris
+    "CVC": "chauffage, ventilation et climatisation", "CTA": "centrale de traitement d'air", "SSI": "système de sécurité incendie",
+    "GTB": "gestion technique du bâtiment", "GTC": "gestion technique centralisée", "VDI": "réseau informatique et téléphone",
+    "SIS": "service d'incendie et de secours", "CCAS": "centre communal d'action sociale",
 }
 
 
@@ -2078,7 +2082,12 @@ def etiquettes_utiles(ao: dict) -> list:
 
 
 REPETEES = (" Elle sert à retrouver le dossier sur la plateforme de téléchargement, dont l'adresse est dans l'avis.",
-            " Les questions sur le dossier se posent en général sur la plateforme où il se télécharge.")
+            " Pour une question sur le dossier, écrivez plutôt sur la plateforme où il se télécharge : l'acheteur y répond en général.")
+
+
+def annonce_deja_vue(contrats: list) -> bool:
+    """Une fiche de la page signale un appel d'offres du même acheteur : « aucune annonce trouvée » serait faux en haut."""
+    return any(c.get("appel_ouvert") for c in contrats)
 
 
 def une_seule_fois(corps: str) -> str:
@@ -2087,7 +2096,13 @@ def une_seule_fois(corps: str) -> str:
     for phrase in REPETEES:
         tete, sep, suite = corps.partition(phrase)
         corps = tete + sep + suite.replace(phrase, "")
-    return corps
+    # « CVC » revient jusqu'à 7 fois sur une page de chauffage : expliqué sur la première fiche seulement
+    dit = f"CVC = {SIGLES_DITS['CVC']}"
+    tete, sep, suite = corps.partition(dit)
+    suite = suite.replace(f'<p class="note">Sigle : {dit}.</p>', "")
+    suite = re.sub(rf'<p class="note">Sigles : ([^<]*?)(?:{re.escape(dit)} ; | ; {re.escape(dit)})([^<]*)\.</p>',
+                   lambda m: f'<p class="note">{"Sigles" if " ; " in m[1] + m[2] else "Sigle"} : {m[1]}{m[2]}.</p>', suite)
+    return tete + sep + suite
 
 
 def ligne_contact(ao: dict) -> str:
@@ -2096,8 +2111,9 @@ def ligne_contact(ao: dict) -> str:
     liens += [f'<a href="mailto:{esc(mel)}">{esc(mel)}</a>'] if mel else []
     if not liens:
         return ""
-    return (f'<p class="source contact-avis">Contact écrit dans l\'avis : {" ou ".join(liens)}. Les questions sur le dossier '
-            "se posent en général sur la plateforme où il se télécharge.</p>")
+    return (f'<p class="source contact-avis">Contact écrit dans l\'avis : {" ou ".join(liens)}.'
+            # regard extérieur (26/12, peintre, Angers) : « alors, j'appelle ou pas ? »
+            f"{REPETEES[1]}</p>")
 
 
 def montants_lots(ao: dict) -> list:
@@ -2709,7 +2725,9 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     ref, lieu = ao.get("_reperes") or (None, None)
     qui = re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao))
     lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(sans_faute(lieu.replace('LIBOUNRE', 'LIBOURNE')))}</dd></div>" if lieu else ""
-    duree_txt = f"<div><dt>Durée du marché</dt><dd>{ao['_duree']}</dd></div>" if ao.get("_duree") else ""
+    # même regard : « 9 mois : tout en bas, on m'apprend que c'est tout le marché, pas la peinture »
+    tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 else ""
+    duree_txt = f"<div><dt>Durée du marché</dt><dd>{ao['_duree']}{tous_lots}</dd></div>" if ao.get("_duree") else ""
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>. Elle sert à retrouver le dossier '
                "sur la plateforme de téléchargement, dont l'adresse est dans l'avis.</p>" if ref else "")
     rect = ""
@@ -3800,6 +3818,9 @@ def main() -> None:
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")} (plus de {euro(GROS_MARCHE)} par an), '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
+                     + (" Des entreprises les ont" if len(items) > 1 else " Une entreprise l'a") + " encore"
+                     + (". Quand un appel d'offres est déjà paru, la fiche le dit : répondez-y tout de suite." if annonce_deja_vue(items)
+                        else ", aucune annonce trouvée à ce jour : pas d'offre à envoyer pour l'instant.")
                      + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong>"
                      # regard extérieur (23/12, Saumur) : trois fiches de la même mairie, trois appels ? À lire avant les fiches
                      + (f""" Un seul {'appel' if any('href="tel:' in b for b in blocs) else 'message'} peut suffire pour tous les contrats d'un même acheteur."""
@@ -3831,7 +3852,7 @@ def main() -> None:
                "renouveler dans les 12 mois. Acheteur, montant, date de fin, contact.",
                fil(("Accueil", "./"), (m, f"fin-{metier}.html"), (nom, None))
                + f"<h1>{m} : contrats publics à renouveler — {esc(nom)}</h1>"
-               + confiance("données publiques de l'État (data.gouv.fr)") + corps
+               + confiance("données publiques de l'État (data.gouv.fr)") + une_seule_fois(corps)
                + voisins(metier, dep, "fin-", fin, "contrat à renouveler", "contrats à renouveler")
                + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
         # --- appels d'offres ouverts ---
@@ -3845,6 +3866,7 @@ def main() -> None:
             recents = sum(1 for a in items if paru_recent(a))
             proches = [a for a in normaux if not venu_d_ailleurs(a, dep)]
             a_temps = [a for a in proches if not visite_passee(a)]
+            n_passes = len(proches) - len(a_temps)
             ordre = "; ".join(x for x in (
                 "d'abord les fiches qui nomment la couverture ou la toiture, puis l'étanchéité, la charpente et le bardage"
                 if len({rang_metier(a, metier) for a in a_temps}) > 1 else "par date limite, la plus proche en premier"
@@ -3864,9 +3886,14 @@ def main() -> None:
                 if liste:
                     groupes += ((f'<div class="groupe"><h2>{titre_} ({len(liste)})</h2>' + (f'<p class="aide">{aide}</p>' if aide else "") if titre_ else "<div>")
                                 + '<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in liste) + "</ul></div>")
-            corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")}.'
+            corps = (f'<p class="lead">{pluriel(len(items), "marché public ouvert", "marchés publics ouverts")} : '
+                     # deux regards extérieurs (26/12, couvreur et peintre) : « je ne vois pas la différence avec les contrats à renouveler »
+                     + ("les acheteurs attendent" if len(items) > 1 else "l'acheteur attend") + " des offres en ce moment."
                      + (f' Dont {pluriel(len(grands), "gros marché", "gros marchés")} (plus de {euro(GROS_MARCHE)} par an), '
                         f'{"rangés" if len(grands) > 1 else "rangé"} <a href="#gros">en bas de page</a>.' if grands else "")
+                     # regard extérieur (26/12, électricien, Rennes) : « le 5 du haut me paraît gonflé », deux visites étaient passées
+                     + (f" Pour {n_passes if n_passes > 1 else 'un'} de ces {len(items)} marchés, la visite obligatoire est déjà passée (voir plus bas)."
+                        if 0 < n_passes < len(items) else " Attention : la visite obligatoire est déjà passée." if n_passes else "")
                      + ' Première fois ? <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
                      # regard extérieur (25/12, électricien seul) : c'était écrit dans le guide, pas ici
                      + " Une entreprise d'une seule personne peut répondre aussi, seule ou à plusieurs."
@@ -3875,7 +3902,10 @@ def main() -> None:
                         if any("Lot " in x for x in map(card_ouvert, items)) else "") + "</p>"
                      # regard extérieur (25/12, plomberie, Toulon) : « la vraie raison de venir, et j'ai failli la rater »
                      + (f'<p class="aide"><strong><a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} '
-                        f"d'entretien à renouveler</a></strong> dans ce département{dont_petits(fin[(metier, dep)])} : appelez l'acheteur avant l'annonce."
+                        f"d'entretien à renouveler</a></strong> dans ce département{dont_petits(fin[(metier, dep)])} : "
+                        + ("d'autres entreprises les ont" if len(fin[(metier, dep)]) > 1 else "une autre entreprise l'a") + " encore"
+                        + (". " if annonce_deja_vue(fin[(metier, dep)]) else ", aucune annonce trouvée à ce jour. ")
+                        + "Appelez l'acheteur dès maintenant."
                         "</p>" if fin.get((metier, dep)) else "")
                      # regard extérieur (24/12, plombier, Rhône) : « 7 avis parus, mais pas lesquels » ; « l'ordre n'est écrit
                      # nulle part ». La case ne garde que les avis récents ; rien à cocher s'ils le sont tous.
