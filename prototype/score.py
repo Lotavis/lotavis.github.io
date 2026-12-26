@@ -21,6 +21,8 @@ import re
 import sys
 from pathlib import Path
 
+from metiers import plat
+
 # Un métier = mots-clés (objet, noms de lots) + préfixes CPV « cœur de métier » + qualifications.
 METIERS = {
     "electricite": {
@@ -171,6 +173,14 @@ def details(r: dict, metier: str = "electricite") -> dict:
     return {"cpv": cpv, "lots": lots, "montant": max(amounts) if amounts else None, "quals": quals}
 
 
+def travail_nomme(objet: str) -> bool:
+    """Le titre nomme un travail d'artisan (entretien, exploitation, installation), pas un contrôle, une étude ou une mission.
+    « Réhabilitation » ou « travaux » ne suffisent pas : 26-123072, capitainerie de Strasbourg, est une mission d'architecte."""
+    o = plat(objet)
+    return bool(re.search(r"\b(?:entretien|maintenance|exploitation|depannage|reparation|installation d|remplacement)", o)) \
+        and not re.search(r"\b(?:controles?|verifications?|assistance|missions?|diagnostics?|amoa?|etudes?|maitrise d|manifestation)\b", o)
+
+
 def score(r: dict, today: dt.date, metier: str = "electricite") -> tuple[int, list[str]]:
     m = METIERS[metier]
     why, s = [], 40
@@ -181,7 +191,9 @@ def score(r: dict, today: dt.date, metier: str = "electricite") -> tuple[int, li
     r["_lots"], r["_montant"], r["_quals"] = det["lots"], det["montant"], det["quals"]
     if any(c.startswith(p) for c in det["cpv"] for p in m["cpv"]):
         s += 15; why.append("code CPV du métier")
-    if any(c.startswith("71") for c in det["cpv"]) and not any(c.startswith("45") for c in det["cpv"]):
+    # Ardèche, 26-124850 (26/12/2026) : un entretien de chauffage codé 71315410 (contrôle de ventilation) était écarté, comme
+    # une dizaine de vrais marchés de maintenance (Roubaix, Faulquemont). Le titre tranche.
+    if any(c.startswith("71") for c in det["cpv"]) and not any(c.startswith("45") for c in det["cpv"]) and not travail_nomme(objet):
         return -1, ["services d'ingénierie (pas pour artisan)"]
     if a_cle(metier, objet):
         s += 30; why.append("cœur du marché")

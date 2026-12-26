@@ -221,6 +221,8 @@ RELANCES_BOAMP_LUES = {
     ("267200160", "20232023T0321200"): ("26-32071", True),   # GHT 72 (Le Mans), CVC : même titre
     ("110000023", "2610299"): ("26-117490", True),   # Sénat : mêmes lieux, Palais du Luxembourg et Longpont-sur-Orge
     ("381002534", "20249Vc_N758QD00"): ("26-121731", True),   # CAF du Val-d'Oise, lot 2 plomberie
+    # Ardèche, chauffage des bâtiments et 22 collèges : les six secteurs, début 01/07/2027, paru le 26/12/2026. Contrats 2023 : fin 07/2027
+    **{("220700017", f"2023B0{n}"): ("26-124850", True) for n in (58, 61, 62)},
     ("130029754", "2522837"): ("26-102749", True),   # Université de Lille, lot « Campus Pont-de-Bois », début 01/11/2027
     ("130029754", "2023S23772"): ("26-102749", True),   # Lille, lot GRFRT (Gravelines, Wimereux, Outreau), début 16/10/2027
     ("130029754", "20232023S2377000"): ("26-102749", True),   # Lille, lot GRFRT (Douai, Valenciennes), début 16/10/2027
