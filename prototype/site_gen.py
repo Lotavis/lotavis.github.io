@@ -808,6 +808,21 @@ def _sans_articles(t: str) -> str:
     return t
 
 
+def sans_doublon_titre(t: str) -> str:
+    """« Travaux de plomberie de Nice - travaux de plomberie de Nice » : la source colle l'intitulé et la description.
+    Contrôle n° 61 : retiré seulement quand une moitié reprend l'autre mot pour mot depuis son début."""
+    mots = lambda x: re.findall(r"[a-z0-9]+", sans_accent(re.sub(r"(?i)\(\d+ lots?\)", "", x)).lower())
+    for m in re.finditer(r"\s+[-–+]\s+|\s*[-–:]\s+(?=lot\b)|\s*:\s+|\.\s+", t, re.I):
+        tete, queue = t[:m.start()], t[m.end():]
+        lot = re.match(r"(?i)lot\s*(?:n\s*[°o]?\s*)?\d+\s*[:-]\s*", queue)
+        a, b = mots(tete), mots(queue[lot.end():] if lot else queue)
+        if len(a) >= 4 and b[:len(a)] == a:
+            return queue[:1].upper() + queue[1:]
+        if len(b) >= 4 and a[:len(b)] == b and not lot and "…" not in queue:
+            return tete
+    return t
+
+
 def titre_clair(t: str) -> tuple[str, bool]:
     """(titre sans la formule administrative du début, vrai si c'était un accord-cadre). Pour l'affichage seulement : le
     message à l'acheteur, les rapprochements et les montants gardent l'objet entier.
@@ -831,7 +846,7 @@ def titre_clair(t: str) -> tuple[str, bool]:
     t = re.sub(r"(?i)[ ,]+décomposée?s? en (?:\d+|\w+) lots ?: ?- ?lot .*$", "", t)
     t = re.sub(r"(?i)\bprocédure de MAPA (?=petits lots$)", "", t)
     t = re.sub(r"(?i)\s*[-–(]*\s*(?:procédure (?:de )?)?\bMAPA\)?$", "", t)
-    t = courants(t)
+    t = sans_doublon_titre(courants(t))
     t = t[:1].upper() + t[1:]
     return (t, cadre) if t else (entier, False)
 
@@ -1453,7 +1468,8 @@ MONTANTS_ECRITS = {
     # contrôle n° 61 : maximum d'accord-cadre propre à chaque lot (champ FrameworkMaximumAmount), que la fiche taisait
     ("26-113654", "electricite"): ("Au plus 800 000 € pour le lot 2, toute la durée", (800000,), None),
     ("26-123242", "electricite"): ("Au plus, toute la durée : 7 600 000 € (lots 1 et 2), 800 000 € (lot 3)", (7600000, 800000), True),
-    ("26-111095", "cvc"): ("Au plus, toute la durée : de 1 800 000 à 4 800 000 € selon le département", (1800000, 4800000), True),
+    ("26-111095", "cvc"): ("Travaux sur commande (P5) : au plus de 1 800 000 à 4 800 000 € selon le lot, l'exploitation s'y ajoute",
+                            (1800000, 4800000), True),
     ("26-112899", "couverture"): ("Au plus, par an : 150 000 € (lot 2), 100 000 € (lot 7)", (150000, 100000), False),
     ("26-112899", "peinture"): ("Au plus 150 000 € par an (lot 3)", (150000,), False),
     ("26-112899", "cvc"): ("Au plus 80 000 € par an (lot 4)", (80000,), False),
@@ -1541,6 +1557,32 @@ def sommes_non_lues(texte: str) -> list:
     vues = [texte[max(0, m.start() - 110):m.end() + 25] for m in SOMME_ECRITE.finditer(texte)]
     return [v for v in vues if re.search(r"(?i)maxim|estim|montant|valeur", v) and not re.search(
         r"(?i)p[ée]nalit|caution|chiffre d|assurance|prime|indemnit|avance|tribunal|garantie", v)]
+
+
+# le maximum ne couvre que les commandes, un forfait s'y ajoute (26-111095 : « ne concerne que la partie à bons de commande »)
+EN_PARTIE = re.compile(r"(?i)parties?\W{1,4}(?:accord-cadre|à (?:bons? de )?commande|à prix|unitaire|forfaitaire|globale)|hors prestations|"
+                       r"prix mixte|forfait\w*[^.;|]{0,80}bons? de commande|bons? de commande[^.;|]{0,80}forfait")
+
+
+def plafond_lots(ao: dict, plafonds: list) -> tuple | None:
+    """(plus petit, plus grand) maximum d'accord-cadre des lots affichés, ou de tous les lots si la fiche n'en nomme aucun.
+    Pantin (26-124877, 26/12/2026) : 12 000 000 € par lot au plus, et une fiche sans montant."""
+    if not plafonds or ao.get("idweb") in MONTANTS_SANS_OBJET or ao.get("_en_partie"):
+        return None
+    nommes = [l for l in ao.get("lots_elec") or [] if not l.startswith("Marché entier")]
+    vus = []
+    for l in nommes:
+        m = estime_metier({"_estime": (1, 1, False), "lots_elec": [l]}, plafonds)
+        if not m or m[2]:           # un lot affiché sans plafond lisible : on se tait
+            return None
+        vus.append(m[0])
+    if not nommes:
+        if len(plafonds) < (ao.get("_combien") or 1):      # des lots sans plafond : « par lot » serait faux
+            return None
+        vus = [round(m) for _, m in plafonds]
+    if min(vus) < 1000 or set(vus) & SEUILS_EUROPEENS:
+        return None
+    return min(vus), max(vus)
 
 
 def gros_avis(ao: dict) -> bool:
@@ -2144,8 +2186,12 @@ def ligne_contact(ao: dict) -> str:
             f"{REPETEES[1]}</p>")
 
 
-def montants_lots(ao: dict) -> list:
-    """[(nom du lot, montant estimé)] lus lot par lot (eForms : ProcurementProjectLot ; FNSimple : lots/lot)."""
+ESTIME_DU_LOT = r"(RequestedTenderTotal/cbc:EstimatedOverallContractAmount/#text|estimationValeur/valeur)$"
+PLAFOND_DU_LOT = r"efbc:FrameworkMaximumAmount/#text$"
+
+
+def montants_lots(ao: dict, champ: str = ESTIME_DU_LOT) -> list:
+    """[(nom du lot, montant)] lus lot par lot (eForms : ProcurementProjectLot ; FNSimple : lots/lot)."""
     d = ao.get("donnees")
     try:
         d = json.loads(d) if isinstance(d, str) else (d or {})
@@ -2171,7 +2217,7 @@ def montants_lots(ao: dict) -> list:
         for chemin, v in _feuilles(lot):
             if re.search(r"(cac:ProcurementProject/cbc:Name(/#text)?|/description|/intitule)$", chemin):
                 noms.append(v)
-            if re.search(r"(RequestedTenderTotal/cbc:EstimatedOverallContractAmount/#text|estimationValeur/valeur)$", chemin):
+            if re.search(champ, chemin):
                 try:
                     montant = float(v.replace(",", ".").replace(" ", ""))
                 except ValueError:
@@ -2733,6 +2779,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         montant_txt = f'<div><dt>Tous lots réunis, estimé</dt><dd>{total}</dd></div>'
         # regard extérieur (26/12, couvreur, Hérault) : « et la part du menuisier ? Rien »
         part_absente = not ao["_total"][1] and not ao.get("_ecrit") and not ao.get("_sommes")
+    if not montant_txt and ao.get("_plafond_lots") and not ao.get("_annuel") and not any(prix for _, prix in etiquettes_utiles(ao)):
+        b, m = ao["_plafond_lots"]      # champ BT-709 : reconductions comprises
+        combien = f"de {euro(b)} à {euro(m)} selon le lot" if b != m else euro(m) + (" par lot" if len(ao["lots_elec"]) > 1 or ao["lots_elec"][0].startswith("Marché entier") else " pour ce lot")
+        montant_txt = f"<div><dt>Maximum, toute la durée</dt><dd>{combien}</dd></div>"
     if ao.get("_ecrit"):        # lu à la main : il prime (26-122232 : le champ « estimation » porte en fait le plafond)
         montant_txt = f'<div><dt>Montant écrit dans l\'avis</dt><dd>{esc(ao["_ecrit"][0])}</dd></div>'
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
@@ -3611,6 +3661,8 @@ def pose_nommee(ao: dict, lots: list) -> bool:
     return bool(re.search(r"\bfourniture,? (?:et |l.)?(?:pose|installation)\b|^(?:exploitation|entretien|maintenance|installation|pose)\b", t))
 
 
+# Avis lus en entier, sans travail pour nos métiers malgré leurs codes. 26-124903 (Paris) : clôtures, tentes et bungalows à monter
+AVIS_HORS_SUJET = {"26-124903"}
 # Contrôle n° 61 (26/12/2026, Chirongui) : un rectificatif paru à part n'était repris que pour sa date et sa visite. Les 54 qui visent
 # un avis affiché sont lus ; cinq changent ce que la fiche dit. {avis visé: (rectificatif, [(texte de l'avis, texte corrigé)])}
 CORRIGES_LUS = {
@@ -3744,6 +3796,7 @@ def charger_ouverts(sources: list) -> dict:
         heures = {a.get("idweb"): heure_candidatures(a) for a in aos if not a.get("datelimitereponse")}
         villes = {a.get("idweb"): ville_acheteur(a) for a in aos}
         ecrits = {a.get("idweb"): montant_ecrit(a, metier, texte_avis(a)) for a in aos}
+        plafonds = {a.get("idweb"): montants_lots(a, PLAFOND_DU_LOT) for a in aos if nb_lots(a) > 1}
         sommes = {a.get("idweb"): sommes_non_lues(texte_avis(a)) for a in aos if (a.get("idweb"), metier) not in MONTANTS_ECRITS
                   and a.get("idweb") not in MONTANTS_SANS_OBJET}
         aos = analyse(aos, metier=metier)
@@ -3755,6 +3808,8 @@ def charger_ouverts(sources: list) -> dict:
             a["_estime"] = estime_metier(a, par_lot.get(a.get("idweb"))) or a["_estime"]
             a["_periode"] = periode_montant(a, textes[a.get("idweb")])
             a["_combien"] = combien.get(a.get("idweb"), 1)
+            a["_en_partie"] = bool(EN_PARTIE.search(textes[a.get("idweb")]))
+            a["_plafond_lots"] = plafond_lots(a, plafonds.get(a.get("idweb")))
             # le montant de chaque lot affiché, pour dire de quoi parle « Montant estimé » (à un seul lot : du marché)
             a["_par_lot"] = {l: estime_metier({**a, "lots_elec": [l]}, par_lot.get(a.get("idweb")))
                              for l in a.get("lots_elec") or []} if combien.get(a.get("idweb"), 1) > 1 else {}
@@ -3827,7 +3882,7 @@ def charger_ouverts(sources: list) -> dict:
             if str(a.get("etat") or "").upper().startswith("ANNUL") or a.get("idweb") in remplaces:
                 continue
             jumeau = (sans_accent(a.get("nomacheteur") or "").lower(), sans_accent(a.get("objet") or "").lower())
-            if not a["lots_elec"] or a.get("idweb") in vus or jumeau in vus:
+            if not a["lots_elec"] or a.get("idweb") in vus or jumeau in vus or a.get("idweb") in AVIS_HORS_SUJET:
                 continue
             if len(re.findall(r"[A-Za-zÀ-ÿ]{4,}", html.unescape(a.get("objet") or ""))) < 2:
                 continue        # « Bail Bat » : un titre qui ne dit pas le travail, et aucune description lisible
