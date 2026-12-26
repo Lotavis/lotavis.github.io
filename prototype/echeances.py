@@ -274,6 +274,7 @@ MONTANTS_ANNUELS = {
     ("211101456", "2023-10100"): 4,      # Fleury, lot 1 : 2 000 000 € dans l'avis (23-50645), comme le lot 2
     # Grand Sud Tarn-et-Garonne : « 25 000 euros H.T maximum par an » pour les réparations ; le forfait n'est pas publié (24-71081)
     ("200066652", "VMC20252024"): 3,
+    ("217103100", "2025S00005"): 2,      # Montchanin, éclairage : « maximum annuel de 100 000 euro(s) HT », 1 an + 1 (25-17697)
     # Rouen, lot 7 plomberie-chauffage : « maximum annuel : 1 300 000 » (22-155014) ; « 20230 » désigne plusieurs contrats
     ("217605401", "20230", "2023-03-29"): 4,
     ("213803828", "202322CT2300"): 4,    # Saint-Égrève, CVC : 173 534,28 € attribués (23-154099)
@@ -289,6 +290,8 @@ CONTRATS_LUS = {
     # Contrôle n° 59, Marseille, Vieille Charité : la source porte le « cadre d'offre » (51 656 € et 32 980 €). L'attribution
     # 23-105722 donne le maximum : 400 000 € (lot 1) et 600 000 € (lot 2) sur 48 mois.
     ("211300553", "2023S10000", "2023-07-19"): (400000, 48), ("211300553", "2023S10001", "2023-07-19"): (600000, 48),
+    # Miribel, éclairage : 2 ans reconduits une fois 2 ans, 200 000 € en tout (25-110953) ; la copie 2025S00001 dit 49 mois
+    ("210102497", "2025_020", "2025-12-15"): (200000, 48),
     ("200071884", "2024CC06", "2024-09-02"): (41694, 36),      # Grand Charolais : les avenants n'enregistrent qu'une année, 13 898 €
     # Contrôle n° 58, CPCAM de Marseille : la source met le total des deux lots (267 741 €) sur chacun. Attribution 23-57651 :
     # lot 1 entretien 61 284 €, lot 2 étanchéité 206 457 €. Le code 45261900 (réparation et entretien) est celui du lot 1.
