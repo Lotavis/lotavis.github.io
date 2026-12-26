@@ -3565,6 +3565,13 @@ def avis_abandonnes(avis: list) -> set:
     return out
 
 
+def pose_nommee(ao: dict, lots: list) -> bool:
+    """L'avis est codé « fournitures », mais son titre ou son lot demande une pose, une exploitation ou un entretien (26-123531,
+    « Exploitation des installations de chauffage » à Wimereux ; 26-114778, « Fourniture et pose de 8 bornes »)."""
+    t = plat(html.unescape(" ; ".join([ao.get("objet") or "", *lots])))
+    return bool(re.search(r"\bfourniture,? (?:et |l.)?(?:pose|installation)\b|^(?:exploitation|entretien|maintenance|installation|pose)\b", t))
+
+
 def charger_ouverts(sources: list) -> dict:
     groups: dict = defaultdict(list)
     for src in sources:                       # d'abord tous les fichiers : la table NUTS sert à chacun
@@ -3732,7 +3739,7 @@ def charger_ouverts(sources: list) -> dict:
                 continue
             vus.update((a.get("idweb"), jumeau))
             types = [str(t).upper() for t in (a.get("type_marche") or [])]
-            if types and all(t.startswith("FOURNITURE") for t in types):   # achat ou location de matériel
+            if types and all(t.startswith("FOURNITURE") for t in types) and not pose_nommee(a, noms):   # achat ou location de matériel
                 continue
             if a.get("idweb") in rectifies:
                 nouvelle, parue, parle_date = rectifies[a["idweb"]]

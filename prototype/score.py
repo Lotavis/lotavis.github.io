@@ -86,11 +86,24 @@ def _sans_accent(t: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if unicodedata.category(c) != "Mn")
 
 
+# Relevé du 26/12/2026 : 188 avis ouverts lus un par un parce qu'aucune page ne les montrait. Ces expressions nomment le métier
+# sans aucun des mots ci-dessus. « Rafraîchissement » seul veut dire repeindre ; « gestion technique » seule est de l'informatique.
+EXPRESSIONS = {
+    "cvc": re.compile(r"\bchaudieres?\b|\bpompes a chaleur|\b(?:installations?|equipements?) (?:thermiques?|energetiques?)\b|\beau glacee\b"
+                      r"|\bgroupes? (?:froids?|de froid|frigorifiques?)\b|\bproduction (?:de froid|froide|frigorifique)\b"
+                      r"|\brafraichissement (?:thermique|d.air)|\bsystemes? de rafraichissement"),
+    "electricite": re.compile(r"\bhta\b|\btgbt|\bhaute tension\b|\bpostes? hta?\b|\bpostes? de (?:livraisons?|transformation)\b(?! (?:de |du |en )?gaz)|\bsystemes? de securite incendie\b|\bappels? malades?\b"
+                              r"|\bbrasseurs? d.air\b"),
+    "menuiserie": re.compile(r"\bblocs?[ -]portes?\b|\bmurs?[ -]rideaux?\b"),
+}
+
+
 def a_cle(metier: str, texte: str) -> bool:
     """Mot-clé du métier dans le texte, accents ignorés des deux côtés : « Etanchéité » (sans accent sur le E)
     ne contenait ni « étanchéité » ni « etancheite » (contrôle n° 19 : 2 lots d'étanchéité oubliés)."""
     t = _sans_accent(texte)
-    return any(_sans_accent(k) in t for k in METIERS[metier]["keywords"])
+    return any(_sans_accent(k) in t for k in METIERS[metier]["keywords"]) \
+        or bool(metier in EXPRESSIONS and EXPRESSIONS[metier].search(t))
 
 
 # Contrôle n° 36 (26-122131, Décines) : l'avis liste 8 lots, et la note des lots 1 à 6 dit « Il n'est pas plus possible
