@@ -137,7 +137,7 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .faits dd{margin:0;font-weight:700;font-size:17px}
 .tags{margin-top:10px}.tag{display:inline-block;font-size:14px;padding:3px 10px;border-radius:14px;
-background:var(--soft);margin:0 6px 6px 0}.tag.lot{background:none;border:1px solid var(--muted);font-weight:700}.tag.fort{background:var(--fort);font-weight:700}
+background:var(--soft);margin:0 6px 6px 0}.tag.lot{background:none;border:1px solid var(--muted);font-weight:700}.tag.lot b{display:block}.tag.fort{background:var(--fort);font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:15px}
 .actions a{display:inline-block;padding:6px 0}
 .ref{color:var(--muted);font-size:13px;margin:6px 0 0}
@@ -359,7 +359,12 @@ def texte_message(c: dict) -> str:
     signe = f"{datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}"
     r = (c.get("reference") or "").strip()
     m = COURT[c["metier"]].lower()
-    texte = modele_message(c.get("objet_lisible") or propre(c["objet"]),
+    objet = c.get("objet_lisible") or propre(c["objet"])
+    # regard extérieur du 26/12 (CNRS) : « Votre contrat « La consultation concerne la maintenance… » », « j'aurais l'air d'un robot »
+    if (phrase := _A_POUR_OBJET.match(objet)) and len(objet) - phrase.end() > 20:
+        objet = objet[phrase.end():].rstrip(" .")
+        objet = _sans_articles(objet[:1].upper() + objet[1:])
+    texte = modele_message(objet,
                            f"référence {r}, signé le {signe}" if len(r) >= 6 else f"signé le {signe}",
                            f"{datetime.fromisoformat(c['fin_estimee']):%m/%Y}",
                            f"d'{m}" if m[0] in "aeéiou" else f"de {m}")
@@ -738,7 +743,7 @@ _CADRE = re.compile(
 _FORMULES = [re.compile("(?i)^" + f) for f in (
     r"march[ée] de travaux sous forme d['’]un accord[- ]cadre (?:multi|mono)[- ]attributaire à bons de commande ayant pour objet (?:l['’]|(?:la|le|les|des) )",
     r"avis de publicité (?:mapa )?(?:de |pour )?(?:la |le |les |l['’])?",
-    r"(?:le (?:présent )?march[ée]|la (?:présente )?consultation|l['’]accord[- ]cadre|(?:[àa] )?présente consultation) (?:a pour objet|concerne|porte sur) ?:? ?"
+    r"(?:(?:le présent|le|ce) march[ée]|la (?:présente )?consultation|(?:l['’]|le présent )accord[- ]cadre(?: à bons de commande)?|(?:[àa] )?présente consultation) (?:a pour objet|concerne|porte sur|traite) ?:? ?"
     r"(?:l['’]|d['’]|(?:la|le|les|des|un|une) )?",
     r"march[ée] public (?:de |relatif aux? )(?=travaux|prestations)", r"march[ée] public relatif aux? ",
     r"march[ée] de (?=travaux|prestations)", r"les prestations sont relatives à (?:des |la |l['’])?",
@@ -758,6 +763,17 @@ def courants(t: str) -> str:
     return " ".join(re.sub(rf"(?i)-?\bCFA{sep}CFO\b", " courants faibles et forts", t).replace("( courants", "(courants").split())
 
 
+_A_POUR_OBJET = next(f for f in _FORMULES if "a pour objet|concerne" in f.pattern)     # « Le marché a pour objet la … »
+
+
+def _sans_articles(t: str) -> str:
+    """« Exploitation, la maintenance et la réparation » : le premier article est parti, les suivants aussi."""
+    for _ in range(4):
+        t = re.sub(r"(?i)^((?:(?!des?\b|du\b|sur\b|pour\b|dans\b|en\b)[\wÀ-ÿ]+(?: (?!et\b|des?\b|du\b|sur\b|pour\b|dans\b|en\b)[\wÀ-ÿ]+)?(?:, | et ))+)"
+                   r"(?:à la |aux? |de (?:la )?|les |la |le |[ld]['’])", r"\1", t)
+    return t
+
+
 def titre_clair(t: str) -> tuple[str, bool]:
     """(titre sans la formule administrative du début, vrai si c'était un accord-cadre). Pour l'affichage seulement : le
     message à l'acheteur, les rapprochements et les montants gardent l'objet entier.
@@ -774,9 +790,7 @@ def titre_clair(t: str) -> tuple[str, bool]:
         if t == avant:
             break
     if t != entier:     # « l'entretien et la maintenance » : le premier article est parti, les suivants aussi
-        for _ in range(4):
-            t = re.sub(r"(?i)^((?:(?!des?\b|du\b|sur\b|pour\b|dans\b|en\b)[\wÀ-ÿ]+(?: (?!et\b|des?\b|du\b|sur\b|pour\b|dans\b|en\b)[\wÀ-ÿ]+)?(?:, | et ))+)"
-                       r"(?:à la |aux? |de (?:la )?|les |la |le |[ld]['’])", r"\1", t)
+        t = _sans_articles(t)
     t = re.sub(r"(?i)[ ,]+allotis?e?s? en \w+(?: \(\d+\))? lots", "", t)
     t = re.sub(r"(?i)\.? les prestations attendues sont détaillées dans le CCAP\.?$", "", t)      # contrôle n° 57
     # « …, décomposé en 5 lots : - Lot 01 : installation… » : les lots du métier sont en étiquettes
@@ -1788,6 +1802,75 @@ def duree_avis(ao: dict) -> str | None:
     return f"{rond} mois" if abs(mois - rond) < 0.05 else f"environ {rond} mois"
 
 
+_NOMBRE = r"(\d{1,2}|une?|deux|trois|quatre|douze|vingt[ -]quatre|trente[ -]six)"
+_EN_CHIFFRE = {"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "douze": 12, "vingt quatre": 24, "trente six": 36}
+_PREMIERE = re.compile(rf"(?:pour une (?:duree|periode)|(?:duree|periode) initiale|hors reconduction\)|\bpour)(?: initiale| ferme| previsionnelle)*"
+                       rf"\s*(?:est |fixee a |: )?(?:de |d.\s?)?\(?{_NOMBRE}\)?(?:\s*\(?s?\)?\s*\(?{_NOMBRE}\)?)?\s*(mois|an)\b")
+_FOIS = re.compile(rf"(?:reconduct|recondui|renouvel)[^.|]{{0,60}}?\b{_NOMBRE}\)?(?:\s*\({_NOMBRE}\))?\s*fois|"
+                   rf"comprend {_NOMBRE}\)?(?:\s*\({_NOMBRE}\))? reconductions|"
+                   rf"nombre[^.|]{{0,40}}reconduction[^.|]{{0,30}}?(?:fixee? a|:)\s*{_NOMBRE}")
+
+
+def _an_mois(mois: float) -> str:
+    n = round(mois)
+    return f"{n // 12} an{'s' if n > 12 else ''}" if n % 12 == 0 else f"{n} mois"
+
+
+def duree_renouvelable(ao: dict) -> str | None:
+    """« 1 an, renouvelable 3 fois », ou la date de fin écrite. Contrôles n° 54 et 60 : 7 fiches sur 10 taisaient une durée
+    ou un montant que l'avis donne. Le champ « durée » porte tantôt la première période, tantôt le total : la première période
+    se lit dans le texte, ou dans le champ s'il ne dépasse pas un an. Rien si deux passages se contredisent."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    feuilles = list(_feuilles(d))
+    texte = " ".join(sans_accent(html.unescape(" | ".join(v for _, v in feuilles))).lower().replace("-", " ").split())
+    chiffre = lambda t: int(t) if t.isdigit() else _EN_CHIFFRE.get(t, 0)
+    premieres = set()
+    for m in _PREMIERE.finditer(texte):
+        avant = texte[max(0, m.start() - 70):m.start()]
+        if re.search(r"recondui|reconduct|renouvel|fois[^.|]*$|prolong", avant.split(".")[-1].split("|")[-1]):
+            continue            # la durée d'une reconduction, pas la première période
+        premieres.add(chiffre(m.group(1)) * (12 if m.group(3) == "an" else 1))
+    fois = {chiffre(next(g for g in m.groups() if g)) for m in _FOIS.finditer(texte)}
+    base = "cac:PlannedPeriod/cbc:"
+    try:
+        nombres = [float(v) for c, v in feuilles if c.endswith(base + "DurationMeasure/#text")]
+        unites = [EN_MOIS[v] for c, v in feuilles if c.endswith(base + "DurationMeasure/@unitCode")]
+        champs = {n * u for n, u in zip(nombres, unites)} | {float(v) for c, v in feuilles if c.endswith(("/natureMarche/dureeMois", "/duree/nbMois"))}
+        fois |= {int(v) for c, v in feuilles if c.endswith("ContractExtension/cbc:MaximumNumberNumeric") and v.strip() not in ("", "0")}
+        debuts, fins = ({date.fromisoformat(v[:10]) for c, v in feuilles if re.search(rf"{base}{x}Date(?:/#text)?$", c)} for x in ("Start", "End"))
+    except (ValueError, KeyError):
+        return None
+    if len(champs) > 1 or len(fois) > 1 or len(premieres) > 1 or len(fins) > 1:
+        return None
+    if re.search(r"de la notification (?:jusqu.)?au \d", texte):       # 26-115640 : première période jusqu'au 31/12/2027, 12 mois dans le champ
+        return None
+    n, champ, premiere = next(iter(fois), 0), next(iter(champs), 0), next(iter(premieres), 0)
+    if fins and not champ and len(debuts) == 1:
+        fin, mois = fins.pop(), 0
+        mois = (fin - debuts.pop()).days / 30.4
+        if not n:
+            return None if mois < 1 or DUREE_VARIABLE.search(texte) else f"jusqu'au {fin:%d/%m/%Y}"
+        if 1 <= mois <= 13:
+            return f"jusqu'au {fin:%d/%m/%Y}, renouvelable {n} fois"
+        return f"jusqu'au {fin:%d/%m/%Y} au plus tard, renouvellements compris" if round(mois / 12) == 1 + n else None
+    if not 1 <= n <= 4:
+        return None
+    if not premiere and 1 <= champ <= 12:
+        premiere = champ
+    if not premiere or champ and premiere > champ + 1 or premiere * (1 + n) > 121:
+        return None
+    # Valence (26-120183) : 2 ans puis 1 an. « 2 ans, renouvelable 1 fois » se lirait 4 ans : le total ou rien de trompeur
+    if champ > premiere + 1 and (premiere != 12 or round(champ) != 12 * (1 + n)):
+        return f"{_an_mois(premiere)}, renouvelable {n} fois, {_an_mois(champ)} au plus"
+    if premiere != 12:
+        return f"{_an_mois(premiere)}, puis {n} renouvellement{'s' if n > 1 else ''} possible{'s' if n > 1 else ''}"
+    return f"1 an, renouvelable {n} fois"
+
+
 def numeros_par_rang(d: dict) -> dict:
     """Format simple : le rang d'un lot n'est son numéro que si un lot suivant, écrit avec son numéro, tombe au même
     rang. Regard extérieur du 23/12 (couvreur, Cholet 26-118601) : le 14e lot s'intitule « 14a », donc les 13 lots
@@ -1882,8 +1965,18 @@ def etiquette_lot(lot: str, ao: dict) -> str:
 AUTRES_LOTS = "et d'autres lots dans l'avis"
 
 
+def prix_du_lot(ao: dict, lot: str) -> str:
+    """« 317 000 € estimés » à côté du lot, quand les lots du métier ont des montants différents. Contrôle n° 60 (Béziers,
+    26-111512) : l'avis donne un prix à chaque lot et la fiche n'en disait rien ; 53 fiches sur 1 163."""
+    est, m = ao.get("_estime") or (None, None, False), (ao.get("_par_lot") or {}).get(lot)
+    if not est[2] or not m or m[2] or m[0] < 1000 or ao.get("_ecrit") or ao.get("_annuel") == "flou":
+        return ""
+    fin = "maximum par an" if ao.get("_annuel") == "an" else " ".join(["estimés", ao.get("_periode") or ""]).strip()
+    return f"{euro(m[0])} {fin}"
+
+
 def etiquettes_utiles(ao: dict) -> list:
-    """Les trois premières étiquettes de lot, sans celles qui répètent le titre (regard extérieur du 24/12, CHU de Lyon :
+    """[(étiquette, montant du lot ou « »)] : les trois premières étiquettes de lot, sans celles qui répètent le titre (regard extérieur du 24/12, CHU de Lyon :
     19 fiches). « Construction d'un bâtiment EFS … Lot 13 : courants forts » garde la partie qui commence à « Lot 13 »."""
     def nu(t):
         return re.sub(r"[^a-z0-9]+", " ", sans_accent(html.unescape(t)).lower()).strip()
@@ -1898,11 +1991,11 @@ def etiquettes_utiles(ao: dict) -> list:
         if len(nu(t)) > 25 and (nu(t) in titre or nu(titre_clair(t)[0]) in titre):
             repetees = True
             continue
-        gardees.append(t)
-    gardees.sort(key=lambda t: int(m.group(1)) if (m := re.match(r"Lot (\d+)", t)) else 999)
+        gardees.append((t, prix_du_lot(ao, l)))
+    gardees.sort(key=lambda t: int(m.group(1)) if (m := re.match(r"Lot (\d+)", t[0])) else 999)
     # Contrôle n° 55 (Vouvray) : le lot 2 seul faisait croire que le lot 1, celui du titre, n'était pas proposé
     if repetees and gardees:
-        gardees.append(AUTRES_LOTS)
+        gardees.append((AUTRES_LOTS, ""))
     return gardees
 
 
@@ -2270,7 +2363,7 @@ def periode_montant(ao: dict, texte: str) -> str:
     return ""
 
 
-MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé|Montant écrit)"
+MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé|Montant écrit)|<b>[^<]*€ (?:estimés|maximum par an)"
 
 
 def venu_d_ailleurs(ao: dict, dep: str) -> bool:
@@ -2548,7 +2641,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     if (ao.get("_combien") or 1) >= 8:
         rect += f'<span class="tag">{ao["_combien"]} lots dans cet avis : vous pouvez répondre pour un seul</span>'
     rect += exigences_txt(ao)
-    lots = "".join(f'<span class="tag lot">{esc(courants(t))}</span>' for t in etiquettes_utiles(ao))
+    lots = "".join(f'<span class="tag lot">{esc(courants(t))}{f" <b>{prix}</b>" if prix else ""}</span>' for t, prix in etiquettes_utiles(ao))
     en_plus = len([l for l in ao["lots_elec"][3:] if not l.startswith("Marché entier")])
     if en_plus and esc(AUTRES_LOTS) not in lots:
         lots += f'<span class="tag lot">{esc(AUTRES_LOTS)}</span>'
@@ -3399,7 +3492,7 @@ def charger_ouverts(sources: list) -> dict:
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
-        durees = {a.get("idweb"): duree_avis(a) for a in aos}
+        durees = {a.get("idweb"): duree_avis(a) or duree_renouvelable(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
         combien = {a.get("idweb"): nb_lots(a) for a in aos}
         textes = {a.get("idweb"): texte_avis(a) for a in aos}
