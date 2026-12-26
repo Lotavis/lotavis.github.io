@@ -1680,6 +1680,8 @@ def total_avis(ao: dict) -> tuple | None:
             except ValueError:
                 return None
     vus = {x for x in vus if x >= 1000 and x not in SEUILS_EUROPEENS}
+    if not vus and nb_lots(ao) > 1 and ao.get("idweb") not in MONTANTS_SANS_OBJET and (f := fourchette_avis(ao)):
+        return f, par_lot           # Libourne (26-121989) : 800 000 à 1 500 000 € pour tous les lots, que la fiche taisait
     if len(vus) != 1 or nb_lots(ao) < 2 or ao.get("idweb") in MONTANTS_SANS_OBJET:
         return None
     return round(vus.pop()), par_lot
@@ -2607,6 +2609,7 @@ def siege(ao: dict, nom: str, lieu: str) -> str:
 # Ce que l'avis exige de l'entreprise. Regard extérieur du 25/12 (électricien de Melun) : « je suis seul, est-ce pour moi ? »
 # Chiffre d'affaires minimum : lu avis par avis, avec le lot du métier ; un avis nouveau est signalé dans le journal.
 CA_LUS = {
+    ("26-117290", None): "350 000 € par an en travaux électriques haute tension et courants forts",
     ("26-108806", None): "1 500 000 €",
     ("26-121345", None): "plus de 5 000 000 €",
     ("26-118325", None): "1,5 fois le montant des travaux",
@@ -2696,9 +2699,14 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
                        + (" " + ao["_periode"] if ao.get("_periode") and ao["_maximum"][0].startswith("Montant") else "") + "</dd></div>")
     part_absente = False
     if not montant_txt and ao.get("_total") and not ao.get("_annuel") and not any(prix for _, prix in etiquettes_utiles(ao)):
-        montant_txt = f'<div><dt>Tous lots réunis, estimé</dt><dd>{euro(ao["_total"][0])}</dd></div>'
+        t = ao["_total"][0]
+        total = f"{euro(t[0])} à {euro(t[1])}" if isinstance(t, tuple) else euro(t)
+        montant_txt = f'<div><dt>Tous lots réunis, estimé</dt><dd>{total}</dd></div>'
         # regard extérieur (26/12, couvreur, Hérault) : « et la part du menuisier ? Rien »
         part_absente = not ao["_total"][1] and not ao.get("_ecrit") and not ao.get("_sommes")
+    if not montant_txt and ao.get("_selon_lot") and not ao.get("_annuel"):
+        b, m = ao["_selon_lot"]
+        montant_txt = f"<div><dt>Montant estimé, selon le lot</dt><dd>de {euro(b)} à {euro(m)}</dd></div>"
     if ao.get("_ecrit"):        # lu à la main : il prime (26-122232 : le champ « estimation » porte en fait le plafond)
         montant_txt = f'<div><dt>Montant écrit dans l\'avis</dt><dd>{esc(ao["_ecrit"][0])}</dd></div>'
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
@@ -2734,6 +2742,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     if ao.get("rectifie_le"):   # un rectificatif existe et ne donne pas de date lisible : on garde la date
         rect = (f'<span class="tag fort">Avis rectifié le {datetime.fromisoformat(ao["rectifie_le"][:10]):%d/%m/%Y} : '
                 "vérifiez la date dans l'avis</span>")        # connue et on dit de la vérifier
+    if ao.get("_dossier_modifie"):      # contrôle n° 61 (Chirongui) : « nous vous invitons à le télécharger de nouveau »
+        le, avis_ = ao["_dossier_modifie"]
+        rect += (f'<span class="tag fort">Dossier modifié par l\'acheteur le {datetime.fromisoformat(le[:10]):%d/%m/%Y} : téléchargez la '
+                 f'dernière version. <a href="https://www.boamp.fr/pages/avis/?q=idweb%3A{esc(avis_)}" target="_blank" rel="noopener">'
+                 "Lire la modification ↗</a></span>")
     if ao.get("_restreinte"):       # la visite ne concerne que les entreprises retenues
         rect += (f'<span class="tag fort">D\'abord une candidature : l\'acheteur retient {ao["_restreinte"]}, '
                  "qui remettront ensuite une offre</span>")
@@ -3572,6 +3585,70 @@ def pose_nommee(ao: dict, lots: list) -> bool:
     return bool(re.search(r"\bfourniture,? (?:et |l.)?(?:pose|installation)\b|^(?:exploitation|entretien|maintenance|installation|pose)\b", t))
 
 
+# Contrôle n° 61 (26/12/2026, Chirongui) : un rectificatif paru à part n'était repris que pour sa date et sa visite. Les 54 qui visent
+# un avis affiché sont lus ; quatre changent ce que la fiche dit. {avis visé: (rectificatif, [(texte de l'avis, texte corrigé)])}
+CORRIGES_LUS = {
+    "26-112774": ("26-112787", [
+        ('{"description": "Lot n°3 : Menuiserie aluminium / Menuiserie Bois / Metallerie",',
+         '{"description": "Lot n°3 : Menuiserie aluminium"}, {"description": "Lot n°4 : Menuiserie bois / métallerie",'),
+        ('{"description": "Lot n°6 : Carrelage/ Platrerie / Peinture /NETTOYAGE",',
+         '{"description": "Lot n°7 : Carrelage"}, {"description": "Lot n°8 : Plâtrerie / peinture",')]),
+    "26-116631": ("26-116848", [('"dureeMois": "12"', '"dureeMois": "10"')]),
+    "26-118473": ("26-122339", [('"dureeMois": "72"', '"dureeMois": "69"')]),
+    "26-115895": ("26-118935", [("0386486836", "0386466836"), ("03 86 48 68 36", "03 86 46 68 36")]),
+}
+# rectificatifs lus le 26/12/2026 : date, visite, ou correction déjà reprise
+RECTIFS_LUS = set("""
+    26-119802 26-121309 26-119371 26-117524 26-117766 26-117699 26-118004 26-118208 26-115799 26-116120 26-118430 26-121314 26-113162
+    26-120907 26-121598 26-121973 26-122544 26-122261 26-118935 26-119690 26-115756 26-116976 26-122339 26-120022 26-121899 26-123269
+    26-121237 26-119499 26-122447 26-112787 26-117821 26-116848 26-120057 26-122736 26-122761 26-122935 26-117836 26-117701 26-118413
+    26-122466 26-122474 26-122897 26-123154 26-120889 26-120024 26-119785 26-119290 26-119521 26-119750 26-122977 26-123447 26-123562
+    26-123533 26-124834
+""".split())
+_PIECES = r"(?:\bcctp\b|\bdpgf\b|\bdce\b|dossier de consultation|\bpieces\b|\bcriteres|reglement de (?:la )?consultation|\bplans?\b)"
+_CHANGE = r"(?:modifi\w*|complete[es]*|ajoute?r?|rajout|mis a jour|nouvelles? versions?)"
+DOSSIER_MODIFIE = re.compile(rf"{_PIECES}[^.|]{{0,160}}?\b{_CHANGE}|\b{_CHANGE}[^.|]{{0,120}}?{_PIECES}")
+
+# 26-123810 : « aucune autre modification n'a été apportée au DCE »
+PAS_MODIFIE = re.compile(r"se reserve|\baucune?s? (?:autres? )?(?:modification|changement|piece|document)|sans (?:autre )?modification|"
+                         r"\bn.(?:a|ont|est|sont) pas (?:ete )?(?:modifi|chang)|inchange")
+
+
+def dossier_modifie(correction: str) -> bool:
+    """L'acheteur dit avoir changé le dossier à télécharger. « Se réserve le droit d'apporter des modifications » n'en est pas une."""
+    return any(DOSSIER_MODIFIE.search(p) and not PAS_MODIFIE.search(p) or re.fullmatch(r"\W*(?:cctp|dpgf)\b.{0,30}", p)     # Yvetot : « CCTP article 5.8.10 »
+               for p in re.split(r"(?<!\d)\.\s|\|", plat(correction)))
+
+
+def corriger_avis(a: dict) -> None:
+    """Reporte dans l'avis ce qu'un rectificatif séparé corrige : table lue à la main, et « Durée, au lieu de X mois, lire Y mois »."""
+    i, d = a.get("idweb"), a.get("donnees")
+    if not isinstance(d, str):
+        return
+    rects = [r for r in RECTIFICATIFS if r.get("correction") and i in ([r["annonce_lie"]] if isinstance(r.get("annonce_lie"), str)
+                                                                    else r.get("annonce_lie") or [])]
+    if i in CORRIGES_LUS:
+        for avant, apres in CORRIGES_LUS[i][1]:
+            if avant not in d:
+                print(f"  à relire : correction de {i} sans effet, texte introuvable : {avant[:60]!r}")
+            d = d.replace(avant, apres)
+    for r in sorted(rects, key=lambda r: r.get("dateparution") or ""):
+        if i not in CORRIGES_LUS and (m := re.search(r"(?i)\bdur[ée]e\b[^|]{0,40}au lieu de (\d+) mois,? (?:lire|veuillez lire) (\d+) mois(?! et)", r["correction"])):
+            d = d.replace(f'"dureeMois": "{m[1]}"', f'"dureeMois": "{m[2]}"')
+        if dossier_modifie(r["correction"]):
+            a["_dossier_modifie"] = (r["dateparution"], r["idweb"])
+    a["donnees"] = d
+
+
+def corrections_a_lire(affiches: set) -> None:
+    for r in RECTIFICATIFS:
+        lie = r.get("annonce_lie") or []
+        vises = affiches & set([lie] if isinstance(lie, str) else lie)
+        if vises and r.get("correction") and r.get("idweb") not in RECTIFS_LUS \
+                and re.search(r"\blots?\b|\bmois\b|\bduree|telephone|\btel\b|montant|lieu\(?x?\)? d.execution|intitule|erreur|qualifi|e-?mail|courriel", plat(r["correction"])):
+            print(f"  à relire : rectificatif {r['idweb']} de {', '.join(sorted(vises))} | {r['correction'][:220]}")
+
+
 def charger_ouverts(sources: list) -> dict:
     groups: dict = defaultdict(list)
     for src in sources:                       # d'abord tous les fichiers : la table NUTS sert à chacun
@@ -3583,6 +3660,8 @@ def charger_ouverts(sources: list) -> dict:
     for src in sources:
         for a in json.loads(Path(src).read_text()):
             tous.setdefault(a.get("idweb"), a)
+    for a in tous.values():
+        corriger_avis(a)
     abandonnes = avis_abandonnes(list(tous.values()))
     print(f"{len(abandonnes & set(tous))} consultations annulées ou sans suite retirées : "
           f"{', '.join(sorted(abandonnes & set(tous)))}")
@@ -3611,6 +3690,7 @@ def charger_ouverts(sources: list) -> dict:
         lieux = {a.get("idweb"): lieu_deps(a) for a in aos}   # lu AVANT : la notation retire `donnees`
         chez = {a.get("idweb"): dep_acheteur(a) for a in aos}
         titres = {a.get("idweb"): _titre_avis(a) for a in aos}
+        modifies = {a.get("idweb"): a["_dossier_modifie"] for a in aos if a.get("_dossier_modifie")}     # `analyse` retire les champs « _ »
         complets = {a.get("idweb"): _objet_complet(a) for a in aos}
         noms = {a.get("idweb"): acheteur_avis(a) for a in aos}      # avant `analyse`, qui retire `donnees`
         estimes = {a.get("idweb"): estime_avis(a) for a in aos}
@@ -3659,6 +3739,7 @@ def charger_ouverts(sources: list) -> dict:
         for a in aos:
             a["_lieu"] = lieux.get(a.get("idweb"), ([], "inconnu"))
             a["_acheteur"] = noms.get(a.get("idweb"))
+            a["_dossier_modifie"] = modifies.get(a.get("idweb"))
             a["_ecrit"], a["_sommes"] = ecrits.get(a.get("idweb")), sommes.get(a.get("idweb"))
             a["_dep_acheteur"] = chez.get(a.get("idweb"))
             a["_ville"] = villes.get(a.get("idweb"))
@@ -3680,6 +3761,11 @@ def charger_ouverts(sources: list) -> dict:
             chiffrer(a)
             a["_maximum"] = maximums.get(a.get("idweb"))
             a["_total"] = totaux.get(a.get("idweb"))
+            # Brasseurs d'air à Lyon (26-117441) : 9 500 000 et 1 500 000 € selon le lot, et une fiche sans montant
+            prix = {round(m) for _, m in par_lot.get(a.get("idweb")) or [] if m >= 1000}
+            if len(prix) > 1 and a.get("idweb") not in MONTANTS_SANS_OBJET and not prix & SEUILS_EUROPEENS \
+                    and all(l.startswith("Marché entier") for l in a.get("lots_elec") or []):
+                a["_selon_lot"] = (min(prix), max(prix))
             a["_periode"] = periode_montant(a, textes[a.get("idweb")])      # à refaire : le maximum n'était pas encore connu
             a["_contact"] = joindre.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
@@ -3752,6 +3838,7 @@ def charger_ouverts(sources: list) -> dict:
                 groups[(metier, d)].append(a)
     for v in groups.values():
         v.sort(key=lambda a: a.get("datelimitereponse") or "9999")
+    corrections_a_lire({a.get("idweb") for v in groups.values() for a in v})
     return groups
 
 

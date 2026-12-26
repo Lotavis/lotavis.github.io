@@ -152,6 +152,27 @@ def anciens_ouverts(avant: str) -> list[str]:
     return sorted(ids)
 
 
+def texte_corrige(donnees) -> str:
+    """Le texte de correction d'un rectificatif (« Rubrique : Durée, Au lieu de 72 mois, lire 69 mois »), sans le rappel de l'avis."""
+    try:
+        d = json.loads(donnees) if isinstance(donnees, str) else (donnees or {})
+    except ValueError:
+        return ""
+    out = []
+
+    def lire_(o, cle=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                lire_(v, cle if k == "#text" else k)
+        elif isinstance(o, list):
+            for v in o:
+                lire_(v, cle)
+        elif cle in ("infosRectif", "rubrique", "auLieuDe", "lire", "efbc:ChangeDescription") and o:
+            out.append(re.sub(r"\s+", " ", html.unescape(str(o))).strip())
+    lire_(d)
+    return " | ".join(out)[:3000]
+
+
 def rectificatifs(days: int) -> list[dict]:
     """Rectificatifs et annulations récents, tous métiers. Ils ont leur propre `nature` et ne portent pas
     toujours la nouvelle date : on retient au moins quel avis ils visent (contrôle qualité n° 2, 21/12/2026)."""
@@ -186,6 +207,8 @@ def rectificatifs(days: int) -> list[dict]:
             r["parle_visite"] = bool(re.search(r"(?i)\bvisites?\b", texte))      # les dates de visite ont pu changer
             if r["parle_visite"] and r["etat"] == "RECTIFICATIF":
                 r["donnees"] = donnees              # lu par site_gen.visite_avis
+            if r["etat"] == "RECTIFICATIF" and (corr := texte_corrige(donnees)):
+                r["correction"] = corr              # ce que l'acheteur corrige, dates comprises (contrôle n° 61)
             r["parle_date"] = bool(_CLE.search(texte) or re.search(r"(?i)ReceptionOffres|(?:Remise|Recept)Candidatures|date\s+limite|DLRO|"
                                                                    r"TenderSubmissionDeadline", texte))
         out += batch
