@@ -49,6 +49,7 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .lots>details>summary{cursor:pointer;list-style:none}.lots>details>summary::-webkit-details-marker{display:none}
 .lots .ouvrir{display:inline-block;margin-top:8px;text-decoration:underline}.lots details[open] .ouvrir{display:none}
 .lots ul.fiches .c{margin:10px 0 0;border-style:dashed}
+.travaux{margin:0 0 6px}.travaux .dit{margin-right:4px}
 .faits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
 .faits div{background:var(--bg);border-radius:9px;padding:8px 10px}
 .faits dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -92,9 +93,9 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <header><a class="brand" href="./">Lotavis<span>.</span></a>
 <nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
 <a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
-<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-electricite.html">Électricité</a></li><li aria-current="page">Ardennes (08)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Électricité", "item": "https://lotavis.github.io/ouverts-electricite.html"}, {"@type": "ListItem", "position": 3, "name": "Ardennes (08)"}]}</script><h1>Électricité : appels d'offres ouverts — Ardennes (08)</h1><p class="note preuve">Gratuit, sans inscription. Mis à jour le 26/12/2026. Source : BOAMP, bulletin officiel.</p><p class="lead">Aucun appel d'offres ouvert aujourd'hui pour ce métier dans ce département. La liste est mise à jour chaque matin.</p><p><a class="btn" href="fin-electricite-08.html">Voir les contrats à renouveler</a></p><h2>Électricité, dans les départements voisins</h2><ul class="liens"><li><a href="electricite-55.html">Meuse (55) : 1 appel d'offres ouvert</a></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-08.html">Électricité : contrats à renouveler (1)</a></li></ul></main>
+<main id="contenu"><nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="./">Accueil</a></li><li><a href="ouverts-electricite.html">Électricité</a></li><li aria-current="page">Ardennes (08)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Électricité", "item": "https://lotavis.github.io/ouverts-electricite.html"}, {"@type": "ListItem", "position": 3, "name": "Ardennes (08)"}]}</script><h1>Électricité : appels d'offres ouverts — Ardennes (08)</h1><p class="note preuve">Gratuit, sans inscription. Mis à jour le 27/12/2026. Source : BOAMP, bulletin officiel.</p><p class="lead">Aucun appel d'offres ouvert aujourd'hui pour ce métier dans ce département. La liste est mise à jour chaque matin.</p><p><a class="btn" href="fin-electricite-08.html">Voir les contrats à renouveler</a></p><h2>Électricité, dans les départements voisins</h2><ul class="liens"><li><a href="electricite-55.html">Meuse (55) : 1 appel d'offres ouvert</a></li></ul><h2>Aussi dans ce département</h2><ul class="liens"><li><a href="fin-electricite-08.html">Électricité : contrats à renouveler (1)</a></li></ul></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
-commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 26/12/2026.
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 27/12/2026.
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="repondre.html">Répondre à un appel d'offres</a><a href="a-propos.html">À propos</a></footer>
 <script>
@@ -138,6 +139,6 @@ localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
 var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
 t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'.';
+p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
 p.hidden=false}catch(e){}})();
 </script></body></html>
