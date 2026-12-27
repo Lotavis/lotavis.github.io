@@ -1817,6 +1817,7 @@ MELS_DE_SERVICE = set("""
     ville@maisons-alfort.fr
     cjcght49@chu-angers.fr commande.drac.idf@culture.gouv.fr dcp@u-picardie.fr dha@ght47.fr mp.dap-trl@meteo.fr
     pfra@bretagne.gouv.fr sgami-nord-dagf-bmp-immo@interieur.gouv.fr syndicat.mixte@smirec.fr
+    startaura@start-aura.org
 """.split())
 # numéro mal tapé dans l'avis : 03 29 21 67 31, alors que deux autres avis du Pas-de-Calais donnent 03 21 21 67 31
 TELS_FAUX = {"26-116805"}
@@ -1862,6 +1863,8 @@ def contact_avis(ao: dict) -> tuple | None:
     if "FNSimple" in d:
         for c in cherche(d, "communication"):
             tels.append(lire(c, "telContact"))
+            # Les Résidences (26-120124) : le numéro est écrit dans la case du nom, seul
+            tels += [n for n in [lire(c, "nomContact")] if n and re.fullmatch(r"[\d\s.+()-]+", n)]
             mels += [lire(c, "adresseMailContact"), lire(c, "nomContact")]      # la boîte est souvent mise dans le nom
     elif "MAPA" in d:
         for c in cherche(d, "organisme"):

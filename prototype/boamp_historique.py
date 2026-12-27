@@ -10,10 +10,13 @@ Usage : python3 boamp_historique.py [jours]   →  out/boamp_historique.json
 from __future__ import annotations
 
 import datetime as dt
+import http.client
 import json
 import re
 import sys
+import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -89,8 +92,19 @@ def au_titre(objet: str) -> bool:
 
 def _lire(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (verification de liens)"})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        return json.load(r)
+    # 27/12/2026 : une seule réponse coupée en route a fait perdre tout l'historique, et le site s'est publié sans les
+    # relances. On reprend deux fois, comme fetch.lire ; un refus de la source n'est pas insisté.
+    for essai in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.load(r)
+        except urllib.error.HTTPError:
+            raise
+        except (OSError, http.client.HTTPException, ValueError):
+            if essai == 2:
+                raise
+            time.sleep(5 * (essai + 1))
+    raise AssertionError("inatteignable")
 
 
 def complement(since: str, connus: set) -> list:
@@ -124,9 +138,7 @@ def main(jours: int, nature: str = "APPEL_OFFRE", nom: str = "boamp_historique.j
         while True:
             q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "idweb asc",
                                         "select": "idweb,objet,nomacheteur,dateparution,datelimitereponse,url_avis,etat,annonce_lie,donnees"})
-            req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "Mozilla/5.0 (verification de liens)"})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                data = json.load(r)
+            data = _lire(f"{API}?{q}")
             batch = data.get("results", [])
             out += [court(x) for x in batch]
             offset += len(batch)
@@ -138,7 +150,7 @@ def main(jours: int, nature: str = "APPEL_OFFRE", nom: str = "boamp_historique.j
     if nature == "APPEL_OFFRE":
         try:
             plus = complement(since, {h["idweb"] for h in out})
-        except (OSError, ValueError) as e:      # réseau ou réponse illisible : les avis déjà lus sont gardés
+        except (OSError, http.client.HTTPException, ValueError) as e:      # réseau ou réponse illisible : les avis déjà lus sont gardés
             print(f"ATTENTION : complément par le titre indisponible ({e})")
             plus = []
         print(f"{len(plus)} avis ajoutés d'après leur titre")

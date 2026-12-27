@@ -448,6 +448,8 @@ LOTS_GRAND_EST = {"45330000": "plomberie", "45331000": "chauffage, ventilation e
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {
+               # Koungou, lot 9 électricité : un seul accord-cadre, trois entreprises ; 2023_CK_142 reste (27/12/2026)
+               ("200008811", "2023_CK_143"), ("200008811", "2024_CK_51"),
                # Lecture d'avance des contrats qui entrent entre le 27/12/2026 et le 09/02/2027 (26/12/2026)
                ("217701119", "2023380000000001"),     # Chessy : même contrat que 2023_3300, déclaré deux fois
                ("210700191", "20242WrufSTfMD00"),     # Aubenas : 10 107 €, une année du contrat 2024M23_011 (40 428 € sur 4 ans)

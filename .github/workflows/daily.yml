@@ -30,8 +30,10 @@ jobs:
           python fetch.py rectificatifs 60 || echo "Rectificatifs : indisponibles aujourd'hui"
           D=$(date +%F)
           pip install -q duckdb
-          python boamp_historique.py 400 || echo "Historique BOAMP : indisponible aujourd'hui"
-          python echeances.py || echo "Contrats à échéance : source indisponible aujourd'hui"
+          # Sans l'un de ces deux fichiers, le site annonce « à renouveler » des contrats déjà relancés (27/12/2026), ou perd
+          # ses contrats : le passage s'arrête et le site de la veille reste en ligne.
+          python boamp_historique.py 400
+          python echeances.py
           python contacts.py 60 || echo "Liens de contact : annuaire indisponible aujourd'hui"
           python annuaire.py || echo "Téléphones des acheteurs : annuaire indisponible aujourd'hui"
           python etat_siret.py || echo "État des acheteurs : API indisponible aujourd'hui"
