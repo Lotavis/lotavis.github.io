@@ -1894,7 +1894,12 @@ def contact_avis(ao: dict) -> tuple | None:
             mel = m
     if ao.get("idweb") in TELS_FAUX:
         tel = ""
-    return (tel, mel) if tel or mel else None
+    if tel or mel:
+        return tel, mel
+    # regard extérieur (27/12, menuiserie, Gironde) : « l'un ou l'autre ? » ; la fiche dit maintenant lequel des deux
+    propre = any("@" in (m or "") and not PAS_L_ACHETEUR.search(m.lower()) for m in mels) \
+        or any(re.search(r"(?:^0|33)[67]\d{8}$", re.sub(r"\D", "", t or "")) for t in tels)        # un portable
+    return ("", "") if propre else None
 
 
 # Contrat renouvelable ou à tranches : le champ « durée » donne tantôt la première période, tantôt le total.
@@ -1903,6 +1908,10 @@ DUREE_VARIABLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?<!sans qu.aucune )re
 DELAI_ECRIT = re.compile(r"(?:delai|duree)((?:(?!delai|duree)[^.;]){0,90}?)\b(\d{1,3})(?:[.,]\d+)?\s*(?:\([^)]{1,20}\)\s*)?(mois|semaines|jours|ans?)\b")
 DELAI_EXECUTION = re.compile(r"delai (?:global |total )?d'execution(?:(?!delai|\d)[^.;|]){0,110}?(?:\best (?:fixe a|de)|\bfixe a|:)\s*:?\s*"
                              r"(\d{1,3}(?:,\d)?) (semaines|mois)\b(?:(?!delai)[^;|]){0,90}")
+# Regard extérieur du 27/12 (Arcachon, 26-119656) : « Durée : 22 semaines » dans le texte, rien sur la fiche. 105 avis sans durée lus.
+DUREE_DITE = re.compile(r"(?:\bduree(?: globale| previsionnelle)?(?: du| des)?(?: present| travaux| chantier| marche)*(?: est)?(?: estimee)?(?: de| a)? ?:? |"
+                        r"travaux seront executes dans un delai de |ensemble des travaux est de |delai d'execution : )"
+                        r"(\d{1,3}) (semaines|mois)\b(?! et )([^;|]{0,40})")
 PAS_LE_DELAI = re.compile(r"garantie|parfait achevement|\bgpa\b|\+|superieur|minimum|maximum|par lot|\blots? n?.?\d|periode de preparation de \d")
 PAS_LES_TRAVAUX = re.compile(r"validite|recours|offre|garantie|preparation|attestation|paiement|refere|tribunal|contest|publi|moins de|avant|conge")
 EN_MOIS = {"MONTH": 1, "WEEK": 7 / 30.4, "DAY": 1 / 30.4, "YEAR": 12, "mois": 1, "semaines": 7 / 30.4, "jours": 1 / 30.4, "an": 12, "ans": 12}
@@ -1941,6 +1950,8 @@ def duree_avis(ao: dict) -> str | None:
             ecrit = sans_accent(re.sub(r"\s+", " ", " | ".join(v for _, v in feuilles))).lower().replace("’", "'")
             durees = {float(m[1].replace(",", ".")) * EN_MOIS[m[2]] for m in DELAI_EXECUTION.finditer(ecrit)
                       if not PAS_LE_DELAI.search(m[0])}
+            durees = durees or {float(m[1]) * EN_MOIS[m[2]] for m in DUREE_DITE.finditer(ecrit)
+                                if not PAS_LE_DELAI.search(m[3]) and not PAS_LES_TRAVAUX.search(re.split(r" \| |\. ?", ecrit[max(0, m.start() - 80):m.start()])[-1])}
     except (ValueError, KeyError):
         return None
     # eForms compte les reconductions dans un champ à part (26-116688 : 12 mois et 3 reconductions)
@@ -2205,6 +2216,44 @@ def une_seule_fois(corps: str) -> str:
     return tete + sep + suite
 
 
+# Plateformes dont les liens ont été ouverts le 27/12/2026 : 33 essais, 33 fois la consultation de l'avis. Les autres (PLACE en
+# maintenance, achatpublic.com qui refuse la lecture) sont nommées sans lien.
+PLATEFORMES = re.compile(r"(?:^|\.)(?:marches-publics\.info|aws-achat\.info|e-marchespublics\.com|marches\.maximilien\.fr|marchespublics596280\.fr|"
+                         r"marches\.megalis\.bretagne\.bzh|demat-ampa\.fr|marches\.ternum-bfc\.fr|webmarche\.solaere\.recia\.fr|klekoon\.com|"
+                         r"marchespublics\.paysdelaloire\.fr|mpe\.mairie-marseille\.fr|marchespublics\.nantesmetropole\.fr|eguadeloupe\.com|"
+                         r"profilacheteur\.meuse\.fr|plateforme\.alsacemarchespublics\.eu)$")
+PLATEFORMES_SANS_LIEN = re.compile(r"(?:^|\.)(?:marches-publics\.gouv\.fr|achatpublic\.com|marches-securises\.fr)$")
+CASES_DOSSIER = ("/urlDocConsul", "cac:CallForTendersDocumentReference/cac:Attachment/cac:ExternalReference/cbc:URI", "/urlProfilAch",
+                 "/urlProfilAcheteur", "cbc:BuyerProfileURI")
+
+
+def adresse_dossier(ao: dict) -> tuple | None:
+    """(lien direct ou "", nom de la plateforme). Regard extérieur du 27/12 (menuiserie, Gironde) : « l'adresse est dans
+    l'avis, pourquoi ne pas me la donner ? » 390 avis sur 556 donnent l'adresse exacte de leur consultation."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    feuilles = [(c, html.unescape(v.strip())) for c, v in _feuilles(d) if v and re.match(r"\s*https?://", v, re.I)]
+    liens, noms = [], []
+    for case in CASES_DOSSIER:
+        for u in (v for c, v in feuilles if c.endswith(case)):
+            try:
+                p = urllib.parse.urlsplit(u)
+            except ValueError:
+                continue
+            hote = (p.hostname or "").removeprefix("www.")
+            hote = re.sub(r"^.+\.(?=(?:e-marchespublics|achatpublic)\.com$|marches-securises\.fr$|(?:aws-achat|marches-publics)\.info$)", "", hote)   # tient sur un téléphone
+            if PLATEFORMES.search(hote) and re.search(r"\d{4,}", p.path + "?" + p.query) and not re.search(r"\s", u):
+                liens.append((u, hote))
+            if PLATEFORMES.search(hote) or PLATEFORMES_SANS_LIEN.search(hote):
+                noms.append(hote)
+    if len({u for u, _ in liens}) == 1:
+        return liens[0]
+    return ("", noms[0]) if noms else None
+
+
 def ligne_contact(ao: dict) -> str:
     tel, mel = ao.get("_contact") or ("", "")
     liens = [f'<a href="tel:{tel.replace(" ", "")}">{esc(tel)}</a>'] if tel else []
@@ -2212,7 +2261,8 @@ def ligne_contact(ao: dict) -> str:
     if not liens:
         # regard extérieur (27/12, couvreur, Saint-Brevin) : « demandez à l'acheteur », sans dire comment le joindre. 117 avis,
         # dont la moitié donnent l'adresse d'une personne : on ne la recopie pas, mais on ne dit pas qu'il n'y a rien.
-        return ('<p class="source">Contact : l\'avis n\'en donne pas, ou seulement celui d\'une personne, que nous ne recopions pas. '
+        return ('<p class="source">' + ("Contact : l'avis donne celui d'une personne, que nous ne recopions pas. " if ao.get("_contact")
+                                        else "Contact : l'avis n'en donne pas. ") +
                 "Ouvrez l'avis officiel, ou posez votre question sur la plateforme où se télécharge le dossier.</p>")
     return (f'<p class="source contact-avis">Contact écrit dans l\'avis : {" ou ".join(liens)}.'
             # regard extérieur (26/12, peintre, Angers) : « alors, j'appelle ou pas ? »
@@ -2447,6 +2497,32 @@ def _blocs(o, cle):
 VISITE_SERREE = 14      # jours avant la date limite
 
 
+_MOIS_SIMPLES = "janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre".split()
+_H = r"(\d{1,2}) ?(?:h(?:eures?)?|:) ?(\d\d)?(?!\d)"
+
+
+def heure_visite(texte: str, fin) -> str:
+    """« à 14h00 », « de 10h00 à 12h00 », « heures dans l'avis » ou rien, pour la dernière date de visite. Regard extérieur du
+    27/12 (électricien, Simandres) : « pas d'heure, alors que la plateforme donne 14h : je peux venir le matin pour rien »."""
+    t = re.sub(r"\s+", " ", sans_accent(texte or "")).lower()
+    jour = (rf"(?<![\d/])(?:{fin:%d}/{fin:%m}/(?:{fin:%Y}|{fin:%y})(?!\d)|0?{fin.day}(?:er)? {_MOIS_SIMPLES[fin.month - 1]}(?: {fin:%Y})?)")
+    lues, vagues = set(), False
+    for m in re.finditer(jour, t):
+        if re.search(r"(?:au plus tard|avant|jusqu.au|limite[^.|]{0,20}|inscri[^.|]{0,40}) (?:le |au )?(?:\w+ )?$", t[max(0, m.start() - 60):m.start()]):
+            continue            # une limite d'inscription, pas un rendez-vous
+        suite = t[m.end():m.end() + 90]
+        h = re.match(rf"[ ,:]{{0,3}}(?:(?:a partir|a compter) de {_H}|(?:de|entre) {_H} (?:a|et) {_H}|(?:a )?{_H})", suite)
+        if not h:
+            continue
+        g = [x or "00" if i % 2 else x for i, x in enumerate(h.groups())]
+        def dit(i): return f"{int(g[i]):02d}h{g[i + 1]}"
+        lues.add(f"à partir de {dit(0)}" if g[0] else f"de {dit(2)} à {dit(4)}" if g[2] else f"à {dit(6)}")
+        vagues |= bool(re.match(r"[ ,]*(?:/|-|ou\b|et (?:a |de )?\d|et/ou|puis|pour le|a (?!l|la)\w* ?\d)", suite[h.end():]))
+    if not lues:
+        return ""
+    return f" {lues.pop()}" if len(lues) == 1 and not vagues else " (heures dans l'avis)"
+
+
 def visite_txt(ao: dict) -> str:
     """Étiquette de la visite obligatoire. Une date passée se dit, sans retirer la fiche : l'acheteur seul peut dire
     s'il reste un créneau."""
@@ -2459,7 +2535,7 @@ def visite_txt(ao: dict) -> str:
         mot, fin = ao["_visite_libre"]
         quand = ("pour la faire, voir l'avis ou le dossier" if not fin else
                  f"la dernière date écrite dans l'avis, le {fin:%d/%m/%Y}, est passée" if fin < date.today() else
-                 f"dernière date écrite dans l'avis, le {fin:%d/%m/%Y}")
+                 f"dernière date écrite dans l'avis, le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}")
         return f'<span class="tag">Visite du site {mot} : {quand}</span>'
     lots, fin = v
     if lots == "doute":
@@ -2497,14 +2573,14 @@ def visite_txt(ao: dict) -> str:
         if ou:
             suite = ("le contact pour la visite est dans l'avis" if ou == "contact" else
                      "à demander sur la plateforme de l'acheteur" if ou == "plateforme" else
-                     "l'avis ne donne pas les dates. Cherchez-les dans le dossier à télécharger, au « règlement de la consultation »")
+                     "l'avis ne donne pas les dates. Cherchez-les dans le dossier à télécharger, au « règlement de la consultation » (les règles pour répondre)")
             lot = ". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else ""
             return f'<span class="tag{fort}">{debut} : {suite}{lot}{serre}</span>'
         return f'<span class="tag{fort}">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier{serre}</span>'
     if fin < date.today():
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                 "Demandez à l'acheteur avant de répondre</span>")
-    return (f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}'
+    return (f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}' + (ao.get("_heure_visite") or "" if not rects else "")
             + (", à condition de prévenir l'acheteur avant : inscription ou rendez-vous, voir l'avis" if ao.get("_inscription") else "")
             + (". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else "") + "</span>")
 
@@ -2890,8 +2966,15 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     # même regard : « 9 mois : tout en bas, on m'apprend que c'est tout le marché, pas la peinture »
     tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 else ""
     duree_txt = f"<div><dt>Durée du marché</dt><dd>{ao['_duree']}{tous_lots}</dd></div>" if ao.get("_duree") else ""
-    ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>. Elle sert à retrouver le dossier '
-               "sur la plateforme de téléchargement, dont l'adresse est dans l'avis.</p>" if ref else "")
+    lien, hote = ao.get("_dossier") or ("", "")
+    ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>.' if ref else "")
+    if hote and not lien:
+        ref_txt = (ref_txt or '<p class="note">') + f" Le dossier se télécharge sur {esc(hote)} : le lien est dans l'avis officiel."
+    elif ref and not lien:
+        ref_txt += REPETEES[0]
+    ref_txt += "</p>" if ref_txt else ""
+    # l'acheteur a publié une nouvelle version : le lien mène à la consultation, qui porte la dernière
+    dossier = f'<a href="{esc(lien)}" target="_blank" rel="noopener nofollow">Dossier sur {esc(hote)} ↗</a>' if lien else ""
     rect = ""
     if ao.get("rectifie_le"):   # un rectificatif existe et ne donne pas de date lisible : on garde la date
         rect = (f'<span class="tag fort">Avis rectifié le {datetime.fromisoformat(ao["rectifie_le"][:10]):%d/%m/%Y} : '
@@ -2962,7 +3045,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
 <p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
 {travaux}<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{lots}{rect}</div>{ref_txt}{ligne_contact(ao)}
-<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li>""")
+<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a>{dossier}</div></li>""")
 
 
 def liste_deps(prefixe: str, comptes: dict, mot: str) -> str:
@@ -3901,6 +3984,7 @@ def charger_ouverts(sources: list) -> dict:
         totaux = {a.get("idweb"): total_avis(a) for a in aos}
         joindre = {a.get("idweb"): contact_avis(a) for a in aos}
         durees = {a.get("idweb"): duree_avis(a) or duree_renouvelable(a) for a in aos}
+        dossiers = {a.get("idweb"): adresse_dossier(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
         combien = {a.get("idweb"): nb_lots(a) for a in aos}
         textes = {a.get("idweb"): texte_avis(a) for a in aos}
@@ -3943,6 +4027,8 @@ def charger_ouverts(sources: list) -> dict:
             a["_decalage"] = decalage_ecrit(textes[a.get("idweb")] or "")
             a["_visite"] = visites.get(a.get("idweb"))
             a["_visite_libre"] = libres.get(a.get("idweb"))
+            jour_visite = (a["_visite"] or a["_visite_libre"] or (None, None))[1]
+            a["_heure_visite"] = heure_visite(textes[a.get("idweb")], jour_visite) if jour_visite else ""
             a["_inscription"] = visite_sur_inscription(textes[a.get("idweb")])
             a["_case_non"] = cases_non.get(a.get("idweb"))
             a["_relance"] = est_relance(a, textes[a.get("idweb")])
@@ -3965,6 +4051,7 @@ def charger_ouverts(sources: list) -> dict:
                 a["_selon_lot"] = (min(prix), max(prix))
             a["_periode"] = periode_montant(a, textes[a.get("idweb")])      # à refaire : le maximum n'était pas encore connu
             a["_contact"] = joindre.get(a.get("idweb"))
+            a["_dossier"] = dossiers.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
             a["_numeros"] = numeros.get(a.get("idweb"))
             if a.get("idweb") in cands:
@@ -4312,7 +4399,7 @@ def main() -> None:
                  + "".join(card_fin(c) for c in exemples) + "</ul>")
     body += (f'<h2 id="renouveler">Contrats à renouveler ({espace(tot_fin)})</h2>'
              '<p class="sous"><strong>À préparer.</strong> Ces contrats se terminent dans les 12 mois : '
-             "l'acheteur va relancer un marché.</p>"
+             "l'acheteur peut en relancer un, et il est encore temps de l'appeler.</p>"
              f'<ul class="metiers">{"".join(cartes_fin)}</ul>'
              f'<h2 id="ouverts">Appels d\'offres ouverts ({espace(tot_ouv)})</h2>'
              '<p class="sous"><strong>À répondre maintenant.</strong> Ces marchés sont publiés et attendent '
