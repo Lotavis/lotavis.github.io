@@ -2786,6 +2786,38 @@ def exigences_txt(ao: dict) -> str:
     return out
 
 
+# Heure des avis d'outre-mer (contrôle n° 62) : en Guyane (26-124649), « 16h00 » était l'heure de Paris, midi à Cayenne. Un
+# artisan arrivait quatre heures trop tard. 30 avis : 7 donnent un fuseau, les autres ne disent rien.
+FUSEAUX = {"971": "America/Guadeloupe", "972": "America/Martinique", "973": "America/Cayenne", "974": "Indian/Reunion",
+           "975": "America/Miquelon", "976": "Indian/Mayotte", "977": "America/St_Barthelemy", "978": "America/Marigot"}
+# le champ et le texte se contredisent : le champ dit le 20, le texte le 21 à midi, heure locale
+HEURES_LUES = {"26-118108": "L'avis écrit aussi le 21/01/2027 à 12h00, heure locale : vérifiez dans le dossier"}
+
+
+def decalage_ecrit(texte: str) -> int | None:
+    """Heures d'écart avec Greenwich écrites à côté de la date limite (« 12:00:00+04:00 »), si l'avis n'en donne qu'une."""
+    lus = set(re.findall(r"(?:EndTime|dateReceptionOffres) : [^,]{0,30}?\d\d:\d\d(?::\d\d)?(?:\.\d+)?([+-]\d\d):?00\b", texte))
+    return int(lus.pop()) if len(lus) == 1 else None
+
+
+def heure_outre_mer(ao: dict, dep: str, h: datetime) -> tuple:
+    """(heure à afficher, explication). Quand l'heure écrite est celle de Paris, on affiche la plus tôt des deux lectures."""
+    local, mur = ZoneInfo(FUSEAUX[dep]), h.replace(tzinfo=None)
+    sur_place = mur.replace(tzinfo=local)
+    if ao.get("idweb") in HEURES_LUES:
+        return sur_place, HEURES_LUES[ao["idweb"]]
+    ecrit = ao.get("_decalage")
+    if ecrit is not None and timedelta(hours=ecrit) == sur_place.utcoffset():
+        return sur_place, "Heure locale"
+    paris = mur.replace(tzinfo=ZoneInfo("Europe/Paris"))
+    if ecrit is not None and timedelta(hours=ecrit) == paris.utcoffset():
+        converti = paris.astimezone(local)
+        if converti.replace(tzinfo=None) < mur:
+            return converti, f"Heure locale. L'avis donne {mur:%H}h{mur:%M}, heure de Paris"
+        return paris, f"Heure de Paris d'après l'avis, soit {converti:%H}h{converti:%M} sur place : à confirmer dans le dossier"
+    return sur_place, "L'avis ne dit pas si c'est l'heure locale ou celle de Paris"
+
+
 def card_ouvert(ao: dict, dep: str = "") -> str:
     lim = ao.get("datelimitereponse")
     lim_txt = datetime.fromisoformat(lim[:10]).strftime("%d/%m/%Y") if lim else "voir l'avis"
@@ -2840,6 +2872,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         lim_txt = f"{ao['_candidatures']:%d/%m/%Y}" + (f" à {h:%H}h{h:%M}" if h else ", heure dans l'avis")
     if ao.get("_restreinte"):       # contrôle n° 45 (26-120060) : la date du champ « offres » est celle des candidatures
         lim_titre = "Candidater avant le"
+    if dep in FUSEAUX and h and f"{h:%d/%m/%Y} à {h:%H}h{h:%M}" in lim_txt:      # sinon : heure inconnue, ou premier lot affiché
+        avant = f"{h:%d/%m/%Y} à {h:%H}h{h:%M}"
+        h, precision = heure_outre_mer(ao, dep, h)
+        lim_txt = lim_txt.replace(avant, f"{h:%d/%m/%Y} à {h:%H}h{h:%M}") + f"<small>{precision}</small>"
     # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
     ferme = ""
     if h and h.date() <= date.today():
@@ -3340,10 +3376,6 @@ def _objet_complet(a: dict) -> str | None:
             v = v[:len(objet) + fin.start()].rstrip() if fin else v
             return v[:v.rindex("(")].rstrip() if v.count("(") > v.count(")") else v
     return None
-
-
-FUSEAUX = {"971": "America/Guadeloupe", "972": "America/Martinique", "973": "America/Cayenne", "974": "Indian/Reunion",
-           "975": "America/Miquelon", "976": "Indian/Mayotte", "977": "America/St_Barthelemy", "978": "America/Marigot"}
 
 
 def _fuseau(r: dict) -> ZoneInfo:
@@ -3908,6 +3940,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_ville"] = villes.get(a.get("idweb"))
             a["_reperes"] = reperes.get(a.get("idweb"))
             a["_limites"] = limites.get(a.get("idweb"))
+            a["_decalage"] = decalage_ecrit(textes[a.get("idweb")] or "")
             a["_visite"] = visites.get(a.get("idweb"))
             a["_visite_libre"] = libres.get(a.get("idweb"))
             a["_inscription"] = visite_sur_inscription(textes[a.get("idweb")])

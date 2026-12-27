@@ -287,6 +287,10 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Contrôle n° 62, Morbihan Habitat, couverture : la source porte le tiers du maximum. Avis européens 409947-2024 et
+    # 660147-2024 (absents du BOAMP), lots 1 à 4, 36 mois.
+    ("275600047", "2024240639000000", "2024-10-10"): (1500000, 36), ("275600047", "2024240640000000", "2024-10-10"): (1200000, 36),
+    ("275600047", "2024240641000000", "2024-10-10"): (1350000, 36), ("275600047", "2024240642000000", "2024-10-10"): (1350000, 36),
     # Drancy, panneaux solaires : forfait 73 600 €, plus des commandes jusqu'à 30 000 € par an (23-157395), 120 000 € en tout
     ("219300290", "20242024046", "2024-04-10"): (193600, 45),
     # Contrôle n° 59, Marseille, Vieille Charité : la source porte le « cadre d'offre » (51 656 € et 32 980 €). L'attribution
