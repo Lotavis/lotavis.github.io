@@ -8,13 +8,13 @@ DTSTART;VALUE=DATE:20270602
 DTEND;VALUE=DATE:20270603
 SUMMARY:Appeler Office public de l'Habitat et de l'Immobilier social : con
  trat bientôt fini
-DESCRIPTION:Contrat : Restauration et entretien courant des logements et g
- ros entretien en plâtrerie\, peinture\, revêtements muraux et sols\nAch
- eteur : Office public de l'Habitat et de l'Immobilier social\nFin estimé
- e : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2
- 02403900\nTéléphone : 04 63 79 43 00\nDemandez si l'appel d'offres est 
- paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
- s.github.io/fin-peinture-63.html
+DESCRIPTION:Contrat : Plâtrerie\, peinture\, revêtements muraux et sols 
+ : restauration\, entretien courant et gros entretien des logements - Lot 
+ 1 : agence Clermont Sud\nAcheteur : Office public de l'Habitat et de l'Im
+ mobilier social\nFin estimée : vers 12/2027\, à confirmer avec l'achete
+ ur\nRéférence à citer : 202403900\nTéléphone : 04 63 79 43 00\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-peinture-63.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Office public de l'Habitat et de l'Immobilier social :
