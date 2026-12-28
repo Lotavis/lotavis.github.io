@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:495176158-2023187-2024-03-27-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat de l'Orne (Orne Habitat) : cont
+ rat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant et de gros entretien d
+ ’électricité dans les logements et parties communes d’Orne Habitat 
+ - Lot 8 : agence de L’Aigle n° 2\nAcheteur : Office public de l'Habita
+ t de l'Orne (Orne Habitat)\nFin estimée : vers 12/2027\, à confirmer av
+ ec l'acheteur\nRéférence à citer : 2023187\nTéléphone : 02 33 31 45 
+ 45\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et s
+ ur quel site.\nFiche : https://lotavis.fr/fin-electricite-61.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de l'Orne (Orne Habitat) : 
+ contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

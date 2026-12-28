@@ -8,12 +8,13 @@ DTSTART;VALUE=DATE:20270503
 DTEND;VALUE=DATE:20270504
 SUMMARY:Appeler Lille Métropole Habitat OPH de la Métropole européenne 
  de Lille : contrat bientôt fini
-DESCRIPTION:Contrat : Exécution de travaux d’entretien courant des loge
- ments de LMH\nAcheteur : Lille Métropole Habitat OPH de la Métropole eu
- ropéenne de Lille\nFin estimée : vers 11/2027\, à confirmer avec l'ach
- eteur\nRéférence à citer : 23S0063LOT5x5\nTéléphone : 09 70 24 92 49
- \nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur
-  quel site.\nFiche : https://lotavis.fr/fin-electricite-59.html
+DESCRIPTION:Contrat : Travaux d’entretien courant des logements de Lille
+  Métropole Habitat : électricité\, Lille Eurasud\nAcheteur : Lille Mé
+ tropole Habitat OPH de la Métropole européenne de Lille\nFin estimée :
+  vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer : 23S0
+ 063LOT5x5\nTéléphone : 09 70 24 92 49\nDemandez si l'appel d'offres est
+  paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotav
+ is.fr/fin-electricite-59.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Lille Métropole Habitat OPH de la Métropole europée
