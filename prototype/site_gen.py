@@ -417,9 +417,13 @@ def quoi_dire(c: dict) -> str:
     m, r = COURT[c["metier"]].lower(), (c.get("reference") or "").strip()
     de = f"d'{m}" if m[0] in "aeéiou" else f"de {m}"
     ref = f", référence {r}" if 6 <= len(r) <= 10 else ""       # « 20232023M0320000 » ne se dit pas à voix haute
+    # regard extérieur (28/12, électricien, Nord) : « à l'accueil, on va me demander lequel ». Le titre, coupé au mot.
+    objet = titre_clair(c.get("objet_lisible") or propre(c["objet"]))[0]
+    if len(objet) > 100:
+        objet = objet[:100].rsplit(" ", 1)[0].rstrip(" ,;:.-–(") + "…"
     return (f'<details class="msg"><summary>Que dire au téléphone ?</summary><p class="modele">'
             f"« Bonjour, [nom], entreprise {de} à [ville]. Qui s'occupe de vos contrats {de} ? »\n\n"
-            f"« Vous avez un contrat signé le {datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}{esc(ref)}. Quand se "
+            f"« Vous avez un contrat signé le {datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}{esc(ref)} : {esc(objet.rstrip(' .'))}{'' if objet.endswith('…') else '.'} Quand se "
             "termine-t-il ? Comptez-vous le relancer, et sur quelle plateforme ? »\n\n"
             "Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas.</p></details>")
 
@@ -440,6 +444,70 @@ def message_pret(c: dict) -> str:
             f'<p class="modele">{esc(texte)}</p>'
             f'<button type="button" class="copier">Copier le message</button> '
             f'<a href="guide.html#message">Conseils</a></details>')
+
+
+# Rappel d'agenda (comparaison du 28/12 : « raison de revenir », 2 sur 5). Un fichier par contrat, sans e-mail ni compte. Sur les
+# 13 contrats dont l'appel d'offres est déjà paru, il est sorti 2,5 à 12 mois avant la fin, 6,6 au milieu : d'où les 6 mois.
+AGENDAS: dict = {}
+
+
+def premiere_fin(c: dict) -> date:
+    """La fin la plus proche quand deux sont possibles : années écrites dans le titre, ou deux durées publiées."""
+    fin = date.fromisoformat(c["fin_estimee"][:10])
+    if annees := annees_du_titre(c):
+        fin = min(fin, date(int(annees[1]), 12, 31))
+    n = fin.year * 12 + fin.month - 1 + min(0, (c.get("duree_autre") or c["duree_mois"]) - c["duree_mois"])
+    return date(n // 12, n % 12 + 1, min(fin.day, 28))
+
+
+def jour_du_rappel(c: dict) -> date:
+    """Six mois avant la fin ou, s'il est trop tard, le début du mois suivant. Un jour ouvré."""
+    fin = premiere_fin(c)
+    n = fin.year * 12 + fin.month - 1 - 6
+    auj = date.today()
+    proche = auj.year * 12 + auj.month - 1 + (1 if auj.day <= 20 else 2)      # au moins dix jours devant soi
+    n = max(n, proche)
+    jour = date(n // 12, n % 12 + 1, 2)      # pas le 1er : janvier, mai et novembre sont fériés
+    return jour + timedelta(days={5: 2, 6: 1}.get(jour.weekday(), 0))
+
+
+def rappel_agenda(c: dict, titre: str, acheteur: str) -> str:
+    """Lien vers le fichier agenda du contrat ; rien si l'appel d'offres est déjà ouvert (on répond) ou si la fin est trop proche
+    (on appelle aujourd'hui) : on n'attend pas."""
+    jour, ref = jour_du_rappel(c), c.get("reference") or ""
+    if deja_ouvert(c) or (premiere_fin(c) - jour).days < 60:
+        return ""
+    cle = re.sub(r"[^a-z0-9]+", "-", f'{(c.get("acheteur_siret") or "")[:9]}-{ref}-{c["notifie_le"][:10]}-{c["metier"]}'.lower()).strip("-")
+    tel = (coordonnees_contrat(c) or {}).get("telephone")
+    notes = "\n".join(x for x in (
+        f"Contrat : {titre}", f"Acheteur : {acheteur}", f"Fin estimée : vers {date.fromisoformat(c['fin_estimee'][:10]):%m/%Y}, à confirmer avec l'acheteur",
+        f"Référence à citer : {ref}" if len(ref) >= 6 else "", f"Téléphone : {tel}" if tel else "",
+        "Demandez si l'appel d'offres est paru, sinon quand il paraîtra et sur quel site.",
+        f"Fiche : {BASE}/fin-{c['metier']}-{deps_contrat(c)[0]}.html") if x)
+    AGENDAS.setdefault(cle, fichier_agenda(cle, jour, f"Appeler {acheteur} : contrat bientôt fini", notes))
+    # même regard : « j'appelle maintenant, comme dit le haut de page, ou j'attends avril ? » Le rappel vient après l'appel.
+    six = (premiere_fin(c) - jour).days > 170
+    return (f'<p class="rappel">Déjà appelé ? <a href="agenda/{cle}.ics">Mettre un rappel dans mon agenda</a> : le {jour:%d/%m/%Y}'
+            f'{", six mois avant la fin" if six else ""}, pour voir si l\'appel d\'offres est paru.</p>')
+
+
+def fichier_agenda(cle: str, jour: date, resume: str, notes: str) -> bytes:
+    """Fichier iCalendar (RFC 5545) : lignes de 75 octets au plus, fins de ligne CRLF, virgules et points-virgules protégés."""
+    def dit(x):
+        return x.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+    out = []
+    for ligne in ("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lotavis//Rappel//FR", "BEGIN:VEVENT", f"UID:{cle}@lotavis",
+                  "DTSTAMP:20261228T000000Z", f"DTSTART;VALUE=DATE:{jour:%Y%m%d}", f"DTEND;VALUE=DATE:{jour + timedelta(days=1):%Y%m%d}",
+                  f"SUMMARY:{dit(resume)}", f"DESCRIPTION:{dit(notes)}", "BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{dit(resume)}",
+                  "TRIGGER:PT9H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"):
+        morceau = ""
+        for lettre in ligne:
+            if len((morceau + lettre).encode()) > 74:
+                out.append(morceau)
+                morceau = " "
+            morceau += lettre
+        out.append(morceau)
+    return ("\r\n".join(out) + "\r\n").encode()
 
 
 # Fautes de frappe recopiées des avis (regard extérieur du 24/12 : « textes mal relus »). Trouvées en comparant chaque mot
@@ -1193,7 +1261,8 @@ def bloc_contact(c: dict) -> str:
             source = (f'<a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(co["idweb"])}" target="_blank" rel="noopener">'
                       f'un de ses appels d\'offres ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
         out += (f'<p class="source">{quoi} : demandez le service technique ou le service des marchés. '
-                f'Source : {source}{quand}.</p>')
+                f'Source : {source}{quand}.'
+                + (" Avant d'envoyer l'e-mail, complétez les mots entre [crochets]." if courriel else "") + "</p>")
         if tel and not deja_ouvert(c):
             out += quoi_dire(c)
         liens = lien_adresse(c.get("acheteur_siret"))
@@ -1367,7 +1436,7 @@ def card_fin(c: dict) -> str:
 <div><dt>{"Montant publié" if c.get("montant_flou") or c.get("montant_autre") else "Montant, toute la durée"}</dt><dd>{"non connu<br><small>l'acheteur a écrit 1 000 € sur 22 contrats très différents</small>" if symbolique(c) else euro(c['montant']) + par_an}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']}{f" ou {c['duree_autre']}" if fin2 else ""} mois</dd></div></dl>
 <div class="tags">{tags}</div>
-{bloc_contact(c)}{message_pret(c)}{ref}</li>""")
+{ref}{bloc_contact(c)}{message_pret(c)}{rappel_agenda(c, titre, acheteur)}</li>""")
 
 
 TABLE_ACCENTS = apprendre([])   # table apprise sur toute la source (accents_table.json)
@@ -2572,7 +2641,9 @@ def heure_visite(texte: str, fin) -> str:
 
 _SOUPLE = r"(?P<mot>facultative|(?:fortement |vivement )?(?:conseill[ée]e|recommand[ée]e))(?: mais (?:non|pas) obligatoire)?"
 _VISITE_AUTRES = (re.compile(rf"(?i){_SOUPLE}\s+pour\s+(?P<qui>les autres lots|les? lots?\s*(?:n\s*°\s*)?\d[\d\s,à et-]*)"),
-                  re.compile(rf"(?i)(?:pour )?(?P<qui>les autres lots|\bautres lots)\s*[,:]\s*(?:la visite est )?{_SOUPLE}"))
+                  re.compile(rf"(?i)(?:pour )?(?P<qui>les autres lots|\bautres lots)\s*[,:]\s*(?:la visite est )?{_SOUPLE}"),
+                  # 26-124661 : « n'est pas obligatoire pour les autres lots mais une visite facultative peut être effectuée »
+                  re.compile(rf"(?i)pas obligatoire pour (?P<qui>les autres lots),? mais une visite {_SOUPLE}"))
 
 
 def visite_des_autres(texte: str, lots) -> str:
@@ -2922,8 +2993,22 @@ def qualif_ou_equivalent(texte: str) -> bool:
     return any(_EQUIVALENT.search(t[max(0, m.start() - 200):m.end() + 250]) for m in re.finditer(r"qualibat|qualifelec|\brge\b", t))
 
 
+_MH = r"(?:monuments? historiques?|[ée]difices? (?:class|prot[ée]g|inscrit))"
+_MH_DEMANDE = re.compile(rf"(?i)r[ée]f[ée]rences?\b[^|]{{0,140}}?{_MH}|travaux ex[ée]cut[ée]s sur les {_MH}|qualifications?[^.|]{{0,60}}? sur (?:des |les )?{_MH}")
+
+
+def monuments_demandes(texte: str) -> bool:
+    """L'avis demande-t-il une expérience des monuments historiques ? Contrôle n° 63 (Palais de la Bourse de Lille, 26-124655 :
+    « niveau minimal exigé : 1 référence sur des Monuments historiques ») : la fiche ne le disait pas, un menuisier préparait son
+    offre pour rien. Une phrase qui ne vise qu'un lot ne vaut pas pour les autres : rien n'est dit."""
+    m = _MH_DEMANDE.search(texte or "")
+    return bool(m and not re.search(r"(?i)pour le lot \d[^|]{0,40}$", texte[max(0, m.start() - 60):m.start()]))
+
+
 def exigences_txt(ao: dict) -> str:
     out = ""
+    if ao.get("_mh"):
+        out += '<span class="tag fort">Expérience des monuments historiques demandée : références de chantiers ou qualification</span>'
     if ca := ao.get("_ca"):
         out += f'<span class="tag fort">Chiffre d\'affaires minimum exigé : {esc(re.sub(r"(?<=[0-9]) (?=[0-9€])", chr(160), ca))}</span>'
     # Qualifelec ne concerne que l'électricité (même regard : affiché sur une fiche de peinture)
@@ -4120,6 +4205,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_fluides"] = fluides.get(a.get("idweb"))
             a["_qualifs"] = qualifs.get(a.get("idweb"))
             a["_equivalent"] = bool(a["_qualifs"]) and qualif_ou_equivalent(textes[a.get("idweb")])
+            a["_mh"] = monuments_demandes(textes[a.get("idweb")])
             a["_ca"] = CA_LUS.get((a.get("idweb"), metier)) or CA_LUS.get((a.get("idweb"), None))
             a["_ca_a_lire"] = a.get("idweb") in ca_vus and not a["_ca"] and a.get("idweb") not in CA_ECARTES
             a["_ou_visiter"] = ou_visites.get(a.get("idweb"))
@@ -4289,7 +4375,7 @@ def main() -> None:
                         else ", aucune annonce trouvée à ce jour : pas d'offre à envoyer pour l'instant.")
                      + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong>"
                      # regard extérieur (23/12, Saumur) : trois fiches de la même mairie, trois appels ? À lire avant les fiches
-                     + (f""" Un seul {'appel' if any('href="tel:' in b for b in blocs) else 'message'} peut suffire pour tous les contrats d'un même acheteur."""
+                     + (f""" Un seul {'coup de téléphone' if any('href="tel:' in b for b in blocs) else 'message'} peut suffire pour tous les contrats d'un même acheteur."""
                         if acheteurs < len(items) else "")
                      # regard extérieur (23/12, peintre, Gironde) : 6 appels d'offres ouverts, trouvés par hasard tout en bas
                      + (f' Ouvert en ce moment : <a href="{metier}-{dep}.html">'
@@ -4526,6 +4612,11 @@ def main() -> None:
         (out / "CNAME").write_text(DOMAINE + "\n")
     else:
         (out / "CNAME").unlink(missing_ok=True)
+    (out / "agenda").mkdir(exist_ok=True)
+    for vieux in (out / "agenda").glob("*.ics"):
+        vieux.unlink()
+    for cle, contenu in AGENDAS.items():
+        (out / "agenda" / f"{cle}.ics").write_bytes(contenu)
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     # Fichier de vérification Google Search Console (donné par Hugo, pas un secret).
     (out / GOOGLE_VERIF).write_text(f"google-site-verification: {GOOGLE_VERIF}")

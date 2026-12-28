@@ -621,6 +621,8 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    # Comparaison du 28/12 : le titre dit « 01-12-24 … au 30-11-27 max », la fiche octobre 2027. Seul écart sur les 3 titres à date précise
+    ("200036895", "2024_03_L01"): "2027-11-30",
     ("263400111", "2024240013"): "2028-03-31",      # GHT Ouest Hérault : du 01/04/2024, reconduit 3 fois un an (23-152294)
     ("219200763", "20230013"): "2027-06-30",      # Vaucresson : 4 ans à compter du 01/07/2023 (23-39785)
     ("220800049", "20250000163291"): "2027-11-01",      # Ardennes, onduleurs : reconduit au 02/11/2025 et au 02/11/2026 (25-63461)
@@ -686,6 +688,7 @@ COPIES_REPRISES = {("200003200", "20230013"),     # Haras Lupin : le contrat com
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    ("200036895", "2024_03_L01"): "Maintenance et entretien de l’éclairage public, des feux tricolores, des bornes de recharge (IRVE) et des armoires de fibre numérique - Lot 1",
     # Contrôle n° 63 : un titre commun à tous les lots ; leurs noms sont dans 22-155492 (Marne) et 23-87386 (Savoie)
     ("285100012", "2022_S_0019_0400"): "Travaux d’amélioration et d’entretien du patrimoine du SDIS de la Marne - Lot 4 : Menuiserie, plâtrerie, secteur Sud",
     ("227300019", "2023039"): "Petits travaux d’entretien, travaux de maintenance et travaux urgents dans les collèges et bâtiments départementaux - Lot 3 : Menuiserie bois, territoires de Chambéry et Deux Lacs",
