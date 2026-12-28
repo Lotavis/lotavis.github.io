@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:220600019-202323a0025l01-2023-08-24-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département des Alpes-Maritimes : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de rénovation entretien et réparation des 
+ installations de courants faibles dans les collèges du départements Lot
+  01 secteur est\nAcheteur : Département des Alpes-Maritimes\nFin estimé
+ e : vers 08/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2
+ 02323A0025L01\nTéléphone : 04 97 18 60 00\nDemandez si l'appel d'offres
+  est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://l
+ otavis.github.io/fin-electricite-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département des Alpes-Maritimes : contrat bientôt fi
+ ni
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

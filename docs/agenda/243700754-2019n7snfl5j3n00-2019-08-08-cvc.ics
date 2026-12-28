@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:243700754-2019n7snfl5j3n00-2019-08-08-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Tours Métropole Val de Loire : contrat bientôt fini
+DESCRIPTION:Contrat : Lot 2 - Exploitation\, entretien avec garantie total
+ e (redevances annuelles P0 ou P1\, P2\, P3)\nAcheteur : Tours Métropole 
+ Val de Loire\nFin estimée : vers 08/2027\, à confirmer avec l'acheteur\
+ nRéférence à citer : 2019N7SNFl5j3N00\nTéléphone : 02 47 80 11 11\nD
+ emandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur qu
+ el site.\nFiche : https://lotavis.github.io/fin-cvc-37.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Tours Métropole Val de Loire : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

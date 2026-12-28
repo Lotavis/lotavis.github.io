@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200039865-202323517a-2023-06-23-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Euro-Métropole de Metz : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien matériel visualisation feux tricolores\nA
+ cheteur : Euro-Métropole de Metz\nFin estimée : vers 06/2027\, à confi
+ rmer avec l'acheteur\nRéférence à citer : 202323517A\nTéléphone : 03
+  87 20 10 00\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.github.io/fin-electricit
+ e-57.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Euro-Métropole de Metz : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

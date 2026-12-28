@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:245400171-201964159100-2019-05-28-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté de communes Moselle et Madon : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Marché d’exploitation des installations de génie
+  climatique pour les bâtiments de la communauté de communes Moselle et 
+ Madon\nAcheteur : Communauté de communes Moselle et Madon\nFin estimée 
+ : vers 05/2027\, à confirmer avec l'acheteur\nRéférence à citer : 201
+ 964159100\nDemandez si l'appel d'offres est paru\, sinon quand il paraît
+ ra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-54.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes Moselle et Madon : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

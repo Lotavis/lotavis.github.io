@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216803767-2023dynnrfqfsn00-2023-05-31-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Wittenheim : contrat bientôt fini
+DESCRIPTION:Contrat : Service du patrimoine communal-Accord-cadre mono-att
+ ributaire à émission de bons de commande - menuiseries extérieures et 
+ volets roulants.\nAcheteur : Commune de Wittenheim\nFin estimée : vers 0
+ 5/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023dyNNrfQ
+ fSN00\nTéléphone : 03 89 52 85 10\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.g
+ ithub.io/fin-menuiserie-68.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Wittenheim : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

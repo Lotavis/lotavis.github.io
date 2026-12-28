@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:779537125-2025-0115trx-2025-06-25-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Alpes Isère Habitat Office public de l'Habitat : contrat 
+ bientôt fini
+DESCRIPTION:Contrat : Travaux de sécurisation des installations domestiqu
+ es gaz du patrimoine géré par la Direction Territoriale d’Echirolles\
+ nAcheteur : Alpes Isère Habitat Office public de l'Habitat\nFin estimée
+  : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20
+ 25_0115TRX\nDemandez si l'appel d'offres est paru\, sinon quand il paraî
+ tra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-38.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Alpes Isère Habitat Office public de l'Habitat : cont
+ rat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

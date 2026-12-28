@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210600045-2024231180001200-2023-12-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune d'Antibes : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations de maintenance des installations thermod
+ ynamiques\, GTB (Gestion Technique du Bâtiment) et de chauffage à gesti
+ on complexe - 23f117 23f118 prestations de maintenance des installations 
+ thermodynamiques dans les bâtiments de la commune\, du C.C.A.S…\nAchet
+ eur : Commune d'Antibes\nFin estimée : vers 12/2027\, à confirmer avec 
+ l'acheteur\nRéférence à citer : 2024231180001200\nTéléphone : 04 92 
+ 90 50 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Antibes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

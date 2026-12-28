@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:775559115-20242024-207-600-2024-07-01-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Caisse d'assurance retraite et de la santé au travail : c
+ ontrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations spécifiques électriq
+ ues courant fort\nAcheteur : Caisse d'assurance retraite et de la santé 
+ au travail\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 20242024_207_600\nTéléphone : 04 91 85 99 07\nDem
+ andez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel
+  site.\nFiche : https://lotavis.github.io/fin-electricite-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse d'assurance retraite et de la santé au travail
+  : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

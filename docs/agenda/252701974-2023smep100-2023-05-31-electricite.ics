@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:252701974-2023smep100-2023-05-31-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler SI Électricité Gaz de l'Eure : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations d'éclairage public de
+  l'Eure\, lot 1 : secteurs Verneuil d'Avre et d'Iton\, Mesnils-sur-Iton e
+ t Saint-André-de-l'Eure\nAcheteur : SI Électricité Gaz de l'Eure\nFin 
+ estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à ci
+ ter : 2023SMEP100\nTéléphone : 02 32 39 82 00\nDemandez si l'appel d'of
+ fres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https
+ ://lotavis.github.io/fin-electricite-27.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler SI Électricité Gaz de l'Eure : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

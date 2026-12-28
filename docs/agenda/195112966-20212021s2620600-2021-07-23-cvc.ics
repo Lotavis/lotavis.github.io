@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:195112966-20212021s2620600-2021-07-23-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Université de Reims Champagne-Ardenne : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Exploitation des installations de production et de d
+ istribution destinées au chauffage et à l’eau Chaude Sanitaire\, de p
+ roduction et de distribution de l’eau glacée\, la ventilation et le tr
+ aitement d’air des bâtiments et…\nAcheteur : Université de Reims Ch
+ ampagne-Ardenne\nFin estimée : vers 08/2027\, à confirmer avec l'achete
+ ur\nRéférence à citer : 20212021S2620600\nDemandez si l'appel d'offres
+  est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://l
+ otavis.github.io/fin-cvc-10.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université de Reims Champagne-Ardenne : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:180036048-2505621-2024-06-18-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Institut national de la santé et de la recherche médical
+ e (Inserm délégation REG Paris 11) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des menuiseries intérieures et extérie
+ ures sur les bâtiments de la circonscription Paris IDF SUD de l’Inserm
+ .\nAcheteur : Institut national de la santé et de la recherche médicale
+  (Inserm délégation REG Paris 11)\nFin estimée : vers 06/2027\, à con
+ firmer avec l'acheteur\nRéférence à citer : 2505621\nDemandez si l'app
+ el d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche 
+ : https://lotavis.github.io/fin-menuiserie-94.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Institut national de la santé et de la recherche méd
+ icale (Inserm délégation REG Paris 11) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

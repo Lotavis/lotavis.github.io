@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:220100010-2023037a000-2023-07-10-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département de l'Ain : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de maintenance des feux signalisation de l'
+ éclairage public et travaux d'éclairage public sur les routes départem
+ entales\nAcheteur : Département de l'Ain\nFin estimée : vers 07/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 2023037A000\nTélép
+ hone : 04 74 32 32 32\nDemandez si l'appel d'offres est paru\, sinon quan
+ d il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-e
+ lectricite-01.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de l'Ain : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

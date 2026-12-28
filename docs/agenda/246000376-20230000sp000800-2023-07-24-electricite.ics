@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:246000376-20230000sp000800-2023-07-24-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté de Communes du Clermontois : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Cadre à bons de commande relatif aux travaux élect
+ riques\nAcheteur : Communauté de Communes du Clermontois\nFin estimée :
+  vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023
+ 0000SP000800\nTéléphone : 03 44 50 85 00\nDemandez si l'appel d'offres 
+ est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lo
+ tavis.github.io/fin-electricite-60.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de Communes du Clermontois : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

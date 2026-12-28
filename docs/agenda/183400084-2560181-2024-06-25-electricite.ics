@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:183400084-2560181-2024-06-25-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre régional des œuvres universitaires et scolaires :
+  contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et corrective des postes de 
+ livraison et de transformation HT/BT - Sites de Perpignan\nAcheteur : Cen
+ tre régional des œuvres universitaires et scolaires\nFin estimée : ver
+ s 06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2560181\
+ nTéléphone : 09 72 59 65 65\nDemandez si l'appel d'offres est paru\, si
+ non quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.
+ io/fin-electricite-66.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre régional des œuvres universitaires et scolair
+ es : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

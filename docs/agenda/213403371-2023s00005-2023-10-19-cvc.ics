@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213403371-2023s00005-2023-10-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Villeneuve-lès-Maguelone (mairie) : contrat bi
+ entôt fini
+DESCRIPTION:Contrat : Maintenance installations chauffage\, de refroidisse
+ ment\, production eau chaude sanitaire et ventilation pour la Ville de Vi
+ lleneuve-lès-Maguelone\, son CCAS et l’EHPAD Mathilde Laurent - Instal
+ lations de chauffage\, refroidissement et production d’eau chaude sanit
+ aire\nAcheteur : Commune de Villeneuve-lès-Maguelone (mairie)\nFin estim
+ ée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  2023S00005\nTéléphone : 04 67 69 75 75\nDemandez si l'appel d'offres e
+ st paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lot
+ avis.github.io/fin-cvc-34.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Villeneuve-lès-Maguelone (mairie) : contra
+ t bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

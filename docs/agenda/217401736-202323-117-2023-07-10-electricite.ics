@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217401736-202323-117-2023-07-10-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Megève : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien du réseau d’éclairage public\, illumin
+ ations et petites installations\nAcheteur : Commune de Megève\nFin estim
+ ée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  202323_117\nTéléphone : 04 50 93 29 29\nDemandez si l'appel d'offres e
+ st paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lot
+ avis.github.io/fin-electricite-74.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Megève : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

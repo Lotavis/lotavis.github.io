@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218707503-2023a01-2023-06-16-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune d'Isle : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux et maintenance d’éclairage public 2023-20
+ 27\nAcheteur : Commune d'Isle\nFin estimée : vers 06/2027\, à confirmer
+  avec l'acheteur\nRéférence à citer : 2023A01\nTéléphone : 05 55 01 
+ 56 15\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.github.io/fin-electricite-87.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Isle : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

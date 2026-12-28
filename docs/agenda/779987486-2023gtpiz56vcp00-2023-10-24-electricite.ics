@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:779987486-2023gtpiz56vcp00-2023-10-24-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler UEM : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative\nAcheteur : UEM\
+ nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 2023gtPIz56VCp00\nTéléphone : 03 87 34 44 44\nDemandez si l'
+ appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFic
+ he : https://lotavis.github.io/fin-electricite-57.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler UEM : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

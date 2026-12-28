@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200011203-2023s00612-2023-11-02-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Centre Hospitalier intercommunal Agglomération de Nevers 
+ : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance et exploitation des installations de cha
+ uffage eau chaude sanitaire froids eau et traitement d’air\nAcheteur : 
+ Centre Hospitalier intercommunal Agglomération de Nevers\nFin estimée :
+  vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023
+ S00612\nTéléphone : 03 86 93 74 53\nDemandez si l'appel d'offres est pa
+ ru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.
+ github.io/fin-cvc-58.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier intercommunal Agglomération de Nev
+ ers : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

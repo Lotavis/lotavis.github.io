@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:271700015-20239qmu90000000-2023-11-22-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Office public de l'Habitat de la Communauté d'Agglomérat
+ ion Rochefort Océan : contrat bientôt fini
+DESCRIPTION:Contrat : Menuiserie bois\, PVC\, métal et aluminium\, quinca
+ illerie\, serrurerie\, vitrerie - Travaux liés à l’entretien courant 
+ et de remise en état des logements de Rochefort Habitat Océan pour les 
+ lots n°1\, 3\, 4 et 5\nAcheteur : Office public de l'Habitat de la Commu
+ nauté d'Agglomération Rochefort Océan\nFin estimée : vers 11/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 20239qmu90000000\nDe
+ mandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur que
+ l site.\nFiche : https://lotavis.github.io/fin-menuiserie-17.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de la Communauté d'Agglom
+ ération Rochefort Océan : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

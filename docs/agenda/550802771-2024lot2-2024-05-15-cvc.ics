@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:550802771-2024lot2-2024-05-15-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Patrimoine Languedocienne société Anonyme d'Habitations 
+ à loyer modéré (patrimoine) : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation d’installations collectiv
+ es thermiques - Lot2\nAcheteur : Patrimoine Languedocienne société Anon
+ yme d'Habitations à loyer modéré (patrimoine)\nFin estimée : vers 08/
+ 2027\, à confirmer avec l'acheteur\nRéférence à citer : 2024LOT2\nDem
+ andez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel
+  site.\nFiche : https://lotavis.github.io/fin-cvc-31.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Patrimoine Languedocienne société Anonyme d'Habitati
+ ons à loyer modéré (patrimoine) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

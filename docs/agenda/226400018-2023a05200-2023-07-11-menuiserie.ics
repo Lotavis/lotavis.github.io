@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:226400018-2023a05200-2023-07-11-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département des Pyrénées-Atlantiques : contrat bientôt
+  fini
+DESCRIPTION:Contrat : Travaux de redistribution des cloisons de bureaux de
+  l’Hôtel du Département à Pau\nAcheteur : Département des Pyrénée
+ s-Atlantiques\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur
+ \nRéférence à citer : 2023A05200\nTéléphone : 05 59 11 46 64\nDemand
+ ez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel si
+ te.\nFiche : https://lotavis.github.io/fin-menuiserie-64.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département des Pyrénées-Atlantiques : contrat bien
+ tôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

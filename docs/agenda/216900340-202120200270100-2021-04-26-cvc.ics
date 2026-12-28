@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216900340-202120200270100-2021-04-26-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Caluire-et-Cuire (mairie) : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Contrat d’exploitation\, d’entretien et de maint
+ enance des installations thermiques avec garantie totale\nAcheteur : Comm
+ une de Caluire-et-Cuire (mairie)\nFin estimée : vers 07/2027\, à confir
+ mer avec l'acheteur\nRéférence à citer : 202120200270100\nTéléphone 
+ : 04 78 98 80 80\nDemandez si l'appel d'offres est paru\, sinon quand il 
+ paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-69
+ .html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Caluire-et-Cuire (mairie) : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

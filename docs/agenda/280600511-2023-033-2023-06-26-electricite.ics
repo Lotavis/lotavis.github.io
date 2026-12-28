@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:280600511-2023-033-2023-06-26-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Service Départemental Incendie et Secours : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Prestation de maintenance des onduleurs du parc du S
+ .D.I.S des Alpes-Maritimes\, fourniture\, installation et prestations ass
+ ociées\nAcheteur : Service Départemental Incendie et Secours\nFin estim
+ ée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  2023_033\nTéléphone : 04 93 22 76 00\nDemandez si l'appel d'offres est
+  paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotav
+ is.github.io/fin-electricite-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Service Départemental Incendie et Secours : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218300549-2023pf02lot1-2023-10-23-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de La Farlède : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative des installation
+ s de chauffage par chaudière et CTA\nAcheteur : Commune de La Farlède\n
+ Fin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 2023PF02LOT1\nTéléphone : 04 94 27 85 85\nDemandez si l'appe
+ l d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche :
+  https://lotavis.github.io/fin-cvc-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de La Farlède : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

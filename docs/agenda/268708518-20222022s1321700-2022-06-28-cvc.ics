@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:268708518-20222022s1321700-2022-06-28-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier et Universitaire de Limoges (CHU Dupuyt
+ ren Limoges) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage et de cl
+ imatisation au CH de Guéret\nAcheteur : Centre Hospitalier et Universita
+ ire de Limoges (CHU Dupuytren Limoges)\nFin estimée : vers 06/2027\, à 
+ confirmer avec l'acheteur\nRéférence à citer : 20222022S1321700\nTél
+ éphone : 05 55 05 60 32\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-cvc-23.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier et Universitaire de Limoges (CHU Du
+ puytren Limoges) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:267200517-202323a04501-2023-09-14-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre communal d'Action sociale : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance d’un système d’appels malades Acker
+ man de la date de notification au 31 décembre 2023\, renouvelable pour l
+ es années 2024\, 2025\, 2026\, et du 1er janvier 2027 au 30 juin 2027.\n
+ Acheteur : Centre communal d'Action sociale\nFin estimée : vers 06/2027\
+ , à confirmer avec l'acheteur\nRéférence à citer : 202323A04501\nTél
+ éphone : 02 43 74 51 51\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-electricite-72.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre communal d'Action sociale : contrat bientôt fi
+ ni
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

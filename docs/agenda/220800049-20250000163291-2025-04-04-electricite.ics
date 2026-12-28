@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:220800049-20250000163291-2025-04-04-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Département des Ardennes : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des onduleurs dans les propriétés du D
+ épartement des Ardennes (2ème relance) \; Lot unique (référence de co
+ nsultation : 2025-008-DPI)\nAcheteur : Département des Ardennes\nFin est
+ imée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer
+  : 20250000163291\nTéléphone : 03 24 59 60 60\nDemandez si l'appel d'of
+ fres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https
+ ://lotavis.github.io/fin-electricite-08.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département des Ardennes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

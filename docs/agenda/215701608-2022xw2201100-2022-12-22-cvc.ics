@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215701608-2022xw2201100-2022-12-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Creutzwald : contrat bientôt fini
+DESCRIPTION:Contrat : Marché de services liés à l’exploitation des in
+ stallations de chauffage\, de ventilation\, de climatisation et de produc
+ tion d’eau chaude sanitaire\nAcheteur : Commune de Creutzwald\nFin esti
+ mée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer 
+ : 2022XW2201100\nTéléphone : 03 87 81 89 89\nDemandez si l'appel d'offr
+ es est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https:/
+ /lotavis.github.io/fin-cvc-57.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Creutzwald : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

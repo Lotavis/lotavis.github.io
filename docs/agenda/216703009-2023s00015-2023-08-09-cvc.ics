@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216703009-2023s00015-2023-08-09-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Molsheim : contrat bientôt fini
+DESCRIPTION:Contrat : Conduite et entretien des chauffages\, VMC et climat
+ iseurs des bâtiments communaux\nAcheteur : Commune de Molsheim\nFin esti
+ mée : vers 08/2027\, à confirmer avec l'acheteur\nRéférence à citer 
+ : 2023S00015\nTéléphone : 03 88 49 58 58\nDemandez si l'appel d'offres 
+ est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lo
+ tavis.github.io/fin-cvc-67.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Molsheim : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

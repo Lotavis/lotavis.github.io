@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:380572453-2024lvfba0000000-2024-11-04-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Société d'Économie mixte d'Aménagement et de construct
+ ion : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance des installations d'eau cha
+ ude sanitaire du patrimoine de la SEMAC\, lot 1 : Saint-Benoît\, Sainte-
+ Anne\, Sainte-Rose\, Plaine-des-Palmistes\nAcheteur : Société d'Économ
+ ie mixte d'Aménagement et de construction\nFin estimée : vers 11/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 2024lvfba0000000\nD
+ emandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur qu
+ el site.\nFiche : https://lotavis.github.io/fin-cvc-974.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Société d'Économie mixte d'Aménagement et de const
+ ruction : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

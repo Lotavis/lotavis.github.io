@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219102019-2022dc2212-2022-12-15-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Draveil : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage\, climat
+ isation\, eau chaude sanitaire et ventilation des bâtiments communaux à
+  Draveil\nAcheteur : Commune de Draveil\nFin estimée : vers 12/2027\, à
+  confirmer avec l'acheteur\nRéférence à citer : 2022DC2212\nTéléphon
+ e : 01 69 52 78 78\nDemandez si l'appel d'offres est paru\, sinon quand i
+ l paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-
+ 91.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Draveil : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

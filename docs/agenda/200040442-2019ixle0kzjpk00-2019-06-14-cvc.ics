@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200040442-2019ixle0kzjpk00-2019-06-14-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler CA Luberon Monts de Vaucluse : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage\nAcheteu
+ r : CA Luberon Monts de Vaucluse\nFin estimée : vers 06/2027\, à confir
+ mer avec l'acheteur\nRéférence à citer : 2019IXlE0KzjPK00\nTéléphone
+  : 04 90 78 82 30\nDemandez si l'appel d'offres est paru\, sinon quand il
+  paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-8
+ 4.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CA Luberon Monts de Vaucluse : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

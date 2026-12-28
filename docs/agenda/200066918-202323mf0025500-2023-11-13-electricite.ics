@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200066918-202323mf0025500-2023-11-13-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler CA Alès Agglomération : contrat bientôt fini
+DESCRIPTION:Contrat : Lot1 - travaux entretien éclairage public commune A
+ lès\nAcheteur : CA Alès Agglomération\nFin estimée : vers 11/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 202323MF0025500\nTé
+ léphone : 04 66 55 84 00\nDemandez si l'appel d'offres est paru\, sinon 
+ quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/f
+ in-electricite-30.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CA Alès Agglomération : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

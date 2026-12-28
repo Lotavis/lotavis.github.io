@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:231300021-2023231964-2024-01-09-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Région Provence-Alpes-Côte d'Azur (conseil régional P.A
+ .C.A.) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance et exploitation des installations de cha
+ uffage et de ventilation du lycée Jean d’Ormesson à Châteaurenard\, 
+ contrat de type P2 P3 avec intéressement - Lot 2\nAcheteur : Région Pro
+ vence-Alpes-Côte d'Azur (conseil régional P.A.C.A.)\nFin estimée : ver
+ s 10/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20232319
+ 64\nTéléphone : 04 91 57 57 57\nDemandez si l'appel d'offres est paru\,
+  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.gith
+ ub.io/fin-cvc-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Région Provence-Alpes-Côte d'Azur (conseil régional
+  P.A.C.A.) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

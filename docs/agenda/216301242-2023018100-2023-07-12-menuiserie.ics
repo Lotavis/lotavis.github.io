@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216301242-2023018100-2023-07-12-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Cournon-d'Auvergne (mairie) : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Travaux bâtiments communaux - Menuiserie\, aluminiu
+ m et volet roulant\nAcheteur : Commune de Cournon-d'Auvergne (mairie)\nFi
+ n estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à 
+ citer : 2023018100\nTéléphone : 04 73 69 90 00\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-menuiserie-63.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Cournon-d'Auvergne (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130029796-2023oqncljjfwd00-2023-12-20-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Université de Montpellier : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance et entretien des toitures tuiles\, zinc\
+ , bac acier et cuivre\nAcheteur : Université de Montpellier\nFin estimé
+ e : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2
+ 023oqNcljJfwD00\nTéléphone : 04 34 43 31 50\nDemandez si l'appel d'offr
+ es est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https:/
+ /lotavis.github.io/fin-couverture-34.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université de Montpellier : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

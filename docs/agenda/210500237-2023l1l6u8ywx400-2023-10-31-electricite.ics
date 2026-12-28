@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210500237-2023l1l6u8ywx400-2023-10-31-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Briançon : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et de renouvellement du résea
+ u d’éclairage public de la Ville de Briançon\nAcheteur : Commune de B
+ riançon\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRé
+ férence à citer : 2023l1L6u8yWX400\nTéléphone : 04 92 21 20 72\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-electricite-05.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Briançon : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

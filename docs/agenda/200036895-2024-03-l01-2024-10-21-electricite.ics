@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200036895-2024-03-l01-2024-10-21-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Territoire d'Énergie Flandre : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance et entretien de l’éclairage public\, 
+ des feux tricolores\, des bornes de recharge (IRVE) et des armoires de fi
+ bre numérique - Lot 1\nAcheteur : Territoire d'Énergie Flandre\nFin est
+ imée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer
+  : 2024_03_L01\nTéléphone : 03 28 43 44 45\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.github.io/fin-electricite-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Territoire d'Énergie Flandre : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

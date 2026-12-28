@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:160000170-2023120008678300-2023-06-20-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre de recherche et de restauration des musées de Fran
+ ce : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et corrective des installati
+ ons techniques en électricité courants forts sur les deux sites (Paris 
+ et Versailles) du C2RMF\nAcheteur : Centre de recherche et de restauratio
+ n des musées de France\nFin estimée : vers 06/2027\, à confirmer avec 
+ l'acheteur\nRéférence à citer : 2023120008678300\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.github.io/fin-electricite-75.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre de recherche et de restauration des musées de 
+ France : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

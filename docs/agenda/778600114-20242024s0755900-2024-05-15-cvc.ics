@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:778600114-20242024s0755900-2024-05-15-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Caisse primaire d'assurance maladie : contrat bientôt fin
+ i
+DESCRIPTION:Contrat : Maintenance des installations de chauffage pour le g
+ roupement régional constitué par les Caisses Primaires d’Assurance Ma
+ ladie et une Union Immobilière des Organismes de Sécurité Sociale de B
+ ourgogne-Franche-Comté\nAcheteur : Caisse primaire d'assurance maladie\n
+ Fin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 20242024S0755900\nDemandez si l'appel d'offres est paru\, sino
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io
+ /fin-cvc-71.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse primaire d'assurance maladie : contrat bientôt
+  fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

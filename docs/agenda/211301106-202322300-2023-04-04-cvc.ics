@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211301106-202322300-2023-04-04-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Trets : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux courants d’entretien\, de grosses réparat
+ ions et d’investissement dans les bâtiments et sites divers de la comm
+ une de Trets: Lot 7 chauffage ventilation\nAcheteur : Commune de Trets\nF
+ in estimée : vers 04/2027\, à confirmer avec l'acheteur\nRéférence à
+  citer : 202322300\nTéléphone : 04 42 37 55 00\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-cvc-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Trets : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

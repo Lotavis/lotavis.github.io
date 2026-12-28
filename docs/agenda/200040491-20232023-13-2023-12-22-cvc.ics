@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200040491-20232023-13-2023-12-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Communauté de communes porte de DrômArdèche (Centre aqu
+ atique Bleu rive) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations techniques des centre
+ s aquatiques de la communauté de communes de Porte de DrômArdèche\nAch
+ eteur : Communauté de communes porte de DrômArdèche (Centre aquatique 
+ Bleu rive)\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 20232023-13\nDemandez si l'appel d'offres est paru\
+ , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.git
+ hub.io/fin-cvc-26.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes porte de DrômArdèche (Centre
+  aquatique Bleu rive) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

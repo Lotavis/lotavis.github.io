@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:227605409-202337900-2023-08-04-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département de la Seine-Maritime : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien\, réparation et remplacement de stores\, 
+ volets et fermetures\, zone du Havre (lot 2)\nAcheteur : Département de 
+ la Seine-Maritime\nFin estimée : vers 08/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 202337900\nTéléphone : 02 35 03 55 55\nDem
+ andez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel
+  site.\nFiche : https://lotavis.github.io/fin-menuiserie-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de la Seine-Maritime : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

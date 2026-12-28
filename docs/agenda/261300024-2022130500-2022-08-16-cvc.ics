@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:261300024-2022130500-2022-08-16-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier général d'Aubagne : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Exploitation et maintenance des installations de cha
+ uffage et de rafraichissement du Centre Hospitalier d’Aubagne\nAcheteur
+  : Centre Hospitalier général d'Aubagne\nFin estimée : vers 08/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 2022130500\nDemandez
+  si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site
+ .\nFiche : https://lotavis.github.io/fin-cvc-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier général d'Aubagne : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

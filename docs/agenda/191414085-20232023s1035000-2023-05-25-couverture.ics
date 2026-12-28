@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:191414085-20232023s1035000-2023-05-25-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Université de Caen Normandie : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance de l’étanchéité des to
+ itures terrasses de l’Université de Caen Normandie\nAcheteur : Univers
+ ité de Caen Normandie\nFin estimée : vers 05/2027\, à confirmer avec l
+ 'acheteur\nRéférence à citer : 20232023S1035000\nTéléphone : 02 31 5
+ 6 55 91\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra
+  et sur quel site.\nFiche : https://lotavis.github.io/fin-couverture-14.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université de Caen Normandie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:534175179-2623709-2023-07-13-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Caisse d'Allocations familiales du Nord : contrat bientôt
+  fini
+DESCRIPTION:Contrat : Travaux - lot 1 - Peinture et sol souple - zone nord
+ \nAcheteur : Caisse d'Allocations familiales du Nord\nFin estimée : vers
+  07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2623709\n
+ Téléphone : 03 27 22 14 09\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.i
+ o/fin-peinture-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse d'Allocations familiales du Nord : contrat bien
+ tôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

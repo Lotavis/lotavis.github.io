@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:349338111-2023000112313900-2023-12-08-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat de Loir-et-Cher : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux de menuiserie - quincaillerie - serrurerie d
+ ans le cadre de l’entretien du patrimoine de Terres de Loire Habitat\nA
+ cheteur : Office public de l'Habitat de Loir-et-Cher\nFin estimée : vers
+  12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202300011
+ 2313900\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra
+  et sur quel site.\nFiche : https://lotavis.github.io/fin-menuiserie-41.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de Loir-et-Cher : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

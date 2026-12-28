@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210600300-2023230570300-2023-12-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune le Cannet : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance des équipements de climati
+ sation\nAcheteur : Commune le Cannet\nFin estimée : vers 12/2027\, à co
+ nfirmer avec l'acheteur\nRéférence à citer : 2023230570300\nTéléphon
+ e : 04 92 18 20 00\nDemandez si l'appel d'offres est paru\, sinon quand i
+ l paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-
+ 06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune le Cannet : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

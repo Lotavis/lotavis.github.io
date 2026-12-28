@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218300473-2022pf0300-2022-11-08-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de la Crau : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage\, climat
+ isation et traitement d’air de la Ville de la Crau\nAcheteur : Commune 
+ de la Crau\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2022PF0300\nTéléphone : 04 94 01 56 80\nDemandez 
+ si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.
+ \nFiche : https://lotavis.github.io/fin-cvc-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de la Crau : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217804236-202323b020200-2023-05-25-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Montigny-le-Bretonneux (mairie) : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux d’entretien de réparation et d’aménage
+ ment Lot 2 étanchéité\nAcheteur : Commune de Montigny-le-Bretonneux (m
+ airie)\nFin estimée : vers 05/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 202323B020200\nTéléphone : 01 39 30 31 32\nDemandez 
+ si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.
+ \nFiche : https://lotavis.github.io/fin-couverture-78.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Montigny-le-Bretonneux (mairie) : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

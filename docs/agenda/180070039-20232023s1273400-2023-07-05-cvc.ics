@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:180070039-20232023s1273400-2023-07-05-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Institut national de recherche pour l'Agriculture l'Alimen
+ tation et l'Environnement : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage\, ventila
+ tion et climatisation du centre-siège d’INRAE\nAcheteur : Institut nat
+ ional de recherche pour l'Agriculture l'Alimentation et l'Environnement\n
+ Fin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 20232023S1273400\nTéléphone : 01 42 75 90 00\nDemandez si l'
+ appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFic
+ he : https://lotavis.github.io/fin-cvc-75.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Institut national de recherche pour l'Agriculture l'Al
+ imentation et l'Environnement : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

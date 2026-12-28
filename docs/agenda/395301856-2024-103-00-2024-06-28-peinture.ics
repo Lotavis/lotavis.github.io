@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:395301856-2024-103-00-2024-06-28-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Finistère Habitat : contrat bientôt fini
+DESCRIPTION:Contrat : Réalisation de travaux de ravalement et de nettoyag
+ e des façades sur le patrimoine de Finistère habitat - Relance du lot n
+ ° 2 : secteur sud\nAcheteur : Finistère Habitat\nFin estimée : vers 06
+ /2027\, à confirmer avec l'acheteur\nRéférence à citer : 2024-103-00\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-peinture-29.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Finistère Habitat : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

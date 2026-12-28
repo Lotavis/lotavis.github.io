@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:197529050-20232023s2311900-2023-10-18-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Centre national d'Enseignement à distance (Cned-Direction
+  générale) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations électriques - des bâ
+ timents du Cned - Site du Cned de Toulouse\nAcheteur : Centre national d'
+ Enseignement à distance (Cned-Direction générale)\nFin estimée : vers
+  10/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20232023S
+ 2311900\nTéléphone : 05 49 49 36 32\nDemandez si l'appel d'offres est p
+ aru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis
+ .github.io/fin-electricite-31.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre national d'Enseignement à distance (Cned-Direc
+ tion générale) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

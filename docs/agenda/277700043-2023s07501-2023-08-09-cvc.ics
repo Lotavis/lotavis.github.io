@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:277700043-2023s07501-2023-08-09-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Val du Loing Habitat : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des installations individuelles de chauffa
+ ge fonctionnant au gaz\, eau chaude sanitaire et ventilation\nAcheteur : 
+ Val du Loing Habitat\nFin estimée : vers 08/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 2023S07501\nTéléphone : 01 64 45 54 39\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-cvc-77.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Val du Loing Habitat : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

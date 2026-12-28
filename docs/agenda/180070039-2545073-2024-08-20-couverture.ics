@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:180070039-2545073-2024-08-20-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Institut national de recherche pour l'Agriculture l'Alimen
+ tation et l'Environnement : contrat bientôt fini
+DESCRIPTION:Contrat : Contrat de surveillance et entretien des toitures et
+  terrasses pour l’INRAE PACA sites d’Avignon\nAcheteur : Institut nat
+ ional de recherche pour l'Agriculture l'Alimentation et l'Environnement\n
+ Fin estimée : vers 08/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 2545073\nDemandez si l'appel d'offres est paru\, sinon quand i
+ l paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-couv
+ erture-84.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Institut national de recherche pour l'Agriculture l'Al
+ imentation et l'Environnement : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

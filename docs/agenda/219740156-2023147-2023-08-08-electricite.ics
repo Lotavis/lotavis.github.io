@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219740156-2023147-2023-08-08-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Saint-Paul (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Réparation et gros entretien inst élect Etbs ST Pa
+ ul\nAcheteur : Commune de Saint-Paul (mairie)\nFin estimée : vers 08/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 2023147\nTélép
+ hone : 02 62 45 43 45\nDemandez si l'appel d'offres est paru\, sinon quan
+ d il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-e
+ lectricite-974.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Paul (mairie) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

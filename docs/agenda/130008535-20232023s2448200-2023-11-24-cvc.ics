@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130008535-20232023s2448200-2023-11-24-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler École nationale vétérinaire\, agroalimentaire et de l'A
+ limentation\, Nantes-Atlantique : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations de services d’entretiens et de mainten
+ ances CVC sur les 3 sites d’ONIRIS : La Chantrerie\, La Géraudière et
+  Boisbonne\nAcheteur : École nationale vétérinaire\, agroalimentaire e
+ t de l'Alimentation\, Nantes-Atlantique\nFin estimée : vers 11/2027\, à
+  confirmer avec l'acheteur\nRéférence à citer : 20232023S2448200\nTél
+ éphone : 02 40 68 77 94\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-cvc-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler École nationale vétérinaire\, agroalimentaire et de
+  l'Alimentation\, Nantes-Atlantique : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

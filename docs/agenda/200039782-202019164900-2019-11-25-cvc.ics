@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200039782-202019164900-2019-11-25-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Centre Hospitalier Verdun Saint mihiel : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Exploitation des installations de génie climatique 
+ des établissements partie du GHT Coeur Grand Est: Lot 01: CH de BAR-LE-D
+ UC\nAcheteur : Centre Hospitalier Verdun Saint mihiel\nFin estimée : ver
+ s 10/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20201916
+ 4900\nTéléphone : 03 29 76 87 48\nDemandez si l'appel d'offres est paru
+ \, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.gi
+ thub.io/fin-cvc-55.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Verdun Saint mihiel : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

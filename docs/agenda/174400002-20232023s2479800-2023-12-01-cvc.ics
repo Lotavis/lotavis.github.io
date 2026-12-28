@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:174400002-20232023s2479800-2023-12-01-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Préfecture de région Pays de la Loire (secrétariat gén
+ éral pour les affaires régionales) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance des installations de cha
+ uffage-ventilation-climatisation des services et des établissements publ
+ ics de l’État en régions Bretagne et Pays de la Loire. - Lot 8.A Fini
+ stère (29) Installations collectives tertiaires\nAcheteur : Préfecture 
+ de région Pays de la Loire (secrétariat général pour les affaires ré
+ gionales)\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 20232023S2479800\nDemandez si l'appel d'offres est 
+ paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
+ s.github.io/fin-cvc-29.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Pays de la Loire (secrétariat 
+ général pour les affaires régionales) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

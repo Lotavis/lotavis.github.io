@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211301106-2023222000-2023-04-04-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Trets : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux courants d’entretien\, de grosses réparat
+ ions et d’investissement dans les bâtiments et sites divers de la comm
+ une de Trets: Lot 4: Serrureries\, volets roulants\, menuiseries intérie
+ u\nAcheteur : Commune de Trets\nFin estimée : vers 04/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 2023222000\nTéléphone : 04 42
+  37 55 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraît
+ ra et sur quel site.\nFiche : https://lotavis.github.io/fin-menuiserie-13
+ .html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Trets : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

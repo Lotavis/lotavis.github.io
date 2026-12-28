@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:181500018-2531441-2023-05-26-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Chambre de commerce et d'Industrie Territoriale du Cantal 
+ : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage\, product
+ ion d’eau chaude sanitaire\, traitement de l’air et extraction\, clim
+ atisation pour les sites de la CCIT du Cantal\nAcheteur : Chambre de comm
+ erce et d'Industrie Territoriale du Cantal\nFin estimée : vers 05/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 2531441\nTéléphon
+ e : 04 72 11 33 47\nDemandez si l'appel d'offres est paru\, sinon quand i
+ l paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-
+ 15.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Chambre de commerce et d'Industrie Territoriale du Can
+ tal : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

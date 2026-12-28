@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:445046899-2023000000599100-2023-06-26-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Office public de l'Habitat des Hautes-Alpes : contrat bien
+ tôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant de plomberie sanitaire
+  LOT 02\nAcheteur : Office public de l'Habitat des Hautes-Alpes\nFin esti
+ mée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à citer 
+ : 2023000000599100\nTéléphone : 04 92 40 27 27\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-cvc-05.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat des Hautes-Alpes : contrat 
+ bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

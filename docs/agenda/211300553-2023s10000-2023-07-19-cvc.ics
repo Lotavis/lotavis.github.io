@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211300553-2023s10000-2023-07-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Marseille (Direction ressources humaines) : con
+ trat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance multi technique des inst
+ allations et équipements du musée de la vieille Charité - 2 lots - Cha
+ uffage\, ventilation\, climatisation\, désenfumage (CVCD)\, GTC\, second
+  ouvre partiel\nAcheteur : Commune de Marseille (Direction ressources hum
+ aines)\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2023S10000\nTéléphone : 04 91 55 11 11\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-cvc-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Marseille (Direction ressources humaines) :
+  contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

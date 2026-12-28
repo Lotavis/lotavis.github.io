@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130008857-20232023s1396600-2023-07-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Établissement public Cité de la céramique-Sèvres et Li
+ moges : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance-exploitation des installations de chauff
+ age-ventilation-climatisation (CVC) et détection de gaz-hors systèmes d
+ e filtration d’air- du site de Sèvres et des équipements contribuant 
+ à leur bon fonctionnement - Sèvres -manufacture et musée…\nAcheteur 
+ : Établissement public Cité de la céramique-Sèvres et Limoges\nFin es
+ timée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à cite
+ r : 20232023S1396600\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cv
+ c-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Établissement public Cité de la céramique-Sèvres e
+ t Limoges : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

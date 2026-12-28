@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216902999-2023-0500-2023-10-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Colombier-Saugnieu (mairie) : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Contrat d’exploitation des équipements CVC pour l
+ a commune de Colombier Saugnieu\nAcheteur : Commune de Colombier-Saugnieu
+  (mairie)\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2023-0500\nTéléphone : 04 78 32 80 17\nDemandez s
+ i l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\
+ nFiche : https://lotavis.github.io/fin-cvc-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Colombier-Saugnieu (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

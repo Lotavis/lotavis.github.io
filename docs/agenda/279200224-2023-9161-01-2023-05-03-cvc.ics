@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:279200224-2023-9161-01-2023-05-03-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Hauts-de-Seine Habitat - OPH : contrat bientôt fini
+DESCRIPTION:Contrat : Marché de services à prix mixtes de type P2 relati
+ f à l’entretien des installations de ventilation sanitaire sur l’ens
+ emble du patrimoine Hauts-de-Seine Habitat (4 lots): Lot 1: Directions de
+  Proximité du Plessis-Robinson et Bagneux\nAcheteur : Hauts-de-Seine Hab
+ itat - OPH\nFin estimée : vers 05/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2023-9161-01\nTéléphone : 01 71 15 26 73\nDemande
+ z si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel sit
+ e.\nFiche : https://lotavis.github.io/fin-cvc-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Hauts-de-Seine Habitat - OPH : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

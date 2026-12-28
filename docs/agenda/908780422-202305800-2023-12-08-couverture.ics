@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:908780422-202305800-2023-12-08-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Société d'Économie mixte Eurométropole de Metz Habitat
+  (en Abrege SEM EMH) : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’entretien des toitures terrasses végét
+ alisées de la SEM Eurométropole Metz Habitat (SEM EMH)\nAcheteur : Soci
+ été d'Économie mixte Eurométropole de Metz Habitat (en Abrege SEM EMH
+ )\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférenc
+ e à citer : 202305800\nDemandez si l'appel d'offres est paru\, sinon qua
+ nd il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-
+ couverture-57.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Société d'Économie mixte Eurométropole de Metz Hab
+ itat (en Abrege SEM EMH) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

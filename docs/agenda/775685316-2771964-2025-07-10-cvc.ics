@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:775685316-2771964-2025-07-10-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Caisse autonome nationale sécurité sociale Mines : contr
+ at bientôt fini
+DESCRIPTION:Contrat : Prestations de gestion et d’exploitation des insta
+ llations de chauffage\, ventilation\, climatisation et d’eau chaude san
+ itaire pour les départements du Tarn\, des Pyrénées-Atlantiques et de 
+ l’Aveyron.\nAcheteur : Caisse autonome nationale sécurité sociale Min
+ es\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéféren
+ ce à citer : 2771964\nTéléphone : 01 45 66 34 46\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.github.io/fin-cvc-81.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse autonome nationale sécurité sociale Mines : c
+ ontrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

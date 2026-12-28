@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215903675-2024t00001-2023-11-24-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Lys-lez-Lannoy : contrat bientôt fini
+DESCRIPTION:Contrat : Marché public global de performance concernant la r
+ éalisation\, la gestion\, l’exploitation et la maintenance des install
+ ations d’éclairage public\, sportives et d’illuminations de fêtes.\
+ nAcheteur : Commune de Lys-lez-Lannoy\nFin estimée : vers 11/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 2024T00001\nTéléphone 
+ : 03 20 75 27 07\nDemandez si l'appel d'offres est paru\, sinon quand il 
+ paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-electr
+ icite-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Lys-lez-Lannoy : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:467800561-2023p2022s65100-2022-12-26-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler FDI Habitat : contrat bientôt fini
+DESCRIPTION:Contrat : Marché de services portant sur la maintenance et l
+ ’entretien courant des chaufferies collectives pour le patrimoine de FD
+ I Habitat.\nAcheteur : FDI Habitat\nFin estimée : vers 12/2027\, à conf
+ irmer avec l'acheteur\nRéférence à citer : 2023P2022S65100\nDemandez s
+ i l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\
+ nFiche : https://lotavis.github.io/fin-cvc-34.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler FDI Habitat : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130023385-20232023s1015400-2023-06-26-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Sorbonne Université : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des toitures gonflables (ETFE) du campus
+  pierre et Marie Curie de la faculté des sciences et ingénierie de Sorb
+ onne université.\nAcheteur : Sorbonne Université\nFin estimée : vers 0
+ 6/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20232023S10
+ 15400\nTéléphone : 01 44 27 39 12\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.g
+ ithub.io/fin-couverture-75.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Sorbonne Université : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

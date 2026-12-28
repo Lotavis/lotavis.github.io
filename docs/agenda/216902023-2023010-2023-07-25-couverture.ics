@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216902023-2023010-2023-07-25-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Sainte-Foy-lès-Lyon (mairie) : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Maintenance des toitures\nAcheteur : Commune de Sain
+ te-Foy-lès-Lyon (mairie)\nFin estimée : vers 07/2027\, à confirmer ave
+ c l'acheteur\nRéférence à citer : 2023010\nTéléphone : 04 72 32 59 0
+ 0\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et su
+ r quel site.\nFiche : https://lotavis.github.io/fin-couverture-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Sainte-Foy-lès-Lyon (mairie) : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

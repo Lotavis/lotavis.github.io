@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200023414-2023m2306600-2023-07-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Métropole Rouen Normandie : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation des installations de chauff
+ age\, de climatisation\, de ventilation\, d’eau chaude sanitaire pour l
+ es bâtiments métropolitains - lot n°1: génie climatique\nAcheteur : M
+ étropole Rouen Normandie\nFin estimée : vers 09/2027\, à confirmer ave
+ c l'acheteur\nRéférence à citer : 2023M2306600\nTéléphone : 08 00 02
+  10 21\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra 
+ et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Métropole Rouen Normandie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

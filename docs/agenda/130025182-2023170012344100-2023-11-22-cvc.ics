@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130025182-2023170012344100-2023-11-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Musée des Plans-Reliefs : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative des installation
+ s CVC\nAcheteur : Musée des Plans-Reliefs\nFin estimée : vers 11/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 2023170012344100\nD
+ emandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur qu
+ el site.\nFiche : https://lotavis.github.io/fin-cvc-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Musée des Plans-Reliefs : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

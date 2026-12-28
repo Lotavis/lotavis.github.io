@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210600045-202424f149001-2024-12-18-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune d'Antibes : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations entretien maintenance et modification de
+  la signalisation lumineuse et poste central de régulation trafic\nAchet
+ eur : Commune d'Antibes\nFin estimée : vers 12/2027\, à confirmer avec 
+ l'acheteur\nRéférence à citer : 202424F149001\nTéléphone : 04 92 90 
+ 50 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.github.io/fin-electricite-06.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Antibes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

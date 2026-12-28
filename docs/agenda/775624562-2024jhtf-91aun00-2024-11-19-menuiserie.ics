@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:775624562-2024jhtf-91aun00-2024-11-19-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Caisse d'assurance retraite et santé au travail : contrat
+  bientôt fini
+DESCRIPTION:Contrat : Prestations de maintenance des menuiseries du bâtim
+ ent du siège social de la Carsat Hauts-de-France\nAcheteur : Caisse d'as
+ surance retraite et santé au travail\nFin estimée : vers 11/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 2024JHtF-91AUn00\nTélé
+ phone : 03 20 05 74 26\nDemandez si l'appel d'offres est paru\, sinon qua
+ nd il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-
+ menuiserie-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse d'assurance retraite et santé au travail : con
+ trat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

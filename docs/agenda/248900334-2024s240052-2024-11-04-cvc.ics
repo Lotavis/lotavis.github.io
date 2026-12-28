@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:248900334-2024s240052-2024-11-04-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté d'agglomération du Grand Sénonais : contrat 
+ bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance Centre nautique Pierre T
+ oinot et de la piscine Tournesol\nAcheteur : Communauté d'agglomération
+  du Grand Sénonais\nFin estimée : vers 05/2027\, à confirmer avec l'ac
+ heteur\nRéférence à citer : 2024S240052\nTéléphone : 03 86 65 89 00\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-cvc-89.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'agglomération du Grand Sénonais : cont
+ rat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

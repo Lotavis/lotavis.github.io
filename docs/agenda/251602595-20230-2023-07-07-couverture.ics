@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:251602595-20230-2023-07-07-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Syndicat mixte du pôle image Magelis : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Entretien de toitures terrasse\nAcheteur : Syndicat 
+ mixte du pôle image Magelis\nFin estimée : vers 07/2027\, à confirmer 
+ avec l'acheteur\nDemandez si l'appel d'offres est paru\, sinon quand il p
+ araîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-couvert
+ ure-16.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Syndicat mixte du pôle image Magelis : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

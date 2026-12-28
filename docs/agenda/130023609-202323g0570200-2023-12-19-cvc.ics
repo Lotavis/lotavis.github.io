@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130023609-202323g0570200-2023-12-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Groupement d'Intérêt public pour le développement touri
+ stique : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance des VMC\nAcheteur : Groupem
+ ent d'Intérêt public pour le développement touristique\nFin estimée :
+  vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023
+ 23G0570200\nDemandez si l'appel d'offres est paru\, sinon quand il paraî
+ tra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Groupement d'Intérêt public pour le développement t
+ ouristique : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

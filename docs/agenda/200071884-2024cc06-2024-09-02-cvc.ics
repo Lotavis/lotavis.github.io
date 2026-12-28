@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200071884-2024cc06-2024-09-02-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler CC le Grand Charolais : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance préventive des équipement
+ s génie climatique et de ventilation\nAcheteur : CC le Grand Charolais\n
+ Fin estimée : vers 09/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 2024CC06\nTéléphone : 09 71 16 95 95\nDemandez si l'appel d'
+ offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : htt
+ ps://lotavis.github.io/fin-cvc-71.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CC le Grand Charolais : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

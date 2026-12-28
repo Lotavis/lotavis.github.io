@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217701697-1761571777000-2025-10-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune Émerainville : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des installations de climatisation\nAchete
+ ur : Commune Émerainville\nFin estimée : vers 10/2027\, à confirmer av
+ ec l'acheteur\nRéférence à citer : 1761571777000\nTéléphone : 01 60 
+ 05 40 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-77.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune Émerainville : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

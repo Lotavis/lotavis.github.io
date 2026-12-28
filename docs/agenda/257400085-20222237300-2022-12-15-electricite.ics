@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:257400085-20222237300-2022-12-15-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Syndicat des énergies et de l'aménagement numérique de 
+ la Haute-Savoie : contrat bientôt fini
+DESCRIPTION:Contrat : Amancy\, Eteaux\, Villy le Pelloux\, Etrembières\, 
+ Pers Jussy maintenance et gros entretien et renouvellement de l'éclairag
+ e public\nAcheteur : Syndicat des énergies et de l'aménagement numériq
+ ue de la Haute-Savoie\nFin estimée : vers 12/2027\, à confirmer avec l'
+ acheteur\nRéférence à citer : 20222237300\nTéléphone : 04 50 33 50 6
+ 0\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et su
+ r quel site.\nFiche : https://lotavis.github.io/fin-electricite-74.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Syndicat des énergies et de l'aménagement numérique
+  de la Haute-Savoie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200056380-20222100-2022-11-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Communauté d'Agglomération Plaine Vallée : contrat bien
+ tôt fini
+DESCRIPTION:Contrat : Entretien et dépannage des installations de chauffa
+ ge ventilation réfrigération eau chaude\nAcheteur : Communauté d'Agglo
+ mération Plaine Vallée\nFin estimée : vers 11/2027\, à confirmer avec
+  l'acheteur\nRéférence à citer : 20222100\nTéléphone : 01 30 10 91 6
+ 1\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et su
+ r quel site.\nFiche : https://lotavis.github.io/fin-cvc-95.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'Agglomération Plaine Vallée : contrat 
+ bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

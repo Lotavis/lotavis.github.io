@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217402882-2023002023320100-2023-11-06-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Valleiry : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien de l’éclairage public et des feux trico
+ lores de la commune de Valleiry\nAcheteur : Commune de Valleiry\nFin esti
+ mée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer 
+ : 2023002023320100\nTéléphone : 04 50 04 30 29\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-electricite-74.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Valleiry : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

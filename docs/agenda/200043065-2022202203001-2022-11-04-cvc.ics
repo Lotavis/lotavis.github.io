@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200043065-2022202203001-2022-11-04-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Communauté de communes du Val d'Amboise : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Contrat d’exploitation des installations de chauff
+ age\, de production d’eau chaude sanitaire\, de climatisation et de VMC
+ \nAcheteur : Communauté de communes du Val d'Amboise\nFin estimée : ver
+ s 11/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20222022
+ 03001\nTéléphone : 02 47 23 47 44\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.g
+ ithub.io/fin-cvc-37.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes du Val d'Amboise : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

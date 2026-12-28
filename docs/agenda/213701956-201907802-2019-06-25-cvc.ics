@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213701956-201907802-2019-06-25-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de la Riche : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance installations Therm\, ventil\, Clim Bât
+  communaux\nAcheteur : Commune de la Riche\nFin estimée : vers 06/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 201907802\nTéléph
+ one : 02 47 36 24 24\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cv
+ c-37.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de la Riche : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

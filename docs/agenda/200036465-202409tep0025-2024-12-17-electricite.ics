@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200036465-202409tep0025-2024-12-17-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler CC Communauté de communes de Thann-Cernay : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Entretien et maintenance des installations d’écla
+ irage public : lot 1 et lot 2\nAcheteur : CC Communauté de communes de T
+ hann-Cernay\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\n
+ Référence à citer : 202409TEP0025\nTéléphone : 03 89 75 47 72\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-electricite-68.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CC Communauté de communes de Thann-Cernay : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

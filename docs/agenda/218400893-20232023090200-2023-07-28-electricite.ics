@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218400893-20232023090200-2023-07-28-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Pertuis : contrat bientôt fini
+DESCRIPTION:Contrat : Pose dépose et maintenance\nAcheteur : Commune de P
+ ertuis\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 20232023090200\nTéléphone : 04 90 79 02 74\nDemandez
+  si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site
+ .\nFiche : https://lotavis.github.io/fin-electricite-84.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Pertuis : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:256204165-2023sm0300-2023-06-07-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler SM Artois mobilités (transports publics) : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Maintenance carrefours feux tricolores réseau AM62\
+ nAcheteur : SM Artois mobilités (transports publics)\nFin estimée : ver
+ s 06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023SM03
+ 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et s
+ ur quel site.\nFiche : https://lotavis.github.io/fin-electricite-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler SM Artois mobilités (transports publics) : contrat bi
+ entôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

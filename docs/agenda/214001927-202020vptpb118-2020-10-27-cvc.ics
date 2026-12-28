@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214001927-202020vptpb118-2020-10-27-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Mont-de-Marsan (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage eau chau
+ de sanitaire traitement air et eau piscine\nAcheteur : Commune de Mont-de
+ -Marsan (mairie)\nFin estimée : vers 05/2027\, à confirmer avec l'achet
+ eur\nRéférence à citer : 202020VPTPB118\nTéléphone : 05 58 05 87 87\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-cvc-40.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Mont-de-Marsan (mairie) : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

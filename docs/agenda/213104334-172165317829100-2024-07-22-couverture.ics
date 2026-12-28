@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213104334-172165317829100-2024-07-22-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Portet-sur-Garonne (mairie) : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Entretien des « couverts » des sites de Portet sur
+  Garonne : toitures\, toitures-terrasses et éléments associés assurant
+  l’étanchéité des ouvrages et l’évacuation des eaux pluviales\nAc
+ heteur : Commune de Portet-sur-Garonne (mairie)\nFin estimée : vers 07/2
+ 027\, à confirmer avec l'acheteur\nRéférence à citer : 17216531782910
+ 0\nTéléphone : 05 61 72 00 15\nDemandez si l'appel d'offres est paru\, 
+ sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.githu
+ b.io/fin-couverture-31.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Portet-sur-Garonne (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:272800038-202068833500-2019-12-16-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler OPH du Grand Châteaudun - le logement Dunois (le logement
+  Dunois) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage collecti
+ f et d’eau chaude sanitaire des bâtiments du patrimoine de l’OPH\nAc
+ heteur : OPH du Grand Châteaudun - le logement Dunois (le logement Dunoi
+ s)\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéféren
+ ce à citer : 202068833500\nDemandez si l'appel d'offres est paru\, sinon
+  quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/
+ fin-cvc-28.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler OPH du Grand Châteaudun - le logement Dunois (le loge
+ ment Dunois) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

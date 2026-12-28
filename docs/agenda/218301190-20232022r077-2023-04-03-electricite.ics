@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218301190-20232022r077-2023-04-03-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Saint-Tropez (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Vérifications périodiques et travaux neufs pour le
+ s équipements d’alarmes incendie et de systèmes de désenfumage assoc
+ iés\, situés dans les bâtiments de la Ville de Saint-Tropez\nAcheteur 
+ : Commune de Saint-Tropez (mairie)\nFin estimée : vers 04/2027\, à conf
+ irmer avec l'acheteur\nRéférence à citer : 20232022R077\nTéléphone :
+  04 94 55 90 00\nDemandez si l'appel d'offres est paru\, sinon quand il p
+ araîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-electri
+ cite-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Tropez (mairie) : contrat bientôt fi
+ ni
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210600185-2023mp0500000003-2023-11-15-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Biot : contrat bientôt fini
+DESCRIPTION:Contrat : Peinture intérieure - ravalement de façade - Trava
+ ux d’entretien et/ou de rénovation tous corps d’état dans les bâti
+ ments communaux de la ville de Biot répartis en 5 lots.\nAcheteur : Comm
+ une de Biot\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\n
+ Référence à citer : 2023MP0500000003\nTéléphone : 04 92 91 55 80\nDe
+ mandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur que
+ l site.\nFiche : https://lotavis.github.io/fin-peinture-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Biot : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

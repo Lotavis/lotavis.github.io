@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218005312-202527062025-2025-06-27-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Montdidier : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation de la piscine municipale\nA
+ cheteur : Commune de Montdidier\nFin estimée : vers 06/2027\, à confirm
+ er avec l'acheteur\nRéférence à citer : 202527062025\nTéléphone : 03
+  22 78 75 75\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-80.htm
+ l
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Montdidier : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

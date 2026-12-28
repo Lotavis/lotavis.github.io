@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:176900009-20232023s2033900-2023-10-05-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Petits travaux d’entretien courant faible de l’I
+ sère (38) de la Savoie (73) et de la Haute-Savoie (74)\nAcheteur : Préf
+ ecture de région Auvergne-Rhône-Alpes\nFin estimée : vers 10/2027\, à
+  confirmer avec l'acheteur\nRéférence à citer : 20232023S2033900\nTél
+ éphone : 04 72 61 62 25\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-electricite-38.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

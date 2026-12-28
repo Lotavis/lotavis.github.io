@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216402560-2024011-2024-09-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune d'Hasparren : contrat bientôt fini
+DESCRIPTION:Contrat : Marché entretien installations chauffage et eau cha
+ ude sanitaire\nAcheteur : Commune d'Hasparren\nFin estimée : vers 09/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 2024011\nTélép
+ hone : 05 59 29 60 22\nDemandez si l'appel d'offres est paru\, sinon quan
+ d il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-c
+ vc-64.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Hasparren : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

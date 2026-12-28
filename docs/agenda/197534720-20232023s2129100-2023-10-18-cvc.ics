@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:197534720-20232023s2129100-2023-10-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler École nationale supérieure d'Arts et métiers (ENSAM) : 
+ contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de génie thermique e
+ t climatique du campus ENSAM d’Angers\nAcheteur : École nationale sup
+ érieure d'Arts et métiers (ENSAM)\nFin estimée : vers 10/2027\, à con
+ firmer avec l'acheteur\nRéférence à citer : 20232023S2129100\nTéléph
+ one : 01 44 24 62 76\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cv
+ c-49.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler École nationale supérieure d'Arts et métiers (ENSAM
+ ) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

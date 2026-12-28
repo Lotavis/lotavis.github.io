@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:783169196-2023pa36xiqlcr00-2023-12-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Caisse d'Allocations Familiales du Var : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Maintenance des installations de production\, distri
+ bution\, émission de Chauffage\, Ventilation et Climatisation de la Cais
+ se d’Allocations Familiales du Var\nAcheteur : Caisse d'Allocations Fam
+ iliales du Var\nFin estimée : vers 12/2027\, à confirmer avec l'acheteu
+ r\nRéférence à citer : 2023PA36XiqLcr00\nDemandez si l'appel d'offres 
+ est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lo
+ tavis.github.io/fin-cvc-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse d'Allocations Familiales du Var : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

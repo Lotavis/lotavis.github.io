@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:176900009-20232023s2033000-2023-10-04-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Petits travaux d’entretien courant faible du Canta
+ l (15)\nAcheteur : Préfecture de région Auvergne-Rhône-Alpes\nFin esti
+ mée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence à citer 
+ : 20232023S2033000\nTéléphone : 04 72 61 62 25\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-electricite-15.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

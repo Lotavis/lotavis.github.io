@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218400885-2023pas022-2023-10-06-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Pernes-les-Fontaines (mairie) : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Maintenance préventive et corrective des installati
+ ons thermiques de chauffage\, de production et de distribution d’eau ch
+ aude sanitaire et de traitement d’air (type P2)\nAcheteur : Commune de 
+ Pernes-les-Fontaines (mairie)\nFin estimée : vers 10/2027\, à confirmer
+  avec l'acheteur\nRéférence à citer : 2023PAS022\nTéléphone : 04 90 
+ 61 45 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-84.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Pernes-les-Fontaines (mairie) : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

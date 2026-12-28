@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215104217-2022s00015-2022-05-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Reims : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de production de froi
+ d et des chambres froides de la cuisine centrale…\nAcheteur : Commune d
+ e Reims\nFin estimée : vers 05/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2022S00015\nTéléphone : 03 26 77 78 79\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-cvc-51.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Reims : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

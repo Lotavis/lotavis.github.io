@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216900720-20231600-2023-12-19-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Dardilly : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et vérification des toitures des bâtimen
+ ts communaux de la commune de Dardilly - Travaux 2024-2027\nAcheteur : Co
+ mmune de Dardilly\nFin estimée : vers 12/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 20231600\nTéléphone : 04 78 66 14 50\nDema
+ ndez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel 
+ site.\nFiche : https://lotavis.github.io/fin-couverture-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Dardilly : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

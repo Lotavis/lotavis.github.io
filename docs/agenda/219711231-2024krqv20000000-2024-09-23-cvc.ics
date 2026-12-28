@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219711231-2024krqv20000000-2024-09-23-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Collectivité de Saint-Barthélemy : contrat bientôt fini
+DESCRIPTION:Contrat : Presbytère\, caisse de prévoyance sociale\, ATE/Es
+ pace météo à Gustavia et local CERP à Lurin - Entretien et maintenanc
+ e des climatiseurs et VMC des bâtiments de la Collectivité\nAcheteur : 
+ Collectivité de Saint-Barthélemy\nFin estimée : vers 09/2027\, à conf
+ irmer avec l'acheteur\nRéférence à citer : 2024krqv20000000\nTélépho
+ ne : 05 90 29 80 40\nDemandez si l'appel d'offres est paru\, sinon quand 
+ il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc
+ -977.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Collectivité de Saint-Barthélemy : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

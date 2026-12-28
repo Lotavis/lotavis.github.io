@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:174400002-2023170011913400-2023-03-10-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Préfecture de région Pays de la Loire (secrétariat gén
+ éral pour les affaires régionales) : contrat bientôt fini
+DESCRIPTION:Contrat : Réalisation de travaux d’entretien sur les instal
+ lations sanitaires (plomberie) pour les services et établissements de l
+ ’État en région Pays de la Loire. - Travaux de plomberie - Mayenne (5
+ 3)\nAcheteur : Préfecture de région Pays de la Loire (secrétariat gén
+ éral pour les affaires régionales)\nFin estimée : vers 04/2027\, à co
+ nfirmer avec l'acheteur\nRéférence à citer : 2023170011913400\nDemande
+ z si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel sit
+ e.\nFiche : https://lotavis.github.io/fin-cvc-53.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Pays de la Loire (secrétariat 
+ général pour les affaires régionales) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

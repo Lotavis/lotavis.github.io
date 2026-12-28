@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130010176-2548205-2024-09-25-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Direction départementale Finances publiques Manche : cont
+ rat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations électriques courants 
+ forts DDFiP Manche (50)\nAcheteur : Direction départementale Finances pu
+ bliques Manche\nFin estimée : vers 04/2027\, à confirmer avec l'acheteu
+ r\nRéférence à citer : 2548205\nTéléphone : 02 33 77 51 00\nDemandez
+  si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site
+ .\nFiche : https://lotavis.github.io/fin-electricite-50.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Direction départementale Finances publiques Manche : 
+ contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

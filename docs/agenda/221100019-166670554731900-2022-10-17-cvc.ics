@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:221100019-166670554731900-2022-10-17-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Département de l'Aude : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations thermiques et climatiq
+ ues des collèges départementaux - Groupement de commandes Département/
+ Collèges publics audois - Lot -6 : Narbonnais 2\nAcheteur : Département
+  de l'Aude\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 166670554731900\nTéléphone : 04 68 11 68 11\nDema
+ ndez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel 
+ site.\nFiche : https://lotavis.github.io/fin-cvc-11.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de l'Aude : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

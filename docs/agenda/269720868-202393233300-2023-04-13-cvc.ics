@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:269720868-202393233300-2023-04-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler GCS de Mangot Vulcin : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive - curative des ouvrages et d
+ es équipements de production et de distribution d’eau froide sanitaire
+  et d’eau chaude sanitaire sur la Cité hospitalière de Mangot Vulcin\
+ nAcheteur : GCS de Mangot Vulcin\nFin estimée : vers 04/2027\, à confir
+ mer avec l'acheteur\nRéférence à citer : 202393233300\nTéléphone : 0
+ 5 96 48 81 37\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-972.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler GCS de Mangot Vulcin : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

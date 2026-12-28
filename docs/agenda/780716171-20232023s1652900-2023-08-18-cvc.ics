@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:780716171-20232023s1652900-2023-08-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Caisse primaire d'Assurance Maladie : contrat bientôt fin
+ i
+DESCRIPTION:Contrat : Maintenance des installations thermiques des immeubl
+ es de la CPAM du Calvados\nAcheteur : Caisse primaire d'Assurance Maladie
+ \nFin estimée : vers 08/2027\, à confirmer avec l'acheteur\nRéférence
+  à citer : 20232023S1652900\nTéléphone : 02 31 45 71 27\nDemandez si l
+ 'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFi
+ che : https://lotavis.github.io/fin-cvc-14.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse primaire d'Assurance Maladie : contrat bientôt
+  fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:788214963-202397254400-2023-09-29-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Institut régional du Cancer de Montpellier : contrat bien
+ tôt fini
+DESCRIPTION:Contrat : Opérations de travaux de réparation\, rénovation\
+ , réfection des bâtiments de l’ICM: Lot 7: travaux d’étanchéité\
+ nAcheteur : Institut régional du Cancer de Montpellier\nFin estimée : v
+ ers 09/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202397
+ 254400\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra 
+ et sur quel site.\nFiche : https://lotavis.github.io/fin-couverture-34.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Institut régional du Cancer de Montpellier : contrat 
+ bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

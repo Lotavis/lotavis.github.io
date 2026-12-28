@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:334654035-2023sroem0000000-2023-12-15-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Maisons & cités société Anonyme d'HLM : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Patrimoine administratifs\, ERP\, maisons et cités 
+ - Accord cadre relatif à l’entretien des toitures terrasses\nAcheteur 
+ : Maisons & cités société Anonyme d'HLM\nFin estimée : vers 12/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 2023sroem0000000\nD
+ emandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur qu
+ el site.\nFiche : https://lotavis.github.io/fin-couverture-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Maisons & cités société Anonyme d'HLM : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219733029-202424dcv001-2024-05-15-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Cayenne : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance de la signalisation lumineu
+ se tricolore de la ville de Cayenne\nAcheteur : Commune de Cayenne\nFin e
+ stimée : vers 05/2027\, à confirmer avec l'acheteur\nRéférence à cit
+ er : 202424DCV001\nTéléphone : 05 94 39 70 70\nDemandez si l'appel d'of
+ fres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https
+ ://lotavis.github.io/fin-electricite-973.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Cayenne : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:180089013-20232023s1297700-2023-07-06-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre national de la recherche scientifique (CNRS UMR5535
+  IGMM) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et dépannage des installati
+ ons électriques des campus Route de Mende et Arnaud de Villeneuve ainsi 
+ que du pôle chimie Balard du CNRS Délégation Occitanie Est à Montpell
+ ier.\nAcheteur : Centre national de la recherche scientifique (CNRS UMR55
+ 35 IGMM)\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRé
+ férence à citer : 20232023S1297700\nTéléphone : 04 67 61 34 34\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-electricite-34.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre national de la recherche scientifique (CNRS UMR
+ 5535 IGMM) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

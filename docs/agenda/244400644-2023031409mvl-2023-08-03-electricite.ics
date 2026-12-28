@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:244400644-2023031409mvl-2023-08-03-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté d'agglomération de la région Nazairienne et 
+ de l'Estuaire : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des postes transfo HT/BT\nAcheteur : Com
+ munauté d'agglomération de la région Nazairienne et de l'Estuaire\nFin
+  estimée : vers 08/2027\, à confirmer avec l'acheteur\nRéférence à c
+ iter : 2023031409MVL\nTéléphone : 02 51 16 48 48\nDemandez si l'appel d
+ 'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : ht
+ tps://lotavis.github.io/fin-electricite-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'agglomération de la région Nazairienne
+  et de l'Estuaire : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

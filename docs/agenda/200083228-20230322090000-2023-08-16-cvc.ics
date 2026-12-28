@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200083228-20230322090000-2023-08-16-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune d'Ancenis-Saint-Géréon (mairie) : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Conduite\, maintenance et renouvellement des install
+ ations de chauffage et d’eau chaude sanitaire\, des CTA et des groupes 
+ d’eau glacée des bâtiments communaux d’Ancenis-Saint-Géréon et du
+  SIVU de l’Enfance\nAcheteur : Commune d'Ancenis-Saint-Géréon (mairie
+ )\nFin estimée : vers 09/2027\, à confirmer avec l'acheteur\nRéférenc
+ e à citer : 20230322090000\nTéléphone : 02 40 83 87 00\nDemandez si l'
+ appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFic
+ he : https://lotavis.github.io/fin-cvc-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Ancenis-Saint-Géréon (mairie) : contrat bi
+ entôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

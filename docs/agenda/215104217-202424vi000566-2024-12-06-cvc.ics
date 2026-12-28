@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215104217-202424vi000566-2024-12-06-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Reims : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative d'une installati
+ on de production de froid\, de deux centrales de déshumidification et de
+  deux centrales de traitement de l'air double flux\nAcheteur : Commune de
+  Reims\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 202424VI000566\nTéléphone : 03 26 77 78 79\nDemandez
+  si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site
+ .\nFiche : https://lotavis.github.io/fin-cvc-51.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Reims : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

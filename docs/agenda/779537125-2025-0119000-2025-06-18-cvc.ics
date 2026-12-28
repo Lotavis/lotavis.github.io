@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:779537125-2025-0119000-2025-06-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Alpes Isère Habitat Office public de l'Habitat : contrat 
+ bientôt fini
+DESCRIPTION:Contrat : Maintenance technique de chauffages électriques mix
+ tes du patrimoine d’Alpes Isère Habitat : Résilles électriques au so
+ l (EM)\, Radiateurs électriques à accumulation de chaleur (Accu)\, Prod
+ uction d’eau chaude sanitaire\nAcheteur : Alpes Isère Habitat Office p
+ ublic de l'Habitat\nFin estimée : vers 06/2027\, à confirmer avec l'ach
+ eteur\nRéférence à citer : 2025_0119000\nDemandez si l'appel d'offres 
+ est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lo
+ tavis.github.io/fin-cvc-38.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Alpes Isère Habitat Office public de l'Habitat : cont
+ rat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

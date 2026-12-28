@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:882650864-2023wtdzzt-ncp00-2023-07-11-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Habitat Perpignan Méditerranée\, société Anonyme d'Hab
+ itations à loyer modéré : contrat bientôt fini
+DESCRIPTION:Contrat : Recherche et réparation de fuites en toitures tuile
+ s et toitures terrasses et entretien des terrasses\nAcheteur : Habitat Pe
+ rpignan Méditerranée\, société Anonyme d'Habitations à loyer modér
+ é\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéféren
+ ce à citer : 2023WTdZZT_NCP00\nTéléphone : 04 68 66 29 87\nDemandez si
+  l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\n
+ Fiche : https://lotavis.github.io/fin-couverture-66.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Habitat Perpignan Méditerranée\, société Anonyme d
+ 'Habitations à loyer modéré : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

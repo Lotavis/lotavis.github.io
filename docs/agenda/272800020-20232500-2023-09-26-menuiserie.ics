@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:272800020-20232500-2023-09-26-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler OPH de Chartres Métropole / C'Chartres Habitat : contrat 
+ bientôt fini
+DESCRIPTION:Contrat : Travaux de menuiseries\nAcheteur : OPH de Chartres M
+ étropole / C'Chartres Habitat\nFin estimée : vers 09/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 20232500\nDemandez si l'appel d
+ 'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : ht
+ tps://lotavis.github.io/fin-menuiserie-28.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler OPH de Chartres Métropole / C'Chartres Habitat : cont
+ rat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

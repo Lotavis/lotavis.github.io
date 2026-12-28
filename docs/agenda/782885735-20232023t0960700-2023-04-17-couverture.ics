@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:782885735-20232023t0960700-2023-04-17-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Caisse primaire centrale d'assurance maladie : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Travaux d'étanchéité sur les toitures des immeubl
+ es de la CPCAM des Bouches-du-Rhône - Lot 2\nAcheteur : Caisse primaire 
+ centrale d'assurance maladie\nFin estimée : vers 04/2027\, à confirmer 
+ avec l'acheteur\nRéférence à citer : 20232023T0960700\nTéléphone : 0
+ 4 91 38 75 01\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-couvertur
+ e-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse primaire centrale d'assurance maladie : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

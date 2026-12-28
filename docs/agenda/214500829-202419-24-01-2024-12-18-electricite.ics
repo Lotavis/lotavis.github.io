@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214500829-202419-24-01-2024-12-18-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Châteauneuf-sur-Loire (mairie) : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Entretien et dépannage du réseau d’éclairage pu
+ blic\, équipements sportifs\, domaine privé de la commune\, des feux tr
+ icolores et du réseau des illuminations du Pont sur la Loire\nAcheteur :
+  Commune de Châteauneuf-sur-Loire (mairie)\nFin estimée : vers 12/2027\
+ , à confirmer avec l'acheteur\nRéférence à citer : 202419-24-01\nTél
+ éphone : 02 38 58 41 18\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-electricite-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Châteauneuf-sur-Loire (mairie) : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

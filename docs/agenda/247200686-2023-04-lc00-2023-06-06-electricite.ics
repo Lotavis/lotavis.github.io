@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:247200686-2023-04-lc00-2023-06-06-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté de communes du Perche Émeraude : contrat bien
+ tôt fini
+DESCRIPTION:Contrat : Maintenance éclairage public des ZA Ajeux\, Coutier
+  et Val Activ\nAcheteur : Communauté de communes du Perche Émeraude\nFi
+ n estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à 
+ citer : 2023-04-LC00\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-el
+ ectricite-72.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes du Perche Émeraude : contrat 
+ bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

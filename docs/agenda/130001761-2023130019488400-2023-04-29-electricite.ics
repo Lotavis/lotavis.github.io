@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130001761-2023130019488400-2023-04-29-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Direction Interdépartementale des routes Méditerranée :
+  contrat bientôt fini
+DESCRIPTION:Contrat : DIRMED – Maintenance des Unités de Bord de Route 
+ (UBR) et des Unités Embarquées à bord des Véhicules gestionnaires (UE
+ Vg) déployés dans le cadre du projet InDiD\nAcheteur : Direction Interd
+ épartementale des routes Méditerranée\nFin estimée : vers 04/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 2023130019488400\nT
+ éléphone : 04 86 94 68 00\nDemandez si l'appel d'offres est paru\, sino
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io
+ /fin-electricite-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Direction Interdépartementale des routes Méditerran
+ ée : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

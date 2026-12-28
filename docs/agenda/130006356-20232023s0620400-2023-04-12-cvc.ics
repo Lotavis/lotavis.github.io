@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130006356-20232023s0620400-2023-04-12-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Institut Polytechnique de Bordeaux : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations de maintenance multi technique préventi
+ ve et corrective des 13 bâtiments de Bordeaux INP - Maintenance des inst
+ allations de Plomberie Sanitaire\nAcheteur : Institut Polytechnique de Bo
+ rdeaux\nFin estimée : vers 04/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 20232023S0620400\nTéléphone : 05 56 84 60 87\nDemand
+ ez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel si
+ te.\nFiche : https://lotavis.github.io/fin-cvc-33.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Institut Polytechnique de Bordeaux : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

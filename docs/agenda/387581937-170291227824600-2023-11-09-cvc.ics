@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:387581937-170291227824600-2023-11-09-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Oise Habitat - Office public de l'Habitat des communes de 
+ l'Oise (Oise Habitat) : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et garantie totale (P2-P3) des Ventilation
+ s Mécaniques Contrôlées\nAcheteur : Oise Habitat - Office public de l'
+ Habitat des communes de l'Oise (Oise Habitat)\nFin estimée : vers 11/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 170291227824600\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-cvc-60.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Oise Habitat - Office public de l'Habitat des communes
+  de l'Oise (Oise Habitat) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

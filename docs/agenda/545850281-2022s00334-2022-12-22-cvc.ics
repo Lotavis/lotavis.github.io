@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:545850281-2022s00334-2022-12-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Vendée Logement ESH : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’entretien des équipements de chauffage\
+ , VMC et robinetterie 2023-2027 - “marché d’entretien des équipemen
+ ts de VMC collectives et individuelles (hors VMC GAZ)”\nAcheteur : Vend
+ ée Logement ESH\nFin estimée : vers 12/2027\, à confirmer avec l'achet
+ eur\nRéférence à citer : 2022S00334\nDemandez si l'appel d'offres est 
+ paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
+ s.github.io/fin-cvc-85.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Vendée Logement ESH : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

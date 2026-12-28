@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:397758459-2021l50015000000-2021-12-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat de Grand Poitiers (Ekidom) : co
+ ntrat bientôt fini
+DESCRIPTION:Contrat : Ventilation individuelle et double flux – Secteur 
+ DTB - Marchés d’entretien avec garantie totale des installations techn
+ iques\nAcheteur : Office public de l'Habitat de Grand Poitiers (Ekidom)\n
+ Fin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 2021L50015000000\nDemandez si l'appel d'offres est paru\, sino
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io
+ /fin-cvc-86.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de Grand Poitiers (Ekidom) 
+ : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

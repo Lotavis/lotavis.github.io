@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130027931-2024-occ041-02-2024-11-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Chambre de métiers et de l'Artisanat de région Occitanie
+  : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance des installations et équip
+ ements de différents sites de la CMAR Occitanie: Lot 2: Entretien et mai
+ ntenance CVC - Sites de la CMA de l’Aveyron\nAcheteur : Chambre de mét
+ iers et de l'Artisanat de région Occitanie\nFin estimée : vers 11/2027\
+ , à confirmer avec l'acheteur\nRéférence à citer : 2024-OCC041-02\nDe
+ mandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur que
+ l site.\nFiche : https://lotavis.github.io/fin-cvc-12.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Chambre de métiers et de l'Artisanat de région Occit
+ anie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

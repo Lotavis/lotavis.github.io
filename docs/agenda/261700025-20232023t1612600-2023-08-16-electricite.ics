@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:261700025-20232023t1612600-2023-08-16-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Groupe Hospitalier Saintes-Saint-Jean-d'Angély : contrat 
+ bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien en électricité et chauffage\
+ , ventilation\, climatisation/plomberie - Électricité pour les établis
+ sements du groupe sud\nAcheteur : Groupe Hospitalier Saintes-Saint-Jean-d
+ 'Angély\nFin estimée : vers 08/2027\, à confirmer avec l'acheteur\nRé
+ férence à citer : 20232023T1612600\nTéléphone : 05 46 95 12 30\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-electricite-17.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Groupe Hospitalier Saintes-Saint-Jean-d'Angély : cont
+ rat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:314684960-202121m8900600-2021-04-20-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler STE d'Économie mixte des transports en commun de l'Agglom
+ ération nantaise Semitan : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de pose\, dépose et fourniture de quais pro
+ visoires en bois\nAcheteur : STE d'Économie mixte des transports en comm
+ un de l'Agglomération nantaise Semitan\nFin estimée : vers 04/2027\, à
+  confirmer avec l'acheteur\nRéférence à citer : 202121M8900600\nTélé
+ phone : 02 51 81 77 00\nDemandez si l'appel d'offres est paru\, sinon qua
+ nd il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-
+ menuiserie-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler STE d'Économie mixte des transports en commun de l'Ag
+ glomération nantaise Semitan : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

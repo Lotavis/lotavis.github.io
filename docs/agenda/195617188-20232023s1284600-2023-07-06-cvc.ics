@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:195617188-20232023s1284600-2023-07-06-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Université de Bretagne-Sud : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative des installation
+ s de Climatisation de confort et locaux sensibles…\nAcheteur : Universi
+ té de Bretagne-Sud\nFin estimée : vers 07/2027\, à confirmer avec l'ac
+ heteur\nRéférence à citer : 20232023S1284600\nTéléphone : 02 97 87 6
+ 6 66\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et
+  sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-56.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université de Bretagne-Sud : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

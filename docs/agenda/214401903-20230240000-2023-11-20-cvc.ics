@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214401903-20230240000-2023-11-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Saint-Sébastien-sur-Loire (mairie) : contrat b
+ ientôt fini
+DESCRIPTION:Contrat : Exploitation et de maintenance des installations de 
+ chauffage\, d’eau chaude sanitaire\, ventilation\, et climatisation: Lo
+ t 1\nAcheteur : Commune de Saint-Sébastien-sur-Loire (mairie)\nFin estim
+ ée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  20230240000\nTéléphone : 02 40 80 85 00\nDemandez si l'appel d'offres 
+ est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lo
+ tavis.github.io/fin-cvc-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Sébastien-sur-Loire (mairie) : contr
+ at bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

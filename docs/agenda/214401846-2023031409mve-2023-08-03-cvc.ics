@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214401846-2023031409mve-2023-08-03-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Saint-Nazaire (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des chaudières murales\nAcheteur : Comm
+ une de Saint-Nazaire (mairie)\nFin estimée : vers 08/2027\, à confirmer
+  avec l'acheteur\nRéférence à citer : 2023031409MVE\nTéléphone : 02 
+ 40 00 40 00\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-44.htm
+ l
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Nazaire (mairie) : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

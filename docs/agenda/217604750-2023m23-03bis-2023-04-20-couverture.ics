@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217604750-2023m23-03bis-2023-04-20-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Franqueville-Saint-Pierre (mairie) : contrat bi
+ entôt fini
+DESCRIPTION:Contrat : Entretien et la maintenance des couvertures et toitu
+ res terrasses des bâtiments communaux\nAcheteur : Commune de Franquevill
+ e-Saint-Pierre (mairie)\nFin estimée : vers 04/2027\, à confirmer avec 
+ l'acheteur\nRéférence à citer : 2023M23-03BIS\nTéléphone : 02 35 80 
+ 20 39\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.github.io/fin-couverture-76.htm
+ l
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Franqueville-Saint-Pierre (mairie) : contra
+ t bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

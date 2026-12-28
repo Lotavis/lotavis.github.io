@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:220400014-202424dab037-2024-07-05-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département des Alpes-de-Haute-Provence : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Maintenance des installations électriques lot 1 sec
+ teur Est\nAcheteur : Département des Alpes-de-Haute-Provence\nFin estim
+ ée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  202424DAB037\nTéléphone : 04 92 30 04 00\nDemandez si l'appel d'offres
+  est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://l
+ otavis.github.io/fin-electricite-04.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département des Alpes-de-Haute-Provence : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

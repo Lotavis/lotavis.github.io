@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:212105407-2023sapa10690000-2023-08-30-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Saint-Apollinaire (mairie) : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage/climatisa
+ tion des bâtiments communaux\nAcheteur : Commune de Saint-Apollinaire (m
+ airie)\nFin estimée : vers 08/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2023SAPA10690000\nTéléphone : 03 80 72 99 99\nDemand
+ ez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel si
+ te.\nFiche : https://lotavis.github.io/fin-cvc-21.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Apollinaire (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

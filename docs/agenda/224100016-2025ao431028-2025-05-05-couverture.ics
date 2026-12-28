@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:224100016-2025ao431028-2025-05-05-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département du Loir-et-Cher : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d'entretien et de réparations dans les bât
+ iments du conseil départemental Lot 1 Couverture zinguerie\nAcheteur : D
+ épartement du Loir-et-Cher\nFin estimée : vers 05/2027\, à confirmer a
+ vec l'acheteur\nRéférence à citer : 2025AO431028\nTéléphone : 02 54 
+ 58 41 41\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-couverture-41.
+ html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département du Loir-et-Cher : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

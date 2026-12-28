@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211300553-2023s11153-2023-10-26-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Marseille (Direction ressources humaines) : con
+ trat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance multitechniques des inst
+ allations et équipements du site de L’Hôtel de Ville - 3 lots - Élec
+ tricité courants forts\, éclairage\, Groupes électrogènes et Électri
+ cité courants faibles\, Intrusion contrôle d’accès\, V.D.I. actif…
+ \nAcheteur : Commune de Marseille (Direction ressources humaines)\nFin es
+ timée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence à cite
+ r : 2023S11153\nTéléphone : 04 91 55 11 11\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.github.io/fin-electricite-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Marseille (Direction ressources humaines) :
+  contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

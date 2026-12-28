@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:782885735-2798354-2025-10-01-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Caisse primaire centrale d'assurance maladie : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : 24.746.33 travaux\, dépannages et maintenances éle
+ ctriques et prestations associées destinés aux immeubles de la Caisse p
+ rimaire centrale d’assurance Maladie des Bouches-du-Rhône\nAcheteur : 
+ Caisse primaire centrale d'assurance maladie\nFin estimée : vers 11/2027
+ \, à confirmer avec l'acheteur\nRéférence à citer : 2798354\nTéléph
+ one : 04 91 38 75 01\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-el
+ ectricite-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse primaire centrale d'assurance maladie : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

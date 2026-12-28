@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:349338111-2023000112-2023-08-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Office public de l'Habitat de Loir-et-Cher : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Contrat d’entretien avec garantie totale des insta
+ llations gaz individuelles:chauffage-eau chaude sanitaire-VMC gaz collect
+ ives et de chauffage - eau chaude sanitaire à énergie renouvelable (EnR
+ ) sur le patrimoine de TDLH\nAcheteur : Office public de l'Habitat de Loi
+ r-et-Cher\nFin estimée : vers 08/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2023000112\nDemandez si l'appel d'offres est paru\,
+  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.gith
+ ub.io/fin-cvc-41.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de Loir-et-Cher : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200026789-2024t0801-2024-10-29-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Syndicat Audois d'Énergies et du numérique Syaden (commu
+ nications électroniques) : contrat bientôt fini
+DESCRIPTION:Contrat : Conception réalisation maintenance IRVE Reveo\nAche
+ teur : Syndicat Audois d'Énergies et du numérique Syaden (communication
+ s électroniques)\nFin estimée : vers 10/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 2024T0801\nDemandez si l'appel d'offres est 
+ paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
+ s.github.io/fin-electricite-11.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Syndicat Audois d'Énergies et du numérique Syaden (c
+ ommunications électroniques) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

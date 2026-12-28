@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216205252-2022000020339100-2022-09-29-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Longuenesse : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage\, de ven
+ tilation\, de production d’eau chaude sanitaire et de traitement d’ea
+ u des bâtiments communaux\nAcheteur : Commune de Longuenesse\nFin estim
+ ée : vers 09/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  2022000020339100\nTéléphone : 03 21 12 23 00\nDemandez si l'appel d'of
+ fres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https
+ ://lotavis.github.io/fin-cvc-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Longuenesse : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

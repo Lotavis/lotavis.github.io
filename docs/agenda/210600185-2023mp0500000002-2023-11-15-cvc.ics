@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210600185-2023mp0500000002-2023-11-15-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Biot : contrat bientôt fini
+DESCRIPTION:Contrat : Plomberie sanitaires - ventilation - climatisation d
+ e faible puissance - Travaux d’entretien et/ou de rénovation tous corp
+ s d’état dans les bâtiments communaux de la ville de Biot répartis e
+ n 5 lots.\nAcheteur : Commune de Biot\nFin estimée : vers 11/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 2023MP0500000002\nTélé
+ phone : 04 92 91 55 80\nDemandez si l'appel d'offres est paru\, sinon qua
+ nd il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-
+ cvc-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Biot : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

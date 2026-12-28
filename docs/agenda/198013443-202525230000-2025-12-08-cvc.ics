@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:198013443-202525230000-2025-12-08-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Université Amiens Picardie Jules Verne (Présidence de l'
+ Université) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance et exploitation des installations de com
+ pression d’air\, de vide d’air et de génération d’eau pure au bâ
+ timent H du Campus Thil (Plateau Technique Santé)\nAcheteur : Universit
+ é Amiens Picardie Jules Verne (Présidence de l'Université)\nFin estim
+ ée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  202525230000\nTéléphone : 03 22 82 72 27\nDemandez si l'appel d'offres
+  est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://l
+ otavis.github.io/fin-cvc-80.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université Amiens Picardie Jules Verne (Présidence d
+ e l'Université) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

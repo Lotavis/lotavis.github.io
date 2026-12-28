@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215402868-2021001-2021-04-26-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Labry : contrat bientôt fini
+DESCRIPTION:Contrat : Contrat d'Exploitation et de maintenance des install
+ ations thermiques des bâtiments communaux\nAcheteur : Commune de Labry\n
+ Fin estimée : vers 04/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 2021001\nTéléphone : 03 82 33 14 74\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-cvc-54.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Labry : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

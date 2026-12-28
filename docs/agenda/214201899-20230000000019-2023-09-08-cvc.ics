@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214201899-20230000000019-2023-09-08-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Roche-la-Molière (mairie) : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Maintenance chauffage\nAcheteur : Commune de Roche-l
+ a-Molière (mairie)\nFin estimée : vers 09/2027\, à confirmer avec l'ac
+ heteur\nRéférence à citer : 20230000000019\nTéléphone : 04 77 90 77 
+ 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et s
+ ur quel site.\nFiche : https://lotavis.github.io/fin-cvc-42.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Roche-la-Molière (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

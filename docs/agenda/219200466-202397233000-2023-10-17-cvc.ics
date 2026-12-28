@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219200466-202397233000-2023-10-17-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Malakoff : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation-maintenance des installatio
+ ns de Chauffage-Climatisation-Ventilation des bâtiments communaux: Lot 1
+ : Maintenance-exploitation des installations de chauffage\nAcheteur : Com
+ mune de Malakoff\nFin estimée : vers 10/2027\, à confirmer avec l'achet
+ eur\nRéférence à citer : 202397233000\nTéléphone : 01 47 46 75 00\nD
+ emandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur qu
+ el site.\nFiche : https://lotavis.github.io/fin-cvc-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Malakoff : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213803174-2023tee2345200-2023-11-20-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune du Pont de Claix (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Gestion exploitation maintenance et travaux éclaira
+ ge\nAcheteur : Commune du Pont de Claix (mairie)\nFin estimée : vers 11/
+ 2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023TEE234520
+ 0\nTéléphone : 04 76 29 80 00\nDemandez si l'appel d'offres est paru\, 
+ sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.githu
+ b.io/fin-electricite-38.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune du Pont de Claix (mairie) : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

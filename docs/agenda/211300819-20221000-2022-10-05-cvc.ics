@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211300819-20221000-2022-10-05-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Rognac : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations d’exploitation de type P2 P3 des équi
+ pements et matériels de chauffage\, ventilation mécanique\, production 
+ eau chaude sanitaire\, climatisation et traitement d’eau\nAcheteur : Co
+ mmune de Rognac\nFin estimée : vers 10/2027\, à confirmer avec l'achete
+ ur\nRéférence à citer : 20221000\nTéléphone : 04 42 87 76 00\nDemand
+ ez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel si
+ te.\nFiche : https://lotavis.github.io/fin-cvc-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Rognac : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

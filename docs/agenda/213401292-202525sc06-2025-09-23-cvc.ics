@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213401292-202525sc06-2025-09-23-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Lattes : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance des installations thermi
+ ques\, de traitement de l’air et de ventilation de la Ville de Lattes\n
+ Acheteur : Commune de Lattes\nFin estimée : vers 06/2027\, à confirmer 
+ avec l'acheteur\nRéférence à citer : 202525SC06\nTéléphone : 04 67 9
+ 9 77 77\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra
+  et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-34.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Lattes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:197529050-20232023s2311400-2023-10-18-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Centre national d'Enseignement à distance (Cned-Direction
+  générale) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations électriques - des bâ
+ timents du Cned - Site de Poitiers – bâtiments Niepce\, Vinci\, Cassin
+  et Parc\nAcheteur : Centre national d'Enseignement à distance (Cned-Dir
+ ection générale)\nFin estimée : vers 10/2027\, à confirmer avec l'ach
+ eteur\nRéférence à citer : 20232023S2311400\nTéléphone : 05 49 49 36
+  32\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et 
+ sur quel site.\nFiche : https://lotavis.github.io/fin-electricite-86.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre national d'Enseignement à distance (Cned-Direc
+ tion générale) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

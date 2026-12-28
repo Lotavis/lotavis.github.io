@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:228708517-2023c136s300-2023-07-11-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département de la Haute-Vienne : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage\, de clim
+ atisation\, de ventilation et de production d’eau chaude sanitaire des 
+ bâtiments départementaux\nAcheteur : Département de la Haute-Vienne\nF
+ in estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à
+  citer : 2023C136S300\nTéléphone : 05 55 45 10 10\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.github.io/fin-cvc-87.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de la Haute-Vienne : contrat bientôt fin
+ i
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

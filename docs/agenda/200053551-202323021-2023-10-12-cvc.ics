@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200053551-202323021-2023-10-12-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune d'Epagny Metz-Tessy (mairie) : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Maintenance et exploitation des installations de cha
+ uffage et ventilation\nAcheteur : Commune d'Epagny Metz-Tessy (mairie)\nF
+ in estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence à
+  citer : 202323021\nTéléphone : 04 50 22 04 71\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-cvc-74.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Epagny Metz-Tessy (mairie) : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

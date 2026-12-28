@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:176900009-20232023t2490600-2023-11-28-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Lot 18 : Maintenance et exploitation d’installatio
+ ns photovoltaïque - Départements de l’Ain (01) et du Rhône (69)\nAch
+ eteur : Préfecture de région Auvergne-Rhône-Alpes\nFin estimée : vers
+  11/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20232023T
+ 2490600\nTéléphone : 04 72 61 62 25\nDemandez si l'appel d'offres est p
+ aru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis
+ .github.io/fin-electricite-01.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

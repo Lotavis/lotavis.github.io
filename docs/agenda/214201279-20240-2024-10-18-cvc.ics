@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214201279-20240-2024-10-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Mably : contrat bientôt fini
+DESCRIPTION:Contrat : Mission d’exploitation de chauffage et de ventilat
+ ion dans certains bâtiments communaux de la Ville de Mably ( sans fourni
+ ture de combustible)\nAcheteur : Commune de Mably\nFin estimée : vers 10
+ /2027\, à confirmer avec l'acheteur\nTéléphone : 04 77 44 21 90\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-cvc-42.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Mably : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

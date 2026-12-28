@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:229501275-2023t07110-2023-07-28-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département du Val-d'Oise : contrat bientôt fini
+DESCRIPTION:Contrat : Réalisation des travaux de couverture dans l’ense
+ mble des bâtiments départementaux - Zone 2 et 3 : Ouest et Nord…\nAch
+ eteur : Département du Val-d'Oise\nFin estimée : vers 07/2027\, à conf
+ irmer avec l'acheteur\nRéférence à citer : 2023T07110\nTéléphone : 0
+ 1 34 25 30 30\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-couvertur
+ e-95.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département du Val-d'Oise : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

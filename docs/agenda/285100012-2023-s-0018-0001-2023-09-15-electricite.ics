@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:285100012-2023-s-0018-0001-2023-09-15-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Service Départemental Incendie et Secours : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Maintenance des groupes électrogènes\nAcheteur : S
+ ervice Départemental Incendie et Secours\nFin estimée : vers 12/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 2023_S_0018_0001\nT
+ éléphone : 03 26 26 67 80\nDemandez si l'appel d'offres est paru\, sino
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io
+ /fin-electricite-51.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Service Départemental Incendie et Secours : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

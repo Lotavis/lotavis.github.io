@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:058811670-2023200800-2023-11-17-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Erilia : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant pour les patrimoines g
+ érés par la Direction Régionale Auvergne-Rhône-Alpes et Île-de-Franc
+ e d’Erilia : travaux courant fort - courant faible\nAcheteur : Erilia\n
+ Fin estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 2023200800\nTéléphone : 04 91 18 45 44\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.github.io/fin-electricite-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Erilia : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

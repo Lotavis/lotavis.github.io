@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217804236-202323b020100-2023-07-21-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Montigny-le-Bretonneux (mairie) : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux d’entretien de réparation et d’aménage
+ ment Lot 1 peinture\nAcheteur : Commune de Montigny-le-Bretonneux (mairie
+ )\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférenc
+ e à citer : 202323B020100\nTéléphone : 01 39 30 31 32\nDemandez si l'a
+ ppel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFich
+ e : https://lotavis.github.io/fin-peinture-78.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Montigny-le-Bretonneux (mairie) : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

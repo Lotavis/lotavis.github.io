@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130001761-2023130018866100-2023-10-18-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Direction Interdépartementale des routes Méditerranée :
+  contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations d’éclairage publiqu
+ e du réseau routier national des - Bouches-du-Rhône de la DIR Méditerr
+ anée\nAcheteur : Direction Interdépartementale des routes Méditerrané
+ e\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéférenc
+ e à citer : 2023130018866100\nTéléphone : 04 86 94 68 00\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-electricite-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Direction Interdépartementale des routes Méditerran
+ ée : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:176900009-20232023s1158900-2023-06-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Chauffage\, ventilation et climatisation des logemen
+ ts de gendarmerie : maintenance et exploitation\, département du Puy-de-
+ Dôme (63)\nAcheteur : Préfecture de région Auvergne-Rhône-Alpes\nFin 
+ estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à ci
+ ter : 20232023S1158900\nTéléphone : 04 72 61 62 25\nDemandez si l'appel
+  d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : 
+ https://lotavis.github.io/fin-cvc-63.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

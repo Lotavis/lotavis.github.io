@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214401846-2024121714mvb-2025-06-12-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Saint-Nazaire (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Conduite d'exploitation et maintenance des équipeme
+ nts de chauffage de production d'eau chaude sanitaire de ventilation et d
+ e climatisation\nAcheteur : Commune de Saint-Nazaire (mairie)\nFin estim
+ ée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  2024121714MVB\nTéléphone : 02 40 00 40 00\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.github.io/fin-cvc-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Nazaire (mairie) : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

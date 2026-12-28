@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:223800012-2023065-2023-07-06-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département de l'Isère : contrat bientôt fini
+DESCRIPTION:Contrat : Marché exploitation et maintenance des installation
+ s de chauffage - ventilation - climatisation de type P2 forfaitaire Lot 1
+  Nord Isére\nAcheteur : Département de l'Isère\nFin estimée : vers 07
+ /2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023065\nTé
+ léphone : 04 76 00 38 38\nDemandez si l'appel d'offres est paru\, sinon 
+ quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/f
+ in-cvc-38.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de l'Isère : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

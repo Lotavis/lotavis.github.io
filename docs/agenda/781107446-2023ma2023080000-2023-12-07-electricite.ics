@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:781107446-2023ma2023080000-2023-12-07-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat du Département de Seine-Mariti
+ me (Habitat 76) : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de remplacement\, entretien et maintenance d
+ es éclairages extérieurs sur divers groupes du département de la Seine
+ -Maritime\nAcheteur : Office public de l'Habitat du Département de Seine
+ -Maritime (Habitat 76)\nFin estimée : vers 12/2027\, à confirmer avec l
+ 'acheteur\nRéférence à citer : 2023MA2023080000\nDemandez si l'appel d
+ 'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : ht
+ tps://lotavis.github.io/fin-electricite-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat du Département de Seine-Ma
+ ritime (Habitat 76) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

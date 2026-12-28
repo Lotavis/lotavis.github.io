@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219200730-202323cp000007-2023-06-06-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Suresnes : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d'installation et maintenance des dispositif
+ s de fermeture motorisés dans les bâtiments communaux et sur voirie de 
+ la Ville de Suresnes\nAcheteur : Commune de Suresnes\nFin estimée : vers
+  06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202323CP0
+ 00007\nTéléphone : 01 41 18 19 20\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.g
+ ithub.io/fin-menuiserie-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Suresnes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

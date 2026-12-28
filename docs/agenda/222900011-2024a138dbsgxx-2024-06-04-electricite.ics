@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:222900011-2024a138dbsgxx-2024-06-04-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département du Finistère : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative des installation
+ s - Lot 2 - Courant faible (alarmes incendies Catégorie A ou B)\nAcheteu
+ r : Département du Finistère\nFin estimée : vers 06/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 2024A138DBSGXX\nTéléphone : 0
+ 2 98 76 20 20\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-electrici
+ te-29.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département du Finistère : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

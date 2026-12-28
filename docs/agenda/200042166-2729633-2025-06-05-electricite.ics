@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200042166-2729633-2025-06-05-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier régional Universitaire de Nancy : cont
+ rat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de courant fort du Cen
+ tre Hospitalier Ravenel (Mirecourt) : Marché exécutoire à compter de l
+ a date de sa notification pour une durée de 2 ans - Réseaux et équipem
+ ents haute tension\nAcheteur : Centre Hospitalier régional Universitaire
+  de Nancy\nFin estimée : vers 06/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2729633\nTéléphone : 03 83 85 11 98\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-electricite-88.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier régional Universitaire de Nancy : 
+ contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218100998-202500500-2025-10-16-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Gaillac : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance des toitures des bâtiments
+  communaux\nAcheteur : Commune de Gaillac\nFin estimée : vers 10/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 202500500\nTélépho
+ ne : 05 63 81 20 20\nDemandez si l'appel d'offres est paru\, sinon quand 
+ il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cou
+ verture-81.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Gaillac : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:180089013-20232023s1633600-2023-07-28-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Centre national de la recherche scientifique (CNRS UMR5535
+  IGMM) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation\, maintenance et réparation d’instal
+ lations de Génie Climatique des Campus CNRS à Montpellier.\nAcheteur : 
+ Centre national de la recherche scientifique (CNRS UMR5535 IGMM)\nFin est
+ imée : vers 09/2027\, à confirmer avec l'acheteur\nRéférence à citer
+  : 20232023S1633600\nTéléphone : 04 67 61 34 34\nDemandez si l'appel d'
+ offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : htt
+ ps://lotavis.github.io/fin-cvc-34.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre national de la recherche scientifique (CNRS UMR
+ 5535 IGMM) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

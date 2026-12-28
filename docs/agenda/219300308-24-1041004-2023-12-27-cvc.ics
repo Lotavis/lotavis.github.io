@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219300308-24-1041004-2023-12-27-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Dugny : contrat bientôt fini
+DESCRIPTION:Contrat : Conduite\, exploitation\, maintenance et travaux d
+ ’évolution des installations de chauffage\, ventilation\, climatisatio
+ n\, eau chaude sanitaire et traitement d’eau des bâtiments communaux d
+ e Dugny\nAcheteur : Commune de Dugny\nFin estimée : vers 12/2027\, à co
+ nfirmer avec l'acheteur\nRéférence à citer : 24-1041004\nTéléphone :
+  01 49 92 66 66\nDemandez si l'appel d'offres est paru\, sinon quand il p
+ araîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-93.
+ html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Dugny : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

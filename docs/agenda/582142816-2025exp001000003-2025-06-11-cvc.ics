@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:582142816-2025exp001000003-2025-06-11-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Seqens société Anonyme d'Habitations à loyer modéré :
+  contrat bientôt fini
+DESCRIPTION:Contrat : DD 20 Direction Déléguée des Hauts-de-Seine (92) 
+ et DD 50 Direction Déléguée Paris Est (75\, 77\, 94) - contrat d’exp
+ loitation d’installations de chauffage collectif\, d’eau chaude sanit
+ aire\, de VMC et annexes\nAcheteur : Seqens société Anonyme d'Habitatio
+ ns à loyer modéré\nFin estimée : vers 06/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 2025EXP001000003\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-cvc-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Seqens société Anonyme d'Habitations à loyer modér
+ é : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

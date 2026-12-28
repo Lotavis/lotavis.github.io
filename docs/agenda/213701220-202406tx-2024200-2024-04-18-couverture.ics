@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213701220-202406tx-2024200-2024-04-18-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Joué-lès-Tours (mairie) : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Entretien et petites réparations de toitures (2 lot
+ s) - Lot 1: couverture ardoise couverture zinc couverture fibrociment -Lo
+ t 2: étanchéité toiture terrasse bardage métallique toiture toile\nAc
+ heteur : Commune de Joué-lès-Tours (mairie)\nFin estimée : vers 04/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 202406TX-2024200
+ \nTéléphone : 02 47 39 70 00\nDemandez si l'appel d'offres est paru\, s
+ inon quand il paraîtra et sur quel site.\nFiche : https://lotavis.github
+ .io/fin-couverture-37.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Joué-lès-Tours (mairie) : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

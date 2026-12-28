@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130022478-20232023s1367400-2023-05-15-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Chambre de commerce et d'Industrie de région Occitanie : 
+ contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance et entretien des installations de chauff
+ age\, ventilation et climatisation des CCI de l’Aveyron et de la Lozèr
+ e\nAcheteur : Chambre de commerce et d'Industrie de région Occitanie\nFi
+ n estimée : vers 05/2027\, à confirmer avec l'acheteur\nRéférence à 
+ citer : 20232023S1367400\nTéléphone : 05 62 74 20 00\nDemandez si l'app
+ el d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche 
+ : https://lotavis.github.io/fin-cvc-12.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Chambre de commerce et d'Industrie de région Occitani
+ e : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

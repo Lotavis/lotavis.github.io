@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:265613372-20232023s1732100-2023-09-11-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier Bretagne Atlantique (Centre Hospitalier
+  Chubert) : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des réseaux de ventilation - Centre hospi
+ talier Bretagne Atlantique / Centre hospitalier Alphonse Guérin / EHPAD 
+ de Malestroit / Centre hospitalier de Josselin / Centre hospitalier de Be
+ lle-Ile-en-mer / Centre hospitalier basse Vilaine / EHPAD L…\nAcheteur 
+ : Centre Hospitalier Bretagne Atlantique (Centre Hospitalier Chubert)\nFi
+ n estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à 
+ citer : 20232023S1732100\nTéléphone : 02 97 29 21 05\nDemandez si l'app
+ el d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche 
+ : https://lotavis.github.io/fin-cvc-56.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Bretagne Atlantique (Centre Hospita
+ lier Chubert) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

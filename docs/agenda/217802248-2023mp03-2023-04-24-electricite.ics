@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217802248-2023mp03-2023-04-24-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de L'Étang-la-Ville (mairie) : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Installation et entretien de l'éclairage extérieur
+  des espaces publics et des terrains sportifs\, de la signalisation trico
+ lore et des illuminations festives\nAcheteur : Commune de L'Étang-la-Vil
+ le (mairie)\nFin estimée : vers 04/2027\, à confirmer avec l'acheteur\n
+ Référence à citer : 2023MP03\nTéléphone : 01 39 58 80 04\nDemandez s
+ i l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\
+ nFiche : https://lotavis.github.io/fin-electricite-78.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de L'Étang-la-Ville (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

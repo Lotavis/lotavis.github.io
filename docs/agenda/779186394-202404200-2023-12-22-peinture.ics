@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:779186394-202404200-2023-12-22-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat et de l'Immobilier social : con
+ trat bientôt fini
+DESCRIPTION:Contrat : Restauration et entretien courant des logements et g
+ ros entretien en plâtrerie\, peinture\, revêtements muraux et sols\nAch
+ eteur : Office public de l'Habitat et de l'Immobilier social\nFin estimé
+ e : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2
+ 02404200\nTéléphone : 04 63 79 43 00\nDemandez si l'appel d'offres est 
+ paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
+ s.github.io/fin-peinture-63.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat et de l'Immobilier social :
+  contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

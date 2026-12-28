@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:222900011-2024a141dbsgxx-2024-06-04-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département du Finistère : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative des installation
+ s - Lot 1 - Courant fort (installations électriques hors éclairage de s
+ écurité)\nAcheteur : Département du Finistère\nFin estimée : vers 06
+ /2027\, à confirmer avec l'acheteur\nRéférence à citer : 2024A141DBSG
+ XX\nTéléphone : 02 98 76 20 20\nDemandez si l'appel d'offres est paru\,
+  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.gith
+ ub.io/fin-electricite-29.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département du Finistère : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

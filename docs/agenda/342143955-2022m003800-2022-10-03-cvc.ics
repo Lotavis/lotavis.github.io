@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:342143955-2022m003800-2022-10-03-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler LogemLoiret : contrat bientôt fini
+DESCRIPTION:Contrat : Contrat d’exploitation des installations collectiv
+ es de chauffage\, de production d’eau chaude sanitaire et de surpresseu
+ rs\nAcheteur : LogemLoiret\nFin estimée : vers 10/2027\, à confirmer av
+ ec l'acheteur\nRéférence à citer : 2022M003800\nDemandez si l'appel d'
+ offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : htt
+ ps://lotavis.github.io/fin-cvc-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler LogemLoiret : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:286700174-a2k2024s0000644-2024-02-08-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Service d'Incendie et de secours du Bas-Rhin : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Maintenance CVC des bâtiments du SIS du Bas-Rhin - 
+ Compagnie Molsheim\nAcheteur : Service d'Incendie et de secours du Bas-Rh
+ in\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéféren
+ ce à citer : A2K2024S0000644\nTéléphone : 03 90 20 70 93\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-cvc-67.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Service d'Incendie et de secours du Bas-Rhin : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

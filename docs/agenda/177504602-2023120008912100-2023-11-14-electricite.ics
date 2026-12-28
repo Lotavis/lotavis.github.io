@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:177504602-2023120008912100-2023-11-14-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Direction régionale affaires culturelles Île-de-France :
+  contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative des courants for
+ ts et faibles de la basilique Saint-Denis - Télésurveillance et levée 
+ de doute\nAcheteur : Direction régionale affaires culturelles Île-de-Fr
+ ance\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéfér
+ ence à citer : 2023120008912100\nTéléphone : 01 56 06 50 00\nDemandez 
+ si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.
+ \nFiche : https://lotavis.github.io/fin-electricite-93.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Direction régionale affaires culturelles Île-de-Fran
+ ce : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

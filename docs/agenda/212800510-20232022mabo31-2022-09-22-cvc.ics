@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:212800510-20232022mabo31-2022-09-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Bonneval : contrat bientôt fini
+DESCRIPTION:Contrat : Contrat de la maintenance des installations thermiqu
+ es\nAcheteur : Commune de Bonneval\nFin estimée : vers 09/2027\, à conf
+ irmer avec l'acheteur\nRéférence à citer : 20232022MABO31\nTéléphone
+  : 02 37 47 21 93\nDemandez si l'appel d'offres est paru\, sinon quand il
+  paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-2
+ 8.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Bonneval : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

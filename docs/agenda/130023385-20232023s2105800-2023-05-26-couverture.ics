@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130023385-20232023s2105800-2023-05-26-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Sorbonne Université : contrat bientôt fini
+DESCRIPTION:Contrat : Services d’entretien et de maintenance des toiture
+ s terrasses du Campus Pierre et Marie Curie de la Faculté des Sciences e
+ t Ingénierie de Sorbonne Université.\nAcheteur : Sorbonne Université\n
+ Fin estimée : vers 05/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 20232023S2105800\nTéléphone : 01 44 27 39 12\nDemandez si l'
+ appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFic
+ he : https://lotavis.github.io/fin-couverture-75.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Sorbonne Université : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

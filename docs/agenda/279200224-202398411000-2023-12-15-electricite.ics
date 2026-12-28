@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:279200224-202398411000-2023-12-15-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Hauts-de-Seine Habitat - OPH : contrat bientôt fini
+DESCRIPTION:Contrat : Acquisition et installation borne\; entretien et mai
+ ntenance de bornes de recharge dans la cour du siège social de Hauts-de-
+ Seine Habitat\nAcheteur : Hauts-de-Seine Habitat - OPH\nFin estimée : ve
+ rs 12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023984
+ 11000\nTéléphone : 01 71 15 26 73\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.g
+ ithub.io/fin-electricite-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Hauts-de-Seine Habitat - OPH : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

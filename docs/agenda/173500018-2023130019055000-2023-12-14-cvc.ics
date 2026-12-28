@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:173500018-2023130019055000-2023-12-14-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Préfecture de Département Ille-et-Vilaine (Préfecture) 
+ : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenances préventive et corrective des installat
+ ions individuelles de chauffages-ventilation-climatisation\, sur les site
+ s des services et opérateurs de l’État en Bretagne - Côtes d’Armor
+ \nAcheteur : Préfecture de Département Ille-et-Vilaine (Préfecture)\nF
+ in estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à
+  citer : 2023130019055000\nTéléphone : 02 57 87 15 71\nDemandez si l'ap
+ pel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche
+  : https://lotavis.github.io/fin-cvc-22.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de Département Ille-et-Vilaine (Préfectu
+ re) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

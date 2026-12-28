@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:264500091-2938323-2026-03-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier Universitaire d'Orléans (hôpital Made
+ leine Orléans) : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant\, de réparation et tr
+ avaux-multi technique de plomberie / CVC et d’électricité courants fo
+ rts et faibles - plomberie\, chauffage\, ventilation\, climatisation\nAch
+ eteur : Centre Hospitalier Universitaire d'Orléans (hôpital Madeleine O
+ rléans)\nFin estimée : vers 06/2027\, à confirmer avec l'acheteur\nRé
+ férence à citer : 2938323\nDemandez si l'appel d'offres est paru\, sino
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io
+ /fin-cvc-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Universitaire d'Orléans (hôpital 
+ Madeleine Orléans) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

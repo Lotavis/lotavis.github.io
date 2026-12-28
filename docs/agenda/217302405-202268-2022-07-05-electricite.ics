@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217302405-202268-2022-07-05-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Sainte-Hélène-du-Lac (mairie) : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Maintenance et modernisation éclairage public\nAche
+ teur : Commune de Sainte-Hélène-du-Lac (mairie)\nFin estimée : vers 07
+ /2027\, à confirmer avec l'acheteur\nRéférence à citer : 202268\nTél
+ éphone : 04 79 84 22 75\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-electricite-73.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Sainte-Hélène-du-Lac (mairie) : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

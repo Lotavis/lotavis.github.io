@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:264400136-20232023t3056600-2023-06-27-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler CHU Nantes (Direction Générale) : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et d’améliorations courante
+ s des hôpitaux et immeubles du GHT44 - Zone Ouest (pour les besoins des 
+ établissements de santé de Saint-Nazaire\, Guérande/Le Croisic\, Blain
+ \, Pornic et Savenay) - Menuiseries intérieure et ext…\nAcheteur : CHU
+  Nantes (Direction Générale)\nFin estimée : vers 06/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 20232023T3056600\nTéléphone :
+  02 40 84 68 87\nDemandez si l'appel d'offres est paru\, sinon quand il p
+ araîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-menuise
+ rie-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CHU Nantes (Direction Générale) : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

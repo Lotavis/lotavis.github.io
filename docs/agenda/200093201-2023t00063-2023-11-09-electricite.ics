@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200093201-2023t00063-2023-11-09-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Métropole Européenne de Lille : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de maintenance des infrastructures numériqu
+ es de la métropole européenne de Lille (opérations de montée en débi
+ t sur le réseau cuivre)\nAcheteur : Métropole Européenne de Lille\nFin
+  estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à c
+ iter : 2023T00063\nDemandez si l'appel d'offres est paru\, sinon quand il
+  paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-elect
+ ricite-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Métropole Européenne de Lille : contrat bientôt fin
+ i
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:212706816-2023004-02000000-2023-08-11-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Vernon : contrat bientôt fini
+DESCRIPTION:Contrat : Plomberie\, CVC\, chauffage - 2023/004 Travaux d’e
+ ntretien\, de mise en conformité et d’amélioration des performances d
+ es bâtiments et équipements communaux et intercommunaux\nAcheteur : Com
+ mune de Vernon\nFin estimée : vers 08/2027\, à confirmer avec l'acheteu
+ r\nRéférence à citer : 2023004-02000000\nTéléphone : 08 00 02 72 00\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-cvc-27.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Vernon : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

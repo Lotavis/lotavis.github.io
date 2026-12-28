@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:831872080-2023rpa230036-2023-07-19-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Régie Parcs d'Azur : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de peinture d’entretien\nAcheteur : Régie
+  Parcs d'Azur\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur
+ \nRéférence à citer : 2023RPA230036\nDemandez si l'appel d'offres est 
+ paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
+ s.github.io/fin-peinture-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Régie Parcs d'Azur : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

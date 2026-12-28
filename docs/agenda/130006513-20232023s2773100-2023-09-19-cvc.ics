@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130006513-20232023s2773100-2023-09-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Établissement public du Château de Fontainebleau : contr
+ at bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage\, ventila
+ tion\, climatisation et relevage des eaux du château de Fontainebleau\nA
+ cheteur : Établissement public du Château de Fontainebleau\nFin estimé
+ e : vers 09/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2
+ 0232023S2773100\nTéléphone : 01 60 71 50 60\nDemandez si l'appel d'offr
+ es est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https:/
+ /lotavis.github.io/fin-cvc-77.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Établissement public du Château de Fontainebleau : c
+ ontrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

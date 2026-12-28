@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:883333783-202398560700-2023-11-23-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Idelians société de coordination (Idelians) : contrat bi
+ entôt fini
+DESCRIPTION:Contrat : Travaux d’entretien du patrimoine locatif et admin
+ istratif de Domanys: Lot 13: Menuiseries métalliques\, aluminium\, serru
+ rerie pour le patrimoine de l’agence d’Auxerre\nAcheteur : Idelians s
+ ociété de coordination (Idelians)\nFin estimée : vers 11/2027\, à con
+ firmer avec l'acheteur\nRéférence à citer : 202398560700\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-menuiserie-89.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Idelians société de coordination (Idelians) : contra
+ t bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

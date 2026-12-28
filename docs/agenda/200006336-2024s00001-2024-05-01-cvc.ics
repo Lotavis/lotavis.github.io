@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200006336-2024s00001-2024-05-01-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Archéologie Alsace : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations climatiques\nAcheteur
+  : Archéologie Alsace\nFin estimée : vers 05/2027\, à confirmer avec l
+ 'acheteur\nRéférence à citer : 2024S00001\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.github.io/fin-cvc-67.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Archéologie Alsace : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213105067-2023230101-2023-07-05-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Saint-Orens-de-Gameville (mairie) : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Maintenance des équipements CVC\nAcheteur : Commune
+  de Saint-Orens-de-Gameville (mairie)\nFin estimée : vers 07/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 2023230101\nTéléphone 
+ : 05 61 39 00 00\nDemandez si l'appel d'offres est paru\, sinon quand il 
+ paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-31
+ .html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Orens-de-Gameville (mairie) : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215900093-20240031-2023-12-12-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Villeneuve-d'Ascq (mairie) : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Travaux d’entretien des bâtiments communaux de la
+  ville de Villeneuve d’Ascq.\nAcheteur : Commune de Villeneuve-d'Ascq (
+ mairie)\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 20240031\nTéléphone : 03 20 43 50 50\nDemandez si l'
+ appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFic
+ he : https://lotavis.github.io/fin-cvc-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Villeneuve-d'Ascq (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

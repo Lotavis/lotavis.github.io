@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200067916-2023s00004-2023-06-12-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler CC Coeur de Loire : contrat bientôt fini
+DESCRIPTION:Contrat : Assistance technique et entretien des installations 
+ de chauffage - de climatisation - d’extraction et de ventilation des b
+ âtiments communautaires\nAcheteur : CC Coeur de Loire\nFin estimée : ve
+ rs 06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023S00
+ 004\nTéléphone : 03 86 28 92 92\nDemandez si l'appel d'offres est paru\
+ , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.git
+ hub.io/fin-cvc-58.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CC Coeur de Loire : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

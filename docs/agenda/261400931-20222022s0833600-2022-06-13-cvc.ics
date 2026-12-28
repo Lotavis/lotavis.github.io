@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:261400931-20222022s0833600-2022-06-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier Universitaire de Caen Normandie : contr
+ at bientôt fini
+DESCRIPTION:Contrat : Fournitures et prestations nécessaires à l’explo
+ itation d’énergie et à la maintenance des installations thermiques av
+ ec garantie totale pour le Centre Hospitalier d’Argentan\nAcheteur : Ce
+ ntre Hospitalier Universitaire de Caen Normandie\nFin estimée : vers 05/
+ 2027\, à confirmer avec l'acheteur\nRéférence à citer : 20222022S0833
+ 600\nTéléphone : 02 31 06 48 85\nDemandez si l'appel d'offres est paru\
+ , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.git
+ hub.io/fin-cvc-61.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Universitaire de Caen Normandie : c
+ ontrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

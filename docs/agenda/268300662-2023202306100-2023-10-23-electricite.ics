@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:268300662-2023202306100-2023-10-23-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Centre communal d'action sociale de Toulon : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Maintenance et dépannage des installations et équi
+ pements électriques\nAcheteur : Centre communal d'action sociale de Toul
+ on\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéféren
+ ce à citer : 2023202306100\nTéléphone : 04 94 24 65 11\nDemandez si l'
+ appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFic
+ he : https://lotavis.github.io/fin-electricite-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre communal d'action sociale de Toulon : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

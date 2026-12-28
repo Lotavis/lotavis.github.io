@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:272800020-202317cha-2023-07-31-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler OPH de Chartres Métropole / C'Chartres Habitat : contrat 
+ bientôt fini
+DESCRIPTION:Contrat : Prestations d’entretien et de dépannage des appar
+ eils de chauffage et de production d’eau chaude sanitaire individuels\n
+ Acheteur : OPH de Chartres Métropole / C'Chartres Habitat\nFin estimée 
+ : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202
+ 317cha\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra 
+ et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-28.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler OPH de Chartres Métropole / C'Chartres Habitat : cont
+ rat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

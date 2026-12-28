@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130023609-202323g0510100-2023-11-28-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Groupement d'Intérêt public pour le développement touri
+ stique : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de courants forts et faibles\, et maintenanc
+ e éclairage sécurité et postes transformateurs\nAcheteur : Groupement 
+ d'Intérêt public pour le développement touristique\nFin estimée : ver
+ s 11/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202323G0
+ 510100\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra 
+ et sur quel site.\nFiche : https://lotavis.github.io/fin-electricite-06.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Groupement d'Intérêt public pour le développement t
+ ouristique : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

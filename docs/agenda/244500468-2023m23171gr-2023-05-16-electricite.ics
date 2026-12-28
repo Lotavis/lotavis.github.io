@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:244500468-2023m23171gr-2023-05-16-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Orléans Métropole : contrat bientôt fini
+DESCRIPTION:Contrat : Lot 5 : travaux\, entretien et maintenance éclairag
+ e public sur territoire pôle Sud est hors Orléans la source\nAcheteur :
+  Orléans Métropole\nFin estimée : vers 05/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 2023M23171GR\nTéléphone : 02 38 78 75 7
+ 5\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et su
+ r quel site.\nFiche : https://lotavis.github.io/fin-electricite-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Orléans Métropole : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

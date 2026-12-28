@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:278600010-202-2025-12-02-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat de la Vienne (Habitat de la Vie
+ nne) : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’entretien des équipements de ventilatio
+ n individuelles\nAcheteur : Office public de l'Habitat de la Vienne (Habi
+ tat de la Vienne)\nFin estimée : vers 12/2027\, à confirmer avec l'ache
+ teur\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et
+  sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-86.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de la Vienne (Habitat de la
+  Vienne) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

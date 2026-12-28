@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:212201131-20232023000106-2023-06-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Lannion : contrat bientôt fini
+DESCRIPTION:Contrat : Lot 6 - maintenance de chaufferies - de CTA et clima
+ tiseurs\nAcheteur : Commune de Lannion\nFin estimée : vers 06/2027\, à 
+ confirmer avec l'acheteur\nRéférence à citer : 20232023000106\nTélép
+ hone : 02 96 46 64 22\nDemandez si l'appel d'offres est paru\, sinon quan
+ d il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-c
+ vc-22.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Lannion : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

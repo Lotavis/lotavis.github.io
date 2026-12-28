@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:187200928-20232023t2579900-2023-12-11-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Chambre de commerce et d'Industrie le Mans Sarthe : contra
+ t bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance des toitures terrasses des 
+ différents bâtiments de la CCI du Mans et de la Sarthe\nAcheteur : Cham
+ bre de commerce et d'Industrie le Mans Sarthe\nFin estimée : vers 12/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 20232023T2579900
+ \nTéléphone : 02 43 21 00 00\nDemandez si l'appel d'offres est paru\, s
+ inon quand il paraîtra et sur quel site.\nFiche : https://lotavis.github
+ .io/fin-couverture-72.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Chambre de commerce et d'Industrie le Mans Sarthe : co
+ ntrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

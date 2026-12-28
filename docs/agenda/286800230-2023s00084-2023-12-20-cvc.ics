@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:286800230-2023s00084-2023-12-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Service incendie et secours du Haut-Rhin : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage et de ven
+ tilation du SIS du Haut-Rhin - Site de Saint Louis\nAcheteur : Service in
+ cendie et secours du Haut-Rhin\nFin estimée : vers 12/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 2023S00084\nTéléphone : 03 89
+  30 18 46\nDemandez si l'appel d'offres est paru\, sinon quand il paraît
+ ra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-68.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Service incendie et secours du Haut-Rhin : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

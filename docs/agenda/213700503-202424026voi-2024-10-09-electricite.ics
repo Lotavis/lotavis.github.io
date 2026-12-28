@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213700503-202424026voi-2024-10-09-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Chambray-lès-Tours (mairie) : contrat bientôt
+  fini
+DESCRIPTION:Contrat : Entretien et maintenance de l’éclairage festif\, 
+ sportif et mise en valeur du patrimoine\nAcheteur : Commune de Chambray-l
+ ès-Tours (mairie)\nFin estimée : vers 09/2027\, à confirmer avec l'ach
+ eteur\nRéférence à citer : 202424026VOI\nTéléphone : 02 47 48 45 67\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-electricite-37.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Chambray-lès-Tours (mairie) : contrat bien
+ tôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

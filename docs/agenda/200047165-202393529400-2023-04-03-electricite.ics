@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200047165-202393529400-2023-04-03-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Établissement public départemental pour l'Accueil du han
+ dicap et l'Accompagnement vers… : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien\, de petites et grosses répar
+ ations et d’adaptation des bâtiments de l’E.P.D.A.H.A.A et de l’E.
+ P.D.E.F (62) comprenant 22 lots: Lot 5: électricité (courant fort et fa
+ ible) câblage réseau - zone géographique 1\nAcheteur : Établissement 
+ public départemental pour l'Accueil du handicap et l'Accompagnement vers
+ …\nFin estimée : vers 04/2027\, à confirmer avec l'acheteur\nRéfére
+ nce à citer : 202393529400\nTéléphone : 03 21 23 81 88\nDemandez si l'
+ appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFic
+ he : https://lotavis.github.io/fin-electricite-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Établissement public départemental pour l'Accueil du
+  handicap et l'Accompagnement vers… : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

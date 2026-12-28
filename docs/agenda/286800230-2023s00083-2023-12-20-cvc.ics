@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:286800230-2023s00083-2023-12-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Service incendie et secours du Haut-Rhin : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage et de ven
+ tilation du SIS du Haut-Rhin - Site de Mulhouse\nAcheteur : Service incen
+ die et secours du Haut-Rhin\nFin estimée : vers 12/2027\, à confirmer a
+ vec l'acheteur\nRéférence à citer : 2023S00083\nTéléphone : 03 89 30
+  18 46\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra 
+ et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-68.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Service incendie et secours du Haut-Rhin : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

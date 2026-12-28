@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200055887-2022ser0400-2022-07-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Mayenne Communauté : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation des installations CVC des b
+ âtiments de la Ville de Mayenne et de Mayenne Communauté\nAcheteur : Ma
+ yenne Communauté\nFin estimée : vers 07/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 2022SER0400\nTéléphone : 02 43 30 21 21\nD
+ emandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur qu
+ el site.\nFiche : https://lotavis.github.io/fin-cvc-53.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Mayenne Communauté : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

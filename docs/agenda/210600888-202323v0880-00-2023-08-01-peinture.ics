@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210600888-202323v0880-00-2023-08-01-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Nice : contrat bientôt fini
+DESCRIPTION:Contrat : IA200 entretien et maintenance des structures # Ilov
+ enice\nAcheteur : Commune de Nice\nFin estimée : vers 08/2027\, à confi
+ rmer avec l'acheteur\nRéférence à citer : 202323V0880-00\nTéléphone 
+ : 04 97 13 37 74\nDemandez si l'appel d'offres est paru\, sinon quand il 
+ paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-peintu
+ re-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Nice : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

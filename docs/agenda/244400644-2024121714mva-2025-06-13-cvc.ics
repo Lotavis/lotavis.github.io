@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:244400644-2024121714mva-2025-06-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté d'agglomération de la région Nazairienne et 
+ de l'Estuaire : contrat bientôt fini
+DESCRIPTION:Contrat : Conduite d'exploitation et maintenance des équipeme
+ nts de chauffage de production d'eau chaude sanitaire de ventilation et d
+ e climatisation\nAcheteur : Communauté d'agglomération de la région Na
+ zairienne et de l'Estuaire\nFin estimée : vers 06/2027\, à confirmer av
+ ec l'acheteur\nRéférence à citer : 2024121714MVA\nTéléphone : 02 51 
+ 16 48 48\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'agglomération de la région Nazairienne
+  et de l'Estuaire : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

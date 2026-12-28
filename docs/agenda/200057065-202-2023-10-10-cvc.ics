@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200057065-202-2023-10-10-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Port-Jérôme-sur-Seine (mairie) : contrat bien
+ tôt fini
+DESCRIPTION:Contrat : Accord-cadre mono-attributaire à bons de commande e
+ t une partie marché public pour la maintenance préventive et corrective
+  des installations de climatisation des bâtiments de la Ville et du CCAS
+  de Port-Jérôme-Sur-Seine.\nAcheteur : Commune de Port-Jérôme-sur-Sei
+ ne (mairie)\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\n
+ Téléphone : 02 32 84 55 00\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.i
+ o/fin-cvc-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Port-Jérôme-sur-Seine (mairie) : contrat 
+ bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

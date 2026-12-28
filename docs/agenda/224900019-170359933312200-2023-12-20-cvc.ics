@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:224900019-170359933312200-2023-12-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Département de Maine-et-Loire (conseil départemental) : 
+ contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance des installations de cha
+ uffage\, ventilation\, eau chaude sanitaire et climatisation des bâtimen
+ ts départementaux de Maine-et-Loire - Secteur Saumur\nAcheteur : Départ
+ ement de Maine-et-Loire (conseil départemental)\nFin estimée : vers 12/
+ 2027\, à confirmer avec l'acheteur\nRéférence à citer : 1703599333122
+ 00\nTéléphone : 02 41 81 49 49\nDemandez si l'appel d'offres est paru\,
+  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.gith
+ ub.io/fin-cvc-49.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de Maine-et-Loire (conseil départemental
+ ) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

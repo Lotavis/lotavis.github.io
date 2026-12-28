@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:482414216-2023bz5760000000-2023-12-06-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Le Voyage à Nantes : contrat bientôt fini
+DESCRIPTION:Contrat : Marché de services prestations d’entretien divers
+  - Lot 1 prestations d’entretien des toitures et des chéneaux sur le s
+ ite des machines de l’Ile\nAcheteur : Le Voyage à Nantes\nFin estimée
+  : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20
+ 23bz5760000000\nDemandez si l'appel d'offres est paru\, sinon quand il pa
+ raîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-couvertu
+ re-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Le Voyage à Nantes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

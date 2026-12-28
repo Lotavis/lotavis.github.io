@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216703488-20230700-2023-04-11-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune d'Obernai : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative des toitures des
+  bâtiments: Lot 1: Toiture traditionnelles ou pentues\nAcheteur : Commun
+ e d'Obernai\nFin estimée : vers 04/2027\, à confirmer avec l'acheteur\n
+ Référence à citer : 20230700\nTéléphone : 03 88 49 95 95\nDemandez s
+ i l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\
+ nFiche : https://lotavis.github.io/fin-couverture-67.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Obernai : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

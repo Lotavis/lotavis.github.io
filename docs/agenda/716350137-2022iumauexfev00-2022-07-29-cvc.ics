@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:716350137-2022iumauexfev00-2022-07-29-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Semdas\, société d'économie mixte (Aunis et Saintonge) 
+ : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation multi techniques des instal
+ lations des bâtiments du Centre Départemental d’Accueil de l’Ile de
+  Ré (17410)\nAcheteur : Semdas\, société d'économie mixte (Aunis et S
+ aintonge)\nFin estimée : vers 06/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2022IuMAUEXFEv00\nDemandez si l'appel d'offres est 
+ paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
+ s.github.io/fin-cvc-17.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Semdas\, société d'économie mixte (Aunis et Sainton
+ ge) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

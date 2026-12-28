@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:598201325-202072531200-2020-07-03-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler EVOLEA (EVOLEA Siège) : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation et de maintenance des insta
+ llations de chauffage et d’eau chaude sanitaire avec garantie totale de
+ s ensembles immobiliers Plessis - Diderot - Rig Toulon - Clarinettes - Be
+ rnage - rue de Villars\nAcheteur : EVOLEA (EVOLEA Siège)\nFin estimée :
+  vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2020
+ 72531200\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-03.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler EVOLEA (EVOLEA Siège) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

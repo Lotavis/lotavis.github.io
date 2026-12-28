@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216004101-2025t72-2025-12-22-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Montataire : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux neufs et d’entretien en électricité dans
+  les bâtiments communaux - Lot 2 : Travaux d’électricité très basse
+  tension\nAcheteur : Commune de Montataire\nFin estimée : vers 12/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 2025T72__\nTéléph
+ one : 03 44 64 44 44\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-el
+ ectricite-60.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Montataire : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

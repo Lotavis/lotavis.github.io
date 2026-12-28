@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219740149-2023012-2023-11-30-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Saint-Louis (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’étanchéité horizontale sur la patrimo
+ ine bâti de la Ville de Saint-Louis\nAcheteur : Commune de Saint-Louis (
+ mairie)\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2023012\nTéléphone : 02 62 91 39 50\nDemandez si l'a
+ ppel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFich
+ e : https://lotavis.github.io/fin-couverture-974.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Louis (mairie) : contrat bientôt fin
+ i
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:246000921-2023050000000000-2023-07-26-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté de communes des Pays Oise et Halatte : contrat
+  bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations thermiques avec garan
+ tie totale des bâtiments intercommunaux\nAcheteur : Communauté de commu
+ nes des Pays Oise et Halatte\nFin estimée : vers 07/2027\, à confirmer 
+ avec l'acheteur\nRéférence à citer : 2023050000000000\nTéléphone : 0
+ 3 44 70 04 01\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-60.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes des Pays Oise et Halatte : con
+ trat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

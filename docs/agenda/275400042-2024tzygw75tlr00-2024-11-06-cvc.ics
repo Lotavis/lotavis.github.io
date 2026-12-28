@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:275400042-2024tzygw75tlr00-2024-11-06-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Office public de l'Habitat de la Communauté de communes d
+ u territoire de Lunéville à… : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des systèmes de ventilation naturelle hyb
+ ride du patrimoine de l’OPH de Lunéville à Baccarat.\nAcheteur : Offi
+ ce public de l'Habitat de la Communauté de communes du territoire de Lun
+ éville à…\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur
+ \nRéférence à citer : 2024TZygw75TLr00\nTéléphone : 03 25 71 17 17\n
+ Demandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur q
+ uel site.\nFiche : https://lotavis.github.io/fin-cvc-54.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de la Communauté de commun
+ es du territoire de Lunéville à… : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

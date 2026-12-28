@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:479904732-2023006400-2023-10-18-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Office Public de l'Habitat du Var : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien\, maintenance et nettoyage d’installatio
+ ns photovoltaïques installées sur les sites de Var Habitat.\nAcheteur :
+  Office Public de l'Habitat du Var\nFin estimée : vers 10/2027\, à conf
+ irmer avec l'acheteur\nRéférence à citer : 2023006400\nTéléphone : 0
+ 4 94 61 55 00\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-electrici
+ te-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office Public de l'Habitat du Var : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

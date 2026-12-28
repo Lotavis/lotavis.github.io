@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:404877086-248242lot01-2024-06-26-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Gironde Habitat Office public de l'Habitat (OPH) : contrat
+  bientôt fini
+DESCRIPTION:Contrat : Travaux de traitement de façades et parties commune
+ s\nAcheteur : Gironde Habitat Office public de l'Habitat (OPH)\nFin estim
+ ée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  248242Lot01\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.github.io/fin-peinture-3
+ 3.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Gironde Habitat Office public de l'Habitat (OPH) : con
+ trat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200094332-2023s00549-2023-07-27-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Collectivité Européenne d'Alsace : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage\, de pro
+ duction d’eau chaude sanitaire\, de traitement d’air et de production
+  de froid de l’Hôtel d’Alsace du Haut-Rhin\nAcheteur : Collectivité
+  Européenne d'Alsace\nFin estimée : vers 07/2027\, à confirmer avec l'
+ acheteur\nRéférence à citer : 2023S00549\nTéléphone : 03 69 49 39 29
+ \nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur
+  quel site.\nFiche : https://lotavis.github.io/fin-cvc-68.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Collectivité Européenne d'Alsace : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

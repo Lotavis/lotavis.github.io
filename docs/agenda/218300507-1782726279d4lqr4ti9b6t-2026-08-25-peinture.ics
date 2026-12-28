@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218300507-1782726279d4lqr4ti9b6t-2026-08-25-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Draguignan : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien\, de grosses réparations ou d
+ e petits investissements de peinture\, de sols souples et de faux-plafond
+ s pour les besoins des écoles maternelles des bâtiments sportifs et div
+ ers\nAcheteur : Commune de Draguignan\nFin estimée : vers 10/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 1782726279d4lqr4ti9b6t\n
+ Téléphone : 04 94 60 31 00\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.i
+ o/fin-peinture-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Draguignan : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216301242-2023018400-2023-07-12-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Cournon-d'Auvergne (mairie) : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : Travaux bâtiments communaux - Électricité - Venti
+ lation\nAcheteur : Commune de Cournon-d'Auvergne (mairie)\nFin estimée :
+  vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023
+ 018400\nTéléphone : 04 73 69 90 00\nDemandez si l'appel d'offres est pa
+ ru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.
+ github.io/fin-electricite-63.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Cournon-d'Auvergne (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

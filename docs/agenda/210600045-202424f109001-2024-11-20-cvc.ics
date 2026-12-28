@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210600045-202424f109001-2024-11-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune d'Antibes : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations maintenance de petites chaudières mural
+ es et chauffe eau gaz dans les bâtiments et logements communaux\nAcheteu
+ r : Commune d'Antibes\nFin estimée : vers 12/2027\, à confirmer avec l'
+ acheteur\nRéférence à citer : 202424F109001\nTéléphone : 04 92 90 50
+  00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et 
+ sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Antibes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

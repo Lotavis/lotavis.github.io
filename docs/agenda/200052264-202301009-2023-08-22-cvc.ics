@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200052264-202301009-2023-08-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Région Grand Est : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant\, de maintenance et de
+  mise en conformité - plomberie\nAcheteur : Région Grand Est\nFin estim
+ ée : vers 08/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  202301009\nTéléphone : 03 88 15 68 67\nDemandez si l'appel d'offres es
+ t paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lota
+ vis.github.io/fin-cvc-54.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Région Grand Est : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

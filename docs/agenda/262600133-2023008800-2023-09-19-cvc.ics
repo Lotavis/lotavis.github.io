@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:262600133-2023008800-2023-09-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Centre Hospitalier Valence : contrat bientôt fini
+DESCRIPTION:Contrat : Conduite et maintenance des installations thermiques
+  du centre hospitalier de Tournon\nAcheteur : Centre Hospitalier Valence\
+ nFin estimée : vers 09/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 2023008800\nTéléphone : 04 75 75 74 80\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.github.io/fin-cvc-07.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Valence : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

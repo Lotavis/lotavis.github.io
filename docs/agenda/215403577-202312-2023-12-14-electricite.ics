@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215403577-202312-2023-12-14-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Maxéville : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance et travaux système alarme intrusion\nAc
+ heteur : Commune de Maxéville\nFin estimée : vers 12/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 202312\nTéléphone : 03 83 32 
+ 30 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.github.io/fin-electricite-54.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Maxéville : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

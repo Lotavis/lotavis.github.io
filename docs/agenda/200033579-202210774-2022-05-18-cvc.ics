@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200033579-202210774-2022-05-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté Urbaine d'Arras : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation du chauffage de la piscine Desbin\, 202
+ 2-2027\nAcheteur : Communauté Urbaine d'Arras\nFin estimée : vers 05/20
+ 27\, à confirmer avec l'acheteur\nRéférence à citer : 202210774\nTél
+ éphone : 03 21 21 87 00\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-cvc-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté Urbaine d'Arras : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

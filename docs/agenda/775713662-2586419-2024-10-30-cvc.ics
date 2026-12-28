@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:775713662-2586419-2024-10-30-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Caisse primaire d'assurance maladie du Var : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Maintien en bon état de fonctionnement permanent du
+  chauffage\, de la climatisation et des centrales de traitement d’air d
+ es centres de la CPAM du Var. Il s’agit de maintenir en état de bon fo
+ nctionnement perpétuel les installations en effectuant les opérations d
+ ’entretien à caractère obligatoire et…\nAcheteur : Caisse primaire 
+ d'assurance maladie du Var\nFin estimée : vers 10/2027\, à confirmer av
+ ec l'acheteur\nRéférence à citer : 2586419\nTéléphone : 04 94 46 86 
+ 42\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et s
+ ur quel site.\nFiche : https://lotavis.github.io/fin-cvc-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse primaire d'assurance maladie du Var : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

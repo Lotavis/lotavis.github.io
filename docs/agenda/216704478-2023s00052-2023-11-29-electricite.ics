@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216704478-2023s00052-2023-11-29-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Schiltigheim : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations de maintenance des installations électr
+ iques et d’éclairage qui doivent être entretenues et maintenues en bo
+ n état de fonctionnement. Les défectuosités et les défauts d’isolem
+ ent doivent être réparés dès leur…\nAcheteur : Commune de Schiltigh
+ eim\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéfére
+ nce à citer : 2023S00052\nTéléphone : 03 88 83 90 00\nDemandez si l'ap
+ pel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche
+  : https://lotavis.github.io/fin-electricite-67.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Schiltigheim : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:784971301-20232023t1720300-2023-08-29-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Caisse primaire d'assurance maladie : contrat bientôt fin
+ i
+DESCRIPTION:Contrat : Réalisation de travaux neufs\, d’entretien et de 
+ maintenance d’électricité\, d’éclairage et courants fort et faible
+  sur l’ensemble du patrimoine immobilier de la Caisse Primaire d’Assu
+ rance Maladie de Seine-et-Marne - Secteur sud\nAcheteur : Caisse primaire
+  d'assurance maladie\nFin estimée : vers 08/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 20232023T1720300\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-electricite-77.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse primaire d'assurance maladie : contrat bientôt
+  fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:176900009-2023130019009700-2023-11-21-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Lot 14 - C3 : dépannage menuiserie - territoire de 
+ l’agglomération de Lyon\nAcheteur : Préfecture de région Auvergne-Rh
+ ône-Alpes\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2023130019009700\nTéléphone : 04 72 61 62 25\nDem
+ andez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel
+  site.\nFiche : https://lotavis.github.io/fin-menuiserie-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Auvergne-Rhône-Alpes : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

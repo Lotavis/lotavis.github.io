@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:242900694-2024s00076-2024-11-06-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler CA Quimperlé Communauté : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de climatisation\, de 
+ chauffage et de ventilation\nAcheteur : CA Quimperlé Communauté\nFin es
+ timée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à cite
+ r : 2024S00076\nTéléphone : 02 98 35 09 40\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.github.io/fin-cvc-29.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CA Quimperlé Communauté : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

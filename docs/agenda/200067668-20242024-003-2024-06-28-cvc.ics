@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200067668-20242024-003-2024-06-28-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté de communes de la Cléry\, du Betz et de l'Oua
+ nne : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien chauffage\nAcheteur : Communauté de commu
+ nes de la Cléry\, du Betz et de l'Ouanne\nFin estimée : vers 06/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 20242024-003\nTélé
+ phone : 02 38 95 25 15\nDemandez si l'appel d'offres est paru\, sinon qua
+ nd il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-
+ cvc-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes de la Cléry\, du Betz et de l
+ 'Ouanne : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219400413-2025s01925-2023-05-10-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune d'Ivry-sur-Seine (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien et exploitation des installations électri
+ ques : éclairage public\, feux tricolores\, éclairage des stades et des
+  cités HLM\nAcheteur : Commune d'Ivry-sur-Seine (mairie)\nFin estimée :
+  vers 05/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2025
+ S01925\nTéléphone : 01 49 60 25 08\nDemandez si l'appel d'offres est pa
+ ru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.
+ github.io/fin-electricite-94.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Ivry-sur-Seine (mairie) : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214400368-2019201910-2019-09-30-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Châteaubriant : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance des installations techni
+ ques de chauffage du patrimoine de la Ville de Chateaubriant\nAcheteur : 
+ Commune de Châteaubriant\nFin estimée : vers 09/2027\, à confirmer ave
+ c l'acheteur\nRéférence à citer : 2019201910\nTéléphone : 02 40 81 0
+ 2 32\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et
+  sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Châteaubriant : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

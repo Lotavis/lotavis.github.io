@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200053098-20232023t2178700-2023-10-25-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Centre Hospitalier Agen-Nérac (hôpital Saint-Esprit) : c
+ ontrat bientôt fini
+DESCRIPTION:Contrat : Travaux courants d’entretien\, de réparation\, d
+ ’adaptation et d’agencement - Étanchéité - Toitures terrasses\nAch
+ eteur : Centre Hospitalier Agen-Nérac (hôpital Saint-Esprit)\nFin estim
+ ée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  20232023T2178700\nDemandez si l'appel d'offres est paru\, sinon quand il
+  paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-couve
+ rture-47.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Agen-Nérac (hôpital Saint-Esprit)
+  : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

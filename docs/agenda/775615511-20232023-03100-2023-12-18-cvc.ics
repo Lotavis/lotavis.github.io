@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:775615511-20232023-03100-2023-12-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Caisse d'assurance retraite et de la santé au travail : c
+ ontrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage et climat
+ iseurs mobiles des sites extérieurs implantés dans le Grand Est (hors A
+ lsace-Moselle) - LOT 02\nAcheteur : Caisse d'assurance retraite et de la 
+ santé au travail\nFin estimée : vers 12/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 20232023-03100\nTéléphone : 03 83 34 47 82
+ \nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur
+  quel site.\nFiche : https://lotavis.github.io/fin-cvc-88.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse d'assurance retraite et de la santé au travail
+  : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215905159-2025idex01-2024-11-06-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Rouvignies : contrat bientôt fini
+DESCRIPTION:Contrat : Marché maintenance chauffage et eau chaude sanitair
+ e\nAcheteur : Commune de Rouvignies\nFin estimée : vers 11/2027\, à con
+ firmer avec l'acheteur\nRéférence à citer : 2025IDEX01\nTéléphone : 
+ 03 27 44 28 29\nDemandez si l'appel d'offres est paru\, sinon quand il pa
+ raîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-59.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Rouvignies : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

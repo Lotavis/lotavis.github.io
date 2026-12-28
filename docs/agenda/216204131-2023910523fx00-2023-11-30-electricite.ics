@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216204131-2023910523fx00-2023-11-30-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Harnes : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance\, réparations\, installations\, télég
+ estion des alarmes intrusions et les contrôles d’accès…\nAcheteur :
+  Commune de Harnes\nFin estimée : vers 11/2027\, à confirmer avec l'ach
+ eteur\nRéférence à citer : 2023910523fx00\nTéléphone : 03 21 79 42 7
+ 9\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et su
+ r quel site.\nFiche : https://lotavis.github.io/fin-electricite-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Harnes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

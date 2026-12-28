@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217804665-2023m03-2023-10-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune d'Orgeval : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance & entretien des installations de chauffa
+ ge\, climatisation\, ventilation\, eau chaude sanitaire de la GTC des Bâ
+ timents\nAcheteur : Commune d'Orgeval\nFin estimée : vers 10/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 2023M03\nTéléphone : 0
+ 1 39 22 35 50\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-78.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Orgeval : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

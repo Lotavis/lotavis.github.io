@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200072544-20230500-2023-08-21-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté de communes des Deux Morin : contrat bientôt 
+ fini
+DESCRIPTION:Contrat : 2023.05 Maintenance et entretien des installations d
+ e chauffage et de ventilation des bâtiments communautaires\nAcheteur : C
+ ommunauté de communes des Deux Morin\nFin estimée : vers 08/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 20230500\nTéléphone : 
+ 01 64 03 25 80\nDemandez si l'appel d'offres est paru\, sinon quand il pa
+ raîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-77.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes des Deux Morin : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

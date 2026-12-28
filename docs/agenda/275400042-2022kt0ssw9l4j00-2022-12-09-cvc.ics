@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:275400042-2022kt0ssw9l4j00-2022-12-09-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat de la Communauté de communes d
+ u territoire de Lunéville à… : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’entretien des installations individuelle
+ s de chauffage et production d’eau chaude sanitaire\, des systèmes de 
+ ventilation mécanique gaz et de ventilation double flux.\nAcheteur : Off
+ ice public de l'Habitat de la Communauté de communes du territoire de Lu
+ néville à…\nFin estimée : vers 12/2027\, à confirmer avec l'acheteu
+ r\nRéférence à citer : 2022kt0sSw9l4j00\nTéléphone : 03 25 71 17 17\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-cvc-54.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de la Communauté de commun
+ es du territoire de Lunéville à… : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

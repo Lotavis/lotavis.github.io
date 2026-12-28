@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:266209253-20232023s1646000-2023-08-18-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier d'Arras : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des onduleurs des bâtiments et annexes 
+ composant le groupement Hospitalier Artois - Ternois\nAcheteur : Centre H
+ ospitalier d'Arras\nFin estimée : vers 08/2027\, à confirmer avec l'ach
+ eteur\nRéférence à citer : 20232023S1646000\nTéléphone : 03 21 21 16
+  11\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et 
+ sur quel site.\nFiche : https://lotavis.github.io/fin-electricite-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier d'Arras : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

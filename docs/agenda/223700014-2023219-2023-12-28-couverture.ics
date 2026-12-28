@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:223700014-2023219-2023-12-28-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Département de l'Indre-et-Loire : contrat bientôt fini
+DESCRIPTION:Contrat : Patrimoine départemental\, travaux d’entretien et
+  de grosses réparations 2024-2027 - Lot 6 : Couverture\, secteur Nord\nA
+ cheteur : Département de l'Indre-et-Loire\nFin estimée : vers 12/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 2023219\nTéléphon
+ e : 02 47 31 47 31\nDemandez si l'appel d'offres est paru\, sinon quand i
+ l paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-couv
+ erture-37.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de l'Indre-et-Loire : contrat bientôt fi
+ ni
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

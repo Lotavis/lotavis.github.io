@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:243400017-2024m2d0043dcf-2024-04-03-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Montpellier Méditerranée Métropole : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Travaux d’entretien de maintenance et d’aménage
+ ment des sites de la Métropole de Montpellier - Lot 6 étanchéité\nAch
+ eteur : Montpellier Méditerranée Métropole\nFin estimée : vers 04/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 2024M2D0043DCF\n
+ Téléphone : 04 67 13 60 00\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.i
+ o/fin-couverture-34.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Montpellier Méditerranée Métropole : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

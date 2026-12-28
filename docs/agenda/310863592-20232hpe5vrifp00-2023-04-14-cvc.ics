@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:310863592-20232hpe5vrifp00-2023-04-14-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Société immobilière Département Réunion : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Prestations de maintenance préventive et curative d
+ es Ventilations Mécaniques Contrôlées (VMC) sur l’ensemble du patrim
+ oine immobilier de la SIDR\nAcheteur : Société immobilière Départemen
+ t Réunion\nFin estimée : vers 04/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 20232HPe5VrIFP00\nDemandez si l'appel d'offres est 
+ paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
+ s.github.io/fin-cvc-974.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Société immobilière Département Réunion : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

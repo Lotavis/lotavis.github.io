@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200070365-20240301009301-2024-05-31-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler CC Corbières Salanque Méditerranée : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Rénovation énergétique du parc d’éclairage pub
+ lique de la C3SM - Lot 1 secteur Plaine\nAcheteur : CC Corbières Salanqu
+ e Méditerranée\nFin estimée : vers 05/2027\, à confirmer avec l'achet
+ eur\nRéférence à citer : 20240301009301\nTéléphone : 04 68 28 10 37\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-electricite-66.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CC Corbières Salanque Méditerranée : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

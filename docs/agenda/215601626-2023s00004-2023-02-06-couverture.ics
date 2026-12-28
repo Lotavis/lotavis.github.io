@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215601626-2023s00004-2023-02-06-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Ploemeur : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien de couvertures des bâtiments communaux.\n
+ Acheteur : Commune de Ploemeur\nFin estimée : vers 11/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 2023S00004\nTéléphone : 02 97
+  86 40 40\nDemandez si l'appel d'offres est paru\, sinon quand il paraît
+ ra et sur quel site.\nFiche : https://lotavis.github.io/fin-couverture-56
+ .html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Ploemeur : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

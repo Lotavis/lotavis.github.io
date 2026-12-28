@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:899614804-20232023t2387300-2023-11-21-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Grand Port fluvio-Maritime de l'AXE Seine (HAROPA Port - D
+ T du Havre) : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de maintenance curative\, ainsi que les trav
+ aux de remise en état des ouvrages d’éclairage public situés sur le 
+ domaine de HAROPA Port | Le Havre\, du Havre à Tancarville et Antifer.\n
+ Acheteur : Grand Port fluvio-Maritime de l'AXE Seine (HAROPA Port - DT du
+  Havre)\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 20232023T2387300\nTéléphone : 02 32 74 69 58\nDemand
+ ez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel si
+ te.\nFiche : https://lotavis.github.io/fin-electricite-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Grand Port fluvio-Maritime de l'AXE Seine (HAROPA Port
+  - DT du Havre) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

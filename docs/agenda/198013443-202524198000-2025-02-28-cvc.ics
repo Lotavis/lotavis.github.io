@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:198013443-202524198000-2025-02-28-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Université Amiens Picardie Jules Verne (Présidence de l'
+ Université) : contrat bientôt fini
+DESCRIPTION:Contrat : Contrat d’exploitation des installations de chauff
+ age\, eau chaude sanitaire\, ventilation et climatisation du Plateau Tech
+ nique Santé (Bâtiment H du Campus du Thil) 2024-198\nAcheteur : Univers
+ ité Amiens Picardie Jules Verne (Présidence de l'Université)\nFin esti
+ mée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer 
+ : 202524198000\nTéléphone : 03 22 82 72 27\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.github.io/fin-cvc-80.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université Amiens Picardie Jules Verne (Présidence d
+ e l'Université) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

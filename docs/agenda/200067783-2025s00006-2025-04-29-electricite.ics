@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200067783-2025s00006-2025-04-29-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté de communes de Hanau-la Petite Pierre : contra
+ t bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance du réseau d’éclairage p
+ ublic de la CCHLPP\nAcheteur : Communauté de communes de Hanau-la Petite
+  Pierre\nFin estimée : vers 04/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2025S00006\nTéléphone : 03 88 71 31 79\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-electricite-67.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes de Hanau-la Petite Pierre : co
+ ntrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

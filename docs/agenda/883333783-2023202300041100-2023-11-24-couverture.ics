@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:883333783-2023202300041100-2023-11-24-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Idelians société de coordination (Idelians) : contrat bi
+ entôt fini
+DESCRIPTION:Contrat : Travaux d’entretien du patrimoine locatif et admin
+ istratif de Domanys: Lot 29: Charpente\, couverture pour le patrimoine de
+  l’agence de Joigny\nAcheteur : Idelians société de coordination (Ide
+ lians)\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2023202300041100\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.g
+ ithub.io/fin-couverture-89.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Idelians société de coordination (Idelians) : contra
+ t bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

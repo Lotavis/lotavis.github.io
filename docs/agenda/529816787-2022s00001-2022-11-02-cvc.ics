@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:529816787-2022s00001-2022-11-02-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Ciliohpaj Avenir et Joie : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien\, maintenance\, dépannage des installatio
+ ns thermiques et la garantie totale des équipements.\nAcheteur : Ciliohp
+ aj Avenir et Joie\nFin estimée : vers 11/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 2022S00001\nDemandez si l'appel d'offres est
+  paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotav
+ is.github.io/fin-cvc-47.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Ciliohpaj Avenir et Joie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

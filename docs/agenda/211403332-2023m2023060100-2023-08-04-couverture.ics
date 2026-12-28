@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211403332-2023m2023060100-2023-08-04-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Honfleur : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des gouttières\, chéneaux et toitures te
+ rrasses\nAcheteur : Commune de Honfleur\nFin estimée : vers 08/2027\, à
+  confirmer avec l'acheteur\nRéférence à citer : 2023M2023060100\nTél
+ éphone : 02 31 81 88 00\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-couverture-14.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Honfleur : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

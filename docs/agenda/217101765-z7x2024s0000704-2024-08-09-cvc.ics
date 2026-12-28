@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217101765-z7x2024s0000704-2024-08-09-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Digoin : contrat bientôt fini
+DESCRIPTION:Contrat : La commune de Digoin possède des équipements therm
+ iques et climatiques qui nécessitent une maintenance préventive et un e
+ ntretien régulier.\nAcheteur : Commune de Digoin\nFin estimée : vers 10
+ /2027\, à confirmer avec l'acheteur\nRéférence à citer : Z7X2024S0000
+ 704\nTéléphone : 03 85 53 73 00\nDemandez si l'appel d'offres est paru\
+ , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.git
+ hub.io/fin-cvc-71.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Digoin : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

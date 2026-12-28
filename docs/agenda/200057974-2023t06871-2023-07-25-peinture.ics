@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200057974-2023t06871-2023-07-25-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Grand Paris Seine Ouest : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de mise en peinture de petits mobiliers urba
+ ins - Marché mono-attributaire de travaux traité à bons de commande\, 
+ sans montant minimum annuel et avec un montant maximum annuel de 150 000 
+ € HT. Marché conclu pour 4 ans avec reconduction tacite…\nAcheteur :
+  Grand Paris Seine Ouest\nFin estimée : vers 07/2027\, à confirmer avec
+  l'acheteur\nRéférence à citer : 2023T06871\nTéléphone : 01 46 29 29
+  58\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et 
+ sur quel site.\nFiche : https://lotavis.github.io/fin-peinture-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Grand Paris Seine Ouest : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

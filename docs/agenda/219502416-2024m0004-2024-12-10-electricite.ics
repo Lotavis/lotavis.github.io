@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219502416-2024m0004-2024-12-10-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Fontenay-en-Parisis (mairie) : contrat bientôt
+  fini
+DESCRIPTION:Contrat : Gestion\, maintenance\, rénovation et petites exten
+ sions des installations d'éclairage public et sportif et de mise en lumi
+ ère de Fontenay-en-Parisis\nAcheteur : Commune de Fontenay-en-Parisis (m
+ airie)\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2024M0004\nTéléphone : 01 34 71 11 07\nDemandez si l
+ 'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFi
+ che : https://lotavis.github.io/fin-electricite-95.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Fontenay-en-Parisis (mairie) : contrat bien
+ tôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

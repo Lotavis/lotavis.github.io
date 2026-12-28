@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:362801011-2022rp2yk0000000-2022-11-07-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Vivest société Anonyme d'Habitations à loyer modéré :
+  contrat bientôt fini
+DESCRIPTION:Contrat : Prestation de maintenance des VMC sanitaires pour le
+ s agences de Woippy – Metz – Thionville – Pays haut (7511logements)
+  - La présente consultation concerne un marché de maintenance des VMC s
+ anitaires du patrimoine de Vivest.\nAcheteur : Vivest société Anonyme d
+ 'Habitations à loyer modéré\nFin estimée : vers 11/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 2022rp2yk0000000\nDemandez si l
+ 'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFi
+ che : https://lotavis.github.io/fin-cvc-57.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Vivest société Anonyme d'Habitations à loyer modér
+ é : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

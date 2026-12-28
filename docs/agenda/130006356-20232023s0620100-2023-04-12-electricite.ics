@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130006356-20232023s0620100-2023-04-12-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Institut Polytechnique de Bordeaux : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations de maintenance multi technique préventi
+ ve et corrective des 13 bâtiments de Bordeaux INP - Maintenance des inst
+ allations de Courants Forts et des installations d’électricité de l
+ ’éclairage et des tableaux et réseaux secondaires\nAcheteur : Institu
+ t Polytechnique de Bordeaux\nFin estimée : vers 04/2027\, à confirmer a
+ vec l'acheteur\nRéférence à citer : 20232023S0620100\nTéléphone : 05
+  56 84 60 87\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.github.io/fin-electricit
+ e-33.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Institut Polytechnique de Bordeaux : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

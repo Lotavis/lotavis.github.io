@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214401846-2025fct01-2025-06-11-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Saint-Nazaire (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des équipements de chauffage\, de produ
+ ction d’eau chaude sanitaire\, de ventilation et de climatisation\nAche
+ teur : Commune de Saint-Nazaire (mairie)\nFin estimée : vers 06/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 2025FCT01\nTélépho
+ ne : 02 40 00 40 00\nDemandez si l'appel d'offres est paru\, sinon quand 
+ il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc
+ -44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Nazaire (mairie) : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

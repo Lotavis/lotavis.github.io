@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:305918732-2022eus7v0000000-2022-07-07-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Néolia : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’entretien multiservices spécialisés me
+ nuiseries\, serrureries\, quincailleries\nAcheteur : Néolia\nFin estimé
+ e : vers 10/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2
+ 022eus7v0000000\nDemandez si l'appel d'offres est paru\, sinon quand il p
+ araîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-menuise
+ rie-25.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Néolia : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

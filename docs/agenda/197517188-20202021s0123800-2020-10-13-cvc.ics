@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:197517188-20202021s0123800-2020-10-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Université Paris II Panthéon Assas : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Maintenance des installations de chauffage - ventila
+ tion - climatisation de l’Université Paris 1 - Panthéon-Sorbonne\nAch
+ eteur : Université Paris II Panthéon Assas\nFin estimée : vers 08/2027
+ \, à confirmer avec l'acheteur\nRéférence à citer : 20202021S0123800\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-cvc-75.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université Paris II Panthéon Assas : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

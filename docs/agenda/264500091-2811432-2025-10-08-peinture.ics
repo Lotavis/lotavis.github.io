@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:264500091-2811432-2025-10-08-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier Universitaire d'Orléans (hôpital Made
+ leine Orléans) : contrat bientôt fini
+DESCRIPTION:Contrat : Les travaux portent des travaux d’entretien couran
+ t de sol souple\, peinture et protection murale sur les bâtiments de l
+ ’EPSM Gorges Daumezon\nAcheteur : Centre Hospitalier Universitaire d'Or
+ léans (hôpital Madeleine Orléans)\nFin estimée : vers 06/2027\, à co
+ nfirmer avec l'acheteur\nRéférence à citer : 2811432\nDemandez si l'ap
+ pel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche
+  : https://lotavis.github.io/fin-peinture-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Universitaire d'Orléans (hôpital 
+ Madeleine Orléans) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

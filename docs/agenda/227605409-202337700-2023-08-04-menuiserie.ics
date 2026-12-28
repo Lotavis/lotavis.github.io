@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:227605409-202337700-2023-08-04-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département de la Seine-Maritime : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien\, réparation et remplacement de stores\, 
+ volets et fermetures\, zones de Rouen et de Dieppe (lot 1)\nAcheteur : D
+ épartement de la Seine-Maritime\nFin estimée : vers 08/2027\, à confir
+ mer avec l'acheteur\nRéférence à citer : 202337700\nTéléphone : 02 3
+ 5 03 55 55\nDemandez si l'appel d'offres est paru\, sinon quand il paraî
+ tra et sur quel site.\nFiche : https://lotavis.github.io/fin-menuiserie-7
+ 6.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de la Seine-Maritime : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

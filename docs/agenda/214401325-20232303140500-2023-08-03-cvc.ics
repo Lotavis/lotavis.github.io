@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214401325-20232303140500-2023-08-03-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Pornichet : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des chaudières murales\nAcheteur : Comm
+ une de Pornichet\nFin estimée : vers 08/2027\, à confirmer avec l'achet
+ eur\nRéférence à citer : 20232303140500\nTéléphone : 02 40 11 55 55\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.github.io/fin-cvc-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Pornichet : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

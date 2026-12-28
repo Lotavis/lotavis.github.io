@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:197619042-2022wxj63obadl00-2022-06-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Université de Rouen-Normandie : contrat bientôt fini
+DESCRIPTION:Contrat : Conduite\, maintenance et exploitation des installat
+ ions CVC de l’Université de Rouen Normandie.\nAcheteur : Université d
+ e Rouen-Normandie\nFin estimée : vers 06/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 2022wxJ63oBaDL00\nTéléphone : 02 35 14 70 
+ 06\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et s
+ ur quel site.\nFiche : https://lotavis.github.io/fin-cvc-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université de Rouen-Normandie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:193509379-20232023t0793800-2023-05-03-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Université Rennes II Haute Bretagne : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Maintenance et entretien des toitures terrasses de l
+ ’Université Rennes 2\nAcheteur : Université Rennes II Haute Bretagne\
+ nFin estimée : vers 05/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 20232023T0793800\nTéléphone : 02 99 14 11 87\nDemandez si l'
+ appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFic
+ he : https://lotavis.github.io/fin-couverture-35.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Université Rennes II Haute Bretagne : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

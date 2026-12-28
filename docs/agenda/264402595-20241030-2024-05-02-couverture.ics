@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:264402595-20241030-2024-05-02-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Caplan : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des toitures\nAcheteur : Caplan\nFin estim
+ ée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  20241030\nDemandez si l'appel d'offres est paru\, sinon quand il paraît
+ ra et sur quel site.\nFiche : https://lotavis.github.io/fin-couverture-44
+ .html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caplan : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

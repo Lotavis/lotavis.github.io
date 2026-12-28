@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218902633-2023s00004-2023-09-21-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Monéteau : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation chauffage ventilation clima
+ tisation\nAcheteur : Commune de Monéteau\nFin estimée : vers 06/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 2023S00004\nTéléph
+ one : 03 86 40 63 93\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cv
+ c-89.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Monéteau : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

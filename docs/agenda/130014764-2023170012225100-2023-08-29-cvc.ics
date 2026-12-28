@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130014764-2023170012225100-2023-08-29-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Direction départementale Finances publiques Isère : cont
+ rat bientôt fini
+DESCRIPTION:Contrat : Réalisation de prestations de maintenance des insta
+ llations de chauffage\, ventilation - et climatisation pour les services 
+ de la Direction Départementale des Finances Publiques de l’Isère\nAch
+ eteur : Direction départementale Finances publiques Isère\nFin estimée
+  : vers 08/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20
+ 23170012225100\nTéléphone : 04 76 85 74 00\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.github.io/fin-cvc-38.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Direction départementale Finances publiques Isère : 
+ contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

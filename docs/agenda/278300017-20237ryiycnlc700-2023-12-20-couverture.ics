@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:278300017-20237ryiycnlc700-2023-12-20-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Toulon Habitat Méditerranée : contrat bientôt fini
+DESCRIPTION:Contrat : Étanchéités 2024-2027-Entretien et travaux des to
+ itures terrasses \, des couvertures et des étanchéités des immeubles d
+ e Toulon Habitat méditerranée\nAcheteur : Toulon Habitat Méditerranée
+ \nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence
+  à citer : 20237ryiYCNLC700\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.i
+ o/fin-couverture-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Toulon Habitat Méditerranée : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

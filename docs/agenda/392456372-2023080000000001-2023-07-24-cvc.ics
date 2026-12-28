@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:392456372-2023080000000001-2023-07-24-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Pôle Habitat Colmar Centre Alsace : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations thermiques du parc im
+ mobilier de Pôle Habitat.\nAcheteur : Pôle Habitat Colmar Centre Alsace
+ \nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence
+  à citer : 2023080000000001\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.i
+ o/fin-cvc-68.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Pôle Habitat Colmar Centre Alsace : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

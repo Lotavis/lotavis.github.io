@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:495176158-2023179-2024-03-14-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat de l'Orne (Orne Habitat) : cont
+ rat bientôt fini
+DESCRIPTION:Contrat : Travaux de gros entretien de plomberie sanitaire dan
+ s les logements d’Orne Habitat\nAcheteur : Office public de l'Habitat d
+ e l'Orne (Orne Habitat)\nFin estimée : vers 12/2027\, à confirmer avec 
+ l'acheteur\nRéférence à citer : 2023179\nDemandez si l'appel d'offres 
+ est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lo
+ tavis.github.io/fin-cvc-61.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de l'Orne (Orne Habitat) : 
+ contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

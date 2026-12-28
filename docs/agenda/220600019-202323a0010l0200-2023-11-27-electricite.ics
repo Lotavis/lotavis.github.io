@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:220600019-202323a0010l0200-2023-11-27-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Département des Alpes-Maritimes : contrat bientôt fini
+DESCRIPTION:Contrat : Câblages VDI dans les collèges départementaux Lot
+  01 secteur Ouest\nAcheteur : Département des Alpes-Maritimes\nFin estim
+ ée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  202323A0010L0200\nTéléphone : 04 97 18 60 00\nDemandez si l'appel d'of
+ fres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https
+ ://lotavis.github.io/fin-electricite-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département des Alpes-Maritimes : contrat bientôt fi
+ ni
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:220600019-202323a0254l01-2023-10-17-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Département des Alpes-Maritimes : contrat bientôt fini
+DESCRIPTION:Contrat : Fourniture mise en oeuvre maintenance feux tricolore
+ s\nAcheteur : Département des Alpes-Maritimes\nFin estimée : vers 10/20
+ 27\, à confirmer avec l'acheteur\nRéférence à citer : 202323A0254L01\
+ nTéléphone : 04 97 18 60 00\nDemandez si l'appel d'offres est paru\, si
+ non quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.
+ io/fin-electricite-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département des Alpes-Maritimes : contrat bientôt fi
+ ni
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

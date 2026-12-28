@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:436880520-2023xgynw0000000-2023-06-01-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Société pour le développement de l'Habitat : contrat bi
+ entôt fini
+DESCRIPTION:Contrat : Agence de Montélimar – Sud Drôme - accord-cadre 
+ à bons de commande pour des travaux d’entretien de peinture - revêtem
+ ent de mur – revêtement de sol\nAcheteur : Société pour le développ
+ ement de l'Habitat\nFin estimée : vers 06/2027\, à confirmer avec l'ach
+ eteur\nRéférence à citer : 2023xgynw0000000\nTéléphone : 04 75 81 39
+  39\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et 
+ sur quel site.\nFiche : https://lotavis.github.io/fin-peinture-26.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Société pour le développement de l'Habitat : contra
+ t bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

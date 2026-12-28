@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:212706816-2023004-04000000-2023-08-11-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Vernon : contrat bientôt fini
+DESCRIPTION:Contrat : Peinture\, sol\, faux plafond - 2023/004 Travaux d
+ ’entretien\, de mise en conformité et d’amélioration des performanc
+ es des bâtiments et équipements communaux et intercommunaux\nAcheteur :
+  Commune de Vernon\nFin estimée : vers 08/2027\, à confirmer avec l'ach
+ eteur\nRéférence à citer : 2023004-04000000\nTéléphone : 08 00 02 72
+  00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et 
+ sur quel site.\nFiche : https://lotavis.github.io/fin-peinture-27.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Vernon : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

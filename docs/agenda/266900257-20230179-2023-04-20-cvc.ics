@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:266900257-20230179-2023-04-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier Villefranche sur Saône : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux d'entretien\, réparations courantes\, gross
+ es réparations\, agencements\, aménagements intérieurs des bâtiments 
+ - Lot 29 - plomberie chauffage VMC\nAcheteur : Centre Hospitalier Villefr
+ anche sur Saône\nFin estimée : vers 04/2027\, à confirmer avec l'achet
+ eur\nRéférence à citer : 20230179\nTéléphone : 04 74 09 24 82\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-cvc-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Villefranche sur Saône : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

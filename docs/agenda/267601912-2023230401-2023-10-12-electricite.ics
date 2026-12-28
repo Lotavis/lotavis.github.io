@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:267601912-2023230401-2023-10-12-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Maison retraite Fondation Beaufils : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et corrective des groupes é
+ lectrogènes\nAcheteur : Maison retraite Fondation Beaufils\nFin estimée
+  : vers 10/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20
+ 23230401\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-electricite-76
+ .html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Maison retraite Fondation Beaufils : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

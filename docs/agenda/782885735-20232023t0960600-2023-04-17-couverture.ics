@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:782885735-20232023t0960600-2023-04-17-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Caisse primaire centrale d'assurance maladie : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Entretien des toits terrasses et des toitures des im
+ meubles de la CPCAM des Bouches-du-Rhône - Lot 1\nAcheteur : Caisse prim
+ aire centrale d'assurance maladie\nFin estimée : vers 04/2027\, à confi
+ rmer avec l'acheteur\nRéférence à citer : 20232023T0960600\nTéléphon
+ e : 04 91 38 75 01\nDemandez si l'appel d'offres est paru\, sinon quand i
+ l paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-couv
+ erture-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse primaire centrale d'assurance maladie : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

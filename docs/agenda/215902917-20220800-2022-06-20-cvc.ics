@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215902917-20220800-2022-06-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune d'Hautmont : contrat bientôt fini
+DESCRIPTION:Contrat : Marché de services liés à l’exploitation des in
+ stallations de chauffage\, de ventilation\, de production d’eau chaude 
+ sanitaire et de traitement d’eau des bâtiments de la ville de Hautmont
+ \nAcheteur : Commune d'Hautmont\nFin estimée : vers 06/2027\, à confirm
+ er avec l'acheteur\nRéférence à citer : 20220800\nTéléphone : 03 27 
+ 63 64 70\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Hautmont : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

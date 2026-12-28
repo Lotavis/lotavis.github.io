@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:775552151-20232023s2881300-2023-12-19-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler CPAM AM : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations de services de maintenance des installat
+ ions électriques - maintenance onduleurs\nAcheteur : CPAM AM\nFin estim
+ ée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  20232023S2881300\nTéléphone : 04 92 09 41 07\nDemandez si l'appel d'of
+ fres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https
+ ://lotavis.github.io/fin-electricite-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CPAM AM : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

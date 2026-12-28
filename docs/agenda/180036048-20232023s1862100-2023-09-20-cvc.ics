@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:180036048-20232023s1862100-2023-09-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Institut national de la santé et de la recherche médical
+ e (Inserm unité 249) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance et l’exploitation des systèmes de cha
+ uffage\, climatisation et traitement d’air des bâtiments situés sur l
+ a commune de Montpellier et gérés par la Délégation Régionale Inserm
+  Occitanie-Méditerranée.\nAcheteur : Institut national de la santé et 
+ de la recherche médicale (Inserm unité 249)\nFin estimée : vers 09/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 20232023S1862100
+ \nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur
+  quel site.\nFiche : https://lotavis.github.io/fin-cvc-34.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Institut national de la santé et de la recherche méd
+ icale (Inserm unité 249) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

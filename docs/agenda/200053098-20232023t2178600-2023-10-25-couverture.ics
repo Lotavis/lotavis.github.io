@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200053098-20232023t2178600-2023-10-25-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Centre Hospitalier Agen-Nérac (hôpital Saint-Esprit) : c
+ ontrat bientôt fini
+DESCRIPTION:Contrat : Travaux courants d’entretien\, de réparation\, d
+ ’adaptation et d’agencement - Charpente – Couverture – Zinguerie 
+ – Isolation extérieure – Bardage – Désenfumage naturel secteur Ch
+ an\, CHDLC et PSVL\nAcheteur : Centre Hospitalier Agen-Nérac (hôpital S
+ aint-Esprit)\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\
+ nRéférence à citer : 20232023T2178600\nDemandez si l'appel d'offres es
+ t paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lota
+ vis.github.io/fin-couverture-47.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Agen-Nérac (hôpital Saint-Esprit)
+  : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

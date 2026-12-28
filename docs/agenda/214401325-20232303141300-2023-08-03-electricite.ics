@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214401325-20232303141300-2023-08-03-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Pornichet : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive du parc onduleurs et panneau
+ x photovoltaïques\nAcheteur : Commune de Pornichet\nFin estimée : vers 
+ 08/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023230314
+ 1300\nTéléphone : 02 40 11 55 55\nDemandez si l'appel d'offres est paru
+ \, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.gi
+ thub.io/fin-electricite-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Pornichet : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

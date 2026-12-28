@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214900995-2023v23100-2023-12-04-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Cholet : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d'entretien et d'amélioration des réseaux 
+ d'éclairage public et de signalisation tricolore 2024 2027\nAcheteur : C
+ ommune de Cholet\nFin estimée : vers 12/2027\, à confirmer avec l'achet
+ eur\nRéférence à citer : 2023V23100\nTéléphone : 02 44 09 25 00\nDem
+ andez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel
+  site.\nFiche : https://lotavis.github.io/fin-electricite-49.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Cholet : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

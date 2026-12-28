@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:423628262-20232023s1370000-2023-07-25-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler UGECAM Hauts-de-France : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance du parc des onduleurs des établissement
+ s de l’UGECAM Hauts-de-France\nAcheteur : UGECAM Hauts-de-France\nFin e
+ stimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à cit
+ er : 20232023S1370000\nTéléphone : 03 59 51 11 28\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.github.io/fin-electricite-80.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler UGECAM Hauts-de-France : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

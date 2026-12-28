@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216902569-202310-l100-2023-06-28-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Vaulx-en-Velin (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de VMC dans tous les 
+ équipements de la Ville. Lot 1 maintenance des installations de VMC des 
+ bâtiments scolaires et petite enfance.\nAcheteur : Commune de Vaulx-en-V
+ elin (mairie)\nFin estimée : vers 06/2027\, à confirmer avec l'acheteur
+ \nRéférence à citer : 202310_L100\nTéléphone : 04 72 04 80 80\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-cvc-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Vaulx-en-Velin (mairie) : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

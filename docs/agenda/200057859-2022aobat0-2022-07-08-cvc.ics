@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200057859-2022aobat0-2022-07-08-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler CA Coeur d'Essonne Agglomération : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation des installations de chauff
+ age\, ventilation\, traitement d’air\, d’eau glacée\, climatisation\
+ , d’eau chaude sanitaire et de traitement d’eau-Lot 1 "exploitation d
+ es installations thermiques des bâtiments communautaires hors piscines"\
+ nAcheteur : CA Coeur d'Essonne Agglomération\nFin estimée : vers 08/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 2022AOBAT0\nTél
+ éphone : 01 69 72 18 00\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fi
+ n-cvc-91.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CA Coeur d'Essonne Agglomération : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

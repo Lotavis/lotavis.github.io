@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214401093-2022f00051-2022-07-27-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Nantes : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des postes de transformation haute tensi
+ on et des batteries de condensateurs sur les sites de la Ville de Nantes 
+ et de Nantes Métropole\nAcheteur : Commune de Nantes\nFin estimée : ver
+ s 07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2022F000
+ 51\nTéléphone : 02 40 41 90 00\nDemandez si l'appel d'offres est paru\,
+  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.gith
+ ub.io/fin-electricite-44.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Nantes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

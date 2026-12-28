@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:413782509-23s0140lot4-2024-03-12-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Lille Métropole Habitat OPH de la Métropole européenne 
+ de Lille : contrat bientôt fini
+DESCRIPTION:Contrat : 2ème Relance - Accord cadre à bons de commande pou
+ r l’exécution de travaux d’entretien courant des logements de LMH (p
+ artie 5) - Lots : Plomberie\; Ferronnerie\; Menuiserie et Adaptation PMR\
+ nAcheteur : Lille Métropole Habitat OPH de la Métropole européenne de 
+ Lille\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéfé
+ rence à citer : 23S0140LOT4\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.i
+ o/fin-menuiserie-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Lille Métropole Habitat OPH de la Métropole europée
+ nne de Lille : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

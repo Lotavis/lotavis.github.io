@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:883333783-2026-2026070238-2026-07-31-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Idelians société de coordination (Idelians) : contrat bi
+ entôt fini
+DESCRIPTION:Contrat : Travaux d'entretien du patrimoine locatif et adminis
+ tratif de Domanys : menuiseries bois\, secteur Yonne Nord\nAcheteur : Ide
+ lians société de coordination (Idelians)\nFin estimée : vers 11/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 2026-2026070238\nDe
+ mandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur que
+ l site.\nFiche : https://lotavis.github.io/fin-menuiserie-89.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Idelians société de coordination (Idelians) : contra
+ t bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

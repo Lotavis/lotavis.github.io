@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213301195-202309actvx1-2023-06-28-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Cenon : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien des bâtiments et installation
+ s - Lot 3 menuiserie alu acier vitrerie\nAcheteur : Commune de Cenon\nFin
+  estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à c
+ iter : 202309ACTVX1\nTéléphone : 05 57 80 70 00\nDemandez si l'appel d'
+ offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : htt
+ ps://lotavis.github.io/fin-menuiserie-33.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Cenon : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

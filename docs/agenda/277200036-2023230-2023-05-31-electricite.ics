@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:277200036-2023230-2023-05-31-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler OPH de la Communauté urbaine du Mans (le Mans Métropole 
+ Habitat) : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux et maintenance des portiers d’immeubles et
+  des systèmes d’interphonie (1er juin 2023- 31 mai 2027) - Divers grou
+ pes\, Le Mans.\nAcheteur : OPH de la Communauté urbaine du Mans (le Mans
+  Métropole Habitat)\nFin estimée : vers 05/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 2023230\nDemandez si l'appel d'offres est
+  paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotav
+ is.github.io/fin-electricite-72.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler OPH de la Communauté urbaine du Mans (le Mans Métrop
+ ole Habitat) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

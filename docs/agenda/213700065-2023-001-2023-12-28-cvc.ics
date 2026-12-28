@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213700065-2023-001-2023-12-28-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune d'Artannes-sur-Indre (mairie) : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage\, eau ch
+ aude sanitaire\, ventilation et climatisation P2 P3\nAcheteur : Commune d
+ 'Artannes-sur-Indre (mairie)\nFin estimée : vers 12/2027\, à confirmer 
+ avec l'acheteur\nRéférence à citer : 2023-001\nTéléphone : 02 47 26 
+ 80 19\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-37.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Artannes-sur-Indre (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

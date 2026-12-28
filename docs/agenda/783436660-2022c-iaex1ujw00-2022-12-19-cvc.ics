@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:783436660-2022c-iaex1ujw00-2022-12-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Vosgelis Office public de l'Habitat du Département des Vo
+ sges : contrat bientôt fini
+DESCRIPTION:Contrat : Saint DIE des Vosges - Quartier Kellermann - Marché
+  d’exploitation des installations secondaires de chauffage - Années 20
+ 22 à 2027\nAcheteur : Vosgelis Office public de l'Habitat du Départemen
+ t des Vosges\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\
+ nRéférence à citer : 2022c_IAEx1uJw00\nDemandez si l'appel d'offres es
+ t paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lota
+ vis.github.io/fin-cvc-88.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Vosgelis Office public de l'Habitat du Département de
+ s Vosges : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

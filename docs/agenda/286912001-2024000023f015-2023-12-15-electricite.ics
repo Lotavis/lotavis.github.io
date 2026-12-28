@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:286912001-2024000023f015-2023-12-15-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Service départemental-métropolitain d'Incendie et de sec
+ ours : contrat bientôt fini
+DESCRIPTION:Contrat : GBAT maintenance et remplacement éventuel des insta
+ llations techniques du SDMIS : installations électriques courant fort / 
+ TGBT / onduleurs / groupe électrogènes\nAcheteur : Service département
+ al-métropolitain d'Incendie et de secours\nFin estimée : vers 12/2027\,
+  à confirmer avec l'acheteur\nRéférence à citer : 2024000023F015\nTé
+ léphone : 04 72 84 37 18\nDemandez si l'appel d'offres est paru\, sinon 
+ quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/f
+ in-electricite-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Service départemental-métropolitain d'Incendie et de
+  secours : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

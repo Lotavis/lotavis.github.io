@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:247700339-202399rmojyu2f00-2023-12-01-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler CA Val d'Europe Agglomération : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de remise en état\, d’aménagement\, de m
+ aintenance et de réparation dans les bâtiments en matière de plomberie
+ \nAcheteur : CA Val d'Europe Agglomération\nFin estimée : vers 12/2027\
+ , à confirmer avec l'acheteur\nRéférence à citer : 202399rMOJyU2F00\n
+ Téléphone : 01 60 43 80 80\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.i
+ o/fin-cvc-77.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CA Val d'Europe Agglomération : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

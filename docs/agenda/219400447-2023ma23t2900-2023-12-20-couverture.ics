@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219400447-2023ma23t2900-2023-12-20-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune Limeil-Brévannes (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien\, rénovation et réparation des bâtiment
+ s (couverture\, étanchéité)\nAcheteur : Commune Limeil-Brévannes (mai
+ rie)\nFin estimée : vers 05/2027\, à confirmer avec l'acheteur\nRéfér
+ ence à citer : 2023MA23T2900\nTéléphone : 01 45 10 76 00\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-couverture-94.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune Limeil-Brévannes (mairie) : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

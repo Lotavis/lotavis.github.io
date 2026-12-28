@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211300470-23m213-2023-12-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune d'Istres : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien Des Climatisations\, Chauffages et Ventila
+ tions du pôle femmes mères enfants de la ville d’Istres\nAcheteur : C
+ ommune d'Istres\nFin estimée : vers 12/2027\, à confirmer avec l'achete
+ ur\nRéférence à citer : 23M213\nTéléphone : 04 13 29 50 00\nDemandez
+  si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site
+ .\nFiche : https://lotavis.github.io/fin-cvc-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Istres : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

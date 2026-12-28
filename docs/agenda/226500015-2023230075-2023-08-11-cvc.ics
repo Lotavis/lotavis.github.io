@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:226500015-2023230075-2023-08-11-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département des Hautes-Pyrénées : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance des installations de cha
+ uffage\, de ventilation et de climatisation des bâtiments départementau
+ x - Lot.2 installation CVC des bâtiments départementaux (hors collèges
+ )\nAcheteur : Département des Hautes-Pyrénées\nFin estimée : vers 08/
+ 2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023230075\nT
+ éléphone : 05 62 56 78 65\nDemandez si l'appel d'offres est paru\, sino
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io
+ /fin-cvc-65.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département des Hautes-Pyrénées : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

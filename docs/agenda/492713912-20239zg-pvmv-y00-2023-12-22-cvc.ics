@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:492713912-20239zg-pvmv-y00-2023-12-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Côte d'Azur Habitat : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance P2/P3 ventilations - Lot 2- patrimoine d
+ es agences de Saint Augustin et Las Planas\nAcheteur : Côte d'Azur Habit
+ at\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéféren
+ ce à citer : 20239ZG-pVmv-y00\nTéléphone : 04 93 18 75 13\nDemandez si
+  l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\n
+ Fiche : https://lotavis.github.io/fin-cvc-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Côte d'Azur Habitat : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

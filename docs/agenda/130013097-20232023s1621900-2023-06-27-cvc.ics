@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:130013097-20232023s1621900-2023-06-27-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler École nationale supérieure Maritime : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Exploitation et maintenance des installations techni
+ ques - de l’ENSM de Marseille - LOT 2 : Chauffage\, Plomberie et Ventil
+ ation\nAcheteur : École nationale supérieure Maritime\nFin estimée : v
+ ers 06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202320
+ 23S1621900\nTéléphone : 09 70 00 03 80\nDemandez si l'appel d'offres es
+ t paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lota
+ vis.github.io/fin-cvc-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler École nationale supérieure Maritime : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213500242-2023s00015-2023-06-12-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Betton : contrat bientôt fini
+DESCRIPTION:Contrat : Prestations de maintenance des installations de chau
+ ffage\, d’eau chaude sanitaire et de traitement d’air\nAcheteur : Com
+ mune de Betton\nFin estimée : vers 06/2027\, à confirmer avec l'acheteu
+ r\nRéférence à citer : 2023S00015\nTéléphone : 02 99 55 81 01\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-cvc-35.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Betton : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

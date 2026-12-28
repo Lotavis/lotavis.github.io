@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:552046484-2021gur3wq5bcp00-2021-06-28-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler CDC Habitat social société Anonyme d'Habitations à loye
+ r modéré : contrat bientôt fini
+DESCRIPTION:Contrat : Contrat exploitation chauffage/eau chaude sanitaire 
+ collectif type MCI-717E\nAcheteur : CDC Habitat social société Anonyme 
+ d'Habitations à loyer modéré\nFin estimée : vers 06/2027\, à confirm
+ er avec l'acheteur\nRéférence à citer : 2021Gur3wq5Bcp00\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.github.io/fin-cvc-95.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler CDC Habitat social société Anonyme d'Habitations à 
+ loyer modéré : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:228200010-202308600-2023-07-20-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Département du Tarn-et-Garonne : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance des feux tricolores et des dispositifs d
+ e signalisation lumineuse situés sur les routes\nAcheteur : Département
+  du Tarn-et-Garonne\nFin estimée : vers 07/2027\, à confirmer avec l'ac
+ heteur\nRéférence à citer : 202308600\nTéléphone : 05 63 91 82 00\nD
+ emandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur qu
+ el site.\nFiche : https://lotavis.github.io/fin-electricite-82.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département du Tarn-et-Garonne : contrat bientôt fin
+ i
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

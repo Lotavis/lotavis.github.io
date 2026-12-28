@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:179756408-2578539-2024-10-24-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Service Aviation civile ST Pierre Miquelon : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Maintenance des installations de chauffage\, de vent
+ ilation et sanitaires du service de l’Aviation Civile Le ou les lieux d
+ ’exécution des prestations sont les suivants : - l’aérogare de Sain
+ t-Pierre-Pointe-Blanche - le Bâtiment Technique de la… les sept logeme
+ nts de service situés à Saint-Pierre\nAcheteur : Service Aviation civil
+ e ST Pierre Miquelon\nFin estimée : vers 11/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 2578539\nDemandez si l'appel d'offres est
+  paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotav
+ is.github.io/fin-cvc-975.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Service Aviation civile ST Pierre Miquelon : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

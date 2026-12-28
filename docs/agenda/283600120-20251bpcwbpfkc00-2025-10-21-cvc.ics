@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:283600120-20251bpcwbpfkc00-2025-10-21-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Service Départemental Incendie et Secours : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Lot 2 - Exploitation de chauffage de puissance supé
+ rieure à 70 kw pour 4 sites\nAcheteur : Service Départemental Incendie 
+ et Secours\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 20251bpcWBPFkC00\nTéléphone : 02 54 25 20 70\nDem
+ andez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel
+  site.\nFiche : https://lotavis.github.io/fin-cvc-36.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Service Départemental Incendie et Secours : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

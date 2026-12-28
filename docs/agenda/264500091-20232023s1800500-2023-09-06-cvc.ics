@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:264500091-20232023s1800500-2023-09-06-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Centre Hospitalier Universitaire d'Orléans (hôpital Made
+ leine Orléans) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance multitechnique et astreintes pour le CHR
+  d’Orléans et chaufferies pour le GHT 45 - Secteur géographique Zone 
+ Est - Marché n° 236-543\nAcheteur : Centre Hospitalier Universitaire d'
+ Orléans (hôpital Madeleine Orléans)\nFin estimée : vers 09/2027\, à 
+ confirmer avec l'acheteur\nRéférence à citer : 20232023S1800500\nDeman
+ dez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel s
+ ite.\nFiche : https://lotavis.github.io/fin-cvc-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Universitaire d'Orléans (hôpital 
+ Madeleine Orléans) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

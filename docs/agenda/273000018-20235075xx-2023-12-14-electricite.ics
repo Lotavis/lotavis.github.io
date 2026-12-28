@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:273000018-20235075xx-2023-12-14-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Habitat du Gard : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’entretien et maintenance des panneaux ph
+ otovoltaïques et prestations ponctuelles - Ensemble du patrimoine d’Ha
+ bitat du Gard\nAcheteur : Habitat du Gard\nFin estimée : vers 12/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 20235075XX\nDemandez
+  si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site
+ .\nFiche : https://lotavis.github.io/fin-electricite-30.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Habitat du Gard : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:215904566-2024-alarmes00-2023-10-04-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Pecquencourt : contrat bientôt fini
+DESCRIPTION:Contrat : Installation + maintenance alarmes bâtiments commun
+ aux\nAcheteur : Commune de Pecquencourt\nFin estimée : vers 10/2027\, à
+  confirmer avec l'acheteur\nRéférence à citer : 2024_ALARMES00\nTélé
+ phone : 03 27 94 49 80\nDemandez si l'appel d'offres est paru\, sinon qua
+ nd il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-
+ electricite-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Pecquencourt : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:397758459-2021l50017000000-2021-12-20-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat de Grand Poitiers (Ekidom) : co
+ ntrat bientôt fini
+DESCRIPTION:Contrat : Ventilation et climatisation – Locaux administrati
+ fs et divers - Marchés d’entretien avec garantie totale des installati
+ ons techniques\nAcheteur : Office public de l'Habitat de Grand Poitiers (
+ Ekidom)\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2021L50017000000\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.g
+ ithub.io/fin-cvc-86.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de Grand Poitiers (Ekidom) 
+ : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

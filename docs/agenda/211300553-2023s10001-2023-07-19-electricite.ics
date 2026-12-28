@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211300553-2023s10001-2023-07-19-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Marseille (Direction ressources humaines) : con
+ trat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance multi technique des inst
+ allations et équipements du musée de la vieille Charité - 2 lots - Él
+ ectricité courants forts\, éclairage de sécurité\, onduleurs\, TGBT\,
+  transformateur\, Électricité courants faibles\, intrusion\, contrôle 
+ d…\nAcheteur : Commune de Marseille (Direction ressources humaines)\nFi
+ n estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à 
+ citer : 2023S10001\nTéléphone : 04 91 55 11 11\nDemandez si l'appel d'o
+ ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
+ s://lotavis.github.io/fin-electricite-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Marseille (Direction ressources humaines) :
+  contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

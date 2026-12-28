@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:228000014-2023s00369-2023-12-11-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Département de la Somme : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive\, corrective et curative des
+  installations frigorifiques et des centrales de traitement d’air de ce
+ rtains bâtiments du Département de la Somme\nAcheteur : Département de
+  la Somme\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2023S00369\nTéléphone : 03 22 71 80 80\nDemandez 
+ si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.
+ \nFiche : https://lotavis.github.io/fin-cvc-80.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Département de la Somme : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

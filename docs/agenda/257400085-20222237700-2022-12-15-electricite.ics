@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:257400085-20222237700-2022-12-15-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Syndicat des énergies et de l'aménagement numérique de 
+ la Haute-Savoie : contrat bientôt fini
+DESCRIPTION:Contrat : Demi Quartier\, Praz sur Arly\, Magland maintenance 
+ et gros entretien et renouvellement de l'éclairage public\nAcheteur : Sy
+ ndicat des énergies et de l'aménagement numérique de la Haute-Savoie\n
+ Fin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence 
+ à citer : 20222237700\nTéléphone : 04 50 33 50 60\nDemandez si l'appel
+  d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : 
+ https://lotavis.github.io/fin-electricite-74.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Syndicat des énergies et de l'aménagement numérique
+  de la Haute-Savoie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

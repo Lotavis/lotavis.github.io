@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219711165-2025mapadcto00-2025-07-22-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Morne-à-l'Eau : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et curative des installation
+ s de climatisation Desbatiments de la Ville de Morne à l’eau\nAcheteur
+  : Commune de Morne-à-l'Eau\nFin estimée : vers 07/2027\, à confirmer 
+ avec l'acheteur\nRéférence à citer : 2025MAPADCTO00\nTéléphone : 05 
+ 90 24 27 09\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-971.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Morne-à-l'Eau : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

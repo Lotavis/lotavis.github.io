@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:492713912-2021fdn9805doi00-2021-06-29-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Côte d'Azur Habitat : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation chauffage - Lot 1-Nice Est\nAcheteur : 
+ Côte d'Azur Habitat\nFin estimée : vers 06/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 2021Fdn9805DOI00\nTéléphone : 04 93 18 
+ 75 13\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Côte d'Azur Habitat : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

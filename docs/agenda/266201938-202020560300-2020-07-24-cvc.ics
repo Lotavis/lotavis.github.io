@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:266201938-202020560300-2020-07-24-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre communal d'Action sociale : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation de chauffage\, de traitemen
+ t d’air\, de production d’eau chaude sanitaire\, de traitement de l
+ ’eau et d’analyse de la légionellose des bâtiments du CCAS de la Vi
+ lle de Calais\nAcheteur : Centre communal d'Action sociale\nFin estimée 
+ : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202
+ 020560300\nDemandez si l'appel d'offres est paru\, sinon quand il paraît
+ ra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre communal d'Action sociale : contrat bientôt fi
+ ni
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

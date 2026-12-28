@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:244900015-2021a21123f00000-2021-11-15-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Communauté urbaine Angers Loire Métropole : contrat bien
+ tôt fini
+DESCRIPTION:Contrat : Travaux de renouvellement des armoires de commande d
+ es postes de refoulement d’Angers Loire Métropole\nAcheteur : Communau
+ té urbaine Angers Loire Métropole\nFin estimée : vers 11/2027\, à con
+ firmer avec l'acheteur\nRéférence à citer : 2021A21123F00000\nTéléph
+ one : 02 41 05 50 00\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-el
+ ectricite-49.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté urbaine Angers Loire Métropole : contrat 
+ bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

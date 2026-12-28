@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:552038200-2019chaut006700-2019-07-25-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Elogie - SIEMP : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de rénovation partielle et exploitation des
+  installations de chauffage et eau chaude sanitaire\nAcheteur : Elogie - 
+ SIEMP\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéfé
+ rence à citer : 2019CHAUT006700\nDemandez si l'appel d'offres est paru\,
+  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.gith
+ ub.io/fin-cvc-78.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Elogie - SIEMP : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
