@@ -444,7 +444,7 @@ def message_pret(c: dict) -> str:
 FAUTES = {"chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
           "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
           "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
-          "ventilaiton": "ventilation"}
+          "ventilaiton": "ventilation", "revêtemets": "revêtements", "ravaux": "travaux"}
 FAUTES_RE = re.compile(r"\b(?:" + "|".join(FAUTES) + r")\b", re.I)
 
 
@@ -2132,6 +2132,10 @@ def etiquette_lot(lot: str, ao: dict) -> str:
     t = re.sub(r"(?<=\w) Ce lot comporte .*$", "", t, flags=re.S)      # contrôle n° 53 : une phrase collée au nom du lot
     t = re.sub(r"^(lot\s*\w+\s*:)\s*:\s*", r"\1 ", t, flags=re.I)             # 26-117684 : « Lot 16 : : CVC »
     t = re.sub(r"\b(\w{5,}) \1\b", r"\1", t, flags=re.I)                    # 26-117914 : « Électricité électricité »
+    # 27/12 (menuisier, Gironde) : « menuiserie Extérieures », « plâtrerie Menuiserie intérieure »
+    t = re.sub(r"(?<=[a-zà-ÿ] )(?:Ext[ée]rieur|Int[ée]rieur|Menuiserie|Peinture|Plomberie|[ÉE]lectricité|Couverture|Chauffage|Zinguerie|Ventilation|"
+               r"Sanitaire|Climatisation|Aluminium|Bois|Serrurerie|Bardage|[ÉE]tanchéité)(?=e?s?\b)", lambda m: m.group(0).lower(), t)
+    t = re.sub(r"\bde (?=étanchéité|électricité)", "d'", t)
     if ao.get("_fluides") and re.search(r"""(?i)\bfluides?["»\s]*$""", t):
         t = f"{t} ({ao['_fluides']})"
     # « Lot 3 : Macro-LOT C : Charpente » (26-124675, regard extérieur du 25/12) : la lettre est celle du dossier de l'acheteur
@@ -2544,8 +2548,10 @@ def visite_txt(ao: dict) -> str:
                 "demandez à l'acheteur avant de répondre</span>")
     rects = [r for r in RECTIFICATIFS if r.get("parle_visite") and ao["idweb"] in (r.get("annonce_lie") or [])]
     if rects:                                       # les dates du dernier rectificatif, sinon « voir l'avis »
-        lue = visite_avis(max(rects, key=lambda r: (r.get("dateparution") or "", r["idweb"])), oblige_ailleurs=True)
+        dernier = max(rects, key=lambda r: (r.get("dateparution") or "", r["idweb"]))
+        lue = visite_avis(dernier, oblige_ailleurs=True)
         fin = lue and lue[1]
+        heure = heure_visite(texte_avis(dernier), fin) if fin else ""       # 26-125123 : seconde visite, 10 h à 11 h
     debut = "Visite du site obligatoire" + (" pour certains lots" if lots else "")
     if isinstance(lots, list):
         # contrôle n° 40 (26-116035) : visite obligatoire pour le seul gros œuvre, alerte « passée » sur la fiche peinture
@@ -2581,7 +2587,7 @@ def visite_txt(ao: dict) -> str:
     if fin < date.today():
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                 "Demandez à l'acheteur avant de répondre</span>")
-    return (f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}' + (ao.get("_heure_visite") or "" if not rects else "")
+    return (f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}' + (heure if rects else ao.get("_heure_visite") or "")
             + (", à condition de prévenir l'acheteur avant : inscription ou rendez-vous, voir l'avis" if ao.get("_inscription") else "")
             + (". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else "") + "</span>")
 
@@ -3878,7 +3884,7 @@ RECTIFS_LUS = set("""
     26-120907 26-121598 26-121973 26-122544 26-122261 26-118935 26-119690 26-115756 26-116976 26-122339 26-120022 26-121899 26-123269
     26-121237 26-119499 26-122447 26-112787 26-117821 26-116848 26-120057 26-122736 26-122761 26-122935 26-117836 26-117701 26-118413
     26-122466 26-122474 26-122897 26-123154 26-120889 26-120024 26-119785 26-119290 26-119521 26-119750 26-122977 26-123447 26-123562
-    26-123533 26-124834
+    26-123533 26-124834 26-125123
 """.split())
 _PIECES = r"(?:\bcctp\b|\bdpgf\b|\bdce\b|dossier de consultation|\bpieces\b|\bcriteres|reglement de (?:la )?consultation|\bplans?\b)"
 _CHANGE = r"(?:modifi\w*|complete[es]*|ajoute?r?|rajout|mis a jour|nouvelles? versions?)"
@@ -3892,7 +3898,7 @@ PAS_MODIFIE = re.compile(r"se reserve|\baucune?s? (?:autres? )?(?:modification|c
 def dossier_modifie(correction: str) -> bool:
     """L'acheteur dit avoir changé le dossier à télécharger. « Se réserve le droit d'apporter des modifications » n'en est pas une."""
     return any(DOSSIER_MODIFIE.search(p) and not PAS_MODIFIE.search(p) or re.fullmatch(r"\W*(?:cctp|dpgf)\b.{0,30}", p)     # Yvetot : « CCTP article 5.8.10 »
-               for p in re.split(r"(?<!\d)\.\s|\|", plat(correction)))
+               for p in re.split(r"(?<!\d)\.\s|\|", re.sub(r"\betc\s*(?:\.+|…)", "etc", plat(correction))))      # « ( plans, CCTP etc...) » ne finit pas la phrase
 
 
 def corriger_avis(a: dict) -> None:

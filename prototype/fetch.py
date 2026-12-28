@@ -283,7 +283,9 @@ def date_reportee(r: dict, donnees) -> str | None:
 MOIS = {"janvier": 1, "fevrier": 2, "février": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7,
         "aout": 8, "août": 8, "septembre": 9, "octobre": 10, "novembre": 11, "decembre": 12, "décembre": 12}
 _CLE = re.compile(r"(?:remise|r[ée]ception|d[ée]p[oô]t)s?\s+des\s+(?:offres|plis)|\bDLRO\b|limites?\s+des\s+offres|"
-                  r"date\s+(?:limite\s+)?de\s+remise", re.I)    # « La date de remise est offre est repoussée » (26-122761)
+                  r"date\s+(?:limite\s+)?de\s+remise|"
+                  # 26-125057 (école de Mayotte) : « La date de clôture de la présente consultation a été modifié au 22 janvier »
+                  r"date\s+(?:et\s+heure\s+)?(?:limite\s+)?de\s+cl[oô]ture(?!\s+des\s+(?:questions|candidatures|inscriptions))", re.I)    # « La date de remise est offre est repoussée » (26-122761)
 # ce qui suit la date limite des offres et parle d'autre chose : questions, visites, renseignements, pièces
 _FIN = re.compile(r"questions|visite|renseignements|\bDCE\b|\bRC\b|num[ée]ro|candidats\s+devront|[.;]\s+(?!lire\b)[A-ZÉ]|\"\s*[,}\]]", re.I)
 _DATE = re.compile(r"(?:(\d{1,2})/(\d{1,2})/(\d{2,4})|(1er|\d{1,2})\s+(" + "|".join(MOIS) + r")(?:\s+(\d{4}))?)"

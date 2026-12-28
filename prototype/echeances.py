@@ -531,6 +531,9 @@ RETIRES_LUS = {
                ("130020332", "2023130019175100"),
                ("130010119", "2023170012549000"),
                ("130010119", "2023170012537100"),
+               # Part de la police (06, 83) et de la gendarmerie (83) dans le lot 4 de l'accord régional Provence-Alpes-Côte d'Azur
+               # (23-121922, même titulaire), lu le 28/12/2026
+               ("130020357", "2023130019009500"), ("130020357", "2024130019130000"), ("130020357", "2024130019131000"),
                ("263400160", "20232023S0779600"),  # CHU de Montpellier : révision de pompes et moteurs
                # Part d'un service dans un accord-cadre régional de l'État : même entreprise que le lot régional, déjà
                # affiché, et rien à gagner seul (1 050 € sur 4 ans à Montbard). Lu dans la source le 24/12/2026.
@@ -679,6 +682,12 @@ COPIES_REPRISES = {("200003200", "20230013"),     # Haras Lupin : le contrat com
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # Indre-et-Loire : un titre commun à 14 contrats, trois lots de couverture fondus en une fiche ; contrats dans 24-8735,
+    # numéros des lots dans 23-128823
+    **{("223700014", r): "Patrimoine départemental, travaux d’entretien et de grosses réparations 2024-2027 - Lot " + lot
+       for n, lot in ((216, "2 : Serrurerie, menuiserie aluminium"), (219, "6 : Couverture, secteur Nord"), (220, "7 : Couverture, secteur Sud"),
+                      (221, "8 : Couverture, patrimoine ancien"), (227, "14 : Plomberie, secteur Sud"), (228, "15 : Plomberie, secteur Nord"))
+       for r in (f"2023{n}", f"2023{n}00")},
     ("130022478", "20232023S1367200"): "Maintenance des installations de chauffage, ventilation et climatisation de l’ensemble des CCI de l’Occitanie, hors Aveyron et Lozère",
     ("130022478", "20232023S1367400"): "Maintenance et entretien des installations de chauffage, ventilation et climatisation des CCI de l’Aveyron et de la Lozère",
     # Haute-Saône : un titre commun aux 4 lots ; leurs noms sont dans l'avis 23-110927
@@ -2152,13 +2161,14 @@ def main() -> None:
             f["_noms"] |= f.get("_co", set())
             f["_tits"] |= {tit for tit, _ in f.get("_co", set())}
             paquets: list = []
-            for tit, nom in sorted(f["_noms"]):
+            # une copie sans titulaire n'est pas une seconde entreprise (Indre-et-Loire, 28/12)
+            for tit, nom in sorted(x for x in f["_noms"] if any(x)):
                 lies = [p_ for p_ in paquets if tit in p_["t"] or (nom and meme_entreprise(nom, p_["n"]))]
                 neuf = {"t": {tit}, "n": [nom] if nom else []}
                 for p_ in lies:
                     neuf["t"] |= p_["t"]; neuf["n"] += p_["n"]; paquets.remove(p_)
                 paquets.append(neuf)
-            f["attributaires"] = max(min(len(f["_tits"]), len(paquets) or 1), f["_nb"])
+            f["attributaires"] = max(min(len(f["_tits"] - {""}) or 1, len(paquets) or 1), f["_nb"])
             fiche = {k: v for k, v in f.items() if not k.startswith("_")}
             if f["_qui"] == "200052264" and f["objet"] == TITRE_GRAND_EST and f["_cpv"] in LOTS_GRAND_EST:
                 lots_nommes[f["reference"]] = ("Accord-cadre relatif aux travaux d’entretien courant, de maintenance et de mise en "
