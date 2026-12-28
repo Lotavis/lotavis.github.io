@@ -174,7 +174,8 @@ border-radius:10px;padding:12px;text-decoration:none}.deps b{font-variant-numeri
 .deps em{font-style:normal;color:var(--muted);white-space:nowrap}
 .outil{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 10px}
 .outil label{display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px}
-.outil input[type=checkbox]{width:22px;height:22px}
+.outil input[type=checkbox]{width:22px;height:22px;flex:none}
+.petits label{border:1px solid currentColor;border-radius:10px;padding:10px 14px;cursor:pointer}
 .liens{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .liens a{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:99px;
 padding:8px 14px;text-decoration:none;font-size:15px}
@@ -213,7 +214,7 @@ var p=document.getElementById('petits');if(p){var f=function(){
 document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=SEUIL});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
 h.hidden=!n||!n.querySelector('li:not([hidden])')});
-var re=document.getElementById('resume');if(re)re.hidden=p.checked;
+var re=document.getElementById('resume');if(re)re.hidden=p.checked;document.getElementById('tri').hidden=!p.checked;
 var gr=document.getElementById('gros');if(gr){gr.hidden=p.checked;gr.nextElementSibling.hidden=p.checked}};p.addEventListener('change',f)}
 var r=document.getElementById('recents');if(r){r.addEventListener('change',function(){
 document.querySelectorAll('.fiches li.c').forEach(function(li){li.hidden=r.checked&&!li.hasAttribute('data-paru')});
@@ -419,13 +420,23 @@ def quoi_dire(c: dict) -> str:
     ref = f", référence {r}" if 6 <= len(r) <= 10 else ""       # « 20232023M0320000 » ne se dit pas à voix haute
     # regard extérieur (28/12, électricien, Nord) : « à l'accueil, on va me demander lequel ». Le titre, coupé au mot.
     objet = titre_clair(c.get("objet_lisible") or propre(c["objet"]))[0]
-    if len(objet) > 100:
-        objet = objet[:100].rsplit(" ", 1)[0].rstrip(" ,;:.-–(") + "…"
+    def coupe(t, n):
+        if len(t) <= n:
+            return t
+        t = re.sub(r"(?:[\s,;:.(–-]+(?:de|des|du|et|ou|les?|la|dans|en|à|au|aux|sur|par|pour|tous|[Ll]ot))*[\s,;:.(–-]*$", "", t[:n].rsplit(" ", 1)[0])
+        return t + "…"
+    # même jour (plombière, Rhône) : la phrase s'arrêtait avant « Lot 29 - plomberie chauffage VMC », son seul lot
+    lots = [x.start() for x in re.finditer(r"\b[Ll]ot (?:n ?° ?)?\d", objet)]
+    if len(objet) > 100 and lots and lots[-1] > 60:
+        objet = coupe(objet[:lots[-1]].rstrip(" ,;:.-–("), 60) + ", " + coupe(objet[lots[-1]:], 80).replace("Lot", "lot", 1)
+        objet = objet.replace("…, ", "… ")
+    objet = coupe(objet, 150 if lots else 100)
     return (f'<details class="msg"><summary>Que dire au téléphone ?</summary><p class="modele">'
             f"« Bonjour, [nom], entreprise {de} à [ville]. Qui s'occupe de vos contrats {de} ? »\n\n"
             f"« Vous avez un contrat signé le {datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}{esc(ref)} : {esc(objet.rstrip(' .'))}{'' if objet.endswith('…') else '.'} Quand se "
             "termine-t-il ? Comptez-vous le relancer, et sur quelle plateforme ? »\n\n"
-            "Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas.</p></details>")
+            "Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas. "
+            "Cet acheteur a d'autres contrats sur cette page ? Parlez-en dans le même coup de téléphone.</p></details>")
 
 
 def deja_ouvert(c: dict) -> bool:
@@ -4361,30 +4372,31 @@ def main() -> None:
                              f"{euro(GROS_MARCHE)} par an et par entreprise. Difficile à prendre seul : à viser en "
                              'groupement ou en sous-traitance.</p><ul class="fiches">'
                              + fiches_fin(grands) + "</ul>" + (resume if len(grands) == len(items) else ""))
-            corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien ou de maintenance '
-                     # deux regards extérieurs (23/12, Baugé) : « dans les 12 mois » en haut, « 2027 ou 2028 » sur la fiche
-                     f'{"se terminent" if len(items) > 1 else "se termine"} '
-                     f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates," if any(map(fin_autre, items)) else "dans les 12 mois,"} chez '
-                     f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}.'
-                     # mesuré le 26/12 : première fiche sous le premier écran sur 119 pages mobiles de 311 ; le seuil est écrit plus bas
-                     + ((" Tous sont de gros marchés." if len(grands) > 1 else " C'est un gros marché.") if len(grands) == len(items) else
-                        f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, <a href="#gros">en bas de page</a>.' if grands else "")
+            # regard extérieur (28/12, électricien, Nord) : « 11 lignes grises, je saute », « gros marché expliqué en bas de page »,
+            # « un seul appel : coup de fil ou appel d'offres ? » (la phrase est passée dans « Que dire au téléphone ? »)
+            tenus = "tenus par d'autres entreprises, se terminent" if len(items) > 1 else "tenu par une autre entreprise, se termine"
+            corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien, '
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
-                     + (" Des entreprises les ont" if len(items) > 1 else " Une entreprise l'a") + " encore"
-                     + (". Quand un appel d'offres est déjà paru, la fiche le dit : répondez-y tout de suite." if annonce_deja_vue(items)
-                        else ", aucune annonce trouvée à ce jour : pas d'offre à envoyer pour l'instant.")
-                     + " <strong>Présentez-vous à l'acheteur avant qu'il publie l'appel d'offres.</strong>"
-                     # regard extérieur (23/12, Saumur) : trois fiches de la même mairie, trois appels ? À lire avant les fiches
-                     + (f""" Un seul {'coup de téléphone' if any('href="tel:' in b for b in blocs) else 'message'} peut suffire pour tous les contrats d'un même acheteur."""
-                        if acheteurs < len(items) else "")
+                     f'{tenus} '
+                     # deux regards extérieurs (23/12, Baugé) : « dans les 12 mois » en haut, « 2027 ou 2028 » sur la fiche
+                     f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates," if any(map(fin_autre, items)) else "dans les 12 mois"} chez '
+                     f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}. '
+                     # mesuré le 26/12 : première fiche sous le premier écran sur 119 pages mobiles de 311
+                     + ((f"Tous sont de gros marchés, plus de {euro(GROS_MARCHE)} par an. " if len(grands) > 1 else
+                         f"C'est un gros marché, plus de {euro(GROS_MARCHE)} par an. ") if len(grands) == len(items) else
+                        f'{pluriel(len(grands), "gros marché", "gros marchés")}, plus de {euro(GROS_MARCHE)} par an, '
+                        f'{"sont" if len(grands) > 1 else "est"} <a href="#gros">en bas de page</a>. ' if grands else "")
+                     + ("Si l'appel d'offres est déjà paru, la fiche le dit : répondez-y tout de suite. <strong>Sinon, présentez-vous à "
+                        "l'acheteur avant l'annonce.</strong>" if annonce_deja_vue(items) else
+                        "Aucune annonce trouvée pour les remplacer : <strong>présentez-vous à l'acheteur avant qu'elle paraisse.</strong>").replace("les remplacer", "les remplacer" if len(items) > 1 else "le remplacer")
                      # regard extérieur (23/12, peintre, Gironde) : 6 appels d'offres ouverts, trouvés par hasard tout en bas
-                     + (f' Ouvert en ce moment : <a href="{metier}-{dep}.html">'
+                     + (f' Pour répondre dès maintenant, à d\'autres travaux : <a href="{metier}-{dep}.html">'
                         f"""{pluriel(len(ouv.get((metier, dep), [])), "appel d'offres", "appels d'offres")}</a>."""
                         if ouv.get((metier, dep)) else "") + "</p>"
                      # le nombre est dans la case : le texte du haut parlait de 13 contrats quand il en restait 1. Rien à
                      # cocher si tous les contrats, ou aucun, sont petits.
-                     + (f'<div class="outil"><label><input type="checkbox" id="petits"> Voir seulement les petits marchés, '
-                        f'moins de {euro(PETIT_MARCHE)} par an ({petits} sur {len(items)})</label></div>'
+                     + (f'<div class="outil petits"><label><input type="checkbox" id="petits"> <span><strong>Vous cherchez plus petit ?</strong> Voir les '
+                        f'contrats de moins de {euro(PETIT_MARCHE)} par an ({petits} sur {len(items)})<small id="tri" hidden> Liste réduite : {pluriel(petits, "contrat")}.</small></span></label></div>'
                         if 0 < petits < len(items) else "")
                      + "".join(blocs)
                      + '<p class="note">La date de fin est une estimation : date de signature + durée déclarée par '
