@@ -2216,13 +2216,14 @@ def une_seule_fois(corps: str) -> str:
     return tete + sep + suite
 
 
-# Plateformes dont les liens ont été ouverts le 27/12/2026 : 33 essais, 33 fois la consultation de l'avis. Les autres (PLACE en
-# maintenance, achatpublic.com qui refuse la lecture) sont nommées sans lien.
-PLATEFORMES = re.compile(r"(?:^|\.)(?:marches-publics\.info|aws-achat\.info|e-marchespublics\.com|marches\.maximilien\.fr|marchespublics596280\.fr|"
+# Plateformes dont les liens ont été ouverts le 27/12/2026 : 33 essais, 33 fois la consultation de l'avis. PLACE
+# (marches-publics.gouv.fr), en maintenance ce jour-là : 15 essais sur 15 le 28/12. Les autres (achatpublic.com, qui refuse la
+# lecture, marches-securises.fr) sont nommées sans lien.
+PLATEFORMES = re.compile(r"(?:^|\.)(?:marches-publics\.gouv\.fr|marches-publics\.info|aws-achat\.info|e-marchespublics\.com|marches\.maximilien\.fr|marchespublics596280\.fr|"
                          r"marches\.megalis\.bretagne\.bzh|demat-ampa\.fr|marches\.ternum-bfc\.fr|webmarche\.solaere\.recia\.fr|klekoon\.com|"
                          r"marchespublics\.paysdelaloire\.fr|mpe\.mairie-marseille\.fr|marchespublics\.nantesmetropole\.fr|eguadeloupe\.com|"
                          r"profilacheteur\.meuse\.fr|plateforme\.alsacemarchespublics\.eu)$")
-PLATEFORMES_SANS_LIEN = re.compile(r"(?:^|\.)(?:marches-publics\.gouv\.fr|achatpublic\.com|marches-securises\.fr)$")
+PLATEFORMES_SANS_LIEN = re.compile(r"(?:^|\.)(?:achatpublic\.com|marches-securises\.fr)$")
 CASES_DOSSIER = ("/urlDocConsul", "cac:CallForTendersDocumentReference/cac:Attachment/cac:ExternalReference/cbc:URI", "/urlProfilAch",
                  "/urlProfilAcheteur", "cbc:BuyerProfileURI")
 
