@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:434059192-202394921300-2023-06-29-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Office public de l'Habitat d'Eure-et-Loir (Habitat Eurelie
+ n) : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux de vérification des installations de plombe
+ rie des logements et parties communes sur le patrimoine - Lot 2 : Sud Oue
+ st\nAcheteur : Office public de l'Habitat d'Eure-et-Loir (Habitat Eurelie
+ n)\nFin estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéféren
+ ce à citer : 202394921300\nDemandez si l'appel d'offres est paru\, sinon
+  quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc
+ -28.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat d'Eure-et-Loir (Habitat Eur
+ elien) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200023414-2022m22057000000-2022-08-05-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Métropole Rouen Normandie : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation des installations de chauff
+ age\, de climatisation\, de ventilation\, d’eau chaude sanitaire pour l
+ es bâtiments métropolitains - Lot n°7 Le 108\nAcheteur : Métropole Ro
+ uen Normandie\nFin estimée : vers 08/2027\, à confirmer avec l'acheteur
+ \nRéférence à citer : 2022M22057000000\nTéléphone : 08 00 02 10 21\n
+ Demandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur q
+ uel site.\nFiche : https://lotavis.fr/fin-cvc-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Métropole Rouen Normandie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

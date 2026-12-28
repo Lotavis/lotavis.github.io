@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:268708518-20232023s2282100-2023-11-24-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Centre Hospitalier et Universitaire de Limoges (CHU Dupuyt
+ ren Limoges) : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance préventive et corrective avec assistanc
+ e technique 24h/24 des onduleurs pour les établissements du GHT Limousin
+  - Maintenance des onduleurs des établissements de la Corrèze\nAcheteur
+  : Centre Hospitalier et Universitaire de Limoges (CHU Dupuytren Limoges)
+ \nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence
+  à citer : 20232023S2282100\nTéléphone : 05 55 05 60 32\nDemandez si l
+ 'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFi
+ che : https://lotavis.fr/fin-electricite-19.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier et Universitaire de Limoges (CHU Du
+ puytren Limoges) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

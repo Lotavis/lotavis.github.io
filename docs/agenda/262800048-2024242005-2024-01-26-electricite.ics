@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:262800048-2024242005-2024-01-26-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Centre Hospitalier de Chartres (Hôtel Dieu) : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Maintenance préventive et corrective des onduleurs 
+ ainsi que la fourniture des pièces détachées pour les Centres Hospital
+ iers de Chartres et Dreux\nAcheteur : Centre Hospitalier de Chartres (Hô
+ tel Dieu)\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 2024242005\nDemandez si l'appel d'offres est paru\,
+  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/f
+ in-electricite-28.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier de Chartres (Hôtel Dieu) : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

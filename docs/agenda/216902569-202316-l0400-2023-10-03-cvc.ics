@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216902569-202316-l0400-2023-10-03-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Vaulx-en-Velin (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation et maintenance des installations de cha
+ uffage ventilation climatisation et eau chaude sanitaire des bâtiments c
+ ommunaux - Lot 4 : exploitation et maintenance installations chauffage ga
+ z - équip administratifs\, sportifs\, culturels et autres…\nAcheteur :
+  Commune de Vaulx-en-Velin (mairie)\nFin estimée : vers 06/2027\, à con
+ firmer avec l'acheteur\nRéférence à citer : 202316_L0400\nTéléphone 
+ : 04 72 04 80 80\nDemandez si l'appel d'offres est paru\, sinon quand il 
+ paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Vaulx-en-Velin (mairie) : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
