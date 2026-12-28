@@ -1917,6 +1917,12 @@ PAS_LES_TRAVAUX = re.compile(r"validite|recours|offre|garantie|preparation|attes
 EN_MOIS = {"MONTH": 1, "WEEK": 7 / 30.4, "DAY": 1 / 30.4, "YEAR": 12, "mois": 1, "semaines": 7 / 30.4, "jours": 1 / 30.4, "an": 12, "ans": 12}
 
 
+TRANCHE = re.compile(r"(?<!sans )(?<!ni )(?<!aucune )(?<!pas de )\btranches? (?:optionnel|conditionnel)")
+# un recours, un paiement, un motif d'attente ou la préparation « non incluse » ne sont pas la durée du marché (28/12, 26-118274, 26-119856)
+PAS_LA_DUREE = re.compile(r"non incluse? dans|refere|recours|notification (?:de |du )?(?:rejet|cette decision)|\bsignature du contrat|\bpay(?:e|er|ees|es)\b|paiement|"
+                          r"virement|le juge|contestant la validite|delai reglementaire")
+
+
 def duree_avis(ao: dict) -> str | None:
     """« 7 mois » : la durée écrite dans le champ prévu. Regard extérieur du 23/12 (peintre, Gironde) : 5 fiches sur 6
     sans montant, rien pour juger la taille. Rien si les lots diffèrent, si le contrat se renouvelle ou si le
@@ -1960,6 +1966,12 @@ def duree_avis(ao: dict) -> str | None:
         return None
     mois = durees.pop()
     texte = sans_accent(" | ".join(v for _, v in feuilles)).lower()
+    # Contrôles n° 54 et 63 (Crogny, 26-123849) : une tranche en option faisait taire les 33 mois écrits pour chaque lot
+    option = bool(TRANCHE.search(texte))
+    # 26-119056 : 15 mois dans la case, « tranche ferme (…) 10 semaines » dans le texte : contredit, rien n'est affiché
+    if any(abs(int(m[1]) * EN_MOIS[m[2]] - mois) > 1 for m in re.finditer(r"tranche ferme[^|/]{0,60}?\b(\d{1,3}) (mois|semaines|jours)\b", texte)):
+        return None
+    texte = re.sub(r"\btranches? (?:optionnel|conditionnel)", "travaux en option", texte)
     if not 1 <= mois <= 240 or DUREE_VARIABLE.search(texte):
         return None
     for m in DELAI_ECRIT.finditer(texte):
@@ -1968,10 +1980,17 @@ def duree_avis(ao: dict) -> str | None:
         # ou un marché similaire. 24 avis affichés en perdaient leur durée. Gardé si la phrase parle d'exécuter les travaux.
         avant = texte[max(0, m.start() - 80):m.start()]
         if re.search(r"(?:\bdans (?:un|le) |\bdispose d.un |preparation d.une )$", avant) and not re.search(r"travaux|execut|realis|livr", avant) \
-                or "suspension de signature" in entre:
+                or "suspension de signature" in entre or PAS_LA_DUREE.search(re.split(r" \| |\. ", texte[max(0, m.start() - 160):m.start()])[-1] + m[0]):
             continue
         if not PAS_LES_TRAVAUX.search(entre) and abs(int(n) * EN_MOIS[unite] - mois) > 1:
             return None
+    return _duree_dite(mois) + (EN_OPTION if option else "")
+
+
+EN_OPTION = "<small>Certains travaux sont en option</small>"
+
+
+def _duree_dite(mois: float) -> str:
     rond = round(mois)
     if mois % 1 == 0.5:                 # 26-122127 : « 11 mois et 2 semaines »
         return f"{int(mois)} mois et demi"
@@ -2972,7 +2991,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(sans_faute(lieu.replace('LIBOUNRE', 'LIBOURNE')))}</dd></div>" if lieu else ""
     # même regard : « 9 mois : tout en bas, on m'apprend que c'est tout le marché, pas la peinture »
     tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 else ""
-    duree_txt = f"<div><dt>Durée du marché</dt><dd>{ao['_duree']}{tous_lots}</dd></div>" if ao.get("_duree") else ""
+    # l'option en dernier : lues à la suite, « en option » puis « pour l'ensemble des lots » disaient que tous les lots sont en option
+    duree = ao.get("_duree") or ""
+    option = EN_OPTION if duree.endswith(EN_OPTION) else ""
+    duree_txt = f"<div><dt>Durée du marché</dt><dd>{duree.replace(EN_OPTION, '')}{tous_lots}{option}</dd></div>" if duree else ""
     lien, hote = ao.get("_dossier") or ("", "")
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>.' if ref else "")
     if hote and not lien:

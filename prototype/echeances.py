@@ -185,6 +185,10 @@ LIEUX_LUS = {
 # Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
+    # Contrôle n° 63 (28/12/2026) : relancés bien avant la moitié de leur durée. SDIS de la Marne, plomberie, lots 7 et 8 : je
+    # l'avais écarté à tort, le nouveau contrat est signé (2024_S_0002). Compiègne : même objet, logements et locaux techniques.
+    ("285100012", "2022_S_0019_0700"): ("24-15273", True), ("285100012", "2022_S_0019_0800"): ("24-15273", True),
+    ("130025190", "2023170012075100"): ("24-38576", True), ("130025190", "2023170012066000"): ("24-68662", True),
     # Lecture d'avance du 26/12/2026 (contrats qui entrent d'ici au 09/02/2027), sur le texte entier des avis
     ("227900016", "2024240240000002"): ("26-53695", True),   # Deux-Sèvres, secteur Gâtine
     ("269710414", "2023S00712"): ("26-112415", True),   # GHT Guadeloupe, plomberie : Beauperthuy
@@ -682,6 +686,10 @@ COPIES_REPRISES = {("200003200", "20230013"),     # Haras Lupin : le contrat com
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # Contrôle n° 63 : un titre commun à tous les lots ; leurs noms sont dans 22-155492 (Marne) et 23-87386 (Savoie)
+    ("285100012", "2022_S_0019_0400"): "Travaux d’amélioration et d’entretien du patrimoine du SDIS de la Marne - Lot 4 : Menuiserie, plâtrerie, secteur Sud",
+    ("227300019", "2023039"): "Petits travaux d’entretien, travaux de maintenance et travaux urgents dans les collèges et bâtiments départementaux - Lot 3 : Menuiserie bois, territoires de Chambéry et Deux Lacs",
+    ("227300019", "2023041"): "Petits travaux d’entretien, travaux de maintenance et travaux urgents dans les collèges et bâtiments départementaux - Lot 5 : Couverture, zinguerie, charpente",
     # Indre-et-Loire : un titre commun à 14 contrats, trois lots de couverture fondus en une fiche ; contrats dans 24-8735,
     # numéros des lots dans 23-128823
     **{("223700014", r): "Patrimoine départemental, travaux d’entretien et de grosses réparations 2024-2027 - Lot " + lot
