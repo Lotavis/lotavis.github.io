@@ -33,7 +33,7 @@ from zoneinfo import ZoneInfo
 from accents import apprendre, corriger, ville_dans_nom
 from lieux import dep_cp
 from metiers import MOTS_METIER, hors_metier, lot_electricien, lot_tous_corps, plat, plusieurs_metiers
-from score import METIERS, analyse, metier_of
+from score import METIERS, analyse, metier_of, nom_de_lot
 
 # Domaine acheté par Hugo le 24/12/2026. À remplir (« lotavis.fr ») seulement quand la zone DNS mène à GitHub : dès que le
 # fichier CNAME est publié, GitHub renvoie l'ancienne adresse vers le domaine, et le site serait coupé.
@@ -667,6 +667,7 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     if t != avant:                       # la fin coupée par la source vient d'être retirée : le reste est entier
         decp = False
     t = re.sub(r"^AO (?=Maintenance)", "", t)
+    t = re.sub(r"(?<=\(\d\d\))\.(?=[A-Z])", ". ", t)       # contrôle n° 63 : « Cherbourg (50).Ensemble de bureaux »
     t = re.sub(r'^CVC_4_ARA_2023 - Maintenance/Exploitation CVC "services" du ',
                "Chauffage, ventilation et climatisation des services de l'État : maintenance et exploitation, ", t)
     t = re.sub(r"^CVC_4_ARA_2023 - Maintenance/Exploitation CVC des logements de Gendarmerie du ",
@@ -1583,6 +1584,10 @@ EN_PARTIE = re.compile(r"(?i)parties?\W{1,4}(?:accord-cadre|à (?:bons? de )?com
                        r"prix mixte|forfait\w*[^.;|]{0,80}bons? de commande|bons? de commande[^.;|]{0,80}forfait")
 
 
+# toute somme, dans le texte ou dans une case de l'avis, même une pénalité : dans le doute, la fiche ne dit pas « l'avis n'en donne pas »
+UN_MONTANT = re.compile(r"(?i)\d[\d\s\xa0\u202f.,]*\s*(?:€|k€|m€|euros?\b|eur\b)|(?:€|\beur\b)[^|\d]{0,12}\d{4}|(?:valeur|amount|montant)[^|]{0,40}\d{4}")
+
+
 def plafond_lots(ao: dict, plafonds: list) -> tuple | None:
     """(plus petit, plus grand) maximum d'accord-cadre des lots affichés, ou de tous les lots si la fiche n'en nomme aucun.
     Pantin (26-124877, 26/12/2026) : 12 000 000 € par lot au plus, et une fiche sans montant."""
@@ -2324,6 +2329,9 @@ def montants_lots(ao: dict, champ: str = ESTIME_DU_LOT) -> list:
         for chemin, v in _feuilles(lot):
             if re.search(r"(cac:ProcurementProject/cbc:Name(/#text)?|/description|/intitule)$", chemin):
                 noms.append(v)
+                # le nom en tête de la description, seulement s'il diffère : plafond_lots compte les entrées, lues dans cbc:Name
+                if chemin.endswith("/description") and nom_de_lot(v) != v:
+                    noms.append(nom_de_lot(v))
             if re.search(champ, chemin):
                 try:
                     montant = float(v.replace(",", ".").replace(" ", ""))
@@ -2547,6 +2555,31 @@ def heure_visite(texte: str, fin) -> str:
     return f" {lues.pop()}" if len(lues) == 1 and not vagues else " (heures dans l'avis)"
 
 
+_SOUPLE = r"(?P<mot>facultative|(?:fortement |vivement )?(?:conseill[ée]e|recommand[ée]e))(?: mais (?:non|pas) obligatoire)?"
+_VISITE_AUTRES = (re.compile(rf"(?i){_SOUPLE}\s+pour\s+(?P<qui>les autres lots|les? lots?\s*(?:n\s*°\s*)?\d[\d\s,à et-]*)"),
+                  re.compile(rf"(?i)(?:pour )?(?P<qui>les autres lots|\bautres lots)\s*[,:]\s*(?:la visite est )?{_SOUPLE}"))
+
+
+def visite_des_autres(texte: str, lots) -> str:
+    """« , facultative pour les lots 2 à 11 » : ce que l'avis dit de la visite pour les lots où elle n'est pas obligatoire.
+    Contrôle n° 63 et regard extérieur du 28/12 (Aix-en-Pévèle, 26-116035) : un peintre se croyait exclu par la visite du lot 1."""
+    if not isinstance(lots, list) or isinstance(lots, TousSauf):
+        return ""
+    for motif in _VISITE_AUTRES:
+        m = motif.search(texte or "")
+        if not m:
+            continue
+        mot = "facultative" if m["mot"].lower() == "facultative" else "conseillée"
+        nums = re.findall(r"\d{1,2}", m["qui"])
+        if nums and re.match(r"(?i)[/:.]\d|h(?:\d|\b)|heures|janv|f[ée]vr|mars|avr|mai\b|juin|juil|ao[uû]t|sept|oct|nov|d[ée]c", texte[m.end():]):
+            return ""                               # « le lot 2, 09/12/26 à 9h » : le dernier nombre est une date
+        if {int(n) for n in nums} & set(lots):      # l'avis se contredit
+            return ""
+        qui = re.sub(r"\b0+(?=\d)", "", re.sub(r"(?i)n\s*°\s*", "", m["qui"])).strip(" ,-") if nums else "les autres lots"
+        return f", {mot} pour {re.sub(r'(?:,| et| à)$', '', qui)}"
+    return ""
+
+
 def visite_txt(ao: dict) -> str:
     """Étiquette de la visite obligatoire. Une date passée se dit, sans retirer la fiche : l'acheteur seul peut dire
     s'il reste un créneau."""
@@ -2580,12 +2613,13 @@ def visite_txt(ao: dict) -> str:
         miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", l) for l in noms]
         if noms and all(miens) and not rects and not {int(m.group(1)) for m in miens} & set(lots):
             return ""       # regard extérieur du 23/12 : « pas pour moi, autant ne rien mettre »
-        debut = f"Visite du site obligatoire pour {quels}"
+        debut = f"Visite du site obligatoire pour {quels}" + ("" if rects else ao.get("_visite_autres") or "")
         if isinstance(lots, TousSauf):
             debut = f"Visite du site obligatoire, sauf pour le lot {lots.dispense}"
         if not (noms and all(miens)) and fin and fin < date.today():      # numéro du lot inconnu : pas d'alerte ferme
             return (f'<span class="tag">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
-                    "Si votre lot en fait partie, demandez à l'acheteur avant de répondre</span>")
+                    + (f"Si vous visez {quels}" if len(lots) == 1 else "Si votre lot est l'un de ceux où elle est obligatoire")
+                    + ", demandez à l'acheteur avant de répondre</span>")
     # même regard : « quel numéro de lot est le mien ? » quand l'étiquette du lot n'en porte pas
     sans_numero = (isinstance(lots, list) and bool(ao.get("lots_elec"))
                    and not all(re.search(r"(?i)\blot\s*(?:n\s*°\s*)?\d", etiquette_lot(l, ao)) for l in ao["lots_elec"]))
@@ -2961,6 +2995,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         montant_txt = f"<div><dt>Maximum, toute la durée</dt><dd>{combien}</dd></div>"
     if ao.get("_ecrit"):        # lu à la main : il prime (26-122232 : le champ « estimation » porte en fait le plafond)
         montant_txt = f'<div><dt>Montant écrit dans l\'avis</dt><dd>{esc(ao["_ecrit"][0])}</dd></div>'
+    # Quatre regards extérieurs partaient sur une fiche muette : l'explication n'arrivait qu'après toutes les fiches (28/12/2026)
+    if not montant_txt and not any(prix for _, prix in etiquettes_utiles(ao)):
+        # le lecteur suivant : « absent, ou pas clair, c'est lequel des deux ? » 343 avis sur 358 n'ont aucun montant dans tout leur texte
+        montant_txt = ("<div><dt>Montant</dt><dd><small>" + ("L'avis n'en donne pas" if ao.get("_muet") else
+                       "Pas assez clair dans l'avis pour être affiché") + "</small></dd></div>")
     # Lots à dates différentes (26-118891 : 5 et 15 janvier) : la première encore ouverte, sinon l'artisan la rate.
     futures = [x for x in ao.get("_limites") or [] if x > datetime.now(timezone.utc)]
     if h and len(futures) > 1 and futures[-1] == h:
@@ -4055,9 +4094,11 @@ def charger_ouverts(sources: list) -> dict:
             a["_limites"] = limites.get(a.get("idweb"))
             a["_decalage"] = decalage_ecrit(textes[a.get("idweb")] or "")
             a["_visite"] = visites.get(a.get("idweb"))
+            a["_visite_autres"] = visite_des_autres(textes[a.get("idweb")], (a["_visite"] or (None,))[0])
             a["_visite_libre"] = libres.get(a.get("idweb"))
             jour_visite = (a["_visite"] or a["_visite_libre"] or (None, None))[1]
             a["_heure_visite"] = heure_visite(textes[a.get("idweb")], jour_visite) if jour_visite else ""
+            a["_muet"] = not UN_MONTANT.search(textes[a.get("idweb")] or "1 €")
             a["_inscription"] = visite_sur_inscription(textes[a.get("idweb")])
             a["_case_non"] = cases_non.get(a.get("idweb"))
             a["_relance"] = est_relance(a, textes[a.get("idweb")])
@@ -4340,9 +4381,7 @@ def main() -> None:
                            if any(not re.search(MONTANT_AFFICHE, card_ouvert(a)) for a in grands) else "") + "</p>"
                         '<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in grands) + "</ul>" if grands else "")
                      + ("<p class=\"note\">« Au plus » et « Maximum » : l'acheteur commande selon ses besoins, sans dépasser cette somme. "
-                        "Ce n'est pas une somme garantie.</p>" if any(re.search(r"<dt>Maximum|<dd>[^<]*Au plus", x) for x in map(card_ouvert, items)) else "")
-                     + ("<p class=\"note\">Pas de montant pour votre lot ? L'avis n'en donne pas, ou pas clairement pour ce "
-                        "lot. La durée, quand elle est écrite, est celle de tout le marché.</p>" if any(not re.search(MONTANT_AFFICHE, x) for x in map(card_ouvert, items)) else ""))
+                        "Ce n'est pas une somme garantie.</p>" if any(re.search(r"<dt>Maximum|<dd>[^<]*Au plus", x) for x in map(card_ouvert, items)) else ""))
         else:
             corps = ('<p class="lead">Aucun appel d\'offres ouvert aujourd\'hui pour ce métier dans ce département. '
                      "La liste est mise à jour chaque matin.</p>"

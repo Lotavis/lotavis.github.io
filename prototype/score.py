@@ -143,6 +143,15 @@ def sans_lots_fermes(o, reserves: set = frozenset()) -> None:
             sans_lots_fermes(v, reserves)
 
 
+def nom_de_lot(description: str) -> str:
+    """Le nom écrit en tête de la description d'un lot (avis nationaux). CAF de l'Ariège (26-123735) : « Le LOT 2 Electricité
+    Générale CFO - CFa / Le présent lot définit… » était jeté car trop long. Sert au nom affiché et au montant du lot."""
+    n = description.split(". ")[0]
+    if re.match(r"(?i)\s*(?:le )?lot\s*(?:n\s*°\s*)?\d", n) and re.search(r"(?i)\ble pr[ée]sent lot\b", n):
+        n = re.sub(r"(?i)^\s*le (?=lot)", "", re.split(r"(?i)[\s:.–-]*\ble pr[ée]sent lot\b", n)[0])
+    return n
+
+
 def details(r: dict, metier: str = "electricite") -> dict:
     """CPV codes and electrical lot names from the full notice (eForms or FNSimple)."""
     try:
@@ -157,7 +166,7 @@ def details(r: dict, metier: str = "electricite") -> dict:
     for lot_list in walk(d, {"lot"}, []):
         for lot in lot_list if isinstance(lot_list, list) else [lot_list]:
             if isinstance(lot, dict) and lot.get("description"):
-                names.append(str(lot["description"]).split(". ")[0])
+                names.append(nom_de_lot(str(lot["description"])))
     lots = sorted({n.strip() for n in names
                    # 200 : « Lot n°17 Electricité courant fort (CFO) et courants faibles (Cfa), système de… »
                    # faisait 130 caractères et le lot disparaissait (contrôle n° 19, CHU Dijon)
