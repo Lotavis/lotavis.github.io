@@ -4060,7 +4060,7 @@ RECTIFS_LUS = set("""
     26-120907 26-121598 26-121973 26-122544 26-122261 26-118935 26-119690 26-115756 26-116976 26-122339 26-120022 26-121899 26-123269
     26-121237 26-119499 26-122447 26-112787 26-117821 26-116848 26-120057 26-122736 26-122761 26-122935 26-117836 26-117701 26-118413
     26-122466 26-122474 26-122897 26-123154 26-120889 26-120024 26-119785 26-119290 26-119521 26-119750 26-122977 26-123447 26-123562
-    26-123533 26-124834 26-125123
+    26-123533 26-124834 26-125123 26-125272 26-125306
 """.split())
 _PIECES = r"(?:\bcctp\b|\bdpgf\b|\bdce\b|dossier de consultation|\bpieces\b|\bcriteres|reglement de (?:la )?consultation|\bplans?\b)"
 _CHANGE = r"(?:modifi\w*|complete[es]*|ajoute?r?|rajout|mis a jour|nouvelles? versions?)"
@@ -4147,6 +4147,11 @@ def charger_ouverts(sources: list) -> dict:
         lieux = {a.get("idweb"): lieu_deps(a) for a in aos}   # lu AVANT : la notation retire `donnees`
         chez = {a.get("idweb"): dep_acheteur(a) for a in aos}
         titres = {a.get("idweb"): _titre_avis(a) for a in aos}
+        corrections_de: dict = {}
+        for r in RECTIFICATIFS:
+            lie = r.get("annonce_lie") or []
+            for n in [lie] if isinstance(lie, str) else lie:
+                corrections_de.setdefault(n, []).append(r.get("correction") or "")
         modifies = {a.get("idweb"): a["_dossier_modifie"] for a in aos if a.get("_dossier_modifie")}     # `analyse` retire les champs « _ »
         complets = {a.get("idweb"): _objet_complet(a) for a in aos}
         noms = {a.get("idweb"): acheteur_avis(a) for a in aos}      # avant `analyse`, qui retire `donnees`
@@ -4214,7 +4219,8 @@ def charger_ouverts(sources: list) -> dict:
             jour_visite = (a["_visite"] or a["_visite_libre"] or (None, None))[1]
             a["_heure_visite"] = heure_visite(textes[a.get("idweb")], jour_visite) if jour_visite else ""
             a["_muet"] = not UN_MONTANT.search(textes[a.get("idweb")] or "1 €")
-            a["_inscription"] = visite_sur_inscription(textes[a.get("idweb")])
+            a["_inscription"] = (visite_sur_inscription(textes[a.get("idweb")])     # ou son rectificatif (26-125272 : visites ajoutées)
+                                 or any(visite_sur_inscription(c) for c in corrections_de.get(a.get("idweb"), ())))
             a["_case_non"] = cases_non.get(a.get("idweb"))
             a["_relance"] = est_relance(a, textes[a.get("idweb")])
             a["_fluides"] = fluides.get(a.get("idweb"))

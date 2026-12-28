@@ -289,6 +289,10 @@ RELANCES_BOAMP_ECARTEES = Path(__file__).parent / "relances_ecartees.json"
 # Montant annuel saisi comme montant total : {(SIREN, référence): années}. Contrôle n° 37 : 803 contrats comparés aux
 # avis d'attribution de la même période, 40 rapprochements lus un par un, 3 vrais (les autres : avis d'un autre marché).
 MONTANTS_ANNUELS = {
+    # Attributions du TED relues le 28/12 : la source porte la somme d'une année
+    ("272800020", "202317cha"): 4,       # Chartres, lot 2 : « partie forfaitaire annuelle […] + partie à commande […] par an » (471026-2023)
+    ("779186394", "2019037800"): 8,      # Ophis, Les Vergnes : « Le montant indiqué est un montant annuel » (618881-2019)
+    ("467800561", "2023P2022S65100"): 5, ("467800561", "2023P2022S65200"): 5,   # FDI Habitat : « limite maximum annuelle de 100 000,00 EUR HT » (76942-2023)
     # Lille Métropole Habitat : l'attribution 195764-2019 écrit des euros « HT/an », tranche ferme plus tranche optionnelle ; la source
     # porte cette somme annuelle pour un contrat de 96 mois au plus (543912-2018)
     ("413782509", "2019S0149LOT600"): 8,
@@ -325,6 +329,13 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Attributions du TED relues le 28/12
+    ("272800020", "202316ch", "2023-07-31"): (1369940, 48),         # Chartres, lot 1 : 342 485,12 € par an (471026-2023) ; 649 838 € après avenant, inexpliqué
+    ("214401846", "2023031409MVE", "2023-08-03"): (144000, 48),     # Saint-Nazaire : maximum sur 4 ans, lots 5, 7 et 13 (548806-2023)
+    ("214401846", "2023031409MVG", "2023-08-03"): (172000, 48),
+    ("214401846", "2023031409MVM", "2023-08-03"): (316000, 48),
+    ("273000018", "20235075XX", "2023-12-14"): (224104, 48),        # Habitat du Gard : forfait et maximum, « toutes reconductions comprises » (767781-2023)
+    ("215701608", "2022XW2201100", "2022-12-22"): (340951, 60),     # Creutzwald : 340 950,55 € HT (727289-2022), la source porte environ ce prix TTC
     # Erilia : un an reconduit trois fois, maximum annuel écrit par lot (406444, 409812, 406657 et 407187-2023, TED) ; la source
     # porte deux années de maximum pour un contrat de quatre
     ("058811670", "2023198400", "2023-11-20"): (384000, 48),
@@ -728,7 +739,9 @@ FINS_LUES = {
     ("218300507", "1782726279d4lqr4ti9b6t"): "2027-10-16",      # Draguignan, 26-64005
 }
 
-CHIFFRES_DU_TEXTE = {*(("058811670", r) for r in (   # Erilia, voir CONTRATS_LUS
+CHIFFRES_DU_TEXTE = {("272800020", "202316ch"), ("214401846", "2023031409MVE"), ("214401846", "2023031409MVG"), ("214401846", "2023031409MVM"),
+                     ("273000018", "20235075XX"), ("215701608", "2022XW2201100"),
+                     *(("058811670", r) for r in (   # Erilia, voir CONTRATS_LUS
                          "2023198400", "202319800", "2023198300", "2023198600", "20231981000", "2023198900", "2023198700",
                          "2023198800", "2023200500", "2023200400", "20232001000", "2023200600", "2023200300", "2023200700",
                          "2023200900", "2023200800", "2023199800", "2023199400", "2023199300", "2023199500", "20231991000",
@@ -767,6 +780,11 @@ COPIES_REPRISES = {("200003200", "20230013"),     # Haras Lupin : le contrat com
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # deux lots sous le même titre (76942-2023)
+    ("467800561", "2023P2022S65100"): "Maintenance et entretien courant des chaufferies collectives de FDI Habitat - Lot 1 : prestations P1, P2 et P3",
+    ("467800561", "2023P2022S65200"): "Maintenance et entretien courant des chaufferies collectives de FDI Habitat - Lot 2 : prestations P2 et P3",
+    ("272800020", "202316ch"): "Entretien et dépannage des appareils individuels de chauffage et d’eau chaude - Lot 1 : équipements gaz",      # 471026-2023
+    ("272800020", "202317cha"): "Entretien et dépannage des appareils individuels de chauffage et d’eau chaude - Lot 2 : équipements électriques et fioul",
     # Lots nommés dans les attributions du TED, reconnus par le montant : Nantes 531038-2021, Lille 195764-2019, Ophis 14468-2024
     ("274400027", "2021234NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 1 : agence Goudy et antenne Malakoff, 2 552 logements",
     ("274400027", "2021235NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 2 : agence Bottière, 3 689 logements",
