@@ -526,7 +526,8 @@ def fichier_agenda(cle: str, jour: date, resume: str, notes: str) -> bytes:
 FAUTES = {"chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
           "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
           "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
-          "ventilaiton": "ventilation", "revêtemets": "revêtements", "ravaux": "travaux"}
+          "ventilaiton": "ventilation", "revêtemets": "revêtements", "ravaux": "travaux",
+          "chaudiéres": "chaudières", "côtentin": "Cotentin"}        # contrôle n° 64
 FAUTES_RE = re.compile(r"\b(?:" + "|".join(FAUTES) + r")\b", re.I)
 
 
@@ -749,6 +750,9 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     if t != avant:                       # la fin coupée par la source vient d'être retirée : le reste est entier
         decp = False
     t = re.sub(r"^AO (?=Maintenance)", "", t)
+    # contrôle n° 64 : « 26MC0393AOO_ MAINTENANCE… (AML/VF) », « 26NOVO25 CONSTRUCTION… » (référence et initiales internes)
+    t = re.sub(r"^\s*\d\d[A-Z]{2,}\d{2,}[A-Z]*_?\s+(?=[A-ZÀ-Ý]{4,})", "", t)
+    t = re.sub(r"\s*\(AML/VF\)\s*$", "", t)
     t = re.sub(r"(?<=\(\d\d\))\.(?=[A-Z])", ". ", t)       # contrôle n° 63 : « Cherbourg (50).Ensemble de bureaux »
     t = re.sub(r'^CVC_4_ARA_2023 - Maintenance/Exploitation CVC "services" du ',
                "Chauffage, ventilation et climatisation des services de l'État : maintenance et exploitation, ", t)
@@ -956,6 +960,8 @@ SIGLES_ACHETEUR = {
 
 
 ABREV_ACHETEUR = (
+    (r"\bC[ôo]tentin\b", "Cotentin"),                                 # contrôle n° 64 : « SOC HLM du Côtentin »
+    (r"^Commune Guignes - Place Charles Denis Cadas$", "Commune de Guignes"),
     (r"\bC(?:en)?tre com(?:munal)? action sociale\b(?: d(?:e|u|es)?\b)?", "Centre communal d'action sociale de"),
     (r"\s*\(CCAS\)", ""),
     (r"\bCCI NCA\b", "CCI Nice Côte d'Azur"),
@@ -2628,6 +2634,13 @@ def _blocs(o, cle):
 VISITE_SERREE = 14      # jours avant la date limite
 
 
+def _texte_visite(t: str) -> str:
+    """Texte prêt pour y lire des dates de visite. Contrôle n° 64 : « le 16.12.2026 » n'était pas lu (Chamonix, 26-117986), et
+    « au lieu de le 07/01/2026, lire le 07/01/2027 » donnait l'ancienne date (Albi, 26-121598)."""
+    t = re.sub(r"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(20\d\d)(?![\d.])", lambda m: f"{int(m[1]):02d}/{int(m[2]):02d}/{m[3]}", t or "")
+    return re.sub(r"(?is)\bau lieu de\b(?:(?!\bau lieu de\b).)*?,\s*lire\b", " ", t)
+
+
 _MOIS_SIMPLES = "janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre".split()
 _H = r"(\d{1,2}) ?(?:h(?:eures?)?|:) ?(\d\d)?(?!\d)"
 
@@ -2635,7 +2648,7 @@ _H = r"(\d{1,2}) ?(?:h(?:eures?)?|:) ?(\d\d)?(?!\d)"
 def heure_visite(texte: str, fin) -> str:
     """« à 14h00 », « de 10h00 à 12h00 », « heures dans l'avis » ou rien, pour la dernière date de visite. Regard extérieur du
     27/12 (électricien, Simandres) : « pas d'heure, alors que la plateforme donne 14h : je peux venir le matin pour rien »."""
-    t = re.sub(r"\s+", " ", sans_accent(texte or "")).lower()
+    t = re.sub(r"\s+", " ", sans_accent(_texte_visite(texte))).lower()
     jour = (rf"(?<![\d/])(?:{fin:%d}/{fin:%m}/(?:{fin:%Y}|{fin:%y})(?!\d)|0?{fin.day}(?:er)? {_MOIS_SIMPLES[fin.month - 1]}(?: {fin:%Y})?)")
     lues, vagues = set(), False
     for m in re.finditer(jour, t):
@@ -2681,14 +2694,40 @@ def visite_des_autres(texte: str, lots) -> str:
     return ""
 
 
+def visite_rectifiee(ao: dict) -> tuple | None:
+    """(mot, dernière date, heure) de la visite non obligatoire qu'un rectificatif ajoute ou déplace. Contrôle n° 64 (Moissac,
+    26-120024) : « nouvelle visite le 05/01/2027 », et la fiche n'en disait rien. None si le rectificatif l'impose ou ne date rien."""
+    rects = [r for r in RECTIFICATIFS if r.get("parle_visite") and ao["idweb"] in (r.get("annonce_lie") or [])]
+    if not rects:
+        return None
+    dernier = max(rects, key=lambda r: (r.get("dateparution") or "", r["idweb"]))
+    lue = visite_avis(dernier, oblige_ailleurs=True)
+    mot = "possible, pas obligatoire" if "facultati" in sans_accent(dernier.get("correction") or "").lower() else (ao.get("_visite_libre") or ("",))[0]
+    if any(visite_avis(r) for r in rects) or not lue or not lue[1] or not mot:
+        return None
+    return mot, lue[1], heure_visite(texte_avis(dernier), lue[1])
+
+
 def visite_txt(ao: dict) -> str:
     """Étiquette de la visite obligatoire. Une date passée se dit, sans retirer la fiche : l'acheteur seul peut dire
     s'il reste un créneau."""
     v = ao.get("_visite")
     if not v:
-        # un rectificatif qui parle de la visite a pu la rendre obligatoire : on n'affirme rien
-        if not ao.get("_visite_libre") or any(r.get("parle_visite") and ao["idweb"] in (r.get("annonce_lie") or [])
-                                              for r in RECTIFICATIFS):
+        # un rectificatif qui parle de la visite a pu la rendre obligatoire : on n'affirme rien, sauf s'il donne une date
+        if any(r.get("parle_visite") and ao["idweb"] in (r.get("annonce_lie") or []) for r in RECTIFICATIFS):
+            lue = visite_rectifiee(ao)
+            if not lue:
+                return ""
+            mot, fin, heure = lue
+            return (f'<span class="tag">Visite du site {mot} : la dernière date, donnée par l\'avis rectifié, le {fin:%d/%m/%Y}, est passée</span>'
+                    if fin < date.today() else
+                    f'<span class="tag">Visite du site {mot} : dernière date le {fin:%d/%m/%Y}{heure}, d\'après l\'avis rectifié</span>')
+        if not ao.get("_visite_libre"):
+            if ao.get("_visite_dite"):      # sept avis donnent un jour de visite sans dire si elle est obligatoire (26-117020)
+                fin = ao["_visite_dite"]
+                return ('<span class="tag">Visite du site annoncée, l\'avis ne dit pas si elle est obligatoire : '
+                        + (f"la dernière date écrite, le {fin:%d/%m/%Y}, est passée. Demandez à l'acheteur avant de répondre</span>"
+                           if fin < date.today() else f"dernière date le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}</span>"))
             return ""
         mot, fin = ao["_visite_libre"]
         quand = ("pour la faire, voir l'avis ou le dossier" if not fin else
@@ -2724,6 +2763,11 @@ def visite_txt(ao: dict) -> str:
     # même regard : « quel numéro de lot est le mien ? » quand l'étiquette du lot n'en porte pas
     sans_numero = (isinstance(lots, list) and bool(ao.get("lots_elec"))
                    and not all(re.search(r"(?i)\blot\s*(?:n\s*°\s*)?\d", etiquette_lot(l, ao)) for l in ao["lots_elec"]))
+    if not fin and not rects and ao.get("_visite_an"):
+        # contrôle n° 64 : « le 6 janvier 2026 » dans un avis de décembre 2026 (Bordeaux, 26-119034)
+        an = ao["_visite_an"]
+        return (f'<span class="tag fort">{debut} : l\'avis écrit le {an:%d/%m/%Y}, sans doute une erreur pour {an.year + 1}. '
+                "Vérifiez la date auprès de l'acheteur</span>")
     if not fin:
         # regard extérieur du 26/12 (Mauguio, réponse le 4 janvier, visite sans date) : « rien ne me dit que c'est serré »
         lim = ao.get("datelimitereponse")
@@ -3853,7 +3897,7 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     for _, v in _feuilles(d):
         t = html.unescape(html.unescape(str(v)))
         if re.search(r"(?i)visit|cr[ée]neau", t):
-            t = " ".join(sans_accent(re.sub(r"<[^>]+>", " ", t)).lower().replace("’", "'").split())
+            t = " ".join(sans_accent(re.sub(r"<[^>]+>", " ", _texte_visite(t))).lower().replace("’", "'").split())
             if t not in blocs:
                 blocs.append(t)
     case = case_visite(d)
@@ -3937,6 +3981,40 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     return lots and (quels or True), fin
 
 
+# Visite obligatoire dont le jour change selon le lot, lue dans l'avis : (avis, métier) -> (jour, heure). CHU de Clermont-Ferrand.
+VISITES_LUES = {("26-118158", "cvc"): (date(2027, 1, 7), " à 10h00"), ("26-118158", "electricite"): (date(2027, 1, 5), " à 10h00"),
+                ("26-118158", "menuiserie"): (date(2027, 1, 8), " à 10h00"), ("26-118158", "peinture"): (date(2027, 1, 8), " à 10h00")}
+
+
+def visite_au_statut_trouble(a: dict) -> bool:
+    """L'avis parle d'obligation, de conseil ou d'accès libre près du mot visite, sans que `visite_avis` ni `visite_libre` l'aient
+    compris : la fiche ne doit pas dire « l'avis ne dit pas si elle est obligatoire »."""
+    t = " ".join(sans_accent(texte_avis(a)).lower().split())
+    return any(re.search(r"obligat|imperati|impos|exige|irreguli|rejet|elimin|facultati|conseill|recomm?and|libre acces|par eux.memes|\baucune visite|"
+                         r"pas (?:de |prevu de )visite", t[max(0, m.start() - 120):m.end() + 200])
+               for m in re.finditer(r"\bvisites?\b", t))
+
+
+def visite_mauvaise_annee(a: dict) -> date | None:
+    """Dernière date de visite écrite avec l'année d'avant : passée de presque un an à la parution, mais juste à un an près, avant
+    la date limite. None s'il n'y en a pas."""
+    try:
+        parution, limite = (date.fromisoformat((a.get(c) or "")[:10]) for c in ("dateparution", "datelimitereponse"))
+    except ValueError:
+        return None
+    t = " ".join(sans_accent(_texte_visite(texte_avis(a))).lower().split())
+    vues = set()
+    for m in re.finditer(r"\bvisites?\b", t):
+        for x in re.finditer(r"(?<![\d/])(\d{1,2})(?:/(\d{1,2})/| (" + "|".join(_MOIS_SIMPLES) + r") )(20\d\d)(?!\d)", t[m.end():m.end() + 230]):
+            try:
+                j = date(int(x[4]), int(x[2]) if x[2] else _MOIS_SIMPLES.index(x[3]) + 1, int(x[1]))
+                if parution <= j.replace(year=j.year + 1) < limite:
+                    vues.add(j)
+            except ValueError:
+                continue
+    return max(vues) if vues else None
+
+
 def visite_libre(a: dict) -> tuple | None:
     """(« conseillée, pas obligatoire » ou « possible, pas obligatoire », dernière date écrite ou None) quand l'avis propose
     une visite sans l'imposer à aucun lot. Regard extérieur du 26/12 (plombière, CHU de Nice, 26-123842) : « j'ai déjà perdu
@@ -3999,6 +4077,7 @@ def nb_lots(a: dict) -> int:
         return 1
     # « GLO-0001 » est un groupe de lots, pas un lot (26-115803)
     return max(1, sum(bool(re.search(r"ProcurementProjectLot/cbc:ID/#text$|lots/lot/description$", c)) and not str(v).startswith("GLO-")
+                      and not re.match(r"\W*(?:lot\s*(?:n\s*°\s*)?)?00\b", str(v), re.I)      # « 00 - prescriptions communes » (26-120928)
                       for c, v in _feuilles(d)))
 
 
@@ -4162,6 +4241,9 @@ def charger_ouverts(sources: list) -> dict:
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
         libres = {a.get("idweb"): visite_libre(a) for a in aos}
+        mauvaises = {a.get("idweb"): visite_mauvaise_annee(a) for a in aos if visites.get(a.get("idweb"))}
+        dites = {a.get("idweb"): (visite_avis(a, oblige_ailleurs=True) or (0, None))[1] for a in aos
+                 if not visites.get(a.get("idweb")) and not libres.get(a.get("idweb")) and not visite_au_statut_trouble(a)}
         ou_visites = {a.get("idweb"): ou_visiter(a) for a in aos if (visites.get(a.get("idweb")) or (0, 1))[1] is None}
         cases_non = {a.get("idweb"): case_visite_non(a) for a in aos}
         fluides = {a.get("idweb"): fluides_avis(a) for a in aos}
@@ -4216,8 +4298,12 @@ def charger_ouverts(sources: list) -> dict:
             a["_visite"] = visites.get(a.get("idweb"))
             a["_visite_autres"] = visite_des_autres(textes[a.get("idweb")], (a["_visite"] or (None,))[0])
             a["_visite_libre"] = libres.get(a.get("idweb"))
-            jour_visite = (a["_visite"] or a["_visite_libre"] or (None, None))[1]
+            a["_visite_dite"], a["_visite_an"] = dites.get(a.get("idweb")), mauvaises.get(a.get("idweb"))
+            jour_visite = (a["_visite"] or a["_visite_libre"] or (None, a["_visite_dite"]))[1]
             a["_heure_visite"] = heure_visite(textes[a.get("idweb")], jour_visite) if jour_visite else ""
+            if (a.get("idweb"), metier) in VISITES_LUES:        # une date par lot
+                jour_visite, a["_heure_visite"] = VISITES_LUES[a["idweb"], metier]
+                a["_visite"] = (False, jour_visite)
             a["_muet"] = not UN_MONTANT.search(textes[a.get("idweb")] or "1 €")
             a["_inscription"] = (visite_sur_inscription(textes[a.get("idweb")])     # ou son rectificatif (26-125272 : visites ajoutées)
                                  or any(visite_sur_inscription(c) for c in corrections_de.get(a.get("idweb"), ())))

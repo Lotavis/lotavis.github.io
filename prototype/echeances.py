@@ -778,8 +778,14 @@ COPIES_REPRISES = {("200003200", "20230013"),     # Haras Lupin : le contrat com
                    ("200039782", "201919164900"),     # Bar-le-Duc : copie au montant d'une année (contrôle n° 51)
                    *(("219711231", f"202424MF09LT0{n}") for n in range(1, 8))}
 
+# Semitan, quais provisoires : un accord-cadre pour Nantes Métropole, un pour elle-même (21-17908 et 21-18141)
+DISTINCTS_LUS = {("314684960", "202121M8900600"), ("314684960", "202121SEB200500")}
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # contrôle n° 64 : deux accords-cadres distincts, même titre, même jour, même montant (21-17908 et 21-18141)
+    ("314684960", "202121M8900600"): "Accord-cadre de travaux de pose, dépose et fourniture de quais provisoires en bois, pour le compte de Nantes Métropole",
+    ("314684960", "202121SEB200500"): "Accord-cadre de travaux de pose, dépose et fourniture de quais provisoires en bois, pour la Semitan elle-même",
+    ("780872743", "2023MGVlv3u2YE00"): "Entretien des chaudières et chauffe-eau individuels au gaz, ramonage et systèmes de ventilation (VMC et naturelle)",
     # deux lots sous le même titre (76942-2023)
     ("467800561", "2023P2022S65100"): "Maintenance et entretien courant des chaufferies collectives de FDI Habitat - Lot 1 : prestations P1, P2 et P3",
     ("467800561", "2023P2022S65200"): "Maintenance et entretien courant des chaufferies collectives de FDI Habitat - Lot 2 : prestations P2 et P3",
@@ -1839,6 +1845,9 @@ def main() -> None:
             lots_cpv.append([{c: f[c] for c in ("reference", "acheteur", "objet", "montant", "notifie_le", "dep", "metier",
                                                 "_cpv", "_tit", "_portail")} for f in g])
     (Path(__file__).parent / "out" / "lots_cpv.json").write_text(json.dumps(lots_cpv, ensure_ascii=False, indent=1))
+    for f in out:       # deux contrats prouvés par deux avis, que rien d'autre ne distingue
+        if ((f["acheteur_siret"] or "")[:9], f["reference"]) in DISTINCTS_LUS:
+            f["_num"] = f["reference"]
     gardes_a: dict[tuple, list] = {}
     for f in out:
         g = gardes_a.setdefault((f["metier"], f["dep"], f["_qui"], f["_tit"], f["_mots"]), [])
