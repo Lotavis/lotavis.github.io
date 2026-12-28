@@ -6,17 +6,16 @@ UID:780872743-2023mgvlv3u2ye00-2023-10-04-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
-SUMMARY:Appeler SOC HLM du Côtentin : contrat bientôt fini
-DESCRIPTION:Contrat : Contrat d’entretien pour les chaudiéres et les ch
- auffe eau individuels à usage domestique utilisant les combustibles gaze
- ux\, ramonage et systèmes de ventilations (VMS\, naturelles)\nAcheteur :
-  SOC HLM du Côtentin\nFin estimée : vers 10/2027\, à confirmer avec l'
- acheteur\nRéférence à citer : 2023MGVlv3u2YE00\nDemandez si l'appel d'
- offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : htt
- ps://lotavis.github.io/fin-cvc-50.html
+SUMMARY:Appeler SOC HLM du Cotentin : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des chaudières et chauffe-eau individuels
+  au gaz\, ramonage et systèmes de ventilation (VMC et naturelle)\nAchete
+ ur : SOC HLM du Cotentin\nFin estimée : vers 10/2027\, à confirmer avec
+  l'acheteur\nRéférence à citer : 2023MGVlv3u2YE00\nDemandez si l'appel
+  d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : 
+ https://lotavis.github.io/fin-cvc-50.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler SOC HLM du Côtentin : contrat bientôt fini
+DESCRIPTION:Appeler SOC HLM du Cotentin : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT
