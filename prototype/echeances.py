@@ -289,6 +289,13 @@ RELANCES_BOAMP_ECARTEES = Path(__file__).parent / "relances_ecartees.json"
 # Montant annuel saisi comme montant total : {(SIREN, référence): années}. Contrôle n° 37 : 803 contrats comparés aux
 # avis d'attribution de la même période, 40 rapprochements lus un par un, 3 vrais (les autres : avis d'un autre marché).
 MONTANTS_ANNUELS = {
+    # Lille Métropole Habitat : l'attribution 195764-2019 écrit des euros « HT/an », tranche ferme plus tranche optionnelle ; la source
+    # porte cette somme annuelle pour un contrat de 96 mois au plus (543912-2018)
+    ("413782509", "2019S0149LOT600"): 8,
+    ("413782509", "2019S0149LOT200"): 8,
+    ("413782509", "2019S0149LOT300"): 8,
+    ("413782509", "2019S0149LOT400"): 8,
+    ("413782509", "2019S0149LOT500"): 8,
     # Fourmies, 40 bâtiments : 1 196 910 € déclarés, 5 984 550 € attribués (22-171768), du 02/01/2023 au 31/12/2027 (22-129740)
     ("215902495", "20225vxhm0000000"): 5,
     ("200056463", "2023FCS00700"): 4,    # Auneau-Bleury : 50 000 € déclarés, 200 000 € estimés sur 4 ans (23-73739)
@@ -760,6 +767,26 @@ COPIES_REPRISES = {("200003200", "20230013"),     # Haras Lupin : le contrat com
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # Lots nommés dans les attributions du TED, reconnus par le montant : Nantes 531038-2021, Lille 195764-2019, Ophis 14468-2024
+    ("274400027", "2021234NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 1 : agence Goudy et antenne Malakoff, 2 552 logements",
+    ("274400027", "2021235NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 2 : agence Bottière, 3 689 logements",
+    ("274400027", "2021236NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 3 : agence Cartier, 3 582 logements",
+    ("274400027", "2021237NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 4 : agence Jamet, 2 975 logements",
+    ("274400027", "2021238NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 5 : agence Watteau, 2 969 logements",
+    ("274400027", "2021239NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 6 : agence Feyder, 1 721 logements",
+    ("274400027", "2021240NMH00"): "Exploitation des installations de chauffage et d’eau chaude collectifs - Lot 7 : résidences pour personnes âgées, 758 logements",
+    ("413782509", "2019S0149LOT600"): "Exploitation des installations de chauffage et d’eau chaude avec garantie totale, sous-stations de chauffage urbain - Lot 1 : Lille Porte des Postes",
+    ("413782509", "2019S0149LOT200"): "Exploitation des installations de chauffage et d’eau chaude avec garantie totale, sous-stations de chauffage urbain - Lot 2 : Lille Mouchonnière et Croisette",
+    ("413782509", "2019S0149LOT300"): "Exploitation des installations de chauffage et d’eau chaude avec garantie totale, sous-stations de chauffage urbain - Lot 3 : Lille Euracentre",
+    ("413782509", "2019S0149LOT400"): "Exploitation des installations de chauffage et d’eau chaude avec garantie totale, sous-stations de chauffage urbain - Lot 4 : Roubaix Est",
+    ("413782509", "2019S0149LOT500"): "Exploitation des installations de chauffage et d’eau chaude avec garantie totale, sous-stations de chauffage urbain - Lot 5 : Roubaix Nations Unies et Villeneuve-d’Ascq",
+    ("779186394", "202403900"): "Plâtrerie, peinture, revêtements muraux et sols : restauration, entretien courant et gros entretien des logements - Lot 1 : agence Clermont Sud",
+    ("779186394", "202404000"): "Plâtrerie, peinture, revêtements muraux et sols : restauration, entretien courant et gros entretien des logements - Lot 2 : agence Clermont Nord",
+    ("779186394", "202404100"): "Plâtrerie, peinture, revêtements muraux et sols : restauration, entretien courant et gros entretien des logements - Lot 3 : agence de Riom, secteur 1",
+    ("779186394", "202404200"): "Plâtrerie, peinture, revêtements muraux et sols : restauration, entretien courant et gros entretien des logements - Lot 4 : agence de Riom, secteur 2",
+    ("779186394", "202404300"): "Plâtrerie, peinture, revêtements muraux et sols : restauration, entretien courant et gros entretien des logements - Lot 5 : agence de Cournon",
+    ("779186394", "202404400"): "Plâtrerie, peinture, revêtements muraux et sols : restauration, entretien courant et gros entretien des logements - Lot 6 : agence de Thiers",
+    ("779186394", "202404500"): "Plâtrerie, peinture, revêtements muraux et sols : restauration, entretien courant et gros entretien des logements - Lot 7 : agence d’Issoire",
     ("058811670", "2023198400"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 4 : Lyon et l’Ouest lyonnais",
     ("058811670", "202319800"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 1 : Grenoble",
     ("058811670", "2023198300"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 3 : Villeurbanne, Rillieux-la-Pape, Caluire-et-Cuire, Vaulx-en-Velin et Décines-Charpieu",
