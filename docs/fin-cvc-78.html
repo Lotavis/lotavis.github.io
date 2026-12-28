@@ -233,9 +233,9 @@ var c='lotavis:'+location.pathname.split('/').pop(),a=JSON.parse(localStorage.ge
 var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
 var n={j:j,v:ids};if(a){if(a.j===j){n.b=a.b;n.k=a.k}else{n.b=a.v;n.k=a.j}}
 localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
-var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
+var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});if(!t.length)return;
 t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
+p.textContent=t.length+(t.length>1?' nouveaux avis':' nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
 p.hidden=false}catch(e){}})();
 </script></body></html>

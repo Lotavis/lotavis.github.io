@@ -117,7 +117,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="travaux"><span class="dit">Vos travaux :</span> <span class="tag lot">Charpente bois – Murs ossature bois</span><span class="tag lot">Étanchéité – Bardage</span></div>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>05/02/2027 à 12h00</dd></div><div><dt>Montant</dt><dd><small>L'avis n'en donne pas</small></dd></div><div><dt>Durée du marché</dt><dd>11 mois<small>pour l'ensemble des lots</small></dd></div></dl>
 <div class="tags"><span class="tag">Avis paru le 22/12/2026</span><span class="tag">L'avis coche « visite obligatoire », puis la dit conseillée ou facultative : demandez à l'acheteur avant de répondre</span><span class="tag">12 lots dans cet avis : vous pouvez répondre pour un seul</span></div><p class="note">Référence de l'acheteur : <strong>2027-002</strong>.</p><p class="source contact-avis">Contact écrit dans l'avis : <a href="tel:0298153100">02 98 15 31 00</a> ou <a href="mailto:commande.publique@agglo.morlaix.fr">commande.publique@agglo.morlaix.fr</a>.</p>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-124071" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul></div><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 € par an, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c" data-id="26-124245" data-paru><p class="quoi">Travaux d&#x27;entretien et de rénovation de façades et de toitures des bâtiments du Conseil départemental du Finistère.</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-124071" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul></div><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 €, par an pour un contrat qui dure ou au total pour un chantier, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c" data-id="26-124245" data-paru><p class="quoi">Travaux d&#x27;entretien et de rénovation de façades et de toitures des bâtiments du Conseil départemental du Finistère.</p>
 <p class="qui">Département du Finistère, siège : Quimper</p>
 <div class="travaux"><span class="dit">Vos travaux :</span> <span class="tag lot">Lot 2 : Toitures</span></div>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>03/02/2027 à 12h00</dd></div><div><dt>Montant écrit dans l'avis</dt><dd>Au plus 10 000 000 € sur 3 ans (lot 2, toitures)</dd></div><div><dt>Durée du marché</dt><dd>3 ans<small>pour l'ensemble des lots</small></dd></div></dl>
@@ -165,9 +165,9 @@ var c='lotavis:'+location.pathname.split('/').pop(),a=JSON.parse(localStorage.ge
 var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
 var n={j:j,v:ids};if(a){if(a.j===j){n.b=a.b;n.k=a.k}else{n.b=a.v;n.k=a.j}}
 localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
-var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
+var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});if(!t.length)return;
 t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
+p.textContent=t.length+(t.length>1?' nouveaux avis':' nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
 p.hidden=false}catch(e){}})();
 </script></body></html>

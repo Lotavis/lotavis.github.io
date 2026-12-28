@@ -117,7 +117,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="travaux"><span class="dit">Vos travaux :</span> <span class="tag lot">LOT 02 Nord peinture-Sol</span><span class="tag lot">LOT 02 SUD Peinture-Sol</span></div>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>29/01/2027 à 14h00</dd></div><div><dt>Montant</dt><dd><small>L'avis n'en donne pas</small></dd></div><div><dt>Durée du marché</dt><dd>1 an, renouvelable 3 fois<small>pour l'ensemble des lots</small></dd></div></dl>
 <p class="note">Sigle : GHU = groupe hospitalier universitaire.</p><div class="tags"><span class="tag">27 lots dans cet avis : vous pouvez répondre pour un seul</span></div><p class="note">Référence de l'acheteur : <strong>TCE 27-31.1</strong>. Elle sert à retrouver le dossier sur la plateforme de téléchargement, dont l'adresse est dans l'avis.</p><p class="source contact-avis">Contact écrit dans l'avis : <a href="tel:0145656412">01 45 65 64 12</a>.</p>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-121536" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul></div><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 € par an, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance. Quand la fiche ne donne pas le montant de votre lot, le classement repose sur une moyenne par lot ou un plafond : votre lot peut être plus petit.</p><ul class="fiches"><li class="c" data-id="26-123196"><p class="quoi">Opération de rénovation du restaurant administratif Sieyes</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-121536" target="_blank" rel="noopener">Voir l'avis officiel ↗</a></div></li></ul></div><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 €, par an pour un contrat qui dure ou au total pour un chantier, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance. Quand la fiche ne donne pas le montant de votre lot, le classement repose sur une moyenne par lot ou un plafond : votre lot peut être plus petit.</p><ul class="fiches"><li class="c" data-id="26-123196"><p class="quoi">Opération de rénovation du restaurant administratif Sieyes</p>
 <p class="qui">Secrétariat général des ministères économiques et financiers (BAMAC)</p>
 <div class="travaux"><span class="dit">Vos travaux :</span> <span class="tag lot">Lot 3 : le présent lot a pour objet la réalisation de travaux de : peinture – sols souples – carrelage, faïence</span></div>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027 à 12h00</dd></div><div><dt>Tous lots réunis, estimé</dt><dd>2 800 000 € à 2 900 000 €</dd></div><div><dt>Durée du marché</dt><dd>9 mois<small>pour l'ensemble des lots</small></dd></div><div><dt>Lieu</dt><dd>Paris</dd></div></dl>
@@ -165,9 +165,9 @@ var c='lotavis:'+location.pathname.split('/').pop(),a=JSON.parse(localStorage.ge
 var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
 var n={j:j,v:ids};if(a){if(a.j===j){n.b=a.b;n.k=a.k}else{n.b=a.v;n.k=a.j}}
 localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
-var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
+var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});if(!t.length)return;
 t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
+p.textContent=t.length+(t.length>1?' nouveaux avis':' nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
 p.hidden=false}catch(e){}})();
 </script></body></html>

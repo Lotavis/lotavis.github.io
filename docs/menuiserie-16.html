@@ -103,7 +103,7 @@ footer a{display:inline-block;padding:6px 0;margin-right:16px}
 <div class="travaux"><span class="dit">Vos travaux :</span> <span class="tag lot">Lot 19 : menuiseries extérieures, Serrurerie</span><span class="tag lot">Lot 21 : menuiseries intérieures</span></div>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>07/01/2027 à 14h00</dd></div><div><dt>Montant</dt><dd><small>L'avis n'en donne pas</small></dd></div><div><dt>Durée du marché</dt><dd>5 mois<small>pour l'ensemble des lots</small></dd></div><div><dt>Lieu</dt><dd>Cognac</dd></div></dl>
 <div class="tags"><span class="tag fort">Visite du site obligatoire : la dernière date écrite dans l'avis, le 17/12/2026, est passée. Demandez à l'acheteur avant de répondre</span><span class="tag">12 lots dans cet avis : vous pouvez répondre pour un seul</span></div><p class="note">Référence de l'acheteur : <strong>2026T0466</strong>.</p><p class="source contact-avis">Contact écrit dans l'avis : <a href="tel:0516097234">05 16 09 72 34</a>.</p>
-<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-116604" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematent.login&amp;type=Dce&amp;Idm=1910264" target="_blank" rel="noopener nofollow">Dossier sur marches-publics.info ↗</a></div></li></ul></div><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 € par an, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c" data-id="26-123064"><p class="quoi">Remplacement des menuiseries extérieures dans les collèges et les bâtiments du département de la Charente</p>
+<div class="actions"><a href="https://www.boamp.fr/pages/avis/?q=idweb:26-116604" target="_blank" rel="noopener">Voir l'avis officiel ↗</a><a href="https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematent.login&amp;type=Dce&amp;Idm=1910264" target="_blank" rel="noopener nofollow">Dossier sur marches-publics.info ↗</a></div></li></ul></div><h2 id="gros">Gros marché (1)</h2><p class="aide">Plus de 300 000 €, par an pour un contrat qui dure ou au total pour un chantier, d'après le montant estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance.</p><ul class="fiches"><li class="c" data-id="26-123064"><p class="quoi">Remplacement des menuiseries extérieures dans les collèges et les bâtiments du département de la Charente</p>
 <p class="qui">Conseil Départemental de la Charente, siège : Angoulême</p>
 <dl class="faits"><div><dt>Répondre avant le</dt><dd>22/01/2027 à 17h00</dd></div><div><dt>Montant estimé, au plus</dt><dd>3 000 000 €</dd></div><div><dt>Durée du marché</dt><dd>4 ans</dd></div></dl>
 <div class="tags"></div><p class="note">Référence de l'acheteur : <strong>2026T0225</strong>.</p><p class="source contact-avis">Contact écrit dans l'avis : <a href="tel:0516097234">05 16 09 72 34</a>.</p>
@@ -150,9 +150,9 @@ var c='lotavis:'+location.pathname.split('/').pop(),a=JSON.parse(localStorage.ge
 var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
 var n={j:j,v:ids};if(a){if(a.j===j){n.b=a.b;n.k=a.k}else{n.b=a.v;n.k=a.j}}
 localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
-var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
+var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});if(!t.length)return;
 t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
+p.textContent=t.length+(t.length>1?' nouveaux avis':' nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
 p.hidden=false}catch(e){}})();
 </script></body></html>
