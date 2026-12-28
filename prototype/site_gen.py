@@ -1180,7 +1180,7 @@ def coordonnees_contrat(c: dict) -> dict | None:
         f = Path(__file__).parent / "contacts_avis.json"
         _AVIS_CONTACTS = json.loads(f.read_text()) if f.exists() else {}
         # Regard extérieur du 28/12 (couvreur, Yonne) : « chez moi il n'y avait personne à appeler ». Contacts de service lus
-        # un par un dans les avis européens (outils/ted_contacts.py) ; ils ne servent que si le BOAMP n'en donne pas.
+        # un par un dans les avis européens (outils/ted_contacts.py) ou au BOAMP par le nom ; ils passent après contacts_avis.json.
         f = Path(__file__).parent / "contacts_ted.json"
         _AVIS_CONTACTS = {**(json.loads(f.read_text()) if f.exists() else {}), **_AVIS_CONTACTS}
     return _AVIS_CONTACTS.get(c.get("acheteur_siret")) or co
@@ -1931,6 +1931,15 @@ TELS_FAUX = {"26-116805"}
 
 # Numéros de tribunaux, que des acheteurs recopient dans leur propre case (25/12/2026 : AP-HP 26-117068, CPAM de Meurthe-et-
 # Moselle 26-102098). Relevés dans 1 537 avis : donnés pour un tribunal par au moins deux acheteurs, plus Nancy, lu à la main.
+# Lignes directes d'un agent (contrôle n° 66, 05 46 01 38 65) : le numéro n'est écrit, dans tous les avis de l'acheteur, qu'à côté du nom de
+# la même personne. 381 numéros affichés relevés le 29/12/2026 par outils/tels_personnes.py, 84 signalés, lus un par un : restent
+# affichés les standards cités à côté du maire, du président ou du directeur, et les mairies à ligne unique.
+TELS_PERSONNES = set("""
+    0130736356 0139213109 0139702269 0140058065 0140979805 0142343719 0144065692 0145213007 0145663421 0153146952 0161031932
+    0164147324 0189684330 0223352196 0223352584 0231571254 0232962291 0238339268 0240167815 0247527048 0297620750 0298930489
+    0299023007 0388197942 0426318896 0426734118 0463669263 0466657762 0466685633 0466875041 0467330392 0472004442 0474065975
+    0483772011 0490499811 0492531175 0492541804 0546013865 0557851566 0558721511 0561658837 0562517678 0563928960 0596553592
+""".split())
 TELS_TRIBUNAUX = set("""
     0130173400 0139205400 0144325151 0144594400 0149202000 0160566630 0223212820 0223212828 0231707272 0232081270
     0235583500 0238775900 0240994600 0255101002 0262924360 0269611856 0299635684 0322336170 0326668687 0359542342
@@ -2000,7 +2009,7 @@ def contact_avis(ao: dict) -> tuple | None:
         n = re.sub(r"\D", "", re.sub(r"\(0\)", "", t or ""))
         n = n[2:] if n.startswith("3333") and len(n) == 13 else n          # « +33 33148706000 »
         n = "0" + n[2:].lstrip("0") if n.startswith("33") and len(n) >= 11 else n
-        if not tel and re.fullmatch(r"0[1-59]\d{8}", n) and len(set(n[1:])) > 2 and n not in TELS_TRIBUNAUX:
+        if not tel and re.fullmatch(r"0[1-59]\d{8}", n) and len(set(n[1:])) > 2 and n not in TELS_TRIBUNAUX | TELS_PERSONNES:
             tel = " ".join(re.findall("..", n))
     for m in mels:
         m = (m or "").strip().lower()
@@ -2013,7 +2022,8 @@ def contact_avis(ao: dict) -> tuple | None:
         return tel, mel
     # regard extérieur (27/12, menuiserie, Gironde) : « l'un ou l'autre ? » ; la fiche dit maintenant lequel des deux
     propre = any("@" in (m or "") and not PAS_L_ACHETEUR.search(m.lower()) for m in mels) \
-        or any(re.search(r"(?:^0|33)[67]\d{8}$", re.sub(r"\D", "", t or "")) for t in tels)        # un portable
+        or any(re.search(r"(?:^0|33)[67]\d{8}$", re.sub(r"\D", "", t or "")) for t in tels) \
+        or any("0" + re.sub(r"\D", "", t or "")[-9:] in TELS_PERSONNES for t in tels)        # un portable, une ligne directe
     return ("", "") if propre else None
 
 
@@ -2493,6 +2503,11 @@ def _tronc_lots(objet: str) -> str:
     return o.strip(" -:,(")
 
 
+def _no_lot(objet: str) -> int | None:
+    m = re.search(r"(?i)\blots?\s*(?:n\s*°?\s*)?(\d+)", objet)
+    return int(m.group(1)) if m else None
+
+
 def fiches_fin(liste: list) -> str:
     """Fiches de contrats ; 3 lots ou plus d'un même marché (même acheteur, même signature, même objet hors numéro
     de lot) sont rangés sous une fiche repliée (regard extérieur, 22/12 : 9 fiches SDIS 34 presque identiques).
@@ -2500,6 +2515,13 @@ def fiches_fin(liste: list) -> str:
     groupes, ordre = {}, []
     for c in liste:
         k = ((c.get("acheteur_siret") or c["acheteur"])[:9], c["notifie_le"], _tronc_lots(c["objet"]))
+        # Regard extérieur du 29/12 (Orne) : lots signés le 27 et le 28 mars, deux cartes jumelles. Un mois d'écart au plus, et
+        # jamais deux fois le même numéro de lot sous une carte.
+        n = _no_lot(c["objet"])
+        if n and k not in groupes:
+            k = next((g for g in ordre if g[0] == k[0] and g[2] == k[2]
+                      and abs((date.fromisoformat(g[1]) - date.fromisoformat(k[1])).days) <= 31
+                      and all(_no_lot(x["objet"]) not in (None, n) for x in groupes[g])), k)
         if k not in groupes:
             groupes[k] = []
             ordre.append(k)
@@ -2686,7 +2708,7 @@ def heure_visite(texte: str, fin) -> str:
 
 _SOUPLE = r"(?P<mot>facultative|(?:fortement |vivement )?(?:conseill[ée]e|recommand[ée]e))(?: mais (?:non|pas) obligatoire)?"
 _VISITE_AUTRES = (re.compile(rf"(?i){_SOUPLE}\s+pour\s+(?P<qui>les autres lots|les? lots?\s*(?:n\s*°\s*)?\d[\d\s,à et-]*)"),
-                  re.compile(rf"(?i)(?:pour )?(?P<qui>les autres lots|\bautres lots)\s*[,:]\s*(?:la visite est )?{_SOUPLE}"),
+                  re.compile(rf"(?i)(?:pour )?(?P<qui>les autres lots|\bautres lots)\s*[,:]\s*(?:(?:la )?visite (?:sur site |du site )?(?:est )?)?{_SOUPLE}"),
                   # 26-124661 : « n'est pas obligatoire pour les autres lots mais une visite facultative peut être effectuée »
                   re.compile(rf"(?i)pas obligatoire pour (?P<qui>les autres lots),? mais une visite {_SOUPLE}"))
 
@@ -2709,6 +2731,14 @@ def visite_des_autres(texte: str, lots) -> str:
         qui = re.sub(r"\b0+(?=\d)", "", re.sub(r"(?i)n\s*°\s*", "", m["qui"])).strip(" ,-") if nums else "les autres lots"
         return f", {mot} pour {re.sub(r'(?:,| et| à)$', '', qui)}"
     return ""
+
+
+def visite_du_lot(autres: str, miens: set) -> str:
+    """« facultative », « conseillée » ou rien : ce que `visite_des_autres` dit pour tous les lots de la fiche."""
+    m = re.match(r", (facultative|conseillée) pour (.+)$", autres)
+    if not m:
+        return ""
+    return m[1] if m[2] == "les autres lots" or miens <= _numeros_lots(sans_accent(m[2]).lower()) else ""
 
 
 def visite_rectifiee(ao: dict) -> tuple | None:
@@ -2769,6 +2799,13 @@ def visite_txt(ao: dict) -> str:
         noms = [l for l in ao.get("lots_elec") or [] if not l.startswith("Marché entier")]
         miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", l) for l in noms]
         if noms and all(miens) and not rects and not {int(m.group(1)) for m in miens} & set(lots):
+            autres = visite_du_lot(ao.get("_visite_autres") or "", {int(m.group(1)) for m in miens})
+            if autres:      # contrôle n° 66 (Chermignac, 26-116231) : visite facultative à venir, tue sur la fiche du couvreur
+                quand = ("pour la faire, voir l'avis ou le dossier" if not fin else
+                         f"la dernière date écrite dans l'avis, le {fin:%d/%m/%Y}, est passée" if fin < date.today() else
+                         f"dernière date écrite dans l'avis, le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}"
+                         + (", à condition de prévenir l'acheteur avant" if ao.get("_inscription") else ""))
+                return f'<span class="tag">Visite du site {autres} pour {"votre lot" if len(noms) == 1 else "ces lots"} : {quand}</span>'
             return ""       # regard extérieur du 23/12 : « pas pour moi, autant ne rien mettre »
         debut = f"Visite du site obligatoire pour {quels}" + ("" if rects else ao.get("_visite_autres") or "")
         if isinstance(lots, TousSauf):
@@ -2807,7 +2844,7 @@ def visite_txt(ao: dict) -> str:
             + (". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else "") + "</span>")
 
 
-_INSCRIPTION = re.compile(r"(?i)\bs['’]\s?(?:inscri|enregistr)|\binscriptions?\b(?! (?:au|sur (?:un|le|l.un des)|à (?:un|l.un des)) (?:registre|r[ôo]le|tableau|ordre|répertoire))|contacter préalablement|"
+_INSCRIPTION = re.compile(r"(?i)à l['’]improviste|\bs['’]\s?(?:inscri|enregistr)|\binscriptions?\b(?! (?:au|sur (?:un|le|l.un des)|à (?:un|l.un des)) (?:registre|r[ôo]le|tableau|ordre|répertoire))|contacter préalablement|"
                           r"(?:confirm|indiqu)er (?:leur|votre|sa) (?:présence|venue|participation)|prévenir au moins|"
                           r"(?:prise|prendre|prendront|fixer|demand\w*)(?: \w+){0,2} (?:de |d['’])?(?:un )?(?:rendez.?vous|rdv)|"
                           r"(?:sur|par) (?:prise de )?(?:rendez.?vous|rdv)|(?:prendre|prendront) (?:contact|attache)")
@@ -3671,12 +3708,19 @@ def _titre_avis(a: dict) -> str | None:
     return None
 
 
+# Contrôle n° 66 : l'objet est coupé dans l'avis lui-même, l'intitulé entier n'y est nulle part.
+OBJETS_COUPES = {"26-123185": "Adaptation aux fortes chaleurs - Fourniture et pose de stores extérieurs, volets roulants, films solaires et stores "
+                              "intérieurs/rideaux pour les bâtiments relevant du patrimoine du département du Morbihan"}
+
+
 def _objet_complet(a: dict) -> str | None:
     """Contrôle n° 26 : BOAMP coupe le champ `objet` vers 180 ou 200 caractères (« 8d rue de Ballen »), alors que
     l'intitulé entier est dans l'avis. Rend cet intitulé quand il commence par l'objet affiché et le prolonge."""
     objet = " ".join(html.unescape(a.get("objet") or "").split())
     if len(objet) < 20:
         return None
+    if a.get("idweb") in OBJETS_COUPES:
+        return OBJETS_COUPES[a["idweb"]]
     d = a.get("donnees")
     try:
         d = json.loads(d) if isinstance(d, str) else (d or {})
@@ -3856,6 +3900,8 @@ def _lots_visite(texte: str, oblige: list) -> list | None:
         suite = re.split(r"facultati|autres lots|conseille|recommande|\bvisites? (?:les?|ont|auront|se)\b|attestation|"
                          r"revetements? de sols? souples?|deux creneaux|\|", suite)[0]
         suite = avant.group(0) if avant else suite
+        # SDEE de la Lozère (26-124693) : « pas requise pour les lots 1, 3, 4, 5 et 6 […] obligatoire pour les lots 2 et 7 »
+        suite = re.sub(r"\b(?:pas|non) (?:requise|necessaire|obligatoire|exigee) pour les? lots?\s*(?:n\s*°?s?\s*)?\d[\d\s,aet-]*", " ", suite)
         # « lots 1-5 » : deux numéros ou une plage ? On ne tranche pas.
         if any(int(y) != int(x) + 1 for x, y in re.findall(
                 r"\blots?\s*(?:n\s*°?\s*s?\s*)?(\d{1,2})\s*-\s*(\d{1,2})(?!\d|\s*-)", suite)):

@@ -336,6 +336,9 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Orne Habitat (contrôle n° 66) : du 02/04/2024 au 31/12/2027, « durée maximale de 45 mois » pour tous les lots ; la source en donne 43 et 12
+    ("495176158", "2023186", "2024-04-02"): (200000, 45), ("495176158", "202318600", "2024-04-02"): (200000, 45),
+    ("495176158", "2023178", "2024-03-14"): (416000, 45), ("495176158", "202317800", "2024-03-14"): (416000, 45),
     # Attributions du TED relues le 28/12
     ("272800020", "202316ch", "2023-07-31"): (1369940, 48),         # Chartres, lot 1 : 342 485,12 € par an (471026-2023) ; 649 838 € après avenant, inexpliqué
     ("214401846", "2023031409MVE", "2023-08-03"): (144000, 48),     # Saint-Nazaire : maximum sur 4 ans, lots 5, 7 et 13 (548806-2023)
@@ -545,6 +548,11 @@ LOTS_GRAND_EST = {"45330000": "plomberie", "45331000": "chauffage, ventilation e
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {
+               # Lille Métropole Habitat (29/12/2026) : lots réattribués depuis à d'autres entreprises, même métier et même secteur. Menuiserie et
+               # électricité par la quatrième relance (1633-2026), plomberie par la deuxième puis la troisième (321870-2024, 35462-2025).
+               *(("413782509", r + z) for z in ("", "00") for r in (
+                   "23S0063LOT3 23S0063LOT6 23S0063LOT8 23S0099LOT2x1 23S0099LOT3x1 23S0099LOT5x1 23S0099LOT8x1 "
+                   "23S0099LOT6x1 23S0099LOT4x6 23S0099LOT7x6 23S0140LOT3 23S0140LOT4 23S0140LOT5").split()),
                # Valence : copie du lot 3 (20240133) sous une référence tronquée que trente marchés partagent, d'où la date
                ("262600133", "202401", "2024-10-02"),
                # Koungou, lot 9 électricité : un seul accord-cadre, trois entreprises ; 2023_CK_142 reste (27/12/2026)
@@ -723,6 +731,10 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    ("413782509", "23S0063LOT2"): "2027-11-14", ("413782509", "23S0063LOT4"): "2027-11-14",      # signés le 14/11/2023 ; la source porte la date d'un avenant
+    **{("413782509", f"24S0082{x}"): "2027-12-31" for x in "LO LOT1 LOT2 LOT3 LOT4 LOT5 LOT6".split()},     # LMH : « jusqu'au 31.12.2025 et reconduction tacite de 24 mois »
+    # Orne Habitat : les marchés signés le 02/04/2024 finissent le 31/12/2027 comme les autres (128928-2024)
+    **{("495176158", r): "2027-12-31" for r in ("2023186", "202318600", "2023188", "202318800")},
     ("216902569", "202316_L0400"): "2027-06-30",         # Vaulx-en-Velin, lot 4 : même accord-cadre que les lots 1 et 3
     # Contrôle n° 65 : dates écrites dans l'avis d'origine, le contrat commence après la signature (5 943 avis comparés)
     ("215104217", "2022S00015"): "2027-06-30",           # Reims, froid : 01/07/2022 au 30/06/2027 (22-11940)
@@ -814,6 +826,13 @@ DISTINCTS_LUS = {("314684960", "202121M8900600"), ("314684960", "202121SEB200500
                  ("262600133", "20240135"), ("262600133", "20240136")}      # Valence, lots 5 et 6 : même prix, deux hôpitaux
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    ("214601023", "20242024010027"): "Accord-cadre de travaux sur les toitures des bâtiments communaux",        # « TOITURES BAT CNX »
+    ("796950038", "2022EXPLCHAUFF200"): "Exploitation, entretien et maintenance des chaufferies collectives, avec ou sans production d’eau chaude "
+                                        "sanitaire - Lot 2 : chaufferies au fioul domestique",      # « CPI CHAUFFERIE FIOUL D\\'ORIGINE DOMESTIQUE »
+    ("796950038", "2022EXPLCHAUFF100"): "Exploitation, entretien et maintenance des chaufferies collectives, avec ou sans production d’eau chaude "
+                                        "sanitaire - Lot 1 : réseau de chaleur urbain",
+    ("211301106", "2023222000"): "Travaux courants d’entretien, de grosses réparations et d’investissement dans les bâtiments et sites divers de la commune de "
+                                 "Trets - Lot 4 : serrureries, volets roulants, menuiseries intérieures et extérieures, vitrerie, miroiterie",      # 22-137986
     # Habitat Eurélien : « patrimoineLot Agglo / Lot Sud-Ouest: Lot 1: Lot Agglomération »
     ("434059192", "202394921200"): "Accord cadre à bons de commande pour des travaux de vérification des installations de plomberie des logements et parties communes sur le patrimoine - Lot 1 : Agglomération",
     ("434059192", "202394921300"): "Accord cadre à bons de commande pour des travaux de vérification des installations de plomberie des logements et parties communes sur le patrimoine - Lot 2 : Sud Ouest",
@@ -1047,6 +1066,33 @@ OBJETS_LUS = {
     ("200052264", "202300351"): "SECTEUR VERDUN - ACCORD-CADRE A MARCHES SUBSEQUENTS - LOT 05 - CLOISONS - PLATRERIE - "
                                 "FAUX-PLAFONDS - DOUBLAGE - MENUISERIE INTERIEURE",
 }
+
+# Contrôle n° 66 : dix lots de même titre, un par agence, fondus en deux fiches « Tenu par 5 entreprises ». Agences et montants
+# lus dans les attributions du TED (128928-2024 électricité, 123876-2024 plomberie). La source répète chaque référence avec un ou deux zéros.
+_AGENCES_ORNE = ("Alençon n° 1", "Alençon n° 2", "Argentan n° 1", "Argentan n° 2", "Flers n° 1", "Flers n° 2", "L’Aigle n° 1", "L’Aigle n° 2",
+                 "Mortagne-au-Perche n° 1", "Mortagne-au-Perche n° 2")
+for _debut, _titre in ((2023170, "Accord-cadre de travaux de gros entretien de plomberie sanitaire dans les logements d’Orne Habitat"),
+                       (2023180, "Accord-cadre de travaux d’entretien courant et de gros entretien d’électricité dans les logements et parties communes "
+                                 "d’Orne Habitat")):
+    for _i, _agence in enumerate(_AGENCES_ORNE):
+        _r = str(_debut + _i)
+        for _ref in (_r, _r + "00", f"2023{int(_r[4:]):04d}", f"2023{int(_r[4:]):04d}00"):
+            OBJETS_LUS["495176158", _ref] = f"{_titre} - Lot {_i + 1} : agence de {_agence}".replace("de A", "d’A")
+
+# Lille Métropole Habitat (29/12/2026) : un seul titre pour tous les lots. Métiers et secteurs lus au TED : 302872-2024 (23S0063), 355459-2024
+# (23S0099), 321870-2024 (23S0140), 331221-2024 et 35462-2025 (24S0082), 1633-2026 (25S0021, encore absent de la source).
+_LMH = "Travaux d’entretien courant des logements de Lille Métropole Habitat : "
+for _refs, _lot in {
+    "23S0063LOT1x5": "électricité, Bords de Lys et Weppes", "23S0063LOT2": "électricité, Tourcoing", "23S0063LOT4": "électricité, Roubaix",
+    "23S0063LOT5x5": "électricité, Lille Eurasud", "23S0099LOT7x4": "électricité, régie et moyens généraux",
+    "23S0099LOT1x1": "menuiserie, Bords de Lys et Weppes", "23S0099LOT4x1": "menuiserie, Roubaix",
+    "23S0099LOT7x1": "menuiserie, régie et moyens généraux", "24S0082LOT6 24S0082LO": "menuiserie, Lille Filature",
+    "23S0140LOT1": "plomberie, Roubaix", "23S0140LOT6": "plomberie, régie et moyens généraux", "24S0082LOT1": "plomberie, Deûle et Lys",
+    "24S0082LOT2": "plomberie, Tourcoing", "24S0082LOT3": "plomberie, Villeneuve-d’Ascq", "24S0082LOT4": "plomberie, Lille Eurasud",
+    "24S0082LOT5": "plomberie, Lille Filature",
+}.items():
+    for _ref in _refs.split():
+        OBJETS_LUS["413782509", _ref] = OBJETS_LUS["413782509", _ref + "00"] = _LMH + _lot
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {

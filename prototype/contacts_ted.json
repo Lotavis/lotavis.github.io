@@ -13,12 +13,33 @@
   "ted": "866802-2026",
   "telephone": null
  },
+ "17440000200054": {
+  "courriel": "achats@pays-de-la-loire.gouv.fr",
+  "idweb": "26-102893",
+  "nom": "préfet de la région Pays de la Loire",
+  "paru": "2026-10-24",
+  "telephone": null
+ },
  "18000602500134": {
   "courriel": "sam-occitanie@ird.fr",
   "nom": "INSTITUT DE RECHERCHE POUR LE DEVELOPPEMENT (IRD)",
   "paru": "2026-09-14",
   "ted": "629845-2026",
   "telephone": "04 67 41 61 00"
+ },
+ "19511296600435": {
+  "courriel": "direction.achats@univ-reims.fr",
+  "idweb": "26-120346",
+  "nom": "Université de Reims Champagne Ardenne",
+  "paru": "2026-12-15",
+  "telephone": null
+ },
+ "20000633600024": {
+  "courriel": "contact@archeologie.alsace",
+  "idweb": "26-104390",
+  "nom": "ARCHEOLOGIE ALSACE",
+  "paru": "2026-10-27",
+  "telephone": null
  },
  "20002563300013": {
   "courriel": "marches@ville-saintjeandebraye.fr",
@@ -34,12 +55,40 @@
   "ted": "710380-2026",
   "telephone": "05 96 55 21 20"
  },
+ "20004049100124": {
+  "courriel": "contact@portededromardeche.fr",
+  "idweb": "26-100006",
+  "nom": "Communauté de communes Porte de DrômArdèche",
+  "paru": "2026-10-16",
+  "telephone": "04 75 23 45 65"
+ },
+ "20007162900014": {
+  "courriel": null,
+  "idweb": "26-116347",
+  "nom": "CHALLANS GOIS COMMUNAUTE",
+  "paru": "2026-12-03",
+  "telephone": "02 51 49 79 73"
+ },
+ "20009320100016": {
+  "courriel": "marches.territoire@lillemetropole.fr",
+  "idweb": "26-123004",
+  "nom": "Métropole européenne de Lille",
+  "paru": "2026-12-20",
+  "telephone": null
+ },
  "24540017100048": {
   "courriel": "commande.publique@cc-mosellemadon.fr",
   "nom": "COMMUNAUTÉ DE COMMUNES MOSELLE ET MADON",
   "paru": "2024-06-07",
   "ted": "338668-2024",
   "telephone": "03 83 26 45 00"
+ },
+ "24720068600100": {
+  "courriel": null,
+  "idweb": "24-139453",
+  "nom": "Communauté de communes de l'Huisne Sarthoise",
+  "paru": "2024-12-12",
+  "telephone": "02 43 60 72 71"
  },
  "25160259500026": {
   "courriel": null,
@@ -327,6 +376,13 @@
   "paru": "2025-12-26",
   "ted": "864720-2025",
   "telephone": "01 86 52 63 16"
+ },
+ "59820132500027": {
+  "courriel": "achat@evolea.fr",
+  "idweb": "26-67144",
+  "nom": "EVOLEA",
+  "paru": "2026-07-06",
+  "telephone": "04 70 48 16 00"
  },
  "77953712500022": {
   "courriel": "directionachats@alpeshabitat.fr",
