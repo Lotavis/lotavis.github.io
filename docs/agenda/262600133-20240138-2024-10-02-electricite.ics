@@ -7,12 +7,13 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
 SUMMARY:Appeler Centre Hospitalier Valence : contrat bientôt fini
-DESCRIPTION:Contrat : Maintenance des équipements de distribution d’él
- ectricité HT/BT\nAcheteur : Centre Hospitalier Valence\nFin estimée : v
- ers 10/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202401
- 38\nTéléphone : 04 75 75 74 80\nDemandez si l'appel d'offres est paru\,
-  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/f
- in-electricite-26.html
+DESCRIPTION:Contrat : Maintenance des équipements de distribution d'élec
+ tricité HT/BT - Lot 8 : l'hôpital de Bourg-Saint-Andéol - Viviers\nAch
+ eteur : Centre Hospitalier Valence\nFin estimée : vers 10/2027\, à conf
+ irmer avec l'acheteur\nRéférence à citer : 20240138\nTéléphone : 04 
+ 75 75 74 80\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-07.ht
+ ml
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Centre Hospitalier Valence : contrat bientôt fini
