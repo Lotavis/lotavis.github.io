@@ -37,7 +37,7 @@ from score import METIERS, analyse, metier_of, nom_de_lot
 
 # Domaine acheté par Hugo le 24/12/2026. À remplir (« lotavis.fr ») seulement quand la zone DNS mène à GitHub : dès que le
 # fichier CNAME est publié, GitHub renvoie l'ancienne adresse vers le domaine, et le site serait coupé.
-DOMAINE = ""
+DOMAINE = "lotavis.fr"
 BASE = f"https://{DOMAINE or 'lotavis.github.io'}"
 GOOGLE_VERIF = "google59358c8720fda28c.html"
 MIN_INDEX = 3           # en dessous : page utile au visiteur, mais pas proposée à Google
@@ -4849,7 +4849,9 @@ avez déjà vus. Elle reste sur votre appareil : nous ne la recevons pas.</p>
 <h2>Qui fait Lotavis</h2>
 <p>Lotavis est fait par Hugo, avec l'aide d'un agent IA. Le site est gratuit et n'a aucune offre payante
 aujourd'hui.</p>
-<p>Il n'y a pas encore d'adresse de contact ni de mentions légales complètes : elles seront ajoutées sur cette page.</p>"""
+<p>Une erreur sur une fiche, une question ? Écrivez à <a href="mailto:contact@lotavis.fr">contact@lotavis.fr</a>. Pour une erreur,
+donnez la référence du contrat ou le numéro de l'avis. Pour répondre à un marché, c'est l'acheteur qu'il faut contacter, pas Lotavis.</p>
+<p>Les mentions légales complètes seront ajoutées sur cette page.</p>"""
 
 
 if __name__ == "__main__":

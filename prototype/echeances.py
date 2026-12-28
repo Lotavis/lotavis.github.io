@@ -212,6 +212,8 @@ LIEUX_LUS = {
 # Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
+    # Corse, électricité, arrondissement d'Ajaccio : lot 1 de 26-69549, attribué (26-120879) ; avis au nom d'un autre SIREN, 172000051
+    ("172010001", "2023130018798000"): ("26-69549", True), ("172010001", "2023130018784800"): ("26-69549", True),
     # Contrôle n° 63 (28/12/2026) : relancés bien avant la moitié de leur durée. SDIS de la Marne, plomberie, lots 7 et 8 : je
     # l'avais écarté à tort, le nouveau contrat est signé (2024_S_0002). Compiègne : même objet, logements et locaux techniques.
     ("285100012", "2022_S_0019_0700"): ("24-15273", True), ("285100012", "2022_S_0019_0800"): ("24-15273", True),
