@@ -8,12 +8,12 @@ DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
 SUMMARY:Appeler OPH de Chartres Métropole / C'Chartres Habitat : contrat 
  bientôt fini
-DESCRIPTION:Contrat : Prestations d’entretien et de dépannage des appar
- eils de chauffage et de production d’eau chaude sanitaire individuels\n
- Acheteur : OPH de Chartres Métropole / C'Chartres Habitat\nFin estimée 
- : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202
- 317cha\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra 
- et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-28.html
+DESCRIPTION:Contrat : Entretien et dépannage des appareils individuels de
+  chauffage et d’eau chaude - Lot 2 : équipements électriques et fioul
+ \nAcheteur : OPH de Chartres Métropole / C'Chartres Habitat\nFin estimé
+ e : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2
+ 02317cha\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-28.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler OPH de Chartres Métropole / C'Chartres Habitat : cont
