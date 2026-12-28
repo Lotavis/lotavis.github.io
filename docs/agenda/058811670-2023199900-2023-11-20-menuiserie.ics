@@ -7,13 +7,14 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270503
 DTEND;VALUE=DATE:20270504
 SUMMARY:Appeler Erilia : contrat bientôt fini
-DESCRIPTION:Contrat : Travaux d’entretien courant pour les patrimoines g
- érés par la Direction Régionale Auvergne-Rhône-Alpes et Île-de-Franc
- e : Menuiserie-Serrurerie-Ferronerie.\nAcheteur : Erilia\nFin estimée : 
- vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20231
- 99900\nTéléphone : 04 91 18 45 44\nDemandez si l'appel d'offres est par
- u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.g
- ithub.io/fin-menuiserie-69.html
+DESCRIPTION:Contrat : Travaux d’entretien courant dans les logements d
+ ’Erilia : menuiserie\, serrurerie\, ferronnerie - Lot 9 : Montreuil\, N
+ oisy-le-Sec\, Livry-Gargan\, Vaujours\, Pantin\, Les Pavillons-sous-Bois 
+ et Villemomble\nAcheteur : Erilia\nFin estimée : vers 11/2027\, à confi
+ rmer avec l'acheteur\nRéférence à citer : 2023199900\nTéléphone : 04
+  91 18 45 44\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.github.io/fin-menuiserie
+ -93.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Erilia : contrat bientôt fini

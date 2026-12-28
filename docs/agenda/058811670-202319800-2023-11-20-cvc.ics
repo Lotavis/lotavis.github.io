@@ -7,12 +7,12 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270503
 DTEND;VALUE=DATE:20270504
 SUMMARY:Appeler Erilia : contrat bientôt fini
-DESCRIPTION:Contrat : Travaux d’entretien courant pour les patrimoines g
- érés par la Direction Régionale Auvergne-Rhône-Alpes et Île-de-Franc
- e : Plomberie\nAcheteur : Erilia\nFin estimée : vers 11/2027\, à confir
- mer avec l'acheteur\nRéférence à citer : 202319800\nTéléphone : 04 9
- 1 18 45 44\nDemandez si l'appel d'offres est paru\, sinon quand il paraî
- tra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-69.html
+DESCRIPTION:Contrat : Travaux d’entretien courant dans les logements d
+ ’Erilia : plomberie - Lot 1 : Grenoble\nAcheteur : Erilia\nFin estimée
+  : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20
+ 2319800\nTéléphone : 04 91 18 45 44\nDemandez si l'appel d'offres est p
+ aru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis
+ .github.io/fin-cvc-38.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Erilia : contrat bientôt fini
