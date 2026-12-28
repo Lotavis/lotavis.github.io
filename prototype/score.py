@@ -21,7 +21,7 @@ import re
 import sys
 from pathlib import Path
 
-from metiers import plat
+from metiers import illuminations_jointes, plat
 
 # Un métier = mots-clés (objet, noms de lots) + préfixes CPV « cœur de métier » + qualifications.
 METIERS = {
@@ -175,6 +175,8 @@ def details(r: dict, metier: str = "electricite") -> dict:
                                         and not re.search(r"(?i)pr[ée]sent|entreprise sera|:\s*•", n)))
                    and n.strip().lower() != objet
                    and a_cle(metier, n)})
+    if metier == "electricite":
+        lots += sorted({n.strip() for n in names if len(n) < 120 and n.strip() not in lots and illuminations_jointes(n, lots)})
     # Contrôle n° 55 (Vouvray) : le lot 1, 165 caractères, disparaissait et la fiche n'annonçait que le lot 2, la piscine.
     decoupe = [x for v in walk(d, {"cac:ProcurementProjectLot"}, []) for x in (v if isinstance(v, list) else [v])]
     if lots and len(decoupe) > 1:

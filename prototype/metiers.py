@@ -54,6 +54,14 @@ EXCLUS = {
 }
 
 
+def illuminations_jointes(lot: str, lots) -> bool:
+    """« Pose et dépose des illuminations » quand un autre lot du même avis est l'éclairage public (Marchiennes, 26-125187, 28/12/2026) :
+    la fiche est déjà affichée, elle nomme aussi ce lot. Les illuminations seules restent dehors (décision du 24/12)."""
+    o = plat(lot)
+    return bool(re.search(r"\billuminations?\b", o) and re.search(r"\b(?:de)?poses?\b|entretien|maintenance|installation|montage", o)
+                and any(re.search(r"eclairages? publics?", plat(l)) for l in lots if l != lot))
+
+
 def hors_metier(metier: str, texte: str) -> bool:
     o = plat(texte)
     if metier == "electricite":

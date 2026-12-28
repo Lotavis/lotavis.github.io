@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo
 
 from accents import apprendre, corriger, ville_dans_nom
 from lieux import dep_cp
-from metiers import MOTS_METIER, hors_metier, lot_electricien, lot_tous_corps, plat, plusieurs_metiers
+from metiers import MOTS_METIER, hors_metier, illuminations_jointes, lot_electricien, lot_tous_corps, plat, plusieurs_metiers
 from score import METIERS, analyse, metier_of, nom_de_lot
 
 # Domaine acheté par Hugo le 24/12/2026. À remplir (« lotavis.fr ») seulement quand la zone DNS mène à GitHub : dès que le
@@ -49,6 +49,9 @@ def par_annee(c: dict) -> float:
     """Montant par an, celui que la fiche affiche (« soit 38 304 € par an »). Moins d'un an : le montant entier."""
     # un avenant qui raccourcit le contrat sans changer le montant : le montant était prévu pour la durée signée
     return c["montant"] / max(c["duree_mois"] / 12, (c.get("duree_origine") or 0) / 12, 1)
+
+
+PEU_DE_FICHES = 5       # jusque-là, tout se lit d'un coup : ni tri par date de parution, ni phrase sur l'ordre s'il suit la date limite
 
 
 def dont_petits(items: list) -> str:
@@ -235,10 +238,10 @@ var c='lotavis:'+location.pathname.split('/').pop(),a=JSON.parse(localStorage.ge
 var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
 var n={j:j,v:ids};if(a){if(a.j===j){n.b=a.b;n.k=a.k}else{n.b=a.v;n.k=a.j}}
 localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
-var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});
+var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});if(!t.length)return;
 t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=(t.length?t.length+(t.length>1?' nouveaux avis':' nouvel avis'):'Aucun nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
+p.textContent=t.length+(t.length>1?' nouveaux avis':' nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
 p.hidden=false}catch(e){}})();
 </script>""".replace("SEUIL", str(PETIT_MARCHE))
 
@@ -1501,7 +1504,7 @@ MONTANTS_ECRITS = {
     ("26-115558", "cvc"): ("Au plus, lot 2 : 200 000 € (Le Mans Métropole) et 1 400 000 € (ville du Mans)",
                            (200000, 1400000), None),
     ("26-115640", "electricite"): ("Estimés par an : 800 000 € (lot 1), 1 600 000 € (lot 2)", (800000, 1600000), True),
-    ("26-116654", "electricite"): ("De 111 200 à 210 400 € selon le secteur (10 lots)", (111200, 210400), False),
+    ("26-116654", "electricite"): ("Estimation totale : de 111 200 à 210 400 € selon le secteur (10 lots)", (111200, 210400), False),
     # Lattes, contrôle n° 57 : « les montants comprennent les prestations similaires et les reconductions »
     ("26-116812", "cvc"): ("Estimé : 600 000 € pour chacun de ces lots, sur 4 ans au plus, soit environ 150 000 € par an", (600000,), None),
     ("26-116812", "electricite"): ("Estimé : 1 000 000 € pour ce lot, sur 4 ans au plus, soit environ 250 000 € par an", (1000000,), None),
@@ -2431,6 +2434,16 @@ def fiches_fin(liste: list) -> str:
 VILLES_ECARTEES = {"26-118480", "26-121988", "26-122574"}
 
 
+# La source ne donne que l'adresse de l'acheteur, alors que les travaux couvrent un département (regard extérieur du 28/12, Nord :
+# « on irait à Lille ou dans tout le Nord ? »). Les 4 avis de ce genre sur 30 lieux relus, d'après leurs lots ou leur objet.
+LIEUX_DITS = {
+    "26-116654": "Tout le département, un secteur par lot",
+    "26-117887": "Plusieurs sites du Morbihan, secteurs Ouest et Est",
+    "26-123185": "Plusieurs sites du Morbihan",
+    "26-118291": "Différents sites dans tout le département",
+}
+
+
 def _cle_ville(x: str) -> str:
     x = re.sub(r"[^a-z0-9]+", " ", sans_accent(html.unescape(x)).lower()).strip()
     return re.sub(r"\bsaint\b", "st", re.sub(r"\bsainte\b", "ste", x))
@@ -2461,6 +2474,8 @@ def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
     # regard extérieur du 23/12 (menuisier) : « Marché 2027XXXX », « 2026PB_TRVX_CIS_ROU...(voir DCE) » ne retrouvent rien
     if not ref or not re.search(r"\d", ref) or len(ref) > 40 or re.search(r"(?i)x{3}|\.\.\.|…|voir ", ref):
         ref = None
+    if ao.get("idweb") in LIEUX_DITS:
+        return ref, LIEUX_DITS[ao["idweb"]]
     # Contrôle n° 44 (Pontarlier, acheteur à Besançon) : la commune est donnée sans code postal. Elle s'affiche si elle
     # est la seule de l'avis et si ni l'acheteur ni l'objet ne la disent. 21 avis sur 470, lus un par un.
     if "EFORMS" in d and not (len(lieux) == 1 and "" not in lieux) and ao.get("idweb") not in VILLES_ECARTEES:
@@ -4168,6 +4183,7 @@ def charger_ouverts(sources: list) -> dict:
             # une étiquette de lot exclue du métier ne s'affiche pas (contrôle n° 19 : « Charpente métallique »
             # en couverture, « Serrurerie » seule en menuiserie)
             a["lots_elec"] = [l for l in a["lots_elec"] if l.startswith("Marché entier")
+                              or metier == "electricite" and illuminations_jointes(l, a["lots_elec"])
                               or not (hors_metier(metier, l) or macro_autre_metier(metier, l) or lot_electricien(metier, l)
                                       or lot_tous_corps(l))]
             if not a["lots_elec"]:
@@ -4347,16 +4363,14 @@ def main() -> None:
                         if 0 < n_passes < len(items) else " Attention : la visite obligatoire est déjà passée." if n_passes else "")
                      + "</p>"
                      # regard extérieur (25/12, plomberie, Toulon) : « la vraie raison de venir, et j'ai failli la rater »
-                     + (f'<p class="aide"><strong><a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} '
-                        f"d'entretien à renouveler</a></strong> ici{dont_petits(fin[(metier, dep)])} : "
-                        + ("d'autres entreprises les ont" if len(fin[(metier, dep)]) > 1 else "une autre entreprise l'a") + " encore, "
-                        + ("contactez l'acheteur." if annonce_deja_vue(fin[(metier, dep)]) else "contactez l'acheteur avant l'annonce.")
-                        +
-                        "</p>" if fin.get((metier, dep)) else "")
+                     # deux lecteurs (28/12) : trop de cadres avant la première annonce, et « on me dit de prendre la place d'un collègue ? »
+                     + (f'<p class="aide">À préparer aussi : <strong><a href="fin-{metier}-{dep}.html">{pluriel(len(fin[(metier, dep)]), "contrat")} '
+                        f"d'entretien</a></strong> {'qui se terminent' if len(fin[(metier, dep)]) > 1 else 'qui se termine'} dans les 12 mois"
+                        f"{dont_petits(fin[(metier, dep)])}.</p>" if fin.get((metier, dep)) else "")
                      # regard extérieur (24/12, plombier, Rhône) : « 7 avis parus, mais pas lesquels » ; « l'ordre n'est écrit
                      # nulle part ». La case ne garde que les avis récents ; rien à cocher s'ils le sont tous.
                      + (f'<div class="outil"><label><input type="checkbox" id="recents"> Voir seulement les avis parus depuis '
-                        f'{JOURS_RECENTS} jours ({recents} sur {len(items)})</label></div>' if 0 < recents < len(items) else "")
+                        f'{JOURS_RECENTS} jours ({recents} sur {len(items)})</label></div>' if 0 < recents < len(items) and len(items) > PEU_DE_FICHES else "")
                      # demandé par quatre regards extérieurs (24 et 25/12) : « rien ne me dit lesquelles sont nouvelles »
                      + '<p class="aide" id="nouveaux" hidden></p>'
                      + '<details class="note"><summary>Première fois, ou seul ? Vous pouvez répondre</summary>'
@@ -4370,10 +4384,10 @@ def main() -> None:
                      # regard extérieur (26/12, plombière, Nice) : l'ordre, sous « Première fois ? », n'était pas lu
                      + (f'<details class="note"><summary>Ordre des fiches : {ordre.split(" ; ")[0]}{"…" if " ; " in ordre else ""}</summary>'
                         f'{ordre[:1].upper() + ordre[1:]}.</details>' if " ; " in ordre else
-                        f'<p class="note">Ordre des fiches : {ordre}.</p>' if ordre else "")
+                        f'<p class="note">Ordre des fiches : {ordre}.</p>' if ordre and (len(items) > PEU_DE_FICHES or not ordre.startswith("par date")) else "")
                      + groupes
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
-                        f'<p class="aide">Plus de {euro(GROS_MARCHE)} par an, d\'après le montant '
+                        f'<p class="aide">Plus de {euro(GROS_MARCHE)}, par an pour un contrat qui dure ou au total pour un chantier, d\'après le montant '
                         "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance."
                         # regard extérieur (24/12, Eybens) : « aucun montant : d'où ça sort ? » 31 avis rangés sur une moyenne
                         + (" Quand la fiche ne donne pas le montant de votre lot, le classement repose sur une moyenne par lot ou un plafond : "
