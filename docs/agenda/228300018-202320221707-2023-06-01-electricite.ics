@@ -11,8 +11,8 @@ DESCRIPTION:Contrat : PTTO maintenance installations contrôle accès bât
  iments Lot 2\nAcheteur : Département du Var\nFin estimée : vers 06/2027
  \, à confirmer avec l'acheteur\nRéférence à citer : 202320221707\nTé
  léphone : 04 83 95 00 00\nDemandez si l'appel d'offres est paru\, sinon 
- quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io/f
- in-electricite-83.html
+ quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-elec
+ tricite-83.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Département du Var : contrat bientôt fini

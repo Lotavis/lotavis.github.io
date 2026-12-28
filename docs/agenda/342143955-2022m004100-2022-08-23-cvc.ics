@@ -12,7 +12,7 @@ DESCRIPTION:Contrat : IME de Gien - Contrat d’exploitation des installat
  n\nAcheteur : LogemLoiret\nFin estimée : vers 08/2027\, à confirmer ave
  c l'acheteur\nRéférence à citer : 2022M004100\nDemandez si l'appel d'o
  ffres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : http
- s://lotavis.github.io/fin-cvc-45.html
+ s://lotavis.fr/fin-cvc-45.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler LogemLoiret : contrat bientôt fini

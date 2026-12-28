@@ -12,8 +12,8 @@ DESCRIPTION:Contrat : Prestations de travaux d’entretien et d’amélior
  mineuse (2 lots).\nAcheteur : Commune de Noisy-le-Sec\nFin estimée : ver
  s 11/2027\, à confirmer avec l'acheteur\nRéférence à citer : 20234791
  200\nTéléphone : 01 49 42 66 00\nDemandez si l'appel d'offres est paru\
- , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.git
- hub.io/fin-electricite-93.html
+ , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/
+ fin-electricite-93.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Commune de Noisy-le-Sec : contrat bientôt fini

@@ -11,8 +11,8 @@ DESCRIPTION:Contrat : Entretien matériel visualisation feux tricolores\nA
  cheteur : Euro-Métropole de Metz\nFin estimée : vers 06/2027\, à confi
  rmer avec l'acheteur\nRéférence à citer : 202323517A\nTéléphone : 03
   87 20 10 00\nDemandez si l'appel d'offres est paru\, sinon quand il para
- îtra et sur quel site.\nFiche : https://lotavis.github.io/fin-electricit
- e-57.html
+ îtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-57.ht
+ ml
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Euro-Métropole de Metz : contrat bientôt fini

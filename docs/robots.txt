@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://lotavis.github.io/sitemap.xml
+Sitemap: https://lotavis.fr/sitemap.xml

@@ -13,8 +13,7 @@ DESCRIPTION:Contrat : Maintenance préventive - curative des ouvrages et d
  nAcheteur : GCS de Mangot Vulcin\nFin estimée : vers 04/2027\, à confir
  mer avec l'acheteur\nRéférence à citer : 202393233300\nTéléphone : 0
  5 96 48 81 37\nDemandez si l'appel d'offres est paru\, sinon quand il par
- aîtra et sur quel site.\nFiche : https://lotavis.github.io/fin-cvc-972.h
- tml
+ aîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-972.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler GCS de Mangot Vulcin : contrat bientôt fini

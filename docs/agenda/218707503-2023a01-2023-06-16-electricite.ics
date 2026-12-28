@@ -11,8 +11,7 @@ DESCRIPTION:Contrat : Travaux et maintenance d’éclairage public 2023-20
  27\nAcheteur : Commune d'Isle\nFin estimée : vers 06/2027\, à confirmer
   avec l'acheteur\nRéférence à citer : 2023A01\nTéléphone : 05 55 01 
  56 15\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
- t sur quel site.\nFiche : https://lotavis.github.io/fin-electricite-87.ht
- ml
+ t sur quel site.\nFiche : https://lotavis.fr/fin-electricite-87.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Commune d'Isle : contrat bientôt fini

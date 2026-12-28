@@ -12,8 +12,8 @@ DESCRIPTION:Contrat : Maintenance des groupes électrogènes\nAcheteur : S
  ervice Départemental Incendie et Secours\nFin estimée : vers 12/2027\, 
  à confirmer avec l'acheteur\nRéférence à citer : 2023_S_0018_0001\nT
  éléphone : 03 26 26 67 80\nDemandez si l'appel d'offres est paru\, sino
- n quand il paraîtra et sur quel site.\nFiche : https://lotavis.github.io
- /fin-electricite-51.html
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-el
+ ectricite-51.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Service Départemental Incendie et Secours : contrat b
