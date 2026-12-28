@@ -428,7 +428,7 @@ def quoi_dire(c: dict) -> str:
     # même jour (plombière, Rhône) : la phrase s'arrêtait avant « Lot 29 - plomberie chauffage VMC », son seul lot
     lots = [x.start() for x in re.finditer(r"\b[Ll]ot (?:n ?° ?)?\d", objet)]
     if len(objet) > 100 and lots and lots[-1] > 60:
-        objet = coupe(objet[:lots[-1]].rstrip(" ,;:.-–("), 60) + ", " + coupe(objet[lots[-1]:], 80).replace("Lot", "lot", 1)
+        objet = coupe(objet[:lots[-1]].rstrip(" ,;:.-–("), 75) + ", " + coupe(objet[lots[-1]:], 80).replace("Lot", "lot", 1)
         objet = objet.replace("…, ", "… ")
     objet = coupe(objet, 150 if lots else 100)
     return (f'<details class="msg"><summary>Que dire au téléphone ?</summary><p class="modele">'
@@ -1179,6 +1179,10 @@ def coordonnees_contrat(c: dict) -> dict | None:
     if _AVIS_CONTACTS is None:
         f = Path(__file__).parent / "contacts_avis.json"
         _AVIS_CONTACTS = json.loads(f.read_text()) if f.exists() else {}
+        # Regard extérieur du 28/12 (couvreur, Yonne) : « chez moi il n'y avait personne à appeler ». Contacts de service lus
+        # un par un dans les avis européens (outils/ted_contacts.py) ; ils ne servent que si le BOAMP n'en donne pas.
+        f = Path(__file__).parent / "contacts_ted.json"
+        _AVIS_CONTACTS = {**(json.loads(f.read_text()) if f.exists() else {}), **_AVIS_CONTACTS}
     return _AVIS_CONTACTS.get(c.get("acheteur_siret")) or co
 
 
@@ -1277,7 +1281,11 @@ def bloc_contact(c: dict) -> str:
         source = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">annuaire officiel ↗</a>' if fiche
                   else "annuaire officiel")
         quand = f", fiche mise à jour le {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
-        if co.get("idweb"):      # contact lu dans un appel d'offres du même acheteur, pas dans l'annuaire
+        if co.get("ted"):
+            quoi = quoi.replace("de l'accueil", "de l'acheteur")
+            source = (f'<a href="https://ted.europa.eu/fr/notice/-/detail/{esc(co["ted"])}" target="_blank" rel="noopener">'
+                      f'un de ses avis au journal officiel européen ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
+        elif co.get("idweb"):      # contact lu dans un appel d'offres du même acheteur, pas dans l'annuaire
             quoi = quoi.replace("de l'accueil", "de l'acheteur")
             source = (f'<a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(co["idweb"])}" target="_blank" rel="noopener">'
                       f'un de ses appels d\'offres ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
@@ -4450,6 +4458,8 @@ def main() -> None:
         if items:
             petits = sum(petit(c) for c in items)
             acheteurs = len({c["acheteur"] for c in items})
+            seul_appel = (len(items) > 1 and items[0].get("acheteur_siret") and len({c.get("acheteur_siret") for c in items}) == 1 and not any(map(deja_ouvert, items))
+                          and bool((coordonnees_contrat(items[0]) or {}).get("telephone")))
             blocs, courant = [], None
             grands = [c for c in items if gros(c)]
             for c in items:
@@ -4485,7 +4495,9 @@ def main() -> None:
                      f'{tenus} '
                      # deux regards extérieurs (23/12, Baugé) : « dans les 12 mois » en haut, « 2027 ou 2028 » sur la fiche
                      f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates," if any(map(fin_autre, items)) else "dans les 12 mois"} chez '
-                     f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}. '
+                     # deux regards extérieurs (28/12, Yonne) : « 6 contrats annoncés, mais c'est un seul appel à passer »
+                     + (f"un seul acheteur public : <strong>un seul coup de téléphone pour les {len(items)}</strong>. " if seul_appel else
+                        f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}. ')
                      # mesuré le 26/12 : première fiche sous le premier écran sur 119 pages mobiles de 311
                      + ((f"Tous sont de gros marchés, plus de {euro(GROS_MARCHE)} par an. " if len(grands) > 1 else
                          f"C'est un gros marché, plus de {euro(GROS_MARCHE)} par an. ") if len(grands) == len(items) else
@@ -4493,7 +4505,7 @@ def main() -> None:
                         f'{"sont" if len(grands) > 1 else "est"} <a href="#gros">en bas de page</a>. ' if grands else "")
                      + ("Si l'appel d'offres est déjà paru, la fiche le dit : répondez-y tout de suite. <strong>Sinon, présentez-vous à "
                         "l'acheteur avant l'annonce.</strong>" if annonce_deja_vue(items) else
-                        "Aucune annonce trouvée pour les remplacer : <strong>présentez-vous à l'acheteur avant qu'elle paraisse.</strong>").replace("les remplacer", "les remplacer" if len(items) > 1 else "le remplacer")
+                        "Aucune annonce trouvée pour les remplacer : <strong>présentez-vous à l'acheteur avant que l'annonce paraisse.</strong>").replace("les remplacer", "les remplacer" if len(items) > 1 else "le remplacer")
                      # regard extérieur (23/12, peintre, Gironde) : 6 appels d'offres ouverts, trouvés par hasard tout en bas
                      + (f' Pour répondre dès maintenant, à d\'autres travaux : <a href="{metier}-{dep}.html">'
                         f"""{pluriel(len(ouv.get((metier, dep), [])), "appel d'offres", "appels d'offres")}</a>."""
@@ -4631,7 +4643,9 @@ def main() -> None:
                "12 mois. Choisissez votre département.</p>"
                + ('<p class="aide">Un même contrat peut couvrir plusieurs départements : il est alors sur chaque '
                   'page.</p>' if sum(cf.values()) > n_fin else "")
-               + (liste_deps(f"fin-{metier}", cf, "contrat") if cf else "<p>Aucun contrat repéré en ce moment.</p>")
+               + (liste_deps(f"fin-{metier}", cf, "contrat")
+                  + '<p class="aide" style="margin-top:18px">Votre département n\'est pas dans la liste\u00a0? Nous n\'y avons repéré aucun contrat de ce métier '
+                    "qui se termine dans les 12 mois. La liste est refaite chaque matin.</p>" if cf else "<p>Aucun contrat repéré en ce moment.</p>")
                + f'<p style="margin-top:22px"><a href="ouverts-{metier}.html">{m} : voir aussi les appels '
                  "d'offres ouverts</a></p>")
         ecrire(f"ouverts-{metier}.html", f"{m} : appels d'offres ouverts | Lotavis",
@@ -4856,8 +4870,8 @@ ponctuel n'est pas relancé. Les données d'origine peuvent contenir des erreurs
 aucun cookie et ne collecte aucune donnée sur ses visiteurs. Pour vous signaler les nouveaux avis, votre navigateur garde la liste de ceux que vous
 avez déjà vus. Elle reste sur votre appareil : nous ne la recevons pas.</p>
 <h2>Qui fait Lotavis</h2>
-<p>Lotavis est fait par Hugo, avec l'aide d'un agent IA. Le site est gratuit et n'a aucune offre payante
-aujourd'hui.</p>
+<p>Lotavis est fait par Hugo, avec l'aide d'un agent IA. Le site est gratuit : rien à payer,
+aucun compte à créer, aucune carte bancaire demandée.</p>
 <p>Une erreur sur une fiche, une question ? Écrivez à <a href="mailto:contact@lotavis.fr">contact@lotavis.fr</a>. Pour une erreur,
 donnez la référence du contrat ou le numéro de l'avis. Pour répondre à un marché, c'est l'acheteur qu'il faut contacter, pas Lotavis.</p>
 <p>Les mentions légales complètes seront ajoutées sur cette page.</p>"""
