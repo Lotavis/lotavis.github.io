@@ -62,9 +62,10 @@ RELANCES_LUES = {
     "202121F410000000": ("26-107797", "2026-11-07", "Marché d'exploitation et maintenance des installations ECS / "
                          "CVC, traitement d'eau et groupe électrogène pour le SDIS 30"),
     # Codes larges, avis lus le 24/12/2026.
-    "202221030": ("26-97275", "2026-10-09", "Contrat P2 de maintenance et d'exploitation et suivi sanitaire des "
+    ("213401540", "202221030"): ("26-97275", "2026-10-09", "Contrat P2 de maintenance et d'exploitation et suivi sanitaire des "
                   "installations CVC et production d'ECS de la commune de Mauguio Carnon"),
-    "2023S00051": ("26-109472", "2026-11-12", "Maintenance et exploitation des installations techniques des piscines "
+    # la référence « 2023S00051 » désigne 53 acheteurs : elle retirait aussi France Télévisions, La Réunion (contrôle n° 65)
+    ("200067981", "2023S00051"): ("26-109472", "2026-11-12", "Maintenance et exploitation des installations techniques des piscines "
                    "de Guingamp-Paimpol Agglomération"),
     "2023O4375A": ("26-98818", "2026-10-14", "Maintenance et exploitation d'installations techniques du Palais "
                    "Saint-Pierre (CVC, CFO, GTC)"),
@@ -160,7 +161,7 @@ DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
     ("2021L50015000000", "2021L50014000000"),
     ("2023K23022", "2023K2302101"), ("202309ACTVX1", "2023T00009"),       # lots 1 et 2 ; menuiserie alu et bois
     ("202300112", "20230011301"), ("202300112", "20230011400"),           # Vaucresson : P3, P3O, bons de commande
-    ("202316_L01", "202316_L0300"), ("202222374", "20222237300"),         # lots 1 et 3 ; communes différentes
+    ("202316_L01", "202316_L0300"), ("202316_L01", "202316_L0400"), ("202222374", "20222237300"),         # lots 1 et 3 ; communes différentes
     ("2023S23772", "20232023S2377000"), ("2023S23772", "20232023S2375200"),   # Lille : Littoral, Bassin minier, Métropole
     ("2023230074", "23"),   # Hautes-Pyrénées : 615 838 € (lot 1) et 463 310 € (lot non écrit) : doute, gardées
     ("202323POR3400", "202323DST3300"),     # Palavas : le port (24-3693) et la ville (24-3605)
@@ -461,6 +462,7 @@ CONTRATS_LUS = {
     ("264500091", "2023S18060", "2023-09-06"): (340200, 48),       # CHU d'Orléans : 340 200 € (23-126417), début au 01/11/2023 (23-64303)
     ("279200224", "2023-9164-00", "2023-05-03"): (1647132, 48),    # Hauts-de-Seine Habitat, lot 4 : signature ; 95 658 €/an + commandes (23-61339)
     ("279200224", "2023-9161-01", "2023-05-03"): (1982632, 48),    # lot 1 : signature
+    ("279200224", "2023-9162", "2023-05-03"): (1998574, 48), ("279200224", "2023-9163-01", "2023-05-03"): (1649074, 48),    # lots 2 et 3 : idem
     # CPAM de Bourgogne-Franche-Comté : « soit le 31 décembre 2027 » (23-72768), signature en octobre 2023
     ("778600114", "20232023S2143400", "2023-10-23"): (146871, 48),
     ("778600114", "20232023S2017500", "2023-10-23"): (42413, 48),
@@ -640,6 +642,8 @@ RETIRES_LUS = {
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
 # Accords-cadres à bons de commande selon leur avis, que la source n'indique pas (contrôle n° 49, avis lus un par un).
 ACCORDS_LUS = {(s, r) for s, refs in {
+    # Domanys : le même montant, 180 000 €, pour cinq lots et trois entreprises : un maximum de commandes
+    "883333783": "2026-2026070238 2026-2026070329 2026-2026070330 2026-2026070331 2026-2026070332",
     "130029754": "20232023S2375200 20232023S2377000 20232023S2377200 2023S23772",
     "130029796": "2023oqNcljJfwD00",
     "227300019": "2023041 2023039",
@@ -703,12 +707,21 @@ OFFRES_LUES = {(s, r) for s, refs in {
     "229102280": "20232705100",
     "247100589": "2023S00021",
     "262600133": "20240131 20240132 20240133 20240134 20240136 20240137",
-    "279200224": "2023-9161-01 2023-9164-00",
+    "279200224": "2023-9161-01 2023-9164-00 2023-9162 2023-9163-01",
 }.items() for r in refs.split()}
 
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    ("216902569", "202316_L0400"): "2027-06-30",         # Vaulx-en-Velin, lot 4 : même accord-cadre que les lots 1 et 3
+    # Contrôle n° 65 : dates écrites dans l'avis d'origine, le contrat commence après la signature (5 943 avis comparés)
+    ("215104217", "2022S00015"): "2027-06-30",           # Reims, froid : 01/07/2022 au 30/06/2027 (22-11940)
+    ("195112966", "20192019S1669900"): "2027-09-30", ("195112966", "20192019S1683300"): "2027-09-30",      # 19-45526
+    ("261300024", "2022130500"): "2027-09-01",           # Aubagne, hôpital (22-74489)
+    ("212800510", "20232022MABO31"): "2027-10-30",       # Bonneval (22-80641)
+    ("598201325", "202072531200"): "2027-06-30",         # Evolea : « se terminera le 30 juin 2027 » (20-61686)
+    ("215901604", "20222022-03L01"): "2027-06-30",       # Crespin (22-97320)
+    ("274900034", "202323005400"): "2027-04-02",         # Meldomys : du 03/04/2023 au 02/04/2027 (22-169784)
     ("216900340", "202120200270100"): "2027-07-31",
     ("216900340", "202120200270200"): "2027-07-31",
     ("216900340", "202120200270400"): "2027-07-31",      # Caluire : « prend fin le 31.7.27 » (220523-2021)
@@ -772,7 +785,7 @@ CHIFFRES_DU_TEXTE = {("272800020", "202316ch"), ("214401846", "2023031409MVE"), 
                      ("228300018", "202320230105"), ("210600045", "202424F109001"), ("261400931", "20222022S0833600"),
                      *(("130029754", r) for r in ("20232023S2375200", "20232023S2377000", "20232023S2377200", "2023S23772")),
                      ("265613372", "20232023S1732100"), ("265613372", "20232023S1732200"), ("130012354", "2023130018963500"),
-                     ("264500091", "2023S18060"), ("279200224", "2023-9164-00"), ("279200224", "2023-9161-01"),
+                     ("264500091", "2023S18060"), ("279200224", "2023-9164-00"), ("279200224", "2023-9161-01"), ("279200224", "2023-9162"), ("279200224", "2023-9163-01"),
                      ("778600114", "20232023S2143400"), ("198013443", "2023202033000000"), ("198013443", "2023232032000000"), ("198013443", "2023232031000000"),
                      ("198013443", "2023232031"), ("219300738", "2020JqmlxemIov00"),
                      ("860200310", "202"), ("662012491", "2025T13645"),
@@ -791,6 +804,9 @@ DISTINCTS_LUS = {("314684960", "202121M8900600"), ("314684960", "202121SEB200500
                  ("262600133", "20240135"), ("262600133", "20240136")}      # Valence, lots 5 et 6 : même prix, deux hôpitaux
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # Habitat Eurélien : « patrimoineLot Agglo / Lot Sud-Ouest: Lot 1: Lot Agglomération »
+    ("434059192", "202394921200"): "Accord cadre à bons de commande pour des travaux de vérification des installations de plomberie des logements et parties communes sur le patrimoine - Lot 1 : Agglomération",
+    ("434059192", "202394921300"): "Accord cadre à bons de commande pour des travaux de vérification des installations de plomberie des logements et parties communes sur le patrimoine - Lot 2 : Sud Ouest",
     # Valence : huit lots sous le même titre, un par hôpital, lus dans l'attribution 24-111838 (références et montants identiques)
     ("262600133", "20240131"): "Maintenance des équipements de distribution d'électricité HT/BT - Lot 1 : le groupement hospitalier Portes de Provence",
     ("262600133", "20240132"): "Maintenance des équipements de distribution d'électricité HT/BT - Lot 2 : le centre hospitalier d'Ardèche Méridionale",
@@ -1024,6 +1040,9 @@ OBJETS_LUS = {
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
+    # Lus le 28/12/2026 : extension et climatiseurs de l'IRD, pas le chauffage ; chaudières individuelles et réhabilitation, pas la ventilation
+    ("20232023S1291800", "26-36403"), ("20232023S1291800", "26-108824"),
+    ("2023-9162", "26-20993"), ("2023-9163-01", "26-20993"), ("2023-9163-01", "26-99442"),
     ("202323R028000028", "26-122517"), ("2505621", "26-161"),      # CSTB Nantes, pas Grenoble ; Inserm Montpellier, un chantier
     # Eure : éclairage « isolé sans tranchée », des travaux en 14 lots, pas la maintenance (26-6213)
     *((f"2023SMEP{n}00", "26-6213") for n in range(1, 7)),
@@ -1058,7 +1077,7 @@ def a_lire_attribution(contrats: list) -> None:
             par.setdefault(s, []).append(a)
     a_lire = []
     for c in contrats:
-        if c["reference"] in RELANCES_LUES:
+        if c["reference"] in RELANCES_LUES or ((c["acheteur_siret"] or "")[:9], c["reference"]) in RELANCES_LUES:
             continue
         nos = {w for w in _jetons(c["objet"]) if not _banal(w)} - set(_jetons(c["acheteur"]))
         for a in par.get((c.get("acheteur_siret") or "")[:9], []):
@@ -1963,6 +1982,13 @@ def main() -> None:
         m2 = next((m for m, ps in CPV.items() if any((cpv2 or "").startswith(p) for p in ps)), None)
         par_acheteur.setdefault((qui, m2), []).append((ref2, set(_jetons(objet2)), signe2, objet2))
     journal_relances, garde_ = [], []
+    ecartees = set(json.loads(RELANCES_BOAMP_ECARTEES.read_text())) if RELANCES_BOAMP_ECARTEES.exists() else set()
+    # Contrôle n° 65 : une commande passée dans l'accord-cadre (« MS 2025-16 - lot 7 ») n'est pas sa relance ; et une paire
+    # lue puis écartée (autre lot, autre secteur) ne retire plus le contrat.
+    pas_relance = lambda f, ref2, objet2: (reserve(objet2 or "") or bool(re.search(r"\bms 20\d\d", _plat(objet2)))
+                                           or f"{f['_qui']}|{f['reference']}|{ref2}" in ecartees
+                                           # « * » : tous les lots de la nouvelle consultation ont été lus, aucun n'est le nôtre
+                                           or f"{f['_qui']}|{f['reference']}|*" in ecartees)
     for f in out:
         nos = set(_jetons(f["objet"]))
         # le nom de l'acheteur dans l'objet ne prouve rien (« patrimoine de Terres de Loire Habitat » : une
@@ -1973,7 +1999,7 @@ def main() -> None:
                      for ref2, mots2, signe2, objet2 in (*par_acheteur.get((f["_qui"], f["metier"]), ()),
                                                          *(c for c in par_acheteur.get((f["_qui"], None), ())
                                                            if du_metier(f["metier"], _plat(c[3]))))
-                     if len(nos) >= 2 and signe2 and not _meme_ref(ref2, f["reference"])
+                     if len(nos) >= 2 and signe2 and not _meme_ref(ref2, f["reference"]) and not pas_relance(f, ref2, objet2)
                      # signé après la mi-vie du nôtre, et au moins un an plus tard : avant, c'est le même
                      # marché déclaré une seconde fois (autre titulaire, avenant), pas une relance
                      and (signe2 - signe).days >= max(365, 0.45 * 30.4 * f["duree_mois"])
@@ -2018,14 +2044,14 @@ def main() -> None:
             # Région Grand Est : relance prouvée lot par lot sur l'avis d'attribution 26-117266).
             deja = next(((ref2, str(signe2), objet2)
                          for ref2, _, signe2, objet2 in par_acheteur.get((f["_qui"], f["metier"]), ())
-                         if signe2 and (signe2 - signe).days >= 365 and re.search(
+                         if signe2 and (signe2 - signe).days >= 365 and not pas_relance(f, ref2, objet2) and re.search(
                              rf"maison de (la )?region {secteur.group(1)}|maison de {secteur.group(1)}"
                              # Verdun n'a pas de Maison de la Région : ses lots sont repris par « Maison de Saint-Dizier /
                              # Bar-le-Duc - Secteur Nord MEUSE », signés en novembre 2026 (26-45627, contrôle n° 38)
                              + ("|secteur nord meuse" if secteur.group(1) == "verdun" else ""),
                              _plat(objet2).replace("saint", "st").replace("-", " "))), None)
-        if not deja and f["reference"] in RELANCES_LUES:
-            deja = RELANCES_LUES[f["reference"]]
+        if not deja:
+            deja = RELANCES_LUES.get((f["_qui"], f["reference"])) or RELANCES_LUES.get(f["reference"])
         if deja:
             # Gardé à part : c'est le début du compte « prévisions justes ou fausses » (le titulaire n'y est pas).
             journal_relances.append({"_qui": f["_qui"], "reference": f["reference"], "acheteur": f["acheteur"],
@@ -2044,7 +2070,8 @@ def main() -> None:
         nos = set(_jetons(f["objet"]))
         deja = nouveau and nos and next(
             ((ref2, str(signe2), objet2) for ref2, mots2, signe2, objet2 in par_acheteur.get((f["_qui"], f["metier"]), ())
-             if (ref2 or "")[:7] == nouveau and nos <= mots2 and len(mots2) <= 2 * len(nos) + 3), None)
+             if (ref2 or "")[:7] == nouveau and nos <= mots2 and len(mots2) <= 2 * len(nos) + 3
+             and not pas_relance(f, ref2, objet2)), None)
         if deja:
             journal_relances.append({"_qui": f["_qui"], "reference": f["reference"], "acheteur": f["acheteur"],
                                      "objet": f["objet"], "fin_estimee": f["fin_estimee"],
@@ -2104,7 +2131,6 @@ def main() -> None:
     decp_a_lire: dict = {}
     lus_mots = {((f.get("acheteur_siret") or "")[:9], f["metier"], f["_mots"]): REATTRIBUES_LUS[k] for f in garde_
                 if (k := ((f.get("acheteur_siret") or "")[:9], f["reference"], f["notifie_le"])) in REATTRIBUES_LUS}
-    ecartees = set(json.loads(RELANCES_BOAMP_ECARTEES.read_text())) if RELANCES_BOAMP_ECARTEES.exists() else set()
     a_lire = []
     vus_mots: dict = {}     # mots (7 lettres) présents dans 5 avis au plus : noms de sites, d'équipements
     for i, h in par_id.items():
@@ -2200,6 +2226,14 @@ def main() -> None:
         json.dumps(journal_relances, ensure_ascii=False, indent=1))
     out = garde_
     print(f"{relances} contrats déjà relancés retirés")
+    # Contrôle n° 65 : au moins 17 retraits automatiques sur 224 étaient faux. Chaque paire nouvelle se lit (relances_lues.json).
+    lues_f = Path(__file__).parent / "relances_lues.json"
+    lues = set(json.loads(lues_f.read_text())) if lues_f.exists() else set()
+    neuves = [x for x in journal_relances if f"{x['acheteur']}|{x['reference']}|{x['relance_reference']}" not in lues]
+    print(f"{len(neuves)} retraits pour relance à relire")
+    for x in neuves:
+        print(f"  à relire : {x['acheteur']} {x['reference']} « {x['objet'][-90:]} » retiré pour {x['relance_reference']} "
+              f"« {(x['relance_objet'] or '')[-90:]} »")
     # Contrôle n° 16 : l'étiquette « Déjà relancé ? » se trompait une fois sur deux à la relecture du texte entier
     # (autre région, autre lot, autre hôpital). Elle n'est plus affichée ; la liste reste à relire à la main.
     (Path(__file__).parent / "out" / "relances_possibles.json").write_text(json.dumps(

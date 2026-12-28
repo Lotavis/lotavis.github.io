@@ -527,7 +527,7 @@ FAUTES = {"chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "alumini
           "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
           "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
           "ventilaiton": "ventilation", "revêtemets": "revêtements", "ravaux": "travaux",
-          "chaudiéres": "chaudières", "côtentin": "Cotentin"}        # contrôle n° 64
+          "chaudiéres": "chaudières", "côtentin": "Cotentin", "de allier": "de l'Allier"}        # contrôle n° 64
 FAUTES_RE = re.compile(r"\b(?:" + "|".join(FAUTES) + r")\b", re.I)
 
 
@@ -1932,6 +1932,15 @@ TELS_TRIBUNAUX = set("""
 """.split())
 
 
+# Contacts écrits ailleurs que dans la case de l'acheteur (contrôle n° 65, 28/12/2026) : « l'avis n'en donne pas » était faux.
+# Lus un par un : la boîte ou le numéro d'un service, sinon une personne, que la fiche ne recopie pas.
+CONTACTS_LUS = {"26-112848": ("03 21 10 36 36", ""), "26-115978": ("", "contact@ehpadvivre.fr"), "26-118225": ("", "assemblees@unilys.fr"),
+                **{i: ("", "") for i in ("26-112899 26-113817 26-113985 26-115780 26-115846 26-116805 26-117591 26-118169 26-119343").split()}}
+# Sommes de l'avis qui ne sont pas le montant du marché, lues une par une : fournitures de moins de 150 €, indemnité de 40 €,
+# chiffre d'affaires exigé, loyer d'un appartement
+MONTANTS_AUTRES = {"26-112972", "26-121824", "26-122127", "26-122945", "26-124675"}
+
+
 def contact_avis(ao: dict) -> tuple | None:
     """(téléphone, e-mail) de l'acheteur écrits dans l'avis. Regard extérieur du 23/12 (plombier) : « demandez à
     l'acheteur, mais où ? » Au format eForms, l'avis donne aussi le tribunal et l'éditeur de la plateforme : seul
@@ -2384,7 +2393,7 @@ def ligne_contact(ao: dict) -> str:
         # regard extérieur (27/12, couvreur, Saint-Brevin) : « demandez à l'acheteur », sans dire comment le joindre. 117 avis,
         # dont la moitié donnent l'adresse d'une personne : on ne la recopie pas, mais on ne dit pas qu'il n'y a rien.
         return ('<p class="source">' + ("Contact : l'avis donne celui d'une personne, que nous ne recopions pas. " if ao.get("_contact")
-                                        else "Contact : l'avis n'en donne pas. ") +
+                                        else "Contact de l'acheteur : l'avis n'en donne pas. ") +
                 "Ouvrez l'avis officiel, ou posez votre question sur la plateforme où se télécharge le dossier.</p>")
     return (f'<p class="source contact-avis">Contact écrit dans l\'avis : {" ou ".join(liens)}.'
             # regard extérieur (26/12, peintre, Angers) : « alors, j'appelle ou pas ? »
@@ -4252,7 +4261,7 @@ def charger_ouverts(sources: list) -> dict:
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         totaux = {a.get("idweb"): total_avis(a) for a in aos}
-        joindre = {a.get("idweb"): contact_avis(a) for a in aos}
+        joindre = {a.get("idweb"): CONTACTS_LUS.get(a.get("idweb")) or contact_avis(a) for a in aos}
         durees = {a.get("idweb"): duree_avis(a) or duree_renouvelable(a) for a in aos}
         dossiers = {a.get("idweb"): adresse_dossier(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
@@ -4304,7 +4313,7 @@ def charger_ouverts(sources: list) -> dict:
             if (a.get("idweb"), metier) in VISITES_LUES:        # une date par lot
                 jour_visite, a["_heure_visite"] = VISITES_LUES[a["idweb"], metier]
                 a["_visite"] = (False, jour_visite)
-            a["_muet"] = not UN_MONTANT.search(textes[a.get("idweb")] or "1 €")
+            a["_muet"] = a.get("idweb") in MONTANTS_AUTRES or not UN_MONTANT.search(textes[a.get("idweb")] or "1 €")
             a["_inscription"] = (visite_sur_inscription(textes[a.get("idweb")])     # ou son rectificatif (26-125272 : visites ajoutées)
                                  or any(visite_sur_inscription(c) for c in corrections_de.get(a.get("idweb"), ())))
             a["_case_non"] = cases_non.get(a.get("idweb"))
