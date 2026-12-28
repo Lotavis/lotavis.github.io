@@ -963,6 +963,8 @@ ABREV_ACHETEUR = (
     (r"\bGroup hospit\b", "Groupe hospitalier"), (r"\bPiti[ée] Salpet\b", "Pitié-Salpêtrière"),
     (r"\bCentre r[ée]gional oeuvres univ scolaires\b", "Centre régional des œuvres universitaires et scolaires"),
     (r"\bCommunaut[ée] (d')?agglo\b(?! du pays)", "Communauté d'agglomération"),
+    (r"\bCt[ée] de Cnes\b|\bCommunaut[ée] de Cnes\b", "Communauté de communes"),      # 26-125259, « Cté de Cnes Castillon/Pujols »
+    (r"\bfoncier C(?:œ|oe)ur de France\b", "Foncier Cœur de France"),
     (r"\bCtre\b", "Centre"), (r"\bS Sa[oô]ne\b", "sur Saône"),
     (r"\bFeder nat collect conced r[ée]gie\b", "Fédération nationale des collectivités concédantes et régies"),
     (r"\bS\.?A\.? habit loyer mod[ée]r[ée]\b", "SA d'habitations à loyer modéré"),
@@ -1052,7 +1054,9 @@ def lot_lisible(lot: str, metier: str | None = None) -> str:
     """« 05 : Plomberie - Cvc » → « Lot 5 : plomberie, CVC ».
     Coupé à 80 caractères ; si la coupure cache le mot du métier, on le remet après « … » (contrôle n° 16 :
     « … prises de courant et… » affiché en chauffage, « chauffage » était caché)."""
-    t = a_accent(casse(propre(corriger(html.unescape(lot or ""), TABLE_ACCENTS), 10_000)))
+    lot = re.sub(r"(?i)\b(rev[êe]tements?\s+)mureaux\b", r"\1muraux", lot or "")      # 26-125315 : pris pour la ville des Mureaux
+    t = a_accent(casse(propre(corriger(html.unescape(lot), TABLE_ACCENTS), 10_000)))
+    t = re.sub(r"^([Ll]ot\s*\d+)(?=[A-ZÀ-Ý][a-zà-ÿ]{3})", r"\1 : ", t)      # 26-125259 : « lot 4Couverture tuiles »
     t = re.sub(r"\s+é\s+(?=[A-ZÀ-Ý])", ", ", t)
     t = a_grave(t)                     # puce perdue : « extérieur é Alimentation »
     m = re.match(r"^(?:lot\s*)?n?°?\s*0*(\d{1,3})\s*[:\-–.]+\s*(.+)$", t, re.I)
@@ -2972,7 +2976,7 @@ CA_LUS = {
     ("26-120060", "peinture"): "45 000 € par an en moyenne pour la peinture (lot 10), en comptant vos partenaires",
 }
 # lus le 25/12/2026 : le mot « minimum » ou « exigé » y parle d'autre chose, ou d'un lot d'un autre métier
-CA_ECARTES = {"26-120259", "26-120490", "26-121536", "26-122198", "26-116187", "26-122127", "26-120060", "26-112607"}
+CA_ECARTES = {"26-125259", "26-120259", "26-120490", "26-121536", "26-122198", "26-116187", "26-122127", "26-120060", "26-112607"}
 # un point entre deux chiffres (« 1.5 », « 1.500.000 ») ne finit pas la phrase
 _PHRASE = r"(?:[^.]|(?<=\d)\.(?=\d))"
 _CA_EXIGE = re.compile(rf"(?i)chiffres?\s+d.affaires?{_PHRASE}{{0,160}}?(?:minim|exig|au moins|sup[ée]rieur)"
