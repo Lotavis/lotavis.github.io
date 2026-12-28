@@ -171,6 +171,33 @@ DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
 # Lieu lu dans l'avis BOAMP quand les données essentielles ne donnent que l'adresse du siège : {(SIREN, référence):
 # département}. Contrôle n° 36 : les 93 contrats à code postal particulier (CEDEX) ont été lus, un seul est faux.
 LIEUX_LUS = {
+    # Regard extérieur du 28/12 : « rien ne dit quels immeubles du Rhône ». La source écrit 69 pour tous les lots de la direction
+    # Auvergne-Rhône-Alpes et Île-de-France ; secteurs lus dans les attributions 767524, 767329, 768319 et 767094-2023 (TED)
+    ("058811670", "202319800"): "38",
+    ("058811670", "2023198600"): "78",
+    ("058811670", "20231981000"): "95",
+    ("058811670", "2023198900"): "93",
+    ("058811670", "2023198700"): "91",
+    ("058811670", "2023198800"): "92",
+    ("058811670", "2023200500"): "75",
+    ("058811670", "20232001000"): "95",
+    ("058811670", "2023200600"): "78",
+    ("058811670", "2023200700"): "91",
+    ("058811670", "2023200900"): "93",
+    ("058811670", "2023200800"): "92",
+    ("058811670", "2023199800"): "92",
+    ("058811670", "2023199500"): "75",
+    ("058811670", "20231991000"): "95",
+    ("058811670", "2023199700"): "91",
+    ("058811670", "202319900"): "78",
+    ("058811670", "2023199900"): "93",
+    ("058811670", "2023200100"): "38",
+    ("058811670", "20232011000"): "95",
+    ("058811670", "2023201600"): "78",
+    ("058811670", "2023201500"): "75",
+    ("058811670", "2023201700"): "91",
+    ("058811670", "2023201800"): "92",
+    ("058811670", "2023201900"): "93",
     ("130022478", "20232023S1367200"): "31",      # CCI Occitanie, lot 1 : toute la région sauf 12 et 48, siège à Blagnac (23-67535)
     ("130022478", "20232023S1367400"): "12",      # CCI Occitanie, lot 2 : Aveyron et Lozère, pas l'Ariège (23-67535, contrôle n° 59)
     # Contrôle n° 48 : la source écrit 56 pour quatre lots de l'accord Bretagne ; le titre nomme le département.
@@ -291,6 +318,41 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Erilia : un an reconduit trois fois, maximum annuel écrit par lot (406444, 409812, 406657 et 407187-2023, TED) ; la source
+    # porte deux années de maximum pour un contrat de quatre
+    ("058811670", "2023198400", "2023-11-20"): (384000, 48),
+    ("058811670", "202319800", "2023-11-20"): (48000, 48),
+    ("058811670", "2023198300", "2023-11-20"): (640000, 48),
+    ("058811670", "2023198600", "2023-11-20"): (72000, 48),
+    ("058811670", "20231981000", "2023-11-20"): (80000, 48),
+    ("058811670", "2023198900", "2023-11-20"): (168000, 48),
+    ("058811670", "2023198700", "2023-11-20"): (176000, 48),
+    ("058811670", "2023198800", "2023-11-20"): (176000, 48),
+    ("058811670", "2023200500", "2023-11-17"): (21600, 48),
+    ("058811670", "2023200400", "2023-11-17"): (216000, 48),
+    ("058811670", "20232001000", "2023-11-17"): (25600, 48),
+    ("058811670", "2023200600", "2023-11-17"): (28000, 48),
+    ("058811670", "2023200300", "2023-11-17"): (336000, 48),
+    ("058811670", "2023200700", "2023-11-17"): (56000, 48),
+    ("058811670", "2023200900", "2023-11-17"): (64000, 48),
+    ("058811670", "2023200800", "2023-11-17"): (136000, 48),
+    ("058811670", "2023199800", "2023-11-20"): (208000, 48),
+    ("058811670", "2023199400", "2023-11-20"): (248000, 48),
+    ("058811670", "2023199300", "2023-11-20"): (352000, 48),
+    ("058811670", "2023199500", "2023-11-20"): (37600, 48),
+    ("058811670", "20231991000", "2023-11-20"): (49600, 48),
+    ("058811670", "2023199700", "2023-11-20"): (80000, 48),
+    ("058811670", "202319900", "2023-11-20"): (12000, 48),
+    ("058811670", "2023199900", "2023-11-20"): (148000, 48),
+    ("058811670", "2023200100", "2023-11-17"): (20800, 48),
+    ("058811670", "20232011000", "2023-11-17"): (24000, 48),
+    ("058811670", "2023201600", "2023-11-17"): (32000, 48),
+    ("058811670", "2023201500", "2023-11-17"): (44800, 48),
+    ("058811670", "2023201400", "2023-11-17"): (120000, 48),
+    ("058811670", "2023201700", "2023-11-17"): (120000, 48),
+    ("058811670", "2023201800", "2023-11-17"): (120000, 48),
+    ("058811670", "2023201300", "2023-11-17"): (128000, 48),
+    ("058811670", "2023201900", "2023-11-17"): (180000, 48),
     # Contrôle n° 62, Morbihan Habitat, couverture : la source porte le tiers du maximum. Avis européens 409947-2024 et
     # 660147-2024 (absents du BOAMP), lots 1 à 4, 36 mois.
     ("275600047", "2024240639000000", "2024-10-10"): (1500000, 36), ("275600047", "2024240640000000", "2024-10-10"): (1200000, 36),
@@ -621,6 +683,9 @@ OFFRES_LUES = {(s, r) for s, refs in {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    ("216900340", "202120200270100"): "2027-07-31",
+    ("216900340", "202120200270200"): "2027-07-31",
+    ("216900340", "202120200270400"): "2027-07-31",      # Caluire : « prend fin le 31.7.27 » (220523-2021)
     # Comparaison du 28/12 : le titre dit « 01-12-24 … au 30-11-27 max », la fiche octobre 2027. Seul écart sur les 3 titres à date précise
     ("200036895", "2024_03_L01"): "2027-11-30",
     ("263400111", "2024240013"): "2028-03-31",      # GHT Ouest Hérault : du 01/04/2024, reconduit 3 fois un an (23-152294)
@@ -656,7 +721,14 @@ FINS_LUES = {
     ("218300507", "1782726279d4lqr4ti9b6t"): "2027-10-16",      # Draguignan, 26-64005
 }
 
-CHIFFRES_DU_TEXTE = {("219300290", "20242024046"), ("228300018", "202420231448"),
+CHIFFRES_DU_TEXTE = {*(("058811670", r) for r in (   # Erilia, voir CONTRATS_LUS
+                         "2023198400", "202319800", "2023198300", "2023198600", "20231981000", "2023198900", "2023198700",
+                         "2023198800", "2023200500", "2023200400", "20232001000", "2023200600", "2023200300", "2023200700",
+                         "2023200900", "2023200800", "2023199800", "2023199400", "2023199300", "2023199500", "20231991000",
+                         "2023199700", "202319900", "2023199900", "2023200100", "20232011000", "2023201600", "2023201500",
+                         "2023201400", "2023201700", "2023201800", "2023201300", "2023201900",
+                     )),
+                     ("219300290", "20242024046"), ("228300018", "202420231448"),
                      ("211300553", "2023S10000"), ("211300553", "2023S10001"), ("200071884", "2024CC06"), ("782885735", "20232023T0960600"), ("782885735", "20232023T0960700"),
                      ("778600114", "20232023S2017500"), ("397758459", "2021L50001000000"), ("397758459", "2021L50002000000"), ("397758459", "2021L50003000000"),
                      ("275600047", "2024240639000000"), ("275600047", "2024240640000000"), ("275600047", "2024240641000000"), ("275600047", "2024240642000000"),
@@ -688,6 +760,43 @@ COPIES_REPRISES = {("200003200", "20230013"),     # Haras Lupin : le contrat com
 
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    ("058811670", "2023198400"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 4 : Lyon et l’Ouest lyonnais",
+    ("058811670", "202319800"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 1 : Grenoble",
+    ("058811670", "2023198300"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 3 : Villeurbanne, Rillieux-la-Pape, Caluire-et-Cuire, Vaulx-en-Velin et Décines-Charpieu",
+    ("058811670", "2023198600"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 6 : Montesson, La Celle-Saint-Cloud, Le Chesnay et Verneuil-sur-Seine",
+    ("058811670", "20231981000"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 10 : Franconville, Montmagny et Soisy-sous-Montmorency",
+    ("058811670", "2023198900"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 9 : Montreuil, Noisy-le-Sec, Livry-Gargan, Vaujours, Pantin, Les Pavillons-sous-Bois et Villemomble",
+    ("058811670", "2023198700"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 7 : Massy, Verrières-le-Buisson, Brétigny-sur-Orge, Brunoy, Bures-sur-Yvette, Villabé, Crosne et Ollainville",
+    ("058811670", "2023198800"): "Travaux d’entretien courant dans les logements d’Erilia : plomberie - Lot 8 : Neuilly-sur-Seine, Boulogne-Billancourt, Ville-d’Avray, Clichy, Montrouge et Asnières-sur-Seine",
+    ("058811670", "2023200500"): "Travaux d’entretien courant dans les logements d’Erilia : électricité, courant fort et courant faible - Lot 5 : Paris 2e, 10e, 18e, 20e et Villejuif (94)",
+    ("058811670", "2023200400"): "Travaux d’entretien courant dans les logements d’Erilia : électricité, courant fort et courant faible - Lot 4 : Lyon et l’Ouest lyonnais",
+    ("058811670", "20232001000"): "Travaux d’entretien courant dans les logements d’Erilia : électricité, courant fort et courant faible - Lot 10 : Franconville, Montmagny et Soisy-sous-Montmorency",
+    ("058811670", "2023200600"): "Travaux d’entretien courant dans les logements d’Erilia : électricité, courant fort et courant faible - Lot 6 : Montesson, La Celle-Saint-Cloud, Le Chesnay et Verneuil-sur-Seine",
+    ("058811670", "2023200300"): "Travaux d’entretien courant dans les logements d’Erilia : électricité, courant fort et courant faible - Lot 3 : Villeurbanne, Rillieux-la-Pape, Caluire-et-Cuire, Vaulx-en-Velin et Décines-Charpieu",
+    ("058811670", "2023200700"): "Travaux d’entretien courant dans les logements d’Erilia : électricité, courant fort et courant faible - Lot 7 : Massy, Verrières-le-Buisson, Brétigny-sur-Orge, Brunoy, Bures-sur-Yvette, Villabé, Crosne et Ollainville",
+    ("058811670", "2023200900"): "Travaux d’entretien courant dans les logements d’Erilia : électricité, courant fort et courant faible - Lot 9 : Montreuil, Noisy-le-Sec, Livry-Gargan, Vaujours, Pantin, Les Pavillons-sous-Bois et Villemomble",
+    ("058811670", "2023200800"): "Travaux d’entretien courant dans les logements d’Erilia : électricité, courant fort et courant faible - Lot 8 : Neuilly-sur-Seine, Boulogne-Billancourt, Ville-d’Avray, Clichy, Montrouge et Asnières-sur-Seine",
+    ("058811670", "2023199800"): "Travaux d’entretien courant dans les logements d’Erilia : menuiserie, serrurerie, ferronnerie - Lot 8 : Neuilly-sur-Seine, Boulogne-Billancourt, Ville-d’Avray, Clichy, Montrouge et Asnières-sur-Seine",
+    ("058811670", "2023199400"): "Travaux d’entretien courant dans les logements d’Erilia : menuiserie, serrurerie, ferronnerie - Lot 4 : Lyon et l’Ouest lyonnais",
+    ("058811670", "2023199300"): "Travaux d’entretien courant dans les logements d’Erilia : menuiserie, serrurerie, ferronnerie - Lot 3 : Villeurbanne, Rillieux-la-Pape, Caluire-et-Cuire, Vaulx-en-Velin et Décines-Charpieu",
+    ("058811670", "2023199500"): "Travaux d’entretien courant dans les logements d’Erilia : menuiserie, serrurerie, ferronnerie - Lot 5 : Paris 2e, 10e, 18e, 20e et Villejuif (94)",
+    ("058811670", "20231991000"): "Travaux d’entretien courant dans les logements d’Erilia : menuiserie, serrurerie, ferronnerie - Lot 10 : Franconville, Montmagny et Soisy-sous-Montmorency",
+    ("058811670", "2023199700"): "Travaux d’entretien courant dans les logements d’Erilia : menuiserie, serrurerie, ferronnerie - Lot 7 : Massy, Verrières-le-Buisson, Brétigny-sur-Orge, Brunoy, Bures-sur-Yvette, Villabé, Crosne et Ollainville",
+    ("058811670", "202319900"): "Travaux d’entretien courant dans les logements d’Erilia : menuiserie, serrurerie, ferronnerie - Lot 6 : Montesson, La Celle-Saint-Cloud, Le Chesnay et Verneuil-sur-Seine",
+    ("058811670", "2023199900"): "Travaux d’entretien courant dans les logements d’Erilia : menuiserie, serrurerie, ferronnerie - Lot 9 : Montreuil, Noisy-le-Sec, Livry-Gargan, Vaujours, Pantin, Les Pavillons-sous-Bois et Villemomble",
+    ("058811670", "2023200100"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 1 : Grenoble",
+    ("058811670", "20232011000"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 10 : Franconville, Montmagny et Soisy-sous-Montmorency",
+    ("058811670", "2023201600"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 6 : Montesson, La Celle-Saint-Cloud, Le Chesnay et Verneuil-sur-Seine",
+    ("058811670", "2023201500"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 5 : Paris 2e, 10e, 18e, 20e et Villejuif (94)",
+    ("058811670", "2023201400"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 4 : Lyon et l’Ouest lyonnais",
+    ("058811670", "2023201700"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 7 : Massy, Verrières-le-Buisson, Brétigny-sur-Orge, Brunoy, Bures-sur-Yvette, Villabé, Crosne et Ollainville",
+    ("058811670", "2023201800"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 8 : Neuilly-sur-Seine, Boulogne-Billancourt, Ville-d’Avray, Clichy, Montrouge et Asnières-sur-Seine",
+    ("058811670", "2023201300"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 3 : Villeurbanne, Rillieux-la-Pape, Caluire-et-Cuire, Vaulx-en-Velin et Décines-Charpieu",
+    ("058811670", "2023201900"): "Travaux d’entretien courant dans les logements d’Erilia : peinture et revêtement de sols - Lot 9 : Montreuil, Noisy-le-Sec, Livry-Gargan, Vaujours, Pantin, Les Pavillons-sous-Bois et Villemomble",
+    # Caluire : 220523-2021 (TED)
+    ("216900340", "202120200270100"): "Exploitation, entretien et maintenance des installations thermiques avec garantie totale - Lot 1 : Piscine municipale Isabelle Jouffroy",
+    ("216900340", "202120200270200"): "Exploitation, entretien et maintenance des installations thermiques avec garantie totale - Lot 2 : Chaufferies collectives, ventilation et traitement de l’air",
+    ("216900340", "202120200270400"): "Exploitation, entretien et maintenance des installations thermiques avec garantie totale - Lot 4 : Climatisation (hors groupe froid)",
     ("200036895", "2024_03_L01"): "Maintenance et entretien de l’éclairage public, des feux tricolores, des bornes de recharge (IRVE) et des armoires de fibre numérique - Lot 1",
     # Contrôle n° 63 : un titre commun à tous les lots ; leurs noms sont dans 22-155492 (Marne) et 23-87386 (Savoie)
     ("285100012", "2022_S_0019_0400"): "Travaux d’amélioration et d’entretien du patrimoine du SDIS de la Marne - Lot 4 : Menuiserie, plâtrerie, secteur Sud",

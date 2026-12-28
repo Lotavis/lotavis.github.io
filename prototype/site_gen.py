@@ -302,7 +302,7 @@ def _baisser(mot: str) -> str:
     return mot[:1].upper() + mot[1:].lower()
 
 
-NOMS_PROPRES_COMPOSES = ("Monte Cristo", "Deux Rives", "Porte Océane", "Porte de DrômArdèche", "Convergence Garonne")
+NOMS_PROPRES_COMPOSES = ("Verrières-le-Buisson", "Monte Cristo", "Deux Rives", "Porte Océane", "Porte de DrômArdèche", "Convergence Garonne")
 
 
 # Départements nommés sans code dans le titre, lus à la main : {(SIREN, référence): départements}. Le 23/12/2026, 42 titres
