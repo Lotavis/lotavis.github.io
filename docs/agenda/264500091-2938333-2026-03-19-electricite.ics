@@ -8,14 +8,13 @@ DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
 SUMMARY:Appeler Centre Hospitalier Universitaire d'Orléans (hôpital Made
  leine Orléans) : contrat bientôt fini
-DESCRIPTION:Contrat : Travaux d’entretien courant\, de réparation et tr
- avaux-multi technique de plomberie / CVC et d’électricité courants fo
- rts et faibles - électricité courants forts et faibles\nAcheteur : Cent
- re Hospitalier Universitaire d'Orléans (hôpital Madeleine Orléans)\nFi
- n estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à 
- citer : 2938333\nDemandez si l'appel d'offres est paru\, sinon quand il p
- araîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-45
- .html
+DESCRIPTION:Contrat : Travaux d’entretien et de réparation de l’EPSM 
+ Georges-Daumézon (hôpital psychiatrique) : électricité\, courants for
+ ts et faibles\nAcheteur : Centre Hospitalier Universitaire d'Orléans (h
+ ôpital Madeleine Orléans)\nFin estimée : vers 06/2027\, à confirmer a
+ vec l'acheteur\nRéférence à citer : 2938333\nDemandez si l'appel d'off
+ res est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https:
+ //lotavis.fr/fin-electricite-45.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Centre Hospitalier Universitaire d'Orléans (hôpital 

@@ -110,7 +110,7 @@ footer{border-top:var(--trait);margin-top:38px;padding-top:12px;padding-bottom:3
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 .btn{display:inline-block;border:var(--trait);background:var(--encre);color:var(--papier);padding:10px 14px;font-weight:600;font-size:16px;line-height:1.25;text-decoration:none}.btn:hover{background:var(--jaune);color:#161513}
 @media(max-width:560px){header,main,footer{padding-left:16px;padding-right:16px}
-h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{font-size:17px;line-height:1.38}.preuve,.listes{margin-bottom:11px}.outil{margin-top:11px}h3{margin-top:24px}
+h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{font-size:17px;line-height:1.38}.preuve{margin-bottom:7px}.listes{margin-bottom:11px}.outil{margin-top:11px}h3{margin-top:24px}
 .c{grid-template-columns:minmax(0,1fr)}
 .eph{flex-direction:row;align-items:baseline;gap:7px;border-right:0;border-bottom:var(--trait);padding:8px 14px 7px;text-align:left}
 .eph .fin{margin:0;font-size:13px}.eph .m,.eph .a{font-size:27px;line-height:1;margin:0}.eph .dans{margin:0 0 0 auto;font-size:15px}.avis .eph{flex-wrap:wrap}.avis .eph .m{font-size:27px}.avis .eph .a{font-size:20px}.eph small{flex:1 0 100%;margin:0;font-size:13px}
@@ -135,24 +135,32 @@ main .btn{margin-top:6px}.fil li{margin:0}
 <h1>À propos de Lotavis</h1>
 <p class="lead">Lotavis aide les artisans du bâtiment à repérer les contrats publics d'entretien qui vont être
 relancés près de chez eux.</p>
+<h2 id="qui">Qui fait Lotavis</h2>
+<p>Hugo, un particulier, avec l'aide d'un agent IA. Le site a ouvert en décembre 2026. L'agent IA lit les données
+publiques, trie les contrats et écrit les fiches.</p>
+<p>Il se trompe parfois. À chaque changement important, vingt fiches tirées au hasard sont comparées à leur source officielle : fin décembre
+2026, ce contrôle trouvait le plus souvent une fiche fausse sur vingt. Ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
+<h2>Pourquoi c'est gratuit</h2>
+<p>Les données sont publiques, et le site coûte peu à tenir : son hébergement est gratuit. Aucun acheteur et aucune entreprise
+ne paie pour y figurer. Il n'y a pas de publicité, aucun compte à créer, aucune carte bancaire demandée.</p>
 <h2>D'où viennent les informations</h2>
 <p>Toutes les données sont publiques et officielles :</p>
 <ul><li>les <strong>contrats à renouveler</strong> viennent des « données essentielles de la commande publique »,
 publiées par les acheteurs publics et regroupées sur data.gouv.fr (Licence Ouverte 2.0) ;</li>
 <li>les <strong>appels d'offres ouverts</strong> viennent du BOAMP, le bulletin officiel des annonces de marchés
-publics (DILA).</li></ul>
-<p>Le site est mis à jour chaque matin, automatiquement.</p>
+publics (DILA) ;</li>
+<li>des montants, des durées et des contacts viennent aussi du TED, le journal européen des marchés publics, et de l'annuaire
+officiel de l'administration.</li></ul>
+<p>Le site est mis à jour chaque jour, automatiquement.</p>
 <h2>Ce que Lotavis calcule</h2>
 <p>La date de fin d'un contrat est une <strong>estimation</strong> : date de signature + durée déclarée par
-l'acheteur. Nous ne gardons que les contrats d'entretien, de maintenance et les accords-cadres, car un chantier
+l'acheteur. Quand nous avons lu une autre date dans l'avis officiel, c'est elle que la fiche donne. Nous ne gardons que les contrats d'entretien, de maintenance et les accords-cadres, car un chantier
 ponctuel n'est pas relancé. Les données d'origine peuvent contenir des erreurs de saisie des acheteurs.</p>
 <h2>Ce que Lotavis n'est pas</h2>
 <p>Lotavis n'est pas un service de l'administration et ne dépose aucune offre à votre place. Le site ne pose
 aucun cookie et ne collecte aucune donnée sur ses visiteurs. Pour vous signaler les nouveaux avis, votre navigateur garde la liste de ceux que vous
 avez déjà vus. Elle reste sur votre appareil : nous ne la recevons pas.</p>
-<h2>Qui fait Lotavis</h2>
-<p>Lotavis est fait par Hugo, avec l'aide d'un agent IA. Le site est gratuit : rien à payer,
-aucun compte à créer, aucune carte bancaire demandée.</p>
+<h2>Écrire à Lotavis</h2>
 <p>Une erreur sur une fiche, une question ? Écrivez à <a href="mailto:contact@lotavis.fr">contact@lotavis.fr</a>. Pour une erreur,
 donnez la référence du contrat ou le numéro de l'avis. Pour répondre à un marché, c'est l'acheteur qu'il faut contacter, pas Lotavis.</p>
 <h2 id="mentions">Mentions légales</h2>
