@@ -6,6 +6,7 @@ ici, sauf le temps restant. Vérification : outils/verifier_dessin.py compare ch
 """
 from __future__ import annotations
 
+import html
 import re
 from collections import Counter
 from datetime import date
@@ -413,3 +414,105 @@ def transformer_fin(s) -> None:
         case.append(reste)
     if avec_frise:
         main.select_one(".listes").insert_after(morceau(frise(fins, ancres, len(fins_gros))))
+
+
+# Pages métier : la carte de France en carreaux, un par département, à la place qu'il occupe chez ses voisins. Faite à la main le
+# 29/12/2026 : des contours exacts rendaient Paris et sa couronne intouchables au doigt, et la page deux fois plus lourde.
+CARTE = """
+.  .  .  .  .  .  62 59 .  .  .
+.  .  .  .  .  76 80 02 08 .  .
+.  .  50 14 27 95 60 51 55 57 .
+29 22 35 61 78 75 93 77 52 54 67
+.  56 53 72 28 92 94 10 70 88 68
+.  44 49 37 41 91 45 89 21 25 90
+.  85 79 86 36 18 58 71 39 74 .
+.  17 16 87 23 03 42 69 01 73 .
+.  33 24 19 15 63 43 07 38 05 .
+.  40 47 46 12 48 30 84 26 04 .
+.  64 32 82 81 34 .  13 83 06 .
+.  .  65 31 11 .  .  .  .  .  2B
+.  .  .  09 66 .  .  .  .  .  2A
+"""
+OUTRE_MER = ["971", "972", "973", "974", "976"]
+PALIERS = [(1, 2), (3, 5), (6, 10), (11, None)]
+
+CSS_CARTE = """
+.carte{--p1:#ded8c9;--p2:#a59b84;--p3:#57524a;--p4:#161513;display:grid;grid-template-columns:repeat(11,1fr);gap:3px;max-width:500px;margin:18px 0 0}
+.carte>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:700 20px/1 "Barlow Condensed",sans-serif;text-decoration:none;border:2px solid var(--p)}
+.p0{--p:var(--gris);color:var(--gris);border-width:1px!important}
+.p1{--p:var(--p1);background:var(--p);color:var(--encre)}.p2{--p:var(--p2);background:var(--p);color:var(--encre)}
+.p3{--p:var(--p3);background:var(--p);color:var(--papier)}.p4{--p:var(--p4);background:var(--p);color:var(--papier)}
+@media(prefers-color-scheme:dark){.carte,.paliers{--p1:#35322c!important;--p2:#5a554b!important;--p3:#b3ad9f!important;--p4:#F4F1EA!important}}
+.carte a:hover{background:var(--jaune);color:#161513;border-color:var(--encre)}
+.mer{margin-top:10px}
+/* une recherche tapée remplace la carte par ses résultats, juste dessous */
+main:has(#q:not(:placeholder-shown)) .bloc-carte{display:none}
+.paliers{--p1:#ded8c9;--p2:#a59b84;--p3:#57524a;--p4:#161513;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--gris);margin:10px 0 0}
+.paliers i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid var(--gris)}
+.outil input[type=search]{width:100%;height:auto;border:var(--trait);border-radius:0;background:none;color:inherit;font:400 17px/1.3 Barlow,sans-serif;padding:11px 12px;-webkit-appearance:none;appearance:none}
+.outil input::placeholder{color:var(--gris);opacity:1}
+.outil label.saut{border:0;padding:0}
+.deps{list-style:none;margin:12px 0 0;padding:0;border-top:var(--trait);columns:2;column-gap:28px}
+.deps li{break-inside:avoid;border-bottom:1px solid var(--gris)}
+.deps a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;text-decoration:none}.deps a:hover{background:var(--jaune);color:#161513}
+.deps b{display:inline-block;min-width:38px;font:700 21px/1 "Barlow Condensed",sans-serif}
+.deps span{display:flex;align-items:baseline;flex:1 1 auto}.deps b{flex:none}.deps em{font-style:normal;font-size:15px;line-height:1.25;color:var(--gris);text-align:right;flex:0 1 auto;max-width:58%}.deps a:hover em{color:#161513}
+@media(max-width:560px){.deps{columns:1}.carte{gap:2px;margin-top:12px}.carte>*{font-size:16px}}
+@media print{.carte,.paliers{display:none}}
+"""
+
+
+def palier(n: int) -> int:
+    return next((i for i, (bas, haut) in enumerate(PALIERS, 1) if n >= bas and (haut is None or n <= haut)), 0)
+
+
+def transformer_metier(page: str) -> str:
+    """La page d'un métier (choix du département) → la même, avec la carte. Lève une erreur si un repère manque."""
+    s = morceau(page)
+    main = s.main
+    liste = main.select_one("ul.deps")
+    liens = {}
+    for li in liste.select("li"):
+        code = li.b.get_text()
+        assert code not in liens, f"département {code} écrit deux fois"
+        liens[code] = (li.a["href"], 0 if li.get("class") else int(li.em.get_text().split()[0]), li.span.get_text()[len(code):], li.em.get_text())
+
+    def case(code: str, place: str = "") -> str:
+        href, n, nom, texte = liens[code]
+        return f'<a class="p{palier(n)}" href="{href}" tabindex="-1" title="{html.escape(nom)} : {texte}"{place}>{code}</a>'
+
+    rangs = [r.split() for r in CARTE.strip().splitlines()]
+    cases = "".join(case(c, f' style="grid-area:{y}/{x}"') for y, r in enumerate(rangs, 1) for x, c in enumerate(r, 1) if c != ".")
+    vus = {c for r in rangs for c in r}
+    mer = OUTRE_MER + sorted(c for c, l in liens.items() if re.search(r"\d", l[3]) and c not in vus and c not in OUTRE_MER)
+    mot = "contrat" if "à renouveler" in main.h1.get_text() else "marché"
+    legende = "".join(f'<span><i class="p{i}"></i>{bas}{f" à {haut}" if haut else " et plus"}</span>' for i, (bas, haut) in enumerate(PALIERS, 1))
+    # la liste dessous dit la même chose au clavier et aux lecteurs d'écran : la carte ne les fait pas passer deux fois
+    carte = (f'<div class="bloc-carte" aria-hidden="true"><p class="paliers"><span>Nombre de {mot}s :</span><span><i></i>aucun</span>{legende}</p>'
+             f'<div class="carte">{cases}</div><div class="carte mer">{"".join(map(case, mer))}</div></div>')
+    outil = main.select_one(".outil")
+    outil.insert_after(morceau(carte))
+    outil.input["placeholder"] = "Département ou code postal"     # l'ancien texte était coupé à 375 px
+    if (aide := main.select_one(".aide")) and "plusieurs départements" in aide.get_text():
+        aide["class"] = "note"          # sous la carte : elle la repoussait vers le bas
+        main.select_one(".bloc-carte").insert_after(aide.extract())
+
+    metier, quoi = main.h1.get_text().split(" : ")
+    main.h1.clear()
+    main.h1.append(morceau(f"{metier}<span>{quoi[0].upper() + quoi[1:]}</span>"))
+    autre = main.find_all("a", string=re.compile("voir aussi"))[-1]
+    fin = mot == "contrat"
+    ici = '<span aria-current="page">Contrats à renouveler</span>' if fin else '<span aria-current="page">Appels d\'offres ouverts</span>'
+    la = f'<a href="{autre["href"]}">{"Appels d" + chr(39) + "offres ouverts" if fin else "Contrats à renouveler"}</a>'
+    n_ici, n_la = re.match(r"\d[\d\s]*", main.select_one(".lead").get_text()).group(0).strip(), autre["data-n"]
+    ici, la = ici.replace(">", f"><b>{n_ici}</b>", 1), la.replace(">", f"><b>{n_la}</b>", 1)
+    if fin:         # regard extérieur du 29/12 (profil 4) : « à renouveler par qui ? », rien ne disait à quoi sert la page
+        main.select_one(".lead").string = ("Ces contrats d'entretien sont tenus par d'autres entreprises et finissent dans les 12 mois. "
+                                           "Présentez-vous avant que l'annonce paraisse. Choisissez votre département.")
+    autre.find_parent("p").decompose()
+    maj = re.search(r"Dernière mise à jour : ([0-9/]{10})", s.footer.get_text()).group(1)
+    main.select_one(".lead").insert_after(morceau(
+        f'<p class="preuve">Gratuit, sans inscription. Mis à jour le {maj}.</p><nav class="listes" aria-label="Les deux listes">{ici + la if fin else la + ici}</nav>'))
+    s.select_one("a.brand").replace_with(morceau('<a class="logo t" href="./"><i></i>Lotavis</a>'))
+    s.style.string = CSS + CSS_CARTE
+    return str(s)

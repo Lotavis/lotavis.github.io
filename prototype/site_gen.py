@@ -33,7 +33,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from habillage import transformer
+from habillage import transformer, transformer_metier
 
 AVANT = os.environ.get("PAGES_AVANT")       # dossier où garder les pages département avant leur dessin
 
@@ -215,8 +215,11 @@ var sel=function(){var r=document.createRange();r.selectNodeContents(m);getSelec
 b.textContent='Texte sélectionné : appuyez sur Copier'};
 if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,sel)}else{sel()}})})();
 (function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
-var v=q.value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
-document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
+// Contrôle n° 72 : « cote d or », « saint martin », « bouches du rhone » ne trouvaient rien. Mots séparés, sans signe ; un code postal vaut son département.
+var mots=function(t){return t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean)};
+var v=mots(q.value),n=0,z=v.join('');if(/^\\d{5}$/.test(z))v=[/^20[01]/.test(z)?'2a':/^20/.test(z)?'2b':z.slice(0,/^9[78]/.test(z)?3:2)];
+document.querySelectorAll('.deps li').forEach(function(li){var k=mots(li.dataset.k),oui=v.length?v.every(function(x){return k.some(function(y){return y.indexOf(x)===0})}):li.className!=='vide';
+li.hidden=!oui;if(oui)n++});var rien=document.getElementById('rien');if(rien)rien.hidden=n>0})}
 var p=document.getElementById('petits');if(p){var f=function(){
 document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=SEUIL});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
@@ -3333,6 +3336,10 @@ FUSEAUX = {"971": "America/Guadeloupe", "972": "America/Martinique", "973": "Ame
 # 26-116051 : « 12h00, heure de la Guadeloupe (UTC-4) », dans une phrase de l'avis (contrôle n° 70)
 HEURES_LUES = {"26-116051": "Heure locale", "26-118108": "L'avis écrit aussi le 21/01/2027 à 12h00, heure locale : vérifiez dans le dossier"}
 
+# Contrôle n° 72 : l'avis et la plateforme où l'offre se dépose ne donnent pas la même heure. On montre la plus tôt, et on le dit.
+# 26-124685 (Nuits-Saint-Georges) : 17h30 dans l'avis, 12h00 sur marches.ternum-bfc.fr, page lue le 29/12/2026.
+HEURES_PLATEFORME = {"26-124685": ("2027-02-05T17:30", 12, 0)}
+
 
 def decalage_ecrit(texte: str) -> int | None:
     """Heures d'écart avec Greenwich écrites à côté de la date limite (« 12:00:00+04:00 »), si l'avis n'en donne qu'une."""
@@ -3421,6 +3428,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         avant = f"{h:%d/%m/%Y} à {h:%H}h{h:%M}"
         h, precision = heure_outre_mer(ao, dep, h)
         lim_txt = lim_txt.replace(avant, f"{h:%d/%m/%Y} à {h:%H}h{h:%M}") + f"<small>{precision}</small>"
+    tot = HEURES_PLATEFORME.get(ao.get("idweb"))
+    if tot and h and f"{h:%Y-%m-%dT%H:%M}" == tot[0]:       # l'avis corrigé entre-temps : la table ne s'applique plus
+        dit = f"{h:%H}h{h:%M}"
+        h = h.replace(hour=tot[1], minute=tot[2])
+        lim_txt = lim_txt.replace(dit, f"{h:%H}h{h:%M}") + f"<small>La plateforme de dépôt donne {h:%H}h{h:%M}, l'avis {dit} : retenez {h:%H}h{h:%M}</small>"
     # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
     ferme = ""
     if h and h.date() <= date.today():
@@ -3529,15 +3541,29 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
 <div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a>{dossier}</div></li>""")
 
 
-def liste_deps(prefixe: str, comptes: dict, mot: str) -> str:
+def liste_deps(prefixe: str, comptes: dict, mot: str, acheteurs: dict = {}, autres: dict = {}) -> str:
+    """Les départements d'un métier. Regard extérieur du 29/12 : « 8 contrats » pour deux acheteurs, et un département sans
+    contrat était un cul-de-sac alors que des appels d'offres y sont ouverts : il est dans la liste, montré à la recherche."""
+    def texte(d: str, n: int) -> str:
+        k = acheteurs.get(d, n)
+        return pluriel(n, mot) + (f" chez {pluriel(k, 'acheteur')}" if k < n else "")
+
+    def vide(d: str) -> str:
+        k = autres.get(d, 0)
+        suite = "" if not k else f", {pluriel(k, 'contrat')} à renouveler" if mot == "marché" else ", " + pluriel(k, "appel d'offres", "appels d'offres")
+        return f"aucun {mot}{suite}"
+
     items = "".join(
+        f'<li class="vide" data-k="{esc(d.lower() + " " + sans_accent(DEPS[d]).lower())}" hidden><a href="{prefixe}-{d}.html">'
+        f'<span><b>{d}</b>{esc(DEPS[d])}</span><em>{esc(vide(d))}</em></a></li>' if d not in comptes else
         f'<li data-k="{esc(d.lower() + " " + sans_accent(DEPS.get(d, "")).lower())}">'
         f'<a href="{prefixe}-{d}.html"><span><b>{d}</b>{esc(DEPS.get(d, "Département " + d))}</span>'
-        f'<em>{pluriel(n, mot)}</em></a></li>'
-        for d, n in sorted(comptes.items(), key=lambda x: dep_tri(x[0])))
+        f'<em>{texte(d, comptes[d])}</em></a></li>'
+        for d in sorted(set(comptes) | set(DEPS), key=dep_tri))
     return ('<div class="outil"><label for="q" class="saut">Chercher un département</label>'
             '<input id="q" type="search" placeholder="Tapez un numéro ou un nom de département" '
-            f'autocomplete="off"></div><ul class="deps">{items}</ul>')
+            f'autocomplete="off"></div><ul class="deps">{items}</ul>'
+            '<p id="rien" class="aide" role="status" hidden>Aucun département trouvé. Tapez son nom, son numéro ou votre code postal, pas le nom de la ville.</p>')
 
 
 def confiance(source: str) -> str:
@@ -4706,15 +4732,16 @@ def main() -> None:
     indexables: list = []
 
     departement = {f"{prefixe}{m}-{d}.html" for m, d in paires for prefixe in ("", "fin-")}
+    metiers = {f"{prefixe}{m}.html" for m in COURT for prefixe in ("ouverts-", "fin-")}
     sans_dessin = []
 
     def ecrire(fichier: str, title: str, desc: str, body: str, index: bool = True, extra: str = "") -> None:
         texte = page(fichier, title, desc, body, index, extra)
-        if fichier in departement:
+        if fichier in departement or fichier in metiers:
             if AVANT:       # la page d'avant le dessin, pour la comparaison (outils/verifier_dessin.py)
                 (Path(AVANT) / fichier).write_text(texte)
             try:
-                texte = transformer(texte)
+                texte = (transformer if fichier in departement else transformer_metier)(texte)
             except Exception as e:      # l'ancien dessin plutôt qu'une page absente : le contenu reste juste
                 sans_dessin.append(fichier)
                 print(f"ATTENTION : {fichier} garde l'ancien dessin ({type(e).__name__} : {e})")
@@ -4914,6 +4941,8 @@ def main() -> None:
     for metier, m in COURT.items():
         cf = {d: len(v) for (mm, d), v in fin.items() if mm == metier}
         co = {d: len(v) for (mm, d), v in ouv.items() if mm == metier}
+        clients = {d: len({sans_accent(c.get("acheteur_lisible") or nom_acheteur(c["acheteur"])).lower() for c in v})
+                   for (mm, d), v in fin.items() if mm == metier}
         uniques = len({a.get("idweb") for (mm, _), v in ouv.items() if mm == metier for a in v})
         # un contrat de plusieurs départements est sur plusieurs pages : on compte les contrats, pas les fiches
         n_fin = len({id(c) for (mm, _), v in fin.items() if mm == metier for c in v})
@@ -4927,10 +4956,10 @@ def main() -> None:
                "12 mois. Choisissez votre département.</p>"
                + ('<p class="aide">Un même contrat peut couvrir plusieurs départements : il est alors sur chaque '
                   'page.</p>' if sum(cf.values()) > n_fin else "")
-               + (liste_deps(f"fin-{metier}", cf, "contrat")
-                  + '<p class="aide" style="margin-top:18px">Votre département n\'est pas dans la liste\u00a0? Nous n\'y avons repéré aucun contrat de ce métier '
+               + (liste_deps(f"fin-{metier}", cf, "contrat", clients, co)
+                  + '<p class="aide" style="margin-top:18px">«\u00a0Aucun contrat\u00a0»\u00a0: nous n\'en avons repéré aucun de ce métier '
                     "qui se termine dans les 12 mois. La liste est refaite chaque matin.</p>" if cf else "<p>Aucun contrat repéré en ce moment.</p>")
-               + f'<p style="margin-top:22px"><a href="ouverts-{metier}.html">{m} : voir aussi les appels '
+               + f'<p style="margin-top:22px"><a href="ouverts-{metier}.html" data-n="{espace(uniques)}">{m} : voir aussi les appels '
                  "d'offres ouverts</a></p>")
         ecrire(f"ouverts-{metier}.html", f"{m} : appels d'offres ouverts | Lotavis",
                f"{m} : {pluriel(uniques, 'marché public ouvert', 'marchés publics ouverts')} en ce moment. "
@@ -4939,9 +4968,9 @@ def main() -> None:
                + f"<h1>{m} : appels d'offres ouverts</h1>"
                f'<p class="lead">{pluriel(uniques, "marché ouvert", "marchés ouverts")} en ce moment. '
                "Un même marché peut couvrir plusieurs départements.</p>"
-               + (liste_deps(metier, co, "marché") if co else
+               + (liste_deps(metier, co, "marché", autres=cf) if co else
                   "<p>Aucun appel d'offres ouvert aujourd'hui. La liste est mise à jour chaque matin.</p>")
-               + f'<p style="margin-top:22px"><a href="fin-{metier}.html">{m} : voir aussi les contrats à '
+               + f'<p style="margin-top:22px"><a href="fin-{metier}.html" data-n="{espace(n_fin)}">{m} : voir aussi les contrats à '
                  "renouveler</a></p>")
         cartes_fin.append(f'<li><a href="fin-{metier}.html"><i aria-hidden="true">{ICONE[metier]}</i><b>{m}</b>'
                           f'<span>{pluriel(n_fin, "contrat")}</span></a></li>')
