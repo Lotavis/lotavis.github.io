@@ -8,12 +8,13 @@ DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
 SUMMARY:Appeler Gironde Habitat Office public de l'Habitat (OPH) : contrat
   bientôt fini
-DESCRIPTION:Contrat : Travaux de traitement de façades et parties commune
- s\nAcheteur : Gironde Habitat Office public de l'Habitat (OPH)\nFin estim
- ée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à citer :
-  248242Lot01\nTéléphone : 05 57 59 27 27\nDemandez si l'appel d'offres 
- est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lo
- tavis.fr/fin-peinture-33.html
+DESCRIPTION:Contrat : Travaux de traitement des façades et parties commun
+ es des logements de Gironde Habitat - Lot 1 : Gironde ouest (Castelnau\, 
+ Le Bouscat\, Le Teich\, Mérignac\, Pessac)\nAcheteur : Gironde Habitat O
+ ffice public de l'Habitat (OPH)\nFin estimée : vers 06/2027\, à confirm
+ er avec l'acheteur\nRéférence à citer : 248242Lot01\nTéléphone : 05 
+ 57 59 27 27\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.fr/fin-peinture-33.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Gironde Habitat Office public de l'Habitat (OPH) : con

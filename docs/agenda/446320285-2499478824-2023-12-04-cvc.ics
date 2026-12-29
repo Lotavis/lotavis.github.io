@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:446320285-2499478824-2023-12-04-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler HLM l'Avesnoise : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant des logements de L’A
+ vesnoise : plomberie\, chauffage et robinetterie\, secteur Caudry\nAchete
+ ur : HLM l'Avesnoise\nFin estimée : vers 12/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 2499478824\nTéléphone : 03 27 60 80 20\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.fr/fin-cvc-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler HLM l'Avesnoise : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

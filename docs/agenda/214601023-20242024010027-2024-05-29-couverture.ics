@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214601023-20242024010027-2024-05-29-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Figeac : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux sur les toitures des bâtiments communaux\nA
+ cheteur : Commune de Figeac\nFin estimée : vers 12/2027\, à confirmer a
+ vec l'acheteur\nRéférence à citer : 20242024010027\nTéléphone : 05 6
+ 5 50 05 40\nDemandez si l'appel d'offres est paru\, sinon quand il paraî
+ tra et sur quel site.\nFiche : https://lotavis.fr/fin-couverture-46.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Figeac : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

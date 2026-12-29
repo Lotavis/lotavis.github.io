@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200047165-24-1053782-1-2024-04-15-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Établissement public départemental pour l'Accueil du han
+ dicap et l'Accompagnement vers… : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien\, de petites et grosses répar
+ ations et d’adaptation des bâtiments de l’E.P.D.A.H.A.A.A et de l’
+ E.P.D.E.F (62): Lot 01: Plomberie\, Chauffage\, Ventilation\, Climatisati
+ on Zone géographique 1\nAcheteur : Établissement public départemental 
+ pour l'Accueil du handicap et l'Accompagnement vers…\nFin estimée : ve
+ rs 04/2027\, à confirmer avec l'acheteur\nRéférence à citer : 24-1053
+ 782-1\nTéléphone : 03 21 23 81 88\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.f
+ r/fin-cvc-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Établissement public départemental pour l'Accueil du
+  handicap et l'Accompagnement vers… : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

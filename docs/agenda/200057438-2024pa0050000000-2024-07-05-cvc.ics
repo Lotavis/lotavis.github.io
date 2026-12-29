@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200057438-2024pa0050000000-2024-07-05-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Loire-Authion (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage\, ventil
+ ation et climatisation\nAcheteur : Commune de Loire-Authion (mairie)\nFin
+  estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à c
+ iter : 2024PA0050000000\nTéléphone : 02 52 21 10 00\nDemandez si l'appe
+ l d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche :
+  https://lotavis.fr/fin-cvc-49.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Loire-Authion (mairie) : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

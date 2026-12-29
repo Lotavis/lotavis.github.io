@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:245701362-2024ca137-2024-11-26-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Communauté d'agglomération portes de France : contrat bi
+ entôt fini
+DESCRIPTION:Contrat : Maintenance des installations de climatisation.\nAch
+ eteur : Communauté d'agglomération portes de France\nFin estimée : ver
+ s 06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2024CA13
+ 7\nTéléphone : 03 82 52 32 41\nDemandez si l'appel d'offres est paru\, 
+ sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fi
+ n-cvc-57.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'agglomération portes de France : contra
+ t bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

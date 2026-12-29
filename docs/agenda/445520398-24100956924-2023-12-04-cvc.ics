@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:445520398-24100956924-2023-12-04-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Avesnoise Promocil\, société Anonyme d'Habitations à lo
+ yer modéré : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant des logements de Promo
+ cil : plomberie\, chauffage et robinetterie\, secteur Caudry\nAcheteur : 
+ Avesnoise Promocil\, société Anonyme d'Habitations à loyer modéré\nF
+ in estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à
+  citer : 24100956924\nTéléphone : 03 27 69 70 96\nDemandez si l'appel d
+ 'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : ht
+ tps://lotavis.fr/fin-cvc-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Avesnoise Promocil\, société Anonyme d'Habitations 
+ à loyer modéré : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

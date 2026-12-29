@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:780705703-24-177-00-2024-12-02-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Inolya : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien courant des logements d’Inolya : électr
+ icité\, trois lots par agence (Calvados)\nAcheteur : Inolya\nFin estimé
+ e : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2
+ 4-177-00\nTéléphone : 02 31 30 36 36\nDemandez si l'appel d'offres est 
+ paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavi
+ s.fr/fin-electricite-14.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Inolya : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

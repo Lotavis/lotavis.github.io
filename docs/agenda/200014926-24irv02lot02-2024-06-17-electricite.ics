@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200014926-24irv02lot02-2024-06-17-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Territoire d'énergie Loire-Atlantique (TE44) : contrat bi
+ entôt fini
+DESCRIPTION:Contrat : Travaux et maintenance des bornes de recharge pour v
+ éhicules électriques - Lot 2 : Maine-et-Loire\nAcheteur : Territoire d'
+ énergie Loire-Atlantique (TE44)\nFin estimée : vers 06/2027\, à confir
+ mer avec l'acheteur\nRéférence à citer : 24IRV02LOT02\nTéléphone : 0
+ 2 51 80 45 70\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-49.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Territoire d'énergie Loire-Atlantique (TE44) : contra
+ t bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

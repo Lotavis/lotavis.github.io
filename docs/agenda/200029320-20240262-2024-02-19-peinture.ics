@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200029320-20240262-2024-02-19-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Centre Hospitalier d'Aix-en-Provence Pertuis (Chapp) : con
+ trat bientôt fini
+DESCRIPTION:Contrat : Travaux pour l’entretien des bâtiments des hôpit
+ aux d’Aix-en-Provence et de Pertuis - Lot 2 : peinture et revêtements 
+ muraux intérieurs\nAcheteur : Centre Hospitalier d'Aix-en-Provence Pertu
+ is (Chapp)\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nR
+ éférence à citer : 20240262\nTéléphone : 04 42 33 92 72\nDemandez si
+  l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\n
+ Fiche : https://lotavis.fr/fin-peinture-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier d'Aix-en-Provence Pertuis (Chapp) :
+  contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

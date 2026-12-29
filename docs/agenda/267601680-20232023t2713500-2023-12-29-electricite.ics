@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:267601680-20232023t2713500-2023-12-29-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Centre Hospitalier Universitaire Rouen (hôpital Charles N
+ icolle CHU Rouen) : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux et exploitation des installations électriqu
+ es du CH du Belvédère\nAcheteur : Centre Hospitalier Universitaire Roue
+ n (hôpital Charles Nicolle CHU Rouen)\nFin estimée : vers 12/2027\, à 
+ confirmer avec l'acheteur\nRéférence à citer : 20232023T2713500\nTél
+ éphone : 02 32 88 80 23\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-elect
+ ricite-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier Universitaire Rouen (hôpital Charl
+ es Nicolle CHU Rouen) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

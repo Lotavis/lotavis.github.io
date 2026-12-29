@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:212309603-202402-2024-09-27-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Guéret : contrat bientôt fini
+DESCRIPTION:Contrat : Maintenance de l’éclairage public\nAcheteur : Com
+ mune de Guéret\nFin estimée : vers 09/2027\, à confirmer avec l'achete
+ ur\nRéférence à citer : 202402\nTéléphone : 05 55 51 47 00\nDemandez
+  si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site
+ .\nFiche : https://lotavis.fr/fin-electricite-23.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Guéret : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
