@@ -95,7 +95,7 @@ EXPRESSIONS = {
                       r"|\brafraichissement (?:thermique|d.air)|\bsystemes? de rafraichissement"),
     "electricite": re.compile(r"\bhta\b|\btgbt|\bhaute tension\b|\bpostes? hta?\b|\bpostes? de (?:livraisons?|transformation)\b(?! (?:de |du |en )?gaz)|\bsystemes? de securite incendie\b|\bappels? malades?\b"
                               r"|\bbrasseurs? d.air\b"),
-    "menuiserie": re.compile(r"\bblocs?[ -]portes?\b|\bmurs?[ -]rideaux?\b"),
+    "menuiserie": re.compile(r"\bblocs?[ -]portes?\b|\bmurs?[ -]rideaux?\b|\bagencements?\b"),
 }
 
 
@@ -166,6 +166,11 @@ def details(r: dict, metier: str = "electricite") -> dict:
     sans_lots_fermes(d, lots_reserves(r.get("donnees")))
     cpv = {text(v)[:8] for v in walk(d, {"cbc:ItemClassificationCode", "classPrincipale"}, [])}
     names = [text(v) for v in walk(d, {"cbc:Name", "intitule"}, [])]
+    # L'intitulé du marché n'est pas un lot quand l'avis en liste plusieurs (Andlau, 26-115880 : « reconsultation lots men intérieures et agencements »)
+    allotis = [x for v in walk(d, {"lot"}, []) for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict) and x.get("description")]
+    if len(allotis) > 1:
+        titres = {text(v.get("intitule")) for v in walk(d, {"natureMarche"}, []) if isinstance(v, dict) and v.get("intitule")}
+        names = [n for n in names if n not in titres]
     objet = html.unescape(r.get("objet") or "").strip().lower()
     # Avis nationaux (FNSimple) : les lots sont sous "lot" → "description" (ex. « 06 : Electricité… »)
     for lot_list in walk(d, {"lot"}, []):
@@ -268,6 +273,39 @@ def metier_of(path) -> str:
     """Le métier se lit dans le nom du fichier : out/<métier>-<date>.json."""
     name = Path(path).name
     return next((k for k in METIERS if name.startswith(k)), "electricite")
+
+
+# Noms de lots absents de leur titre : l'avis colle une description à la place du nom. Lus dans l'avis, ou sur la plateforme de
+# l'acheteur quand l'avis coupe le texte (Lariboisière). Lecture du 29/12/2026 de tous les lots portant un code du métier sans être
+# sur sa page. (avis) -> {rang du lot dans l'avis: nom}. Le texte d'origine est gardé derrière le nom.
+LOTS_NOMMES = {
+    "26-117315": {1: "Lot 1 : gros œuvre, cloisons, plâtrerie, faux-plafonds, peinture, menuiseries intérieures, revêtements de sol",
+                  2: "Lot 2 : menuiseries extérieures, occultations", 3: "Lot 3 : électricité, courants forts et faibles, sécurité incendie",
+                  4: "Lot 4 : chauffage, ventilation, climatisation, désenfumage, sanitaires, réseaux incendie, fluides médicaux"},
+    "26-121731": {1: "Lot 1 : électricité", 2: "Lot 2 : plomberie", 3: "Lot 3 : serrurerie, stores et volets roulants",
+                  4: "Lot 4 : fenêtres et châssis vitrés", 5: "Lot 5 : peinture, revêtements de sols et de murs",
+                  6: "Lot 6 : cloisons, faux-plafonds", 7: "Lot 7 : menuiserie intérieure, blocs-portes",
+                  9: "Lot 9 : câblage informatique, courant faible"},
+    "26-123196": {2: "Lot 2 : cloisons, doublages, plâtrerie, faux plafonds, menuiseries intérieures",
+                  3: "Lot 3 : peinture, sols souples, carrelage, faïence", 4: "Lot 4 : électricité, courants forts et faibles",
+                  5: "Lot 5 : chauffage, rafraîchissement, ventilation, plomberie"},
+    "26-117728": {3: "Lot 3 : électricité"},
+    "26-118201": {1: "Lot 1 : climatisation, ville partie ouest", 2: "Lot 2 : climatisation, ville partie est"},
+}
+
+
+def nommer_lots(r: dict) -> None:
+    """Écrit le nom lu à la main devant la description du lot, dans l'avis brut : le tri, les montants et la fiche lisent le même texte."""
+    noms = LOTS_NOMMES.get(r.get("idweb"))
+    if not noms or not isinstance(r.get("donnees"), str):
+        return
+    d = json.loads(r["donnees"])
+    lots = [x for v in walk(d, {"lot"}, []) for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)]
+    for rang, nom in noms.items():
+        l = lots[rang - 1] if rang <= len(lots) else {}
+        if l.get("description") and not str(l["description"]).startswith(nom):
+            l["description"] = f"{nom}. {l['description']}"
+    r["donnees"] = json.dumps(d, ensure_ascii=False)
 
 
 def analyse(rows: list, today: dt.date | None = None, metier: str = "electricite") -> list:

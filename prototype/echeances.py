@@ -1354,6 +1354,7 @@ CONTRATS_LUS.update({(s, r, d): m for s, d, mois, lots in (
     ("249740101", "2023-11-02", 48, {"202323DTP106500": 700000})) for r, m in ((r, (x, mois)) for r, x in lots.items())})
 CHIFFRES_DU_TEXTE |= {k[:2] for k in CONTRATS_LUS if k[0] in ("216001750", "218300986", "200055655", "200059228", "249740101", "213701220")}
 FINS_LUES.update({**{("217806405", r): "2027-05-01" for r in "20232023082 20232023084 20232023085 20232023086 202320230810".split()},
+                  ("214401846", "2024121714MVB"): "2027-07-01",     # Saint-Nazaire, 25-3194 : effet au 1er juillet 2025 (contrôle n° 74)
                   ("218300499", "202525RL0109"): "2027-05-25", ("218300499", "202525RL0113"): "2027-05-25"})
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.

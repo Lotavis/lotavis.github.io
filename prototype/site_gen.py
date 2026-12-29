@@ -40,7 +40,7 @@ AVANT = os.environ.get("PAGES_AVANT")       # dossier où garder les pages dépa
 from accents import apprendre, corriger, ville_dans_nom
 from lieux import dep_cp
 from metiers import MOTS_METIER, hors_metier, illuminations_jointes, lot_electricien, lot_tous_corps, plat, plusieurs_metiers
-from score import METIERS, analyse, metier_of, nom_de_lot
+from score import METIERS, analyse, metier_of, nom_de_lot, nommer_lots
 
 # Domaine acheté par Hugo le 24/12/2026. À remplir (« lotavis.fr ») seulement quand la zone DNS mène à GitHub : dès que le
 # fichier CNAME est publié, GitHub renvoie l'ancienne adresse vers le domaine, et le site serait coupé.
@@ -1097,6 +1097,8 @@ def lot_lisible(lot: str, metier: str | None = None) -> str:
     lot = re.sub(r"(?i)\b(rev[êe]tements?\s+)mureaux\b", r"\1muraux", lot or "")      # 26-125315 : pris pour la ville des Mureaux
     t = a_accent(casse(propre(corriger(html.unescape(lot), TABLE_ACCENTS), 10_000)))
     t = re.sub(r"^([Ll]ot\s*\d+)(?=[A-ZÀ-Ý][a-zà-ÿ]{3})", r"\1 : ", t)      # 26-125259 : « lot 4Couverture tuiles »
+    # contrôle n° 75 (26-121849) : « Construction dun bâtiment EFS sur l'Ile de Nantes Lot 04 menuiseries intérieures »
+    t = re.sub(r"(?i)^(?:construction|r[ée]novation|r[ée]habilitation)\b[^:]{15,}?\blot\s*(?:n\s*°\s*)?0*(\d{1,2})\s+(?=[a-zà-ÿ]{5})", r"Lot \1 : ", t)
     t = re.sub(r"\s+é\s+(?=[A-ZÀ-Ý])", ", ", t)
     t = a_grave(t)                     # puce perdue : « extérieur é Alimentation »
     m = re.match(r"^(?:lot\s*)?n?°?\s*0*(\d{1,3})\s*[:\-–.]+\s*(.+)$", t, re.I)
@@ -1667,6 +1669,13 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
+    # contrôle n° 75 : la case « estimation » de l'avis porte le maximum ; l'estimation est la somme des quatre périodes écrites
+    ("26-115924", "couverture"): ("Au plus 1 855 000 € sur 4 ans, estimé 1 655 000 €", (1855000, 360000, 390000, 435000, 470000), None),
+    ("26-115924", "electricite"): ("Au plus 1 855 000 € sur 4 ans, estimé 1 655 000 €", (1855000, 360000, 390000, 435000, 470000), None),
+    ("26-115924", "cvc"): ("Au plus 1 615 000 € sur 4 ans, estimé 1 445 000 €", (1615000, 315000, 345000, 370000, 415000), None),
+    ("26-114012", "electricite"): ("Au plus 400 000 € par an pour ce lot, soit 1 600 000 € sur 4 ans", (400000, 1600000), None),
+    # le maximum ne couvre que les commandes, un prix forfaitaire s'y ajoute (« prix mixtes »)
+    ("26-115337", "menuiserie"): ("Un forfait, plus des commandes : au plus 40 000 € de commandes, toute la durée", (40000,), None),
     # contrôle n° 61 : maximum d'accord-cadre propre à chaque lot (champ FrameworkMaximumAmount), que la fiche taisait
     ("26-113654", "electricite"): ("Au plus 800 000 € pour le lot 2, toute la durée", (800000,), None),
     ("26-123242", "electricite"): ("Au plus, toute la durée : 7 600 000 € (lots 1 et 2), 800 000 € (lot 3)", (7600000, 800000), True),
@@ -2381,6 +2390,7 @@ def etiquette_lot(lot: str, ao: dict) -> str:
     # 27/12 (menuisier, Gironde) : « menuiserie Extérieures », « plâtrerie Menuiserie intérieure »
     t = re.sub(r"(?<=[a-zà-ÿ] )(?:Ext[ée]rieur|Int[ée]rieur|Menuiserie|Peinture|Plomberie|[ÉE]lectricité|Couverture|Chauffage|Zinguerie|Ventilation|"
                r"Sanitaire|Climatisation|Aluminium|Bois|Serrurerie|Bardage|[ÉE]tanchéité)(?=e?s?\b)", lambda m: m.group(0).lower(), t)
+    t = re.sub(r"(?<=\w) Et (?=\w)", " et ", t)
     t = re.sub(r"\bde (?=étanchéité|électricité)", "d'", t)
     if ao.get("_fluides") and re.search(r"""(?i)\bfluides?["»\s]*$""", t):
         t = f"{t} ({ao['_fluides']})"
@@ -2922,7 +2932,9 @@ def visite_txt(ao: dict) -> str:
         mot, fin = ao["_visite_libre"]
         quand = ("pour la faire, voir l'avis ou le dossier" if not fin else
                  f"la dernière date écrite dans l'avis, le {fin:%d/%m/%Y}, est passée" if fin < date.today() else
-                 f"dernière date écrite dans l'avis, le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}")
+                 f"dernière date écrite dans l'avis, le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}"
+                 # contrôle n° 75 (Blainville, 26-115978) : rendez-vous à demander par écrit 48 h avant
+                 + (", à condition de prévenir l'acheteur avant" if ao.get("_inscription") else ""))
         return f'<span class="tag">Visite du site {mot} : {quand}</span>'
     lots, fin = v
     if lots == "doute":
@@ -2967,7 +2979,7 @@ def visite_txt(ao: dict) -> str:
         an = ao["_visite_an"]
         # Contrôle n° 72 (Deshaies, 26-123771) : « du 5 au 7 janvier 2026 », sur prise de contact, réduit au dernier jour
         debut_visite = ao.get("_visite_an_debut")
-        ecrit = f"« du {debut_visite} au {an.day} {MOIS[an.month - 1]} {an.year} »" if debut_visite else f"le {an:%d/%m/%Y}"
+        ecrit = f"« du {debut_visite} au {an.day} {MOIS[an.month - 1]} {an.year} »" if debut_visite else f"le {an:%d/%m/%Y}{ao.get('_visite_an_heure') or ''}"
         qui = ("Prenez contact avant : le contact pour la visite est dans l'avis" if ao.get("_ou_visiter") == "contact"
                else "Vérifiez la date auprès de l'acheteur")
         return f'<span class="tag fort">{debut} : l\'avis écrit {ecrit}, sans doute une erreur pour {an.year + 1}. {qui}</span>'
@@ -3269,6 +3281,8 @@ CA_LUS = {
     ("26-122127", "cvc"): "470 000 € par an en moyenne pour la plomberie et le chauffage (lot 3), en comptant vos partenaires",
     ("26-120060", "electricite"): "80 000 € par an en moyenne pour l'électricité (lot 7), en comptant vos partenaires",
     ("26-120060", "cvc"): "par an en moyenne, 100 000 € pour le chauffage et la climatisation (lot 8), 20 000 € pour la plomberie (lot 9), en comptant vos partenaires",
+    ("26-120060", "menuiserie"): "par an en moyenne, 24 000 € pour l'agencement et les portes intérieures (lot 4), 115 000 € pour les "
+                                 "menuiseries aluminium et la serrurerie (lot 5), en comptant vos partenaires",
     ("26-120060", "peinture"): "45 000 € par an en moyenne pour la peinture (lot 10), en comptant vos partenaires",
 }
 # lus le 25/12/2026 : le mot « minimum » ou « exigé » y parle d'autre chose, ou d'un lot d'un autre métier
@@ -3941,6 +3955,7 @@ def _titre_avis(a: dict) -> str | None:
 
 # Contrôle n° 66 : l'objet est coupé dans l'avis lui-même, l'intitulé entier n'y est nulle part.
 OBJETS_COUPES = {
+    "26-121731": "Travaux d'entretien, de maintenance et de réparation des bâtiments de la CAF du Val-d'Oise, accords-cadres à bons de commande",
     # Contrôle n° 68 : titres corrigés par l'acheteur (rectificatifs 26-122736 et 26-118004)
     "26-121324": "Remplacement des installations de rafraîchissement de l'unité de neurochirurgie (rez-de-chaussée) de l'hôpital neurologique",
     "26-116393": "Marché Public Global de Performance pour la conception, la réalisation, la maintenance et l'exploitation d'une centrale photovoltaïque, "
@@ -4202,6 +4217,12 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     case = case_visite(d)
     if case and case != "doute":
         blocs.insert(0, case)
+    elif case:      # contrôle n° 75 (Hermeray, 26-117071) : la case ne porte que des dates, sans le mot « visite »
+        detail = d["FNSimple"]["initial"]["informComplementaire"]["oui"]
+        detail = _texte(detail.get("visiteDetail")) if isinstance(detail, dict) else ""
+        detail = " ".join(sans_accent(_texte_visite(html.unescape(html.unescape(detail)))).lower().replace("|", " ").split())
+        if detail and "visit" not in detail:
+            blocs.insert(0, f"visite : {detail}")
     # « le lycée sera fermé du 19/12/2026 au 03/01/2027 » (26-121330) : pas une date de visite
     texte = re.sub(r"\b(?:sera|est|seront|sont) fermee?s?\b[^.|]*", " ", " | ".join(blocs))
     oblige = [m for m in re.finditer(
@@ -4513,6 +4534,8 @@ def charger_ouverts(sources: list) -> dict:
             tous.setdefault(a.get("idweb"), a)
     for a in tous.values():
         corriger_avis(a)
+    for r in tous.values():
+        nommer_lots(r)
     abandonnes = avis_abandonnes(list(tous.values()))
     print(f"{len(abandonnes & set(tous))} consultations annulées ou sans suite retirées : "
           f"{', '.join(sorted(abandonnes & set(tous)))}")
@@ -4623,6 +4646,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_visite_libre"] = libres.get(a.get("idweb"))
             a["_visite_dite"], a["_visite_an"] = dites.get(a.get("idweb")), mauvaises.get(a.get("idweb"))
             a["_visite_an_debut"] = debuts_visite.get(a.get("idweb"))
+            a["_visite_an_heure"] = heure_visite(textes[a.get("idweb")], a["_visite_an"]) if a["_visite_an"] else ""
             jour_visite = (a["_visite"] or a["_visite_libre"] or (None, a["_visite_dite"]))[1]
             a["_heure_visite"] = heure_visite(textes[a.get("idweb")], jour_visite) if jour_visite else ""
             if (a.get("idweb"), metier) in VISITES_LUES:        # une date par lot
@@ -4664,7 +4688,7 @@ def charger_ouverts(sources: list) -> dict:
                 a["_heure_candidatures"] = heures[a["idweb"]]
             if complets.get(a.get("idweb")):
                 a["objet"] = complets[a["idweb"]]
-            if titres.get(a.get("idweb")):
+            if titres.get(a.get("idweb")) and a.get("idweb") not in OBJETS_COUPES:      # un titre lu à la main l'emporte
                 a["objet"] = titres[a["idweb"]]
         # Un rectificatif remplace l'avis qu'il cite : on n'affiche pas les deux, avec deux dates limites.
         remplaces, rectifies = set(), {}

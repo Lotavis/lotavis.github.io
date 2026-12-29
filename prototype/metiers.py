@@ -13,7 +13,8 @@ def plat(t: str | None) -> str:
 # (mots qui gardent la fiche, mots qui la sortent) : « menuiserie et serrurerie » reste, « serrurerie » seule sort.
 HORS_METIER = {
     # contrôle n° 15 : « charpente – couverture – zinguerie » en menuiserie, « faux plafond et cloisons » en peinture
-    "menuiserie": (("menuis",), ("cloture", "portail", "serrurerie", "metallerie", "couverture", "zinguerie",
+    # contrôle n° 75 (CAF 95, 26-121731) : « serrurerie, stores et volets roulants » reste, comme les volets de Vélizy
+    "menuiserie": (("menuis", "volets? roul", "stores?\\b"), ("cloture", "portail", "serrurerie", "metallerie", "couverture", "zinguerie",
                                        "cuisine", "froid")),   # contrôle n° 19 : matériel de cuisine des collèges
     "peinture": (("peint",), ("signalisation horizontale", "marquage", "faux plafond", "faux-plafond", "cloison",
                               "platrerie", "plaquiste")),
