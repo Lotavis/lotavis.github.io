@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219400413-2022s05539-2022-06-29-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune d'Ivry-sur-Seine (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de génie climatique 
+ des bâtiments communaux (entretien courant\, gros entretien et travaux)\
+ nAcheteur : Commune d'Ivry-sur-Seine (mairie)\nFin estimée : vers 12/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 2022S05539\nTél
+ éphone : 01 49 60 25 08\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-9
+ 4.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Ivry-sur-Seine (mairie) : contrat bientôt f
+ ini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

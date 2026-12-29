@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219400678-2021ztcb91qd2f00-2021-07-12-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Saint-Mandé (mairie) : contrat bientôt fini
+DESCRIPTION:Contrat : Marché public global de performance associant la mo
+ dernisation\, la rénovation\, l’exploitation\, la maintenance et la ge
+ stion des installations d’éclairage public et des installations connex
+ es de la Ville de Saint-Mandé\nAcheteur : Commune de Saint-Mandé (mairi
+ e)\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéféren
+ ce à citer : 2021ZtCB91QD2F00\nTéléphone : 01 49 57 78 00\nDemandez si
+  l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\n
+ Fiche : https://lotavis.fr/fin-electricite-94.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Saint-Mandé (mairie) : contrat bientôt fi
+ ni
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

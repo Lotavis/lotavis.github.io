@@ -6,16 +6,16 @@ UID:210600300-2023230510100-2023-11-28-electricite@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270503
 DTEND;VALUE=DATE:20270504
-SUMMARY:Appeler Commune le Cannet : contrat bientôt fini
+SUMMARY:Appeler Commune du Cannet : contrat bientôt fini
 DESCRIPTION:Contrat : Travaux de courants forts et faibles\, et maintenanc
- e éclairage sécurité et postes transformateurs\nAcheteur : Commune le 
+ e éclairage sécurité et postes transformateurs\nAcheteur : Commune du 
  Cannet\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\nRéf
  érence à citer : 2023230510100\nTéléphone : 04 92 18 20 00\nDemandez 
  si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.
  \nFiche : https://lotavis.fr/fin-electricite-06.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler Commune le Cannet : contrat bientôt fini
+DESCRIPTION:Appeler Commune du Cannet : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

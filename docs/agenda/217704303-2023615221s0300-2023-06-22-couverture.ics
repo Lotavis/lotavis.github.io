@@ -6,16 +6,17 @@ UID:217704303-2023615221s0300-2023-06-22-couverture@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler Commune Saint-Pathus (mairie) : contrat bientôt fini
+SUMMARY:Appeler Commune de Saint-Pathus (mairie) : contrat bientôt fini
 DESCRIPTION:Contrat : Maintenance et entretien des toitures\nAcheteur : Co
- mmune Saint-Pathus (mairie)\nFin estimée : vers 06/2027\, à confirmer a
- vec l'acheteur\nRéférence à citer : 2023615221S0300\nTéléphone : 01 
- 60 01 01 73\nDemandez si l'appel d'offres est paru\, sinon quand il para
- îtra et sur quel site.\nFiche : https://lotavis.fr/fin-couverture-77.htm
- l
+ mmune de Saint-Pathus (mairie)\nFin estimée : vers 06/2027\, à confirme
+ r avec l'acheteur\nRéférence à citer : 2023615221S0300\nTéléphone : 
+ 01 60 01 01 73\nDemandez si l'appel d'offres est paru\, sinon quand il pa
+ raîtra et sur quel site.\nFiche : https://lotavis.fr/fin-couverture-77.h
+ tml
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler Commune Saint-Pathus (mairie) : contrat bientôt fini
+DESCRIPTION:Appeler Commune de Saint-Pathus (mairie) : contrat bientôt fi
+ ni
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

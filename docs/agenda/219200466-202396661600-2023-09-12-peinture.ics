@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219200466-202396661600-2023-09-12-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Malakoff : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et d’aménagements pour les 
+ bâtiments communaux de la ville de Malakoff: Lot 7: Peinture\nAcheteur :
+  Commune de Malakoff\nFin estimée : vers 09/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 202396661600\nTéléphone : 01 47 46 75 0
+ 0\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et su
+ r quel site.\nFiche : https://lotavis.fr/fin-peinture-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Malakoff : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

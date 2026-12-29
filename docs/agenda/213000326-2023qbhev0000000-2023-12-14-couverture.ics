@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213000326-2023qbhev0000000-2023-12-14-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Beaucaire : contrat bientôt fini
+DESCRIPTION:Contrat : Étanchéité - Travaux courants d’entretien\, de 
+ grosses réparations et d’investissement dans les bâtiments et sites d
+ ivers de la commune\nAcheteur : Commune de Beaucaire\nFin estimée : vers
+  12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023qbhev
+ 0000000\nTéléphone : 04 66 59 10 06\nDemandez si l'appel d'offres est p
+ aru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis
+ .fr/fin-couverture-30.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Beaucaire : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

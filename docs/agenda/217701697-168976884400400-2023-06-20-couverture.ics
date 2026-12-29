@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217701697-168976884400400-2023-06-20-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune d'Émerainville : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien des toitures et terrasses\nAch
+ eteur : Commune d'Émerainville\nFin estimée : vers 06/2027\, à confirm
+ er avec l'acheteur\nRéférence à citer : 168976884400400\nTéléphone :
+  01 60 05 40 00\nDemandez si l'appel d'offres est paru\, sinon quand il p
+ araîtra et sur quel site.\nFiche : https://lotavis.fr/fin-couverture-77.
+ html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Émerainville : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

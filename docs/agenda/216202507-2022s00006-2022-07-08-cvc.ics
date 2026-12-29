@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216202507-2022s00006-2022-07-08-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Courrières : contrat bientôt fini
+DESCRIPTION:Contrat : Exploitation des installations de chauffage\, eau ch
+ aude sanitaire\, ventilation\, climatisation\, travaux P5\nAcheteur : Com
+ mune de Courrières\nFin estimée : vers 07/2027\, à confirmer avec l'ac
+ heteur\nRéférence à citer : 2022S00006\nTéléphone : 03 21 74 80 20\n
+ Demandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur q
+ uel site.\nFiche : https://lotavis.fr/fin-cvc-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Courrières : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
