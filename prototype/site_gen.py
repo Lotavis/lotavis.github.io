@@ -1307,7 +1307,7 @@ def mel_utile(courriel: str | None) -> str:
     parfois deux dans la même case, séparés par un point-virgule : la fiche n'en montrait aucun (29/12/2026)."""
     for m in re.split(r"[;,\s]+", (courriel or "").strip()):
         if (re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[a-z]{2,}", m, flags=re.I)
-                and not re.match(r"(communication|presse|etat-?civil|urbanisme|webmaster|population|emploi|personn?el|comptecitoyen|service-administres|rp|(?:le[.-]?)?maire|dgs)\b", m, flags=re.I)):
+                and not re.match(r"(communication|presse|etat-?civil|urbanisme|webmaster|population|emploi|personn?el|comptecitoyen|service-administres|rp|(?:le[.-]?)?maire|secretariat[.-]?du[.-]?maire|dgs?)\b", m, flags=re.I)):
             return m
     return ""
 
@@ -2734,7 +2734,7 @@ def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
     ref, lieux = None, set()
     for chemin, v in _feuilles(d):
         v = " ".join(html.unescape(v).split())
-        if re.search(r"communication/identifiantInterne$|ContractNotice/cac:ProcurementProject/cbc:ID(/#text)?$", chemin):
+        if re.search(r"communication/identifiantInterne$|/idMarche$|ContractNotice/cac:ProcurementProject/cbc:ID(/#text)?$", chemin):
             ref = ref or v
         elif chemin.endswith("natureMarche/lieuExecution"):
             lieux.add(re.sub(r"^(FR[A-Z0-9]{1,3}\s*-\s*[^,]+,\s*|\(\d[\dAB]\d?\)\s*[^,]+,\s*)", "", v))
@@ -2965,8 +2965,12 @@ def visite_txt(ao: dict) -> str:
     if not fin and not rects and ao.get("_visite_an"):
         # contrôle n° 64 : « le 6 janvier 2026 » dans un avis de décembre 2026 (Bordeaux, 26-119034)
         an = ao["_visite_an"]
-        return (f'<span class="tag fort">{debut} : l\'avis écrit le {an:%d/%m/%Y}, sans doute une erreur pour {an.year + 1}. '
-                "Vérifiez la date auprès de l'acheteur</span>")
+        # Contrôle n° 72 (Deshaies, 26-123771) : « du 5 au 7 janvier 2026 », sur prise de contact, réduit au dernier jour
+        debut_visite = ao.get("_visite_an_debut")
+        ecrit = f"« du {debut_visite} au {an.day} {MOIS[an.month - 1]} {an.year} »" if debut_visite else f"le {an:%d/%m/%Y}"
+        qui = ("Prenez contact avant : le contact pour la visite est dans l'avis" if ao.get("_ou_visiter") == "contact"
+               else "Vérifiez la date auprès de l'acheteur")
+        return f'<span class="tag fort">{debut} : l\'avis écrit {ecrit}, sans doute une erreur pour {an.year + 1}. {qui}</span>'
     if not fin:
         # regard extérieur du 26/12 (Mauguio, réponse le 4 janvier, visite sans date) : « rien ne me dit que c'est serré »
         lim = ao.get("datelimitereponse")
@@ -2977,6 +2981,7 @@ def visite_txt(ao: dict) -> str:
         if ou:
             suite = ("le contact pour la visite est dans l'avis" if ou == "contact" else
                      "à demander sur la plateforme de l'acheteur" if ou == "plateforme" else
+                     "l'avis ne donne pas de date, prenez rendez-vous auprès de l'acheteur" if ou == "rendezvous" else
                      "l'avis ne donne pas les dates. Cherchez-les dans le dossier à télécharger, au « règlement de la consultation » (les règles pour répondre)")
             lot = ". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else ""
             return f'<span class="tag{fort}">{debut} : {suite}{lot}{serre}</span>'
@@ -4281,6 +4286,10 @@ VISITES_LUES = {("26-118158", "cvc"): (date(2027, 1, 7), " à 10h00"), ("26-1181
                 ("26-118158", "menuiserie"): (date(2027, 1, 8), " à 10h00"), ("26-118158", "peinture"): (date(2027, 1, 8), " à 10h00")}
 
 
+# Lots concernés par la visite obligatoire, quand l'avis le dit loin du mot « visite ». Flers (contrôle n° 74) : lot 1 seulement.
+VISITE_LOTS_LUS = {"26-122627": [1]}
+
+
 def visite_au_statut_trouble(a: dict) -> bool:
     """L'avis parle d'obligation, de conseil ou d'accès libre près du mot visite, sans que `visite_avis` ni `visite_libre` l'aient
     compris : la fiche ne doit pas dire « l'avis ne dit pas si elle est obligatoire »."""
@@ -4341,6 +4350,7 @@ def ou_visiter(a: dict) -> str | None:
     # « article 6.2 du règlement » n'est pas une date
     t = re.sub(r"\b(?:art(?:icles?|\.)?|points?|§) ?(?:n° ?)?(?:[ivx]+\.)?\d+(?:[.\-]\d+)*", "article",
                sans_accent(texte_avis(a)).lower())
+    t = re.sub(r"\s+", " ", re.sub(r"\bpse ?(?:n° ?)?\d/\d", "pse", t))        # « Pse 1/1 » n'est pas une date (26-122627)
     # « visiteDetail » est la case officielle de la visite : une fois sur trois, elle est la seule à en parler
     zones = [t[max(0, m.start() - 120):m.end() + 300]
              for m in re.finditer(r"\bvisites?(?:detail)?\b|\bvisiter\b", t)]
@@ -4353,6 +4363,15 @@ def ou_visiter(a: dict) -> str | None:
         return "contact"
     if any(re.search(r"(?:solliciter|demanderont) (?:une visite|un rendez-vous).{0,80}(?:messagerie|plate-?forme)", z) for z in zones):
         return "plateforme"
+    # Contrôle n° 73 : la case renvoie au règlement, et une date voisine (début du marché, fermeture de Noël) faisait dire
+    # « dates dans l'avis » à 11 fiches. La case se lit seule, d'abord.
+    case = " ".join(m[1] for m in re.finditer(r"visitedetail : (.*?)(?= , \w+ : |$)", t))
+    if case and not re.search(r"\b\d{1,2} ?[/.] ?\d{1,2}\b|\b\d{1,2}(?:er)? (?:" + "|".join(_NOMS_MOIS) + r")|\b\d{1,2} ?h(?:\d\d|eures?)?\b|"
+                              r"\b(?:lundi|mardi|mercredi|jeudi|vendredi)s?\b|\bvacant\b|librement|dates sont proposees", case):
+        if re.search(r"prendre (?:un )?rendez.?vous aupres", case):
+            return "rendezvous"
+        if re.search(r"\breglement\b|\brc\b|\bdce\b", case):
+            return "dossier"
     if any(re.search(r"dates sont proposees|visiteront donc librement|\bvacant\b|\b\d{1,2} ?[/.] ?\d{1,2}\b|"
                      r"\b\d{1,2}(?:er)? (?:" + "|".join(_NOMS_MOIS) + r")|\b\d{1,2} ?h(?:\d\d|eures?)?\b|"
                      r"\b(?:lundi|mardi|mercredi|jeudi|vendredi)s?\b", z) for z in zones):
@@ -4536,8 +4555,13 @@ def charger_ouverts(sources: list) -> dict:
         reperes = {a.get("idweb"): reperes_avis(a) for a in aos}
         limites = {a.get("idweb"): limites_ecrites(a) for a in aos}
         visites = {a.get("idweb"): visite_avis(a) for a in aos}
+        for i, n in VISITE_LOTS_LUS.items():
+            if visites.get(i):
+                visites[i] = (n, visites[i][1])
         libres = {a.get("idweb"): visite_libre(a) for a in aos}
         mauvaises = {a.get("idweb"): visite_mauvaise_annee(a) for a in aos if visites.get(a.get("idweb"))}
+        debuts_visite = {a.get("idweb"): m[1] for a in aos if (j := mauvaises.get(a.get("idweb")))
+                         and (m := re.search(rf"\bdu (\d{{1,2}}) au 0?{j.day} {_MOIS_SIMPLES[j.month - 1]}", " ".join(sans_accent(texte_avis(a)).lower().split())))}
         dites = {a.get("idweb"): (visite_avis(a, oblige_ailleurs=True) or (0, None))[1] for a in aos
                  if not visites.get(a.get("idweb")) and not libres.get(a.get("idweb")) and not visite_au_statut_trouble(a)}
         ou_visites = {a.get("idweb"): ou_visiter(a) for a in aos if (visites.get(a.get("idweb")) or (0, 1))[1] is None}
@@ -4598,6 +4622,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_visite_autres"] = visite_des_autres(textes[a.get("idweb")], (a["_visite"] or (None,))[0])
             a["_visite_libre"] = libres.get(a.get("idweb"))
             a["_visite_dite"], a["_visite_an"] = dites.get(a.get("idweb")), mauvaises.get(a.get("idweb"))
+            a["_visite_an_debut"] = debuts_visite.get(a.get("idweb"))
             jour_visite = (a["_visite"] or a["_visite_libre"] or (None, a["_visite_dite"]))[1]
             a["_heure_visite"] = heure_visite(textes[a.get("idweb")], jour_visite) if jour_visite else ""
             if (a.get("idweb"), metier) in VISITES_LUES:        # une date par lot

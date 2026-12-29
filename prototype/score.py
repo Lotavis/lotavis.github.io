@@ -91,6 +91,7 @@ def _sans_accent(t: str) -> str:
 EXPRESSIONS = {
     "cvc": re.compile(r"\bchaudieres?\b|\bpompes a chaleur|\b(?:installations?|equipements?) (?:thermiques?|energetiques?)\b|\beau glacee\b"
                       r"|\bgroupes? (?:froids?|de froid|frigorifiques?)\b|\bproduction (?:de froid|froide|frigorifique)\b"
+                      r"|\bcta\b|\bcentrales? de traitement d.air\b"        # Basse-Terre, 26-114615, lot 2 (contrôle n° 74)
                       r"|\brafraichissement (?:thermique|d.air)|\bsystemes? de rafraichissement"),
     "electricite": re.compile(r"\bhta\b|\btgbt|\bhaute tension\b|\bpostes? hta?\b|\bpostes? de (?:livraisons?|transformation)\b(?! (?:de |du |en )?gaz)|\bsystemes? de securite incendie\b|\bappels? malades?\b"
                               r"|\bbrasseurs? d.air\b"),
@@ -147,6 +148,10 @@ def nom_de_lot(description: str) -> str:
     """Le nom écrit en tête de la description d'un lot (avis nationaux). CAF de l'Ariège (26-123735) : « Le LOT 2 Electricité
     Générale CFO - CFa / Le présent lot définit… » était jeté car trop long. Sert au nom affiché et au montant du lot."""
     n = description.split(". ")[0]
+    # INRAE de Theix (26-113972, 29/12) : « Le présent dossier de consultation a pour objet … - lot Menuiseries métalliques » ;
+    # l'avis, ouvert, n'était sur aucune page
+    if (m := re.match(r"(?is)\s*le pr[ée]sent (?:dossier|march[ée])\b.*\s[-–—]\s*(lot\s+\w.{3,})$", n)):
+        n = m.group(1)[:1].upper() + m.group(1)[1:]
     if re.match(r"(?i)\s*(?:le )?lot\s*(?:n\s*°\s*)?\d", n) and re.search(r"(?i)\ble pr[ée]sent lot\b", n):
         n = re.sub(r"(?i)^\s*le (?=lot)", "", re.split(r"(?i)[\s:.–-]*\ble pr[ée]sent lot\b", n)[0])
     return n
@@ -183,6 +188,17 @@ def details(r: dict, metier: str = "electricite") -> dict:
         for l in decoupe:
             n = text((l.get("cac:ProcurementProject") or {}).get("cbc:Name", "")).strip()
             if 120 <= len(n) < 300 and n.lower() != objet and n not in lots and a_cle(metier, n):
+                lots.append(n)
+    # Contrôle n° 73 (Garches, 26-118199) : même perte dans les avis nationaux, « Menuiseries extérieures bois : … » (192 caractères).
+    # Une description qui commence par une phrase (« L'entreprise sera amenée… ») n'est pas un nom de lot.
+    nationaux = [x for v in walk(d, {"lot"}, []) for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)]
+    if len(nationaux) > 1:
+        for l in nationaux:
+            n = nom_de_lot(str(l.get("description") or "")).strip()
+            # « Lot n°2 – Climatiseurs : études… adaptation des installations électriques » n'est pas un lot d'électricien (26-123169)
+            tete = re.split(r"\s:\s", re.sub(r"(?i)^\s*(?:lots?\b\s*)?(?:n\s*°\s*)?\d*\s*[:–-]?\s*", "", n))[0]
+            if 120 <= len(n) < 300 and n.lower() != objet and n not in lots and a_cle(metier, tete) \
+                    and not re.search(r"(?i)pr[ée]sent|entreprise sera|\n|•", n):
                 lots.append(n)
     amounts = []
     for v in walk(d, {"cbc:EstimatedOverallContractAmount", "estimationValeur", "valeurEstimee"}, []):
