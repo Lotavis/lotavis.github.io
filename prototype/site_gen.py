@@ -343,6 +343,7 @@ ZONES_LUES = {
     ("130029754", "20232023S2377000"): ["59", "62"],      # Université de Lille, « Bassin minier » : Arras, Douai, Valenciennes (23-102959)
     ("130029754", "20232023S2377200"): ["59", "62"],      # idem, « Littoral » : Gravelines, Outreau, Wimereux
     ("130029754", "2023S23772"): ["59", "62"],
+    ("130001761", "2023130018359800"): ["30", "13", "34", "84"],     # DIR Méditerranée, district Rhône Cévennes : 4 zones dans 22-116640 (contrôle n° 77)
     ("130012354", "2023130018963500"): ["78", "91", "92", "93", "94", "95"],     # routes d'Île-de-France : lieu écrit dans 23-36842
     ("263400160", "20232023S0837200"): ["34", "12"],      # hôpitaux Est-Hérault et Sud-Aveyron (contrôle n° 56)
     ("160000170", "2023120008678300"): ["75", "78"],    # musées de France : « deux sites (Paris et Versailles) »
@@ -2688,6 +2689,10 @@ def fiches_fin(liste: list) -> str:
         voir = "lots" if all(num) else "contrats"
         mins, maxs = min(c["montant"] for c in g), max(c["montant"] for c in g)
         montants = euro(mins) if mins == maxs else f"de {euro(mins)} à {euro(maxs)}"
+        # regard extérieur du 29/12 (chauffagiste, Rhône) : la case « moins de 50 000 € » laissait une carte à 1 221 566 € sans dire pourquoi
+        n_petits = sum(petit(c) for c in g)
+        taille = ("" if not n_petits else f" Tous à moins de {euro(PETIT_MARCHE)} par an." if n_petits == len(g) else
+                  f" {n_petits} des {len(g)} {'sont' if n_petits > 1 else 'est'} à moins de {euro(PETIT_MARCHE)} par an.")
         titre = re.sub(r"(?i)[\s(:,-]*\blots?\s*(n\s*°?\s*)?\d+[a-z]?\b.*$", "",
                        g[0].get("objet_lisible") or propre(g[0]["objet"])).strip(" -:,(")
         # Regard extérieur du 23/12 : « répondez avant le 05/01 » ne se voyait qu'une fois les lots dépliés
@@ -2709,7 +2714,7 @@ def fiches_fin(liste: list) -> str:
                        .replace("le message prêt, plus bas", f"le message prêt, dans la fiche du {'lot' if all(num) else 'contrat'} qui vous intéresse"))
         out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><p class="quoi">{esc(titre_clair(titre)[0])}</p>'
                    f'<p class="qui">{esc(g[0].get("acheteur_lisible") or nom_acheteur(g[0]["acheteur"]))}</p>'
-                   f'<p>{len(g)} {quoi}, {montants} chacun.</p>{ouvert}{contact}'
+                   f'<p>{len(g)} {quoi}, {montants} chacun, toute la durée.{taille}</p>{ouvert}{contact}'
                    f'<details><summary><span class="ouvrir">Voir les {len(g)} {voir}</span></summary>'
                    f'<ul class="fiches">{"".join(card_fin(c, "lot" if commun else "fiche") for c in g)}</ul></details></li>')
     return "".join(out)
@@ -3285,6 +3290,7 @@ CA_LUS = {
     ("26-124675", "peinture"): "3 600 000 € par an pour la peinture (lot D)",
     ("26-116187", "cvc"): "l'avis le demande pour la plomberie et le chauffage (lot 14), sans dire combien",
     ("26-122127", "cvc"): "470 000 € par an en moyenne pour la plomberie et le chauffage (lot 3), en comptant vos partenaires",
+    ("26-122127", "electricite"): "300 000 € par an en moyenne pour l'électricité (lot 4), en comptant vos partenaires",
     ("26-120060", "electricite"): "80 000 € par an en moyenne pour l'électricité (lot 7), en comptant vos partenaires",
     ("26-120060", "cvc"): "par an en moyenne, 100 000 € pour le chauffage et la climatisation (lot 8), 20 000 € pour la plomberie (lot 9), en comptant vos partenaires",
     ("26-120060", "menuiserie"): "par an en moyenne, 24 000 € pour l'agencement et les portes intérieures (lot 4), 115 000 € pour les "
@@ -3292,12 +3298,19 @@ CA_LUS = {
     ("26-120060", "peinture"): "45 000 € par an en moyenne pour la peinture (lot 10), en comptant vos partenaires",
 }
 # lus le 25/12/2026 : le mot « minimum » ou « exigé » y parle d'autre chose, ou d'un lot d'un autre métier
+# lu : l'avis l'exige pour d'autres lots seulement (26-116187 : lots 14, plomberie et chauffage, et 16, fluides médicaux)
+CA_SANS_OBJET = {("26-116187", m) for m in ("electricite", "couverture", "peinture", "menuiserie")}
 CA_ECARTES = {"26-125259", "26-120259", "26-120490", "26-121536", "26-122198", "26-116187", "26-122127", "26-120060", "26-112607"}
 # Attestation de formation amiante « sous-section 4 » demandée aux entreprises de ces lots, lue dans l'avis le 29/12/2026 (11 avis ouverts
 # la citent, les autres la réservent au désamianteur ou en font un critère de note) : (avis, métier ou None pour tous) -> précision, ou "".
 CAPACITE_AMIANTE = "capacité"      # à justifier, sans attestation imposée
-AMIANTE_LUS = {("26-115924", None): "", ("26-117390", None): "", ("26-118023", None): ", ou équivalent", ("26-120178", None): "", ("26-123169", None): CAPACITE_AMIANTE,
+ANNONCE_AMIANTE = "annonce"
+AMIANTE_LUS = {("26-115859", None): ANNONCE_AMIANTE,        # Terres de Loire Habitat : annoncé pour tout le marché, aucune attestation citée (contrôle n° 77)
+               ("26-115924", None): "", ("26-117390", None): "", ("26-118023", None): ", ou équivalent", ("26-120178", None): "", ("26-123169", None): CAPACITE_AMIANTE,
                ("26-116631", "menuiserie"): "", ("26-116631", "peinture"): "", ("26-116631", "cvc"): "", ("26-123912", "menuiserie"): CAPACITE_AMIANTE}
+# lus, sans étiquette : lots non montrés (26-119824, 26-122131, 26-111556 désamiantage), critère de note (26-114585)
+AMIANTE_ECARTES = {"26-119824", "26-122131", "26-111556", "26-114585"}
+_SOUS_SECTION_4 = re.compile(r"(?i)sous[-\s]*section\s*(?:n°\s*)?4|\bSS ?4\b")
 # un point entre deux chiffres (« 1.5 », « 1.500.000 ») ne finit pas la phrase
 _PHRASE = r"(?:[^.]|(?<=\d)\.(?=\d))"
 _CA_EXIGE = re.compile(rf"(?i)chiffres?\s+d.affaires?{_PHRASE}{{0,160}}?(?:minim|exig|au moins|sup[ée]rieur)"
@@ -3351,6 +3364,8 @@ def exigences_txt(ao: dict) -> str:
         # contrôle n° 76 : deux avis acceptent d'autres preuves que l'attestation
         out += ('<span class="tag fort">Personnel formé à l\'amiante (sous-section 4) : à justifier, voir l\'avis</span>'
                 if amiante is CAPACITE_AMIANTE else
+                '<span class="tag fort">Travaux annoncés sur des matériaux amiantés (sous-section 4) et du plomb : demandez à l\'acheteur si votre lot est concerné</span>'
+                if amiante is ANNONCE_AMIANTE else
                 f'<span class="tag fort">Attestation de formation amiante (sous-section 4) demandée{amiante}</span>')
     # Qualifelec ne concerne que l'électricité (même regard : affiché sur une fiche de peinture)
     noms = [n for n in ao.get("_qualifs") or [] if n != "Qualifelec" or ao.get("_metier") in ("electricite", "cvc")]
@@ -3601,9 +3616,13 @@ def liste_deps(prefixe: str, comptes: dict, mot: str, acheteurs: dict = {}, autr
             '<p id="rien" class="aide" role="status" hidden>Aucun département trouvé. Tapez son nom, son numéro ou votre code postal, pas le nom de la ville.</p>')
 
 
+# Demandé par tous les regards extérieurs du 29/12/2026 : « qui est derrière, et pourquoi c'est gratuit ? »
+QUI = ' <a href="a-propos.html#qui">Qui fait Lotavis, et pourquoi c’est gratuit</a>'
+
+
 def confiance(source: str) -> str:
     """Une ligne sous le titre. Trois regards extérieurs (23 et 24/12) : gratuité, date et source n'étaient qu'en bas."""
-    return f'<p class="note preuve">Gratuit, sans inscription. Mis à jour le {date.today():%d/%m/%Y}. Source : {source}.</p>'
+    return f'<p class="note preuve">Gratuit, sans inscription. Mis à jour le {date.today():%d/%m/%Y}. Source : {source}.{QUI}</p>'
 
 
 def resume_fin(items: list) -> str:
@@ -4612,6 +4631,8 @@ def charger_ouverts(sources: list) -> dict:
         fluides = {a.get("idweb"): fluides_avis(a) for a in aos}
         qualifs = {a.get("idweb"): qualifications_avis(a) for a in aos}
         ca_vus = {a.get("idweb") for a in aos if _CA_EXIGE.search(texte_avis(a))}
+        amiante_lus = AMIANTE_ECARTES | {i for i, _ in AMIANTE_LUS}
+        amiante_vus = {a.get("idweb") for a in aos if a.get("idweb") not in amiante_lus and _SOUS_SECTION_4.search(texte_avis(a))}
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         totaux = {a.get("idweb"): total_avis(a) for a in aos}
@@ -4684,7 +4705,9 @@ def charger_ouverts(sources: list) -> dict:
             a["_ca"] = CA_LUS.get((a.get("idweb"), metier)) or CA_LUS.get((a.get("idweb"), None))
             # écarté pour un métier, un avis peut en gagner un autre ensuite (contrôle n° 75, 26-120060 : la menuiserie de Toulon)
             a["_ca_a_lire"] = a.get("idweb") in ca_vus and not a["_ca"] and (
-                a.get("idweb") not in CA_ECARTES or any(i == a.get("idweb") for i, _ in CA_LUS))
+                a.get("idweb") not in CA_ECARTES or any(i == a.get("idweb") for i, _ in CA_LUS)) \
+                and (a.get("idweb"), metier) not in CA_SANS_OBJET
+            a["_amiante_a_lire"] = a.get("idweb") in amiante_vus
             a["_ou_visiter"] = ou_visites.get(a.get("idweb"))
             a["_restreinte"] = restreintes.get(a.get("idweb"))
             a["_fourchette"] = fourchettes.get(a.get("idweb"))
@@ -4788,9 +4811,12 @@ def main() -> None:
     signales = set()
     for (metier, _), avis in ouv.items():
         for a in avis:      # un montant écrit que la fiche ne montre pas : à lire, puis à ranger dans l'une des deux tables
-            if a.get("_ca_a_lire") and (a["idweb"], "ca") not in signales:
-                signales.add((a["idweb"], "ca"))
-                print(f"  chiffre d'affaires exigé à relire : {a['idweb']} (CA_LUS ou CA_ECARTES)")
+            if a.get("_amiante_a_lire") and (a["idweb"], "amiante") not in signales:
+                signales.add((a["idweb"], "amiante"))
+                print(f"  formation amiante à relire : {a['idweb']} (AMIANTE_LUS ou AMIANTE_ECARTES)")
+            if a.get("_ca_a_lire") and (a["idweb"], metier, "ca") not in signales:
+                signales.add((a["idweb"], metier, "ca"))
+                print(f"  chiffre d'affaires exigé à relire : {a['idweb']} ({metier} : CA_LUS, CA_SANS_OBJET ou CA_ECARTES)")
             if a.get("_sommes") and (a["idweb"], metier) not in signales and not re.search(MONTANT_AFFICHE, card_ouvert(a)):
                 signales.add((a["idweb"], metier))
                 print(f"  montant écrit à relire : {a['idweb']} ({metier}) … {a['_sommes'][0][-120:]}")
@@ -4924,7 +4950,8 @@ def main() -> None:
             # regard extérieur (24/12, couvreur, Isère) : la mairie de Montreuil en première fiche, il partait. Un avis étalé
             # sur trois départements ou plus passe après les chantiers du coin, sauf dans le département de l'acheteur.
             items = sorted(items, key=lambda a: (venu_d_ailleurs(a, dep), visite_passee(a), rang_metier(a, metier), date_affichee(a)))
-            grands = [a for a in items if gros_avis(a)]
+            # contrôle n° 77 : à part, les gros marchés suivent la date seule (cvc-13 : 12 janvier, 8 février, puis 6 janvier)
+            grands = sorted((a for a in items if gros_avis(a)), key=date_affichee)
             normaux = [a for a in items if not gros_avis(a)]
             recents = sum(1 for a in items if paru_recent(a))
             proches = [a for a in normaux if not venu_d_ailleurs(a, dep)]
@@ -4936,10 +4963,14 @@ def main() -> None:
                 if len(a_temps) > 1 else "",
                 "à la fin, ceux dont la visite obligatoire est passée" if 0 < len(a_temps) < len(proches) else "",
                 "puis les avis venus d'un autre département" if proches and len(proches) < len(normaux) else "",
-                "les gros marchés sont à part, en bas de page" if grands and len(a_temps) > 1 else "") if x)
+                "les gros marchés sont à part, en bas de page" if grands and (len(a_temps) > 1 or n_passes) else "") if x)
             ordre = ordre.replace("; ", " ; ")
             for debut, phrase in (("à la fin, ceux", "à la fin, les avis"), ("puis les avis", "les avis du département, puis ceux")):
                 ordre = phrase + ordre[len(debut):] if ordre.startswith(debut) else ordre
+            # regard extérieur (29/12, Rhône) : « la plus proche en premier », mais le 8 et le 15 janvier étaient tout en bas
+            bas = len(items) - len(a_temps)
+            abrege = (f"par date limite, sauf {f'les {bas}' if bas > 1 else 'la fiche'} du bas de page"
+                      if bas and ordre.startswith("par date") else ordre.split(" ; ")[0] + "…")
             # regard extérieur (26/12, plombière, Hérault) : après le 4 février venait le 28 décembre, l'explication étant repliée
             groupes = ""
             for titre_, aide, liste in (
@@ -4980,7 +5011,7 @@ def main() -> None:
                      + ' <a href="repondre.html">Comment répondre, en 6 étapes</a>.'
                      + "</details>"
                      # regard extérieur (26/12, plombière, Nice) : l'ordre, sous « Première fois ? », n'était pas lu
-                     + (f'<details class="note"><summary>Ordre des fiches : {ordre.split(" ; ")[0]}{"…" if " ; " in ordre else ""}</summary>'
+                     + (f'<details class="note"><summary>Ordre des fiches : {abrege}</summary>'
                         f'{ordre[:1].upper() + ordre[1:]}.</details>' if " ; " in ordre else
                         f'<p class="note">Ordre des fiches : {ordre}.</p>' if ordre and (len(items) > PEU_DE_FICHES or not ordre.startswith("par date")) else "")
                      + groupes
@@ -4996,12 +5027,12 @@ def main() -> None:
                         "Ce n'est pas une somme garantie.</p>" if any(re.search(r"<dt>Maximum|<dd>[^<]*Au plus", x) for x in map(card_ouvert, items)) else ""))
         else:
             corps = ('<p class="lead">Aucun appel d\'offres ouvert aujourd\'hui pour ce métier dans ce département. '
-                     "La liste est mise à jour chaque matin.</p>"
+                     "La liste est mise à jour chaque jour.</p>"
                      + (f'<p><a class="btn" href="fin-{metier}-{dep}.html">Voir les contrats à renouveler</a></p>'
                         if fin.get((metier, dep)) else ""))
         ecrire(f, f"{m}, {nom} : appels d'offres ouverts | Lotavis",
                f"{m} — {nom} : {pluriel(len(items), 'marché public ouvert', 'marchés publics ouverts')}, "
-               "mis à jour chaque matin. Date limite et lien vers l'avis officiel.",
+               "mis à jour chaque jour. Date limite et lien vers l'avis officiel.",
                fil(("Accueil", "./"), (m, f"ouverts-{metier}.html"), (nom, None))
                + f"<h1>{m} : appels d'offres ouverts — {esc(nom)}</h1>"
                + confiance("BOAMP, bulletin officiel") + une_seule_fois(corps)
@@ -5033,7 +5064,7 @@ def main() -> None:
                   'page.</p>' if sum(cf.values()) > n_fin else "")
                + (liste_deps(f"fin-{metier}", cf, "contrat", clients, co)
                   + '<p class="aide" style="margin-top:18px">«\u00a0Aucun contrat\u00a0»\u00a0: nous n\'en avons repéré aucun de ce métier '
-                    "qui se termine dans les 12 mois. La liste est refaite chaque matin.</p>" if cf else "<p>Aucun contrat repéré en ce moment.</p>")
+                    "qui se termine dans les 12 mois. La liste est refaite chaque jour.</p>" if cf else "<p>Aucun contrat repéré en ce moment.</p>")
                + f'<p style="margin-top:22px"><a href="ouverts-{metier}.html" data-n="{espace(uniques)}">{m} : voir aussi les appels '
                  "d'offres ouverts</a></p>")
         ecrire(f"ouverts-{metier}.html", f"{m} : appels d'offres ouverts | Lotavis",
@@ -5044,7 +5075,7 @@ def main() -> None:
                f'<p class="lead">{pluriel(uniques, "marché ouvert", "marchés ouverts")} en ce moment. '
                "Un même marché peut couvrir plusieurs départements.</p>"
                + (liste_deps(metier, co, "marché", autres=cf) if co else
-                  "<p>Aucun appel d'offres ouvert aujourd'hui. La liste est mise à jour chaque matin.</p>")
+                  "<p>Aucun appel d'offres ouvert aujourd'hui. La liste est mise à jour chaque jour.</p>")
                + f'<p style="margin-top:22px"><a href="fin-{metier}.html" data-n="{espace(n_fin)}">{m} : voir aussi les contrats à '
                  "renouveler</a></p>")
         cartes_fin.append(f'<li><a href="fin-{metier}.html"><i aria-hidden="true">{ICONE[metier]}</i><b>{m}</b>'
@@ -5083,7 +5114,7 @@ def main() -> None:
     # un avis qui touche plusieurs métiers ne compte qu'une fois (contrôle n° 15 : 827 affichés pour 465 avis)
     tot_ouv = len({a.get("idweb") for v in ouv.values() for a in v})
     # regard extérieur du 29/12 (profil 1) : les marchés à sa taille étaient dans l'autre liste, et rien ne le disait en haut
-    body += (f'<p class="note">Gratuit, sans inscription. Pour répondre dès maintenant : <a href="#ouverts">'
+    body += (f'<p class="note">Gratuit, sans inscription.{QUI}. Pour répondre dès maintenant : <a href="#ouverts">'
              f'{pluriel(tot_ouv, "appel")} d\'offres ouvert{"s" if tot_ouv > 1 else ""}</a>.</p>')
     if exemples:
         body += ('<h2>Exemple : ce que vous allez trouver</h2><ul class="fiches">'
@@ -5252,24 +5283,32 @@ A_PROPOS = """
 <h1>À propos de Lotavis</h1>
 <p class="lead">Lotavis aide les artisans du bâtiment à repérer les contrats publics d'entretien qui vont être
 relancés près de chez eux.</p>
+<h2 id="qui">Qui fait Lotavis</h2>
+<p>Hugo, un particulier, avec l'aide d'un agent IA. Le site a ouvert en décembre 2026. L'agent IA lit les données
+publiques, trie les contrats et écrit les fiches.</p>
+<p>Il se trompe parfois. À chaque changement important, vingt fiches tirées au hasard sont comparées à leur source officielle : fin décembre
+2026, ce contrôle trouvait le plus souvent une fiche fausse sur vingt. Ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
+<h2>Pourquoi c'est gratuit</h2>
+<p>Les données sont publiques, et le site coûte peu à tenir : son hébergement est gratuit. Aucun acheteur et aucune entreprise
+ne paie pour y figurer. Il n'y a pas de publicité, aucun compte à créer, aucune carte bancaire demandée.</p>
 <h2>D'où viennent les informations</h2>
 <p>Toutes les données sont publiques et officielles :</p>
 <ul><li>les <strong>contrats à renouveler</strong> viennent des « données essentielles de la commande publique »,
 publiées par les acheteurs publics et regroupées sur data.gouv.fr (Licence Ouverte 2.0) ;</li>
 <li>les <strong>appels d'offres ouverts</strong> viennent du BOAMP, le bulletin officiel des annonces de marchés
-publics (DILA).</li></ul>
-<p>Le site est mis à jour chaque matin, automatiquement.</p>
+publics (DILA) ;</li>
+<li>des montants, des durées et des contacts viennent aussi du TED, le journal européen des marchés publics, et de l'annuaire
+officiel de l'administration.</li></ul>
+<p>Le site est mis à jour chaque jour, automatiquement.</p>
 <h2>Ce que Lotavis calcule</h2>
 <p>La date de fin d'un contrat est une <strong>estimation</strong> : date de signature + durée déclarée par
-l'acheteur. Nous ne gardons que les contrats d'entretien, de maintenance et les accords-cadres, car un chantier
+l'acheteur. Quand nous avons lu une autre date dans l'avis officiel, c'est elle que la fiche donne. Nous ne gardons que les contrats d'entretien, de maintenance et les accords-cadres, car un chantier
 ponctuel n'est pas relancé. Les données d'origine peuvent contenir des erreurs de saisie des acheteurs.</p>
 <h2>Ce que Lotavis n'est pas</h2>
 <p>Lotavis n'est pas un service de l'administration et ne dépose aucune offre à votre place. Le site ne pose
 aucun cookie et ne collecte aucune donnée sur ses visiteurs. Pour vous signaler les nouveaux avis, votre navigateur garde la liste de ceux que vous
 avez déjà vus. Elle reste sur votre appareil : nous ne la recevons pas.</p>
-<h2>Qui fait Lotavis</h2>
-<p>Lotavis est fait par Hugo, avec l'aide d'un agent IA. Le site est gratuit : rien à payer,
-aucun compte à créer, aucune carte bancaire demandée.</p>
+<h2>Écrire à Lotavis</h2>
 <p>Une erreur sur une fiche, une question ? Écrivez à <a href="mailto:contact@lotavis.fr">contact@lotavis.fr</a>. Pour une erreur,
 donnez la référence du contrat ou le numéro de l'avis. Pour répondre à un marché, c'est l'acheteur qu'il faut contacter, pas Lotavis.</p>
 MENTIONS"""

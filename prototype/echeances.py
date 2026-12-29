@@ -1223,10 +1223,12 @@ OBJETS_LUS.update({
 })
 
 # Lots au même titre, nommés d'après leur avis (29/12/2026) : 23-114898, 242296-2024, 386514-2024
+_EPSM45 = "Travaux d’entretien et de réparation de l’EPSM Georges-Daumézon (hôpital psychiatrique)"     # avis 26-12521, contrôle n° 77
 _VASCQ = "Travaux d’entretien des bâtiments communaux de Villeneuve-d’Ascq"
 _AMSOM = "Travaux d’entretien des couvertures des logements de l’OPH de la Somme, y compris après sinistre"
 _GIRONDE = "Accord-cadre de travaux de traitement des façades et parties communes des logements de Gironde Habitat"
 OBJETS_LUS.update({
+    ("264500091", "2938323"): f"{_EPSM45} : plomberie, chauffage, ventilation", **{("264500091", x): f"{_EPSM45} : électricité, courants forts et faibles" for x in ("2938333", "2938343")},     # une ligne par entreprise
     ("215900093", "20240031"): f"{_VASCQ} - Lot 2 : plomberie et sanitaires", ("215900093", "202400031"): f"{_VASCQ} - Lot 3 : menuiserie bois, aluminium et PVC",
     ("315667410", "20242101"): f"{_AMSOM} - Lot 1 : secteur ouest", ("315667410", "20242102"): f"{_AMSOM} - Lot 2 : Amiens Métropole",
     ("315667410", "20242103"): f"{_AMSOM} - Lot 3 : secteur est",

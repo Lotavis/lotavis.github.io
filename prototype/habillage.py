@@ -120,7 +120,7 @@ footer{border-top:var(--trait);margin-top:38px;padding-top:12px;padding-bottom:3
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 .btn{display:inline-block;border:var(--trait);background:var(--encre);color:var(--papier);padding:10px 14px;font-weight:600;font-size:16px;line-height:1.25;text-decoration:none}.btn:hover{background:var(--jaune);color:#161513}
 @media(max-width:560px){header,main,footer{padding-left:16px;padding-right:16px}
-h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{font-size:17px;line-height:1.38}.preuve,.listes{margin-bottom:11px}.outil{margin-top:11px}h3{margin-top:24px}
+h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{font-size:17px;line-height:1.38}.preuve{margin-bottom:7px}.listes{margin-bottom:11px}.outil{margin-top:11px}h3{margin-top:24px}
 .c{grid-template-columns:minmax(0,1fr)}
 .eph{flex-direction:row;align-items:baseline;gap:7px;border-right:0;border-bottom:var(--trait);padding:8px 14px 7px;text-align:left}
 .eph .fin{margin:0;font-size:13px}.eph .m,.eph .a{font-size:27px;line-height:1;margin:0}.eph .dans{margin:0 0 0 auto;font-size:15px}.avis .eph{flex-wrap:wrap}.avis .eph .m{font-size:27px}.avis .eph .a{font-size:20px}.eph small{flex:1 0 100%;margin:0;font-size:13px}
@@ -131,6 +131,10 @@ h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{f
 .c>.eph,.c.proche>.eph,.c.urgent>.eph,.gestes a.un,.tag.agir{background:none;color:#000}h2,h3{break-after:avoid}
 .avis .prep{display:block}.avis .prep>summary{display:none}.avis .prep::details-content{content-visibility:visible}}
 """
+
+
+# Demandé par tous les regards extérieurs du 29/12/2026 : « qui est derrière, et pourquoi c'est gratuit ? »
+QUI = ' <a href="a-propos.html#qui">Qui fait Lotavis, et pourquoi c’est gratuit</a>'
 
 
 def rang(an: int, mois: int) -> int:
@@ -342,6 +346,7 @@ def transformer_avis(s) -> None:
         x.replace_with(x.replace("Pour un autre, la visite", "Pour un autre marché, la visite"))
     preuve = main.select_one(".preuve").extract()
     preuve.string = f"Gratuit, sans inscription. Bulletin officiel (BOAMP), {re.search(r'[0-9/]{10}', preuve.get_text()).group(0)}."
+    preuve.append(BeautifulSoup(QUI, "html.parser"))
     lead.insert_after(preuve)
 
 
@@ -404,6 +409,7 @@ def transformer_fin(s) -> None:
     lead.insert_after(morceau(listes + "</nav>"))
     preuve = main.select_one(".preuve").extract()
     preuve.string = f"Gratuit, sans inscription. Données de l'État, {re.search(r'[0-9/]{10}', preuve.get_text()).group(0)}."
+    preuve.append(BeautifulSoup(QUI, "html.parser"))
     lead.insert_after(preuve)
     if case := main.select_one(".outil.petits label span"):
         k = re.search(r"\((\d+) sur (\d+)\)", case.get_text())
@@ -512,7 +518,7 @@ def transformer_metier(page: str) -> str:
     autre.find_parent("p").decompose()
     maj = re.search(r"Dernière mise à jour : ([0-9/]{10})", s.footer.get_text()).group(1)
     main.select_one(".lead").insert_after(morceau(
-        f'<p class="preuve">Gratuit, sans inscription. Mis à jour le {maj}.</p><nav class="listes" aria-label="Les deux listes">{ici + la if fin else la + ici}</nav>'))
+        f'<p class="preuve">Gratuit, sans inscription. Mis à jour le {maj}.{QUI}</p><nav class="listes" aria-label="Les deux listes">{ici + la if fin else la + ici}</nav>'))
     s.select_one("a.brand").replace_with(morceau('<a class="logo t" href="./"><i></i>Lotavis</a>'))
     s.style.string = CSS + CSS_CARTE
     return str(s)
