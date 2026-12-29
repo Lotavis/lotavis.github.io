@@ -119,6 +119,14 @@
   "telephone": "01 56 06 50 00",
   "vus": 5
  },
+ "18000602500134": {
+  "courriel": "sam-occitanie@ird.fr",
+  "idweb": "26-88103",
+  "nom": "IRD - DR OCCITANIE",
+  "paru": "2026-09-13",
+  "telephone": "04 67 41 61 00",
+  "vus": 9
+ },
  "18002002600019": {
   "courriel": "demande-achat@caissedesdepots.fr",
   "idweb": "26-119341",
@@ -231,13 +239,21 @@
   "telephone": "03 86 93 74 53",
   "vus": 20
  },
+ "20001492600030": {
+  "courriel": "juridique@te44.fr",
+  "idweb": "26-46373",
+  "nom": "Territoire d'énergie Loire-Atlantique",
+  "paru": "2026-05-07",
+  "telephone": "02 51 80 45 70",
+  "vus": 4
+ },
  "20001803400013": {
   "courriel": "gpne.dpmsi-marches@ght-gpne.fr",
-  "idweb": "26-118956",
+  "idweb": "26-124870",
   "nom": "GHT GPNE",
-  "paru": "2026-12-10",
+  "paru": "2026-12-26",
   "telephone": "01 49 20 30 36",
-  "vus": 9
+  "vus": 10
  },
  "20002305900013": {
   "courriel": "cellule.marches@chu-brest.fr",
@@ -254,6 +270,14 @@
   "paru": "2025-07-09",
   "telephone": "01 43 96 64 37",
   "vus": 2
+ },
+ "20002932000013": {
+  "courriel": null,
+  "idweb": "25-94203",
+  "nom": "Chpa-Chiap",
+  "paru": "2025-08-22",
+  "telephone": "04 42 33 92 72",
+  "vus": 1
  },
  "20003689500015": {
   "courriel": "contact@teflandre.fr",
@@ -311,6 +335,14 @@
   "telephone": "04 97 13 37 74",
   "vus": 14
  },
+ "24570136200015": {
+  "courriel": "marches.publics@agglo-thionville.fr",
+  "idweb": "25-103417",
+  "nom": "Ca Portes de France - Thionville",
+  "paru": "2025-09-17",
+  "telephone": "03 82 52 32 41",
+  "vus": 4
+ },
  "25060187900068": {
   "courriel": "marches@sictiam.fr",
   "idweb": "26-101382",
@@ -358,6 +390,22 @@
   "paru": "2026-03-16",
   "telephone": null,
   "vus": 2
+ },
+ "26130007300010": {
+  "courriel": null,
+  "idweb": "26-94940",
+  "nom": "Centre Hospitalier Edouard Toulouse",
+  "paru": "2026-10-01",
+  "telephone": "04 91 96 98 68",
+  "vus": 10
+ },
+ "26130008100484": {
+  "courriel": "da-marches@ap-hm.fr",
+  "idweb": "26-102519",
+  "nom": "Assistance Publique Hôpitaux De Marseille",
+  "paru": "2026-10-21",
+  "telephone": "04 91 38 17 04",
+  "vus": 3
  },
  "26140093100018": {
   "courriel": null,
@@ -471,6 +519,14 @@
   "telephone": "03 85 91 04 56",
   "vus": 7
  },
+ "26760168000015": {
+  "courriel": "cellule.marches@chu-rouen.fr",
+  "idweb": "26-95204",
+  "nom": "CHU-Hôpitaux de Rouen",
+  "paru": "2026-10-04",
+  "telephone": "02 32 88 80 23",
+  "vus": 15
+ },
  "26790001700018": {
   "courriel": null,
   "idweb": "26-114687",
@@ -534,6 +590,14 @@
   "paru": "2026-06-26",
   "telephone": "01 64 45 54 39",
   "vus": 2
+ },
+ "27800001300013": {
+  "courriel": "marches@bdsh.fr",
+  "idweb": "25-5657",
+  "nom": "Baie de Somme Habitat (80)",
+  "paru": "2025-01-18",
+  "telephone": "03 22 20 28 00",
+  "vus": 1
  },
  "27920022400012": {
   "courriel": "marches@hdshabitat.fr",

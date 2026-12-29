@@ -309,6 +309,7 @@ NOMS_PROPRES_COMPOSES = ("Verrières-le-Buisson", "Monte Cristo", "Deux Rives", 
 # sur 774 citaient un autre département que le leur ; 5 couvrent vraiment plusieurs départements, les autres sont des
 # « lot », « Loire », « Rhône » d'un nom de lieu ou d'organisme.
 ZONES_LUES = {
+    ("183400084", "2560176"): ["34", "30"],     # Crous : Montpellier et Nîmes, écrits dans le titre
     # CCI Occitanie, chauffage : lot 1 toute la région sauf Aveyron et Lozère, lot 2 ces deux-là (23-67535, contrôle n° 59)
     ("130022478", "20232023S1367200"): ["31", "09", "11", "30", "32", "34", "46", "65", "66", "81", "82"],
     ("130022478", "20232023S1367400"): ["12", "48"],
@@ -1281,7 +1282,11 @@ def bloc_contact(c: dict) -> str:
         source = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">annuaire officiel ↗</a>' if fiche
                   else "annuaire officiel")
         quand = f", fiche mise à jour le {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
-        if co.get("ted"):
+        if co.get("site"):         # numéro lu sur le site de l'acheteur, faute d'annuaire et d'avis (29/12/2026)
+            quoi = quoi.replace("de l'accueil", co.get("lieu") or "de l'acheteur")
+            source = (f'<a href="{esc(co["site"])}" target="_blank" rel="noopener">le site de l\'acheteur ↗</a>, '
+                      f'lu le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
+        elif co.get("ted"):
             quoi = quoi.replace("de l'accueil", "de l'acheteur")
             source = (f'<a href="https://ted.europa.eu/fr/notice/-/detail/{esc(co["ted"])}" target="_blank" rel="noopener">'
                       f'un de ses avis au journal officiel européen ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
@@ -1933,11 +1938,13 @@ TELS_FAUX = {"26-116805"}
 # Moselle 26-102098). Relevés dans 1 537 avis : donnés pour un tribunal par au moins deux acheteurs, plus Nancy, lu à la main.
 # Lignes directes d'un agent (contrôle n° 66, 05 46 01 38 65) : le numéro n'est écrit, dans tous les avis de l'acheteur, qu'à côté du nom de
 # la même personne. 381 numéros affichés relevés le 29/12/2026 par outils/tels_personnes.py, 84 signalés, lus un par un : restent
-# affichés les standards cités à côté du maire, du président ou du directeur, et les mairies à ligne unique.
+# affichés les standards cités à côté du maire, du président ou du directeur, et les mairies à ligne unique. Contrôle n° 67 : huit de plus,
+# dont le numéro diffère du standard que donne l'annuaire de l'administration (Simandres, Péone, Aixe-sur-Vienne...).
 TELS_PERSONNES = set("""
     0130736356 0139213109 0139702269 0140058065 0140979805 0142343719 0144065692 0145213007 0145663421 0153146952 0161031932
     0164147324 0189684330 0223352196 0223352584 0231571254 0232962291 0238339268 0240167815 0247527048 0297620750 0298930489
     0299023007 0388197942 0426318896 0426734118 0463669263 0466657762 0466685633 0466875041 0467330392 0472004442 0474065975
+    0478023096 0473396490 0492794191 0493022390 0493036011 0494189620 0495565112 0555707708
     0483772011 0490499811 0492531175 0492541804 0546013865 0557851566 0558721511 0561658837 0562517678 0563928960 0596553592
 """.split())
 TELS_TRIBUNAUX = set("""
@@ -2783,8 +2790,10 @@ def visite_txt(ao: dict) -> str:
         return f'<span class="tag">Visite du site {mot} : {quand}</span>'
     lots, fin = v
     if lots == "doute":
+        quand = ("" if not fin else f". La dernière date écrite, le {fin:%d/%m/%Y}, est passée" if fin < date.today() else
+                 f". Dernière date écrite : le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}")
         return ('<span class="tag">L\'avis coche « visite obligatoire », puis la dit conseillée ou facultative : '
-                "demandez à l'acheteur avant de répondre</span>")
+                f"demandez à l'acheteur avant de répondre{quand}</span>")
     rects = [r for r in RECTIFICATIFS if r.get("parle_visite") and ao["idweb"] in (r.get("annonce_lie") or [])]
     if rects:                                       # les dates du dernier rectificatif, sinon « voir l'avis »
         dernier = max(rects, key=lambda r: (r.get("dateparution") or "", r["idweb"]))
@@ -3992,9 +4001,8 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
         oblige = list(re.finditer(
             r"(?:les candidats devront completer le certificat|attestation|certificat) de visite\b"
             r"(?:[^|]{0,60}?\bdevra etre jointe?\b|[^|]{0,60}?\ba joindre a l'offre| dument datee|(?<=completer le certificat de visite))", texte))
-    if not oblige and case == "doute":
-        return "doute", None
-    if not oblige and not oblige_ailleurs:
+    trouble = not oblige and case == "doute"
+    if not oblige and not oblige_ailleurs and not trouble:
         return None
     lots = any(re.match(r"[^.|]{0,130}?\b(?:pour|sauf)\b[^.|]{0,20}?\blots?\b(?! concern)", texte[m.end():m.end() + 170])
                and not re.match(r"[^.|]{0,130}?pour (?:tous les|les differents|chaque|chacun des|l'ensemble des) lots?", texte[m.end():m.end() + 170])
@@ -4041,6 +4049,8 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     dates = [x for x in dates if not x or str(x) != (a.get("datelimitereponse") or "")[:10]]   # la date limite n'est pas une visite
     # une date illisible ou fautive : on ne dit pas « passée » sur la foi des autres
     fin = None if None in dates or not dates else max(dates)
+    if trouble:         # contrôle n° 67 (Morlaix, 26-124071) : deux créneaux écrits dans l'avis, et la fiche les taisait
+        return "doute", fin
     return lots and (quels or True), fin
 
 
@@ -4547,8 +4557,9 @@ def main() -> None:
                      # mesuré le 26/12 : première fiche sous le premier écran sur 119 pages mobiles de 311
                      + ((f"Tous sont de gros marchés, plus de {euro(GROS_MARCHE)} par an. " if len(grands) > 1 else
                          f"C'est un gros marché, plus de {euro(GROS_MARCHE)} par an. ") if len(grands) == len(items) else
-                        f'{pluriel(len(grands), "gros marché", "gros marchés")}, plus de {euro(GROS_MARCHE)} par an, '
-                        f'{"sont" if len(grands) > 1 else "est"} <a href="#gros">en bas de page</a>. ' if grands else "")
+                        # regard extérieur (29/12, Somme) : « 4 contrats, 1 gros marché : 4 en tout, ou 4 plus 1 ? »
+                        f'Parmi eux, {pluriel(len(grands), "gros marché", "gros marchés")}, plus de {euro(GROS_MARCHE)} par an, '
+                        f'<a href="#gros">en bas de page</a>. ' if grands else "")
                      + ("Si l'appel d'offres est déjà paru, la fiche le dit : répondez-y tout de suite. <strong>Sinon, présentez-vous à "
                         "l'acheteur avant l'annonce.</strong>" if annonce_deja_vue(items) else
                         "Aucune annonce trouvée pour les remplacer : <strong>présentez-vous à l'acheteur avant que l'annonce paraisse.</strong>").replace("les remplacer", "les remplacer" if len(items) > 1 else "le remplacer")
@@ -4572,7 +4583,7 @@ def main() -> None:
             OUV1, OUVN = "appel d'offres ouvert", "appels d'offres ouverts"
             corps = ('<p class="lead">Aucun contrat à renouveler repéré pour ce métier dans ce département en ce moment.</p>'
                      + (f'<p><a class="btn" href="{metier}-{dep}.html">Voir {pluriel(n_ouv, OUV1, OUVN)} '
-                        f'ici, auxquels vous pouvez répondre maintenant</a></p>' if n_ouv else "")
+                        f'ici, {"auxquels" if n_ouv > 1 else "auquel"} vous pouvez répondre maintenant</a></p>' if n_ouv else "")
                      + f'<p><a class="{"" if n_ouv else "btn"}" href="fin-{metier}.html">Voir les autres départements</a></p>')
         ecrire(f, f"{m}, {nom} : contrats à renouveler | Lotavis",
                f"{m} — {nom} : {pluriel(len(items), 'contrat public', 'contrats publics')} d'entretien à "
