@@ -667,6 +667,7 @@ RETIRES_LUS = {
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
 # Accords-cadres à bons de commande selon leur avis, que la source n'indique pas (contrôle n° 49, avis lus un par un).
 ACCORDS_LUS = {(s, r) for s, refs in {
+    "213701220": "202406TX-2024200 202406TX2",      # 23-178980, accord-cadre
     "445520398": "241009586", "446320285": "249947653 249947708 2499477210 2499477311 2499477916 2499478521 2499478723 2499478824",    # 202137-2024, 419778-2024
     # Domanys : le même montant, 180 000 €, pour cinq lots et trois entreprises : un maximum de commandes
     # avis européens 476581-2023 (Domanys) et 714391-2022 (Grand Dole Habitat), lus le 28/12/2026 (outils/ted_accords.py)
@@ -764,6 +765,10 @@ SANS_ACCORD_PARENT = {(siren, r) for siren, refs in {
     # montant, jusqu'en 03/2028 (2024018). Contrôle n° 67.
     "200014926": "24IRV02LOT1 24IRV02LOT02", "245701362": "2024CA137 2024GC149",               # 24-31920, 24-94897 et 24-91007
 }.items() for r in refs.split()}
+
+# Contrats d'entretien dont le titre ne contient aucun mot d'entretien, lus dans leur avis. Joué-lès-Tours (regard extérieur du
+# 29/12/2026) : la fiche du lot 1 portait le nom des deux lots, et le lot 2, tenu par une autre entreprise, n'était nulle part (23-178980).
+TITRES_SANS_MOT = {("213701220", "202406TX2")}
 
 # Nombre d'entreprises d'un lot, écrit dans l'avis d'attribution, quand la source fait une ligne par entreprise.
 TITULAIRES_LUS = {
@@ -1172,6 +1177,12 @@ OBJETS_LUS.update({
     ("200029320", "20240266"): f"{_AIX} - Lot 6 : électricité, courants forts et faibles",
     ("200014926", "24IRV02LOT1"): f"{_IRVE} - Lot 1 : Loire-Atlantique", ("200014926", "24IRV02LOT02"): f"{_IRVE} - Lot 2 : Maine-et-Loire",
     ("261300081", "20240267"): f"{_AIX} - Lot 7 : plomberie, chauffage, ventilation et climatisation",
+})
+
+_JOUE = "Accord-cadre à bons de commande pour l’entretien et les petites réparations de toitures"
+OBJETS_LUS.update({
+    ("213701220", "202406TX-2024200"): f"{_JOUE} - Lot 1 : couverture ardoise, zinc et fibrociment",
+    ("213701220", "202406TX2"): f"{_JOUE} - Lot 2 : étanchéité des toitures-terrasses, bardage métallique et toiture en toile",
 })
 
 # Lots au même titre, nommés d'après leur avis (29/12/2026) : 23-114898, 242296-2024, 386514-2024
@@ -1903,7 +1914,8 @@ def main() -> None:
           -- montant que la source elle-même juge suspect ou aberrant par rapport aux marchés comparables
           AND montant_anomalie IS NULL
           AND ({cpv_sql})
-          AND ({rec_sql} OR lower(nature) LIKE 'accord%' OR codeCPV LIKE '507%' OR codeCPV LIKE '500%' OR codeCPV LIKE '50232%')
+          AND ({rec_sql} OR (left(acheteur_id, 9), id) IN ({", ".join(f"('{s}', '{r}')" for s, r in sorted(TITRES_SANS_MOT))})
+               OR lower(nature) LIKE 'accord%' OR codeCPV LIKE '507%' OR codeCPV LIKE '500%' OR codeCPV LIKE '50232%')
           AND coalesce(lower(nature), '') NOT LIKE '%subs%'
           AND (idAccordCadre IS NULL OR idAccordCadre = '' OR idAccordCadre = id
                OR (left(acheteur_id, 9), id) IN ({", ".join(f"('{s}', '{r}')" for s, r in sorted(SANS_ACCORD_PARENT))}))

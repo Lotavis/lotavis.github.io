@@ -151,7 +151,7 @@ ul.fiches,ul.deps,ul.metiers,ul.liens{list-style:none;margin:0;padding:0}
 .c .quoi{font-weight:700;font-size:18px;line-height:1.32;margin:0 0 4px}
 .c .qui{color:var(--muted);margin:0 0 12px;font-size:16px}
 .lots>details>summary{cursor:pointer;list-style:none}.lots>details>summary::-webkit-details-marker{display:none}
-.lots .ouvrir{display:inline-block;margin-top:8px;text-decoration:underline}.lots details[open] .ouvrir{display:none}
+.lots .ouvrir{display:inline-block;margin-top:8px;text-decoration:underline}
 .lots ul.fiches .c{margin:10px 0 0;border-style:dashed}
 .travaux{margin:0 0 6px}.travaux .dit{margin-right:4px}
 .faits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
@@ -1253,9 +1253,21 @@ def lien_adresse(siret: str | None) -> str:
     return f'<a href="{url}" target="_blank" rel="noopener">Adresse postale de l\'acheteur ↗</a>'
 
 
-def bloc_contact(c: dict) -> str:
+# Acheteurs dont la page en cours a déjà donné le contact en entier : {(SIREN, téléphone)}. Vidé au début de chaque page.
+CONTACTS_DITS: set = set()
+
+
+def cle_contact(c: dict) -> tuple | None:
+    tel = (coordonnees_contrat(c) or {}).get("telephone")
+    return ((c.get("acheteur_siret") or c["acheteur"])[:9], tel) if tel else None
+
+
+def bloc_contact(c: dict, place: str = "fiche") -> str:
     """Un seul endroit pour joindre l'acheteur : appeler, écrire, puis la source et l'adresse. Le numéro de
-    l'annuaire est celui de l'accueil : la fiche dit quel service demander."""
+    l'annuaire est celui de l'accueil : la fiche dit quel service demander.
+    Deux regards extérieurs (29/12, Orne et Somme) : « les trois lots répètent le même numéro et les mêmes boutons, je défile
+    longtemps ». Le bloc entier n'est écrit qu'une fois par acheteur et par page ; ses autres fiches gardent les boutons, car le
+    filtre « plus petit » peut cacher la première. place : « groupe », le téléphone sur la carte repliée des lots ; « lot », dessous."""
     co = coordonnees_contrat(c) or {}
     fiche = contact_verifie(c["acheteur"], c.get("ville")) or ""
     if not fiche.startswith("https://lannuaire.service-public.gouv.fr/"):
@@ -1268,8 +1280,10 @@ def bloc_contact(c: dict) -> str:
         courriel = ""
     if deja_ouvert(c):
         courriel = ""
+    if place == "groupe":       # l'e-mail cite un lot précis : il reste sur la fiche du lot
+        courriel = ""
     boutons = ""
-    if tel:
+    if tel and place != "lot":
         boutons += f'<a class="joindre" href="tel:{tel.replace(" ", "")}">Appeler le {esc(tel)}</a>'
     if courriel:
         sujet, corps = texte_message(c).split("\n\n", 1)
@@ -1277,6 +1291,14 @@ def bloc_contact(c: dict) -> str:
                 f'&body={urllib.parse.quote(corps)}')
         boutons += f'<a class="joindre" href="{esc(lien)}">Écrire un e-mail déjà rédigé</a>'
     out = f'<div class="actions contact">{boutons}</div>' if boutons else ""
+    if place == "lot":
+        return out + ('<p class="source">Le téléphone est le même pour tous : il est au-dessus de cette liste.'
+                      + (" Avant d'envoyer l'e-mail, complétez les mots entre [crochets]." if courriel else "") + "</p>")
+    if tel and (cle := cle_contact(c)) in CONTACTS_DITS:
+        return out + ('<p class="source">Cet acheteur a une autre fiche sur cette page : un seul appel suffit.'
+                      + (" Avant d'envoyer l'e-mail, complétez les mots entre [crochets]." if courriel else "") + "</p>")
+    if tel:
+        CONTACTS_DITS.add(cle)
     if boutons:
         quoi = "Numéro et e-mail de l'accueil" if tel and courriel else "Numéro de l'accueil" if tel else "E-mail de l'accueil"
         source = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">annuaire officiel ↗</a>' if fiche
@@ -1351,7 +1373,7 @@ def avec_sigles(fiche: str) -> str:
     return avant + note + balise + apres
 
 
-def card_fin(c: dict) -> str:
+def card_fin(c: dict, place: str = "fiche") -> str:
     d = datetime.fromisoformat(c["fin_estimee"])
     reste = mois_restants(c["fin_estimee"])
     tags = ""
@@ -1470,7 +1492,7 @@ def card_fin(c: dict) -> str:
 <div><dt>{"Montant publié" if c.get("montant_flou") or c.get("montant_autre") else "Montant, toute la durée"}</dt><dd>{"non connu<br><small>l'acheteur a écrit 1 000 € sur 22 contrats très différents</small>" if symbolique(c) else euro(c['montant']) + par_an}</dd></div>
 <div><dt>Durée</dt><dd>{c['duree_mois']}{f" ou {c['duree_autre']}" if fin2 else ""} mois</dd></div></dl>
 <div class="tags">{tags}</div>
-{ref}{bloc_contact(c)}{message_pret(c)}{rappel_agenda(c, titre, acheteur)}</li>""")
+{ref}{bloc_contact(c, place)}{message_pret(c)}{rappel_agenda(c, titre, acheteur)}</li>""")
 
 
 TABLE_ACCENTS = apprendre([])   # table apprise sur toute la source (accents_table.json)
@@ -2410,6 +2432,24 @@ def adresse_dossier(ao: dict) -> tuple | None:
     return ("", noms[0]) if noms else None
 
 
+_STANDARDS = None
+
+
+def standard_avis(ao: dict) -> dict | None:
+    """Standard de l'acheteur d'après l'annuaire de l'administration, pour les avis sans contact affichable. standards_avis.json ne contient
+    que des paires SIRET -> fiche relues nom contre nom (outils/standards_avis.py, 29/12/2026 : 148 avis sans contact, 66 avec un standard)."""
+    global _STANDARDS
+    from noms_acheteurs import siret_avis
+    if _STANDARDS is None:
+        _STANDARDS = json.loads((Path(__file__).parent / "standards_avis.json").read_text())
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    return _STANDARDS.get(siret_avis(d, _feuilles) or "")
+
+
 def ligne_contact(ao: dict) -> str:
     tel, mel = ao.get("_contact") or ("", "")
     liens = [f'<a href="tel:{tel.replace(" ", "")}">{esc(tel)}</a>'] if tel else []
@@ -2417,6 +2457,13 @@ def ligne_contact(ao: dict) -> str:
     if not liens:
         # regard extérieur (27/12, couvreur, Saint-Brevin) : « demandez à l'acheteur », sans dire comment le joindre. 117 avis,
         # dont la moitié donnent l'adresse d'une personne : on ne la recopie pas, mais on ne dit pas qu'il n'y a rien.
+        if st := ao.get("_standard"):
+            tel, le = st["telephone"], st["mis_a_jour"]
+            return (f'<p class="source contact-avis">Standard de l\'acheteur : <a href="tel:{tel.replace(" ", "")}">{esc(tel)}</a> ; demandez le '
+                    f'service des marchés publics. Source : <a href="{esc(st["url"])}" target="_blank" rel="noopener">annuaire officiel ↗</a>, '
+                    f"fiche mise à jour le {le}. "
+                    + ("L'avis donne le contact d'une personne, que nous ne recopions pas." if ao.get("_contact") else
+                       "L'avis ne donne pas de contact.") + f"{REPETEES[1]}</p>")
         return ('<p class="source">' + ("Contact : l'avis donne celui d'une personne, que nous ne recopions pas. " if ao.get("_contact")
                                         else "Contact de l'acheteur : l'avis n'en donne pas. ") +
                 "Ouvrez l'avis officiel, ou posez votre question sur la plateforme où se télécharge le dossier.</p>")
@@ -2556,11 +2603,21 @@ def fiches_fin(liste: list) -> str:
         ouvert = (f'<p><span class="tag fort">Déjà remis en concurrence{"" if len(dates) == len(g) else f" pour {len(dates)} des {len(g)} {voir}"} : '
                   f'répondez{quand}</span></p>'
                   if dates else "")
-        out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><details><summary><p class="quoi">{esc(titre_clair(titre)[0])}</p>'
+        # un seul téléphone pour tous les lots : sur la carte, sans la déplier (regard extérieur du 29/12, Orne : « répété 8 fois »)
+        commun = len({cle_contact(c) for c in g}) == 1 and cle_contact(g[0])
+        contact = bloc_contact({**g[0], "objet_lisible": titre, "reference": ""}, "groupe") if commun else ""
+        if contact:         # la phrase à dire parle de tous les contrats de la carte, pas du premier
+            jours = sorted({c["notifie_le"][:10] for c in g})
+            fr = [f"{date.fromisoformat(j):%d/%m/%Y}" for j in (jours[0], jours[-1])]
+            contact = (contact.replace(f"un contrat signé le {datetime.fromisoformat(g[0]['notifie_le']):%d/%m/%Y}",
+                                       f"{len(g)} contrats signés " + (f"le {fr[0]}" if len(jours) == 1 else f"entre le {fr[0]} et le {fr[1]}"))
+                       .replace("Quand se termine-t-il ? Comptez-vous le relancer", "Quand se terminent-ils ? Comptez-vous les relancer")
+                       .replace("le message prêt, plus bas", f"le message prêt, dans la fiche du {'lot' if all(num) else 'contrat'} qui vous intéresse"))
+        out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><p class="quoi">{esc(titre_clair(titre)[0])}</p>'
                    f'<p class="qui">{esc(g[0].get("acheteur_lisible") or nom_acheteur(g[0]["acheteur"]))}</p>'
-                   f'<p>{len(g)} {quoi}, {montants} chacun.</p>{ouvert}'
-                   f'<span class="ouvrir">Voir les {len(g)} {voir}</span></summary>'
-                   f'<ul class="fiches">{"".join(card_fin(c) for c in g)}</ul></details></li>')
+                   f'<p>{len(g)} {quoi}, {montants} chacun.</p>{ouvert}{contact}'
+                   f'<details><summary><span class="ouvrir">Voir les {len(g)} {voir}</span></summary>'
+                   f'<ul class="fiches">{"".join(card_fin(c, "lot" if commun else "fiche") for c in g)}</ul></details></li>')
     return "".join(out)
 
 
@@ -4325,6 +4382,7 @@ def charger_ouverts(sources: list) -> dict:
         annuels = {a.get("idweb"): montant_annuel(a) for a in aos}
         maximums = {a.get("idweb"): maximum_avis(a) for a in aos}
         totaux = {a.get("idweb"): total_avis(a) for a in aos}
+        sieges = {a.get("idweb"): standard_avis(a) for a in aos}
         joindre = {a.get("idweb"): CONTACTS_LUS.get(a.get("idweb")) or contact_avis(a) for a in aos}
         durees = {a.get("idweb"): duree_avis(a) or duree_renouvelable(a) for a in aos}
         dossiers = {a.get("idweb"): adresse_dossier(a) for a in aos}
@@ -4402,6 +4460,7 @@ def charger_ouverts(sources: list) -> dict:
                 a["_selon_lot"] = (min(prix), max(prix))
             a["_periode"] = periode_montant(a, textes[a.get("idweb")])      # à refaire : le maximum n'était pas encore connu
             a["_contact"] = joindre.get(a.get("idweb"))
+            a["_standard"] = sieges.get(a.get("idweb"))
             a["_dossier"] = dossiers.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
             a["_numeros"] = numeros.get(a.get("idweb"))
@@ -4516,6 +4575,7 @@ def main() -> None:
             acheteurs = len({c["acheteur"] for c in items})
             seul_appel = (len(items) > 1 and items[0].get("acheteur_siret") and len({c.get("acheteur_siret") for c in items}) == 1 and not any(map(deja_ouvert, items))
                           and bool((coordonnees_contrat(items[0]) or {}).get("telephone")))
+            CONTACTS_DITS.clear()
             blocs, courant = [], None
             grands = [c for c in items if gros(c)]
             for c in items:
@@ -4535,7 +4595,7 @@ def main() -> None:
             # regard extérieur (24/12, électricien) : ce paragraphe de chiffres coupait la liste après le premier mois
             resume = ('<div id="resume">' + resume_fin(items) +
                          '<p class="aide"><strong>Pourquoi c\'est utile :</strong> quand un contrat se termine, '
-                         "l'acheteur relance un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
+                         "l'acheteur relance en général un appel d'offres. Présentez-vous maintenant, avant que tout le monde "
                          'ne voie l\'annonce. <a href="guide.html">Comment se faire connaître, en 5 étapes</a></p></div>')
             blocs += [resume] if blocs else []      # Aude : que des gros marchés, le résumé passait avant la première fiche
             if grands:
