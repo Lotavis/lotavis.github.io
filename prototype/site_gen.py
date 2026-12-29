@@ -33,7 +33,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from habillage import transformer, transformer_metier
+from habillage import transformer, transformer_accueil, transformer_metier, transformer_texte
 
 AVANT = os.environ.get("PAGES_AVANT")       # dossier où garder les pages département avant leur dessin
 
@@ -2989,7 +2989,7 @@ def visite_txt(ao: dict) -> str:
             + (". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else "") + "</span>")
 
 
-_INSCRIPTION = re.compile(r"(?i)à l['’]improviste|\bs['’]\s?(?:inscri|enregistr)|\binscriptions?\b(?! (?:au|sur (?:un|le|l.un des)|à (?:un|l.un des)) (?:registre|r[ôo]le|tableau|ordre|répertoire))|contacter préalablement|"
+_INSCRIPTION = re.compile(r"(?i)à l['’]improviste|\bs['’]\s?(?:inscri|enregistr)|\binscriptions?\b(?! (?:au|sur (?:un|le|l.un des)|à (?:un|l.un des)) (?:registre|r[ôo]le|tableau|ordre|répertoire))|contacter préalablement|\bdemandes? de visite|"
                           r"(?:confirm|indiqu)er (?:leur|votre|sa) (?:présence|venue|participation)|confirmation de (?:leur |votre |sa )?présence|prévenir au moins|"
                           r"(?:prise|prendre|prendront|fixer|demand\w*)(?: \w+){0,2} (?:de |d['’])?(?:un )?(?:rendez.?vous|rdv)|"
                           r"(?:sur|par) (?:prise de )?(?:rendez.?vous|rdv)|(?:prendre|prendront) (?:contact|attache)")
@@ -4737,14 +4737,15 @@ def main() -> None:
 
     def ecrire(fichier: str, title: str, desc: str, body: str, index: bool = True, extra: str = "") -> None:
         texte = page(fichier, title, desc, body, index, extra)
-        if fichier in departement or fichier in metiers:
-            if AVANT:       # la page d'avant le dessin, pour la comparaison (outils/verifier_dessin.py)
-                (Path(AVANT) / fichier).write_text(texte)
-            try:
-                texte = (transformer if fichier in departement else transformer_metier)(texte)
-            except Exception as e:      # l'ancien dessin plutôt qu'une page absente : le contenu reste juste
-                sans_dessin.append(fichier)
-                print(f"ATTENTION : {fichier} garde l'ancien dessin ({type(e).__name__} : {e})")
+        habit = (transformer if fichier in departement else transformer_metier if fichier in metiers
+                 else transformer_accueil if fichier == "index.html" else transformer_texte)
+        if AVANT:       # la page d'avant le dessin, pour la comparaison (outils/verifier_dessin.py)
+            (Path(AVANT) / fichier).write_text(texte)
+        try:
+            texte = habit(texte)
+        except Exception as e:      # l'ancien dessin plutôt qu'une page absente : le contenu reste juste
+            sans_dessin.append(fichier)
+            print(f"ATTENTION : {fichier} garde l'ancien dessin ({type(e).__name__} : {e})")
         (out / fichier).write_text(texte)
         if index:
             indexables.append(fichier)
@@ -4938,6 +4939,7 @@ def main() -> None:
 
     # --- pages métier + cartes d'accueil (compteurs = fiches réellement affichées) ---
     cartes_fin, cartes_ouv, tot_fin, tot_ouv = [], [], 0, 0
+    fins_pays: dict = defaultdict(int)      # la frise de l'accueil : les mêmes contrats que le total
     for metier, m in COURT.items():
         cf = {d: len(v) for (mm, d), v in fin.items() if mm == metier}
         co = {d: len(v) for (mm, d), v in ouv.items() if mm == metier}
@@ -4947,6 +4949,8 @@ def main() -> None:
         # un contrat de plusieurs départements est sur plusieurs pages : on compte les contrats, pas les fiches
         n_fin = len({id(c) for (mm, _), v in fin.items() if mm == metier for c in v})
         tot_fin += n_fin
+        for c in {id(c): c for (mm, _), v in fin.items() if mm == metier for c in v}.values():
+            fins_pays[c["fin_estimee"][:7]] += 1
         ecrire(f"fin-{metier}.html", f"{m} : contrats publics à renouveler | Lotavis",
                f"{m} : {pluriel(n_fin, 'contrat public', 'contrats publics')} d'entretien à renouveler dans les "
                "12 mois. Choisissez votre département.",
@@ -4981,6 +4985,8 @@ def main() -> None:
     # --- accueil ---
     exemples = sorted((c for c in {id(c): c for v in fin.values() for c in v}.values()
                        if petit(c)
+                       # Monchecourt (contrôle n° 73) : un second contrat d'éclairage, signé 17 jours après, court peut-être jusqu'en 2028
+                       and ((c.get("acheteur_siret") or "")[:9], c["reference"]) != ("215904095", "2024T00002")
                        # regard extérieur du 25/12 (couvreur) : « patrimoine d'ICF Novedis sis en IDF » en vitrine, incompréhensible
                        and re.match(r"(?:commune|mairie|ville|lycee|college|centre hospitalier|hopital)\b",
                                     sans_accent(nom_acheteur(c["acheteur"])).lower())
@@ -5002,10 +5008,12 @@ def main() -> None:
             '<form class="choix" id="go"><div><label for="m">Votre métier</label>'
             f'<select id="m">{met_opts}</select></div><div><label for="d">Votre département</label>'
             f'<select id="d"><option value="">Tous les départements</option>{deps_opts}</select></div>'
-            '<button class="btn" type="submit">Voir les contrats</button></form>'
-            '<p class="note">Gratuit, sans inscription.</p>')
+            '<button class="btn" type="submit">Voir les contrats</button></form>')
     # un avis qui touche plusieurs métiers ne compte qu'une fois (contrôle n° 15 : 827 affichés pour 465 avis)
     tot_ouv = len({a.get("idweb") for v in ouv.values() for a in v})
+    # regard extérieur du 29/12 (profil 1) : les marchés à sa taille étaient dans l'autre liste, et rien ne le disait en haut
+    body += (f'<p class="note">Gratuit, sans inscription. Pour répondre dès maintenant : <a href="#ouverts">'
+             f'{pluriel(tot_ouv, "appel")} d\'offres ouvert{"s" if tot_ouv > 1 else ""}</a>.</p>')
     if exemples:
         body += ('<h2>Exemple : ce que vous allez trouver</h2><ul class="fiches">'
                  # regard extérieur (29/12) : « Commune de Labry, je ne sais pas où c'est »
@@ -5013,7 +5021,7 @@ def main() -> None:
     body += (f'<h2 id="renouveler">Contrats à renouveler ({espace(tot_fin)})</h2>'
              '<p class="sous"><strong>À préparer.</strong> Ces contrats se terminent dans les 12 mois : '
              "l'acheteur peut en relancer un, et il est encore temps de l'appeler.</p>"
-             f'<ul class="metiers">{"".join(cartes_fin)}</ul>'
+             f'<ul class="metiers" data-mois="{",".join(f"{x}:{n}" for x, n in sorted(fins_pays.items()))}">{"".join(cartes_fin)}</ul>'
              f'<h2 id="ouverts">Appels d\'offres ouverts ({espace(tot_ouv)})</h2>'
              '<p class="sous"><strong>À répondre maintenant.</strong> Ces marchés sont publiés et attendent '
              "des offres. Un avis qui touche plusieurs métiers compte une fois dans ce total, et une fois "
@@ -5046,7 +5054,8 @@ def main() -> None:
     for rel in ('href="./#', 'href="./"', 'href="guide.html"', 'href="repondre.html"', 'href="a-propos.html"', 'href="a-propos.html#mentions"'):
         p404 = p404.replace(rel, rel.replace('href="./', 'href="/').replace('href="g', 'href="/g').replace('href="r', 'href="/r')
                             .replace('href="a-', 'href="/a-'))
-    (out / "404.html").write_text(p404)
+    # cette page s'ouvre à n'importe quelle adresse : ses liens et ses polices partent de la racine
+    (out / "404.html").write_text(transformer_texte(p404).replace('class="logo t" href="./"', 'class="logo t" href="/"').replace("url(polices/", "url(/polices/"))
 
     if len(sans_dessin) > 20:
         raise SystemExit(f"{len(sans_dessin)} pages sans le nouveau dessin : le contenu a changé de forme, rien n'est publié")
@@ -5079,11 +5088,11 @@ GUIDE = """
 <h2>1. Trouvez la bonne personne</h2>
 <p>Dans une mairie ou un établissement public, deux services comptent : le <strong>service technique</strong>
 (il connaît le besoin) et le <strong>service des marchés</strong>, parfois appelé « commande publique »
-(il lance la procédure). Sur chaque fiche Lotavis, vous avez le téléphone de l'accueil et un e-mail quand
+(il lance la procédure). La fiche Lotavis donne un téléphone et un e-mail quand
 l'annuaire officiel de l'administration ou un avis récent de l'acheteur les donne : demandez l'un de ces deux services. Dans une petite commune, écrivez au secrétariat de mairie.</p>
 
 <h2 id="message">2. Présentez-vous en quelques lignes</h2>
-<p>Sur chaque fiche, ce message est déjà rempli avec le contrat : ouvrez « Lire ou copier le message prêt ».
+<p>Sur presque toutes les fiches de contrats, ce message est déjà rempli : dépliez « Préparer l'appel » ou « Joindre l'acheteur », puis « Lire ou copier le message prêt ».
 Complétez les mots entre [crochets] : votre nom, votre ville, deux chantiers comparables (un chantier
 chez un particulier ou une entreprise convient, si vous n'avez jamais travaillé pour une mairie). Gardez à portée de main vos
 qualifications (Qualibat, Qualifelec, RGE…) et votre attestation d'assurance : l'acheteur peut vous les demander.</p>
@@ -5126,7 +5135,7 @@ micro-entreprise peut répondre aussi.</p>
 <p>Ouvrez l'avis officiel depuis la fiche Lotavis. Il donne l'adresse du site où l'acheteur met son dossier : on appelle ce
 site le « profil d'acheteur ». Le dossier décrit le travail demandé et contient les papiers à remplir.</p>
 <p>Le lien s'arrête parfois à l'accueil de ce site, au milieu de centaines d'annonces. Cherchez alors avec la référence de
-l'acheteur, écrite sur la fiche Lotavis quand l'avis la donne. Toujours introuvable ? L'avis officiel indique souvent un
+l'acheteur, écrite dans l'avis officiel et, le plus souvent, sur la fiche Lotavis. Toujours introuvable ? L'avis officiel indique souvent un
 contact : appelez-le.</p>
 
 <h2>2. Lisez d'abord le « règlement de la consultation »</h2>

@@ -516,3 +516,86 @@ def transformer_metier(page: str) -> str:
     s.select_one("a.brand").replace_with(morceau('<a class="logo t" href="./"><i></i>Lotavis</a>'))
     s.style.string = CSS + CSS_CARTE
     return str(s)
+
+
+# L'accueil et les pages de texte (29/12/2026).
+DESSINS = {     # traits droits, sans émoji : ampoule en éclair, radiateur, toit, rouleau, porte
+    "electricite": "M18 3 7 18h8l-2 11 12-16h-8z",
+    "cvc": "M4 7h24v17H4zM10 7v17M16 7v17M22 7v17M8 24v5M24 24v5",
+    "couverture": "M2 17 16 5l14 12M7 14v14h18V14M22 10V4h4v9",
+    "peinture": "M4 4h19v8H4zM23 8h5v8H14v4M11 20h6v9h-6z",
+    "menuiserie": "M7 3h18v26H7zM3 29h26M20 15v5M12 8h8v4h-8z",
+}
+
+CSS_ACCUEIL = """
+.choix{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;border:var(--trait);padding:14px;margin:16px 0 8px}
+.choix label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.choix select{width:100%;border:var(--trait);border-radius:0;background:var(--papier);color:var(--encre);font:400 17px/1.3 Barlow,sans-serif;padding:10px 8px}
+main h1{margin-top:16px}
+.choix .btn,.suite .btn{font-family:Barlow,sans-serif;border-color:var(--encre);background:var(--jaune);color:#161513;font-size:17px;padding:11px 18px;border-radius:0;cursor:pointer}
+.choix .btn:hover,.suite .btn:hover{background:var(--encre);color:var(--papier)}
+select:focus-visible{outline:3px solid var(--jaune);outline-offset:2px;box-shadow:0 0 0 2px var(--encre)}
+.metiers{list-style:none;margin:12px 0 0;padding:0;border-top:var(--trait)}
+.metiers a{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--gris);text-decoration:none}
+.metiers a:hover{background:var(--jaune);color:#161513}.metiers a:hover span{color:#161513}
+.metiers svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:miter}
+.metiers b{font:700 24px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;flex:1}.metiers span{font-size:16px;color:var(--gris);white-space:nowrap}
+.pays .frise>*{height:124px}
+@media(max-width:560px){.choix{grid-template-columns:1fr;padding:12px}.metiers b{font-size:22px}.pays .frise>*{height:96px}.pays .frise .mois{font-size:12px}.metiers a{gap:11px}}
+@media print{.choix{display:none}}
+"""
+CSS_TEXTE = """
+main p,main li{max-width:68ch}main h1{max-width:22ch}
+h2{display:flex;gap:12px;align-items:baseline;scroll-margin-top:10px;margin-top:32px}
+h2 .no{flex:none;background:var(--jaune);color:#161513;border:var(--trait);min-width:38px;text-align:center;padding:3px 4px 1px;line-height:1}
+main ul:not(.liens){padding-left:20px}main li{margin-bottom:6px}li::marker{color:var(--gris)}
+main .btn{margin-top:6px}.fil li{margin:0}
+"""
+
+
+def haut(s) -> None:
+    s.select_one("a.brand").replace_with(morceau('<a class="logo t" href="./"><i></i>Lotavis</a>'))
+
+
+def transformer_accueil(page: str) -> str:
+    """L'accueil : le choix, les mois à venir dans tout le pays, deux vraies fiches, les métiers. Lève une erreur si un repère manque."""
+    s = morceau(page)
+    main = s.main
+    for li in [x for x in main.select("li.c") if x.find_parent("li") is None]:
+        habiller(li)
+    for a in main.select(".metiers a"):
+        cle = re.fullmatch(r"(?:fin|ouverts)-(\w+)\.html", a["href"]).group(1)
+        a.i.replace_with(morceau(f'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="{DESSINS[cle]}"/></svg>'))
+    pays = main.select_one("[data-mois]")
+    mois = {tuple(map(int, x.split(":")[0].split("-"))): int(x.split(":")[1]) for x in pays["data-mois"].split(",")}
+    total = int(re.search(r"\(([\d\s]+)\)", main.select_one("#renouveler").get_text()).group(1).replace("\u202f", ""))
+    assert sum(mois.values()) == total, "la frise et le total ne disent pas le même nombre"
+    par_rang, t, maxi, cases = {rang(*m): n for m, n in mois.items()}, date.today(), max(mois.values()), []
+    for i in range(min(par_rang), max(par_rang) + 1):
+        an, mo, n = t.year + (t.month - 1 + i) // 12, (t.month - 1 + i) % 12 + 1, par_rang.get(i, 0)
+        cases.append(f'<span class="{classe(i)}"><span class="tot t">{n}</span><span class="barre" style="height:{round(4 + 44 * n / maxi)}px"></span>'
+                     f'<span class="mois t">{MOIS_COURT[mo - 1]}<span class="an">{an}</span></span></span>')
+    dit = ", ".join(f"{MOIS_LONG[m - 1]} {a} : {n}" for (a, m), n in sorted(mois.items()))
+    couleurs = {classe(i) for i, n in par_rang.items() if n}
+    legende = "".join(f'<span class="k {c}">{x}</span>' for cl, c, x in (("urgent", "r", "moins de 3 mois"), ("proche", "j", "moins de 6 mois"),
+                                                                        ("", "n", "6 mois et plus")) if cl in couleurs)
+    main.select_one("#go").find_next_sibling("p").insert_after(morceau(
+        f'<h2>Le planning des contrats qui finissent</h2><div class="pays"><div class="frise" role="img" aria-label="Contrats qui se terminent, par mois. {dit}.">'
+        f'{"".join(cases)}</div><p class="legende"><span>Nombre de contrats d\'entretien par mois de fin, toute la France, cinq métiers.</span>{legende}</p></div>'))
+    del pays["data-mois"]
+    main.select_one("p > a.btn").parent["class"] = "suite"
+    haut(s)
+    s.style.string = CSS + CSS_ACCUEIL
+    return str(s)
+
+
+def transformer_texte(page: str) -> str:
+    """Guide, réponse, à propos, page introuvable : le même texte ; les étapes numérotées portent leur numéro en étiquette."""
+    s = morceau(page.replace("« ", "«\u00a0").replace(" »", "\u00a0»"))
+    for h in s.main.select("h2"):
+        if n := re.match(r"(\d+)\. ", h.get_text()):
+            h.contents[0].replace_with(h.contents[0][n.end():])
+            h.insert(0, morceau(f'<span class="no">{n.group(1)}</span> '))
+    haut(s)
+    s.style.string = CSS + CSS_TEXTE
+    return str(s)
