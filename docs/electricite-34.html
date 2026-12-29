@@ -177,8 +177,11 @@ var sel=function(){var r=document.createRange();r.selectNodeContents(m);getSelec
 b.textContent='Texte sélectionné : appuyez sur Copier'};
 if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,sel)}else{sel()}})})();
 (function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
-var v=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-document.querySelectorAll('.deps li').forEach(function(li){li.hidden=!!v&&li.dataset.k.indexOf(v)<0})})}
+// Contrôle n° 72 : « cote d or », « saint martin », « bouches du rhone » ne trouvaient rien. Mots séparés, sans signe ; un code postal vaut son département.
+var mots=function(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean)};
+var v=mots(q.value),n=0,z=v.join('');if(/^\d{5}$/.test(z))v=[/^20[01]/.test(z)?'2a':/^20/.test(z)?'2b':z.slice(0,/^9[78]/.test(z)?3:2)];
+document.querySelectorAll('.deps li').forEach(function(li){var k=mots(li.dataset.k),oui=v.length?v.every(function(x){return k.some(function(y){return y.indexOf(x)===0})}):li.className!=='vide';
+li.hidden=!oui;if(oui)n++});var rien=document.getElementById('rien');if(rien)rien.hidden=n>0})}
 var p=document.getElementById('petits');if(p){var f=function(){
 document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=50000});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
