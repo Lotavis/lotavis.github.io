@@ -94,7 +94,9 @@ EXPRESSIONS = {
                       r"|\bcta\b|\bcentrales? de traitement d.air\b"        # Basse-Terre, 26-114615, lot 2 (contrôle n° 74)
                       r"|\brafraichissement (?:thermique|d.air)|\bsystemes? de rafraichissement"),
     "electricite": re.compile(r"\bhta\b|\btgbt|\bhaute tension\b|\bpostes? hta?\b|\bpostes? de (?:livraisons?|transformation)\b(?! (?:de |du |en )?gaz)|\bsystemes? de securite incendie\b|\bappels? malades?\b"
-                              r"|\bbrasseurs? d.air\b"),
+                              r"|\bbrasseurs? d.air\b"
+                              # gestion technique du bâtiment seule (26-119741) ; « plomberie, chauffage (yc GTB) » reste au chauffagiste
+                              r"|^(?!.*(?:chauff|plomb|cvc|ventil|climat)).*(?:\bgt[bc]\b|gestion technique (?:du |des |de )?(?:batiments?|centralisee))"),
     "menuiserie": re.compile(r"\bblocs?[ -]portes?\b|\bmurs?[ -]rideaux?\b|\bagencements?\b"),
 }
 

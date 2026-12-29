@@ -1630,6 +1630,8 @@ def acheteur_avis(ao: dict) -> str:
     """Nom de l'acheteur d'un avis. Certains avis mettent l'objet à sa place (« l'exploitation des installations
     de chauffage… », contrôle n° 11) : on affiche alors « Acheteur public de <ville> », lue dans l'avis."""
     nom = html.unescape(ao.get("nomacheteur") or "").strip()
+    if nom == "S PLM":      # 26-119741 : le champ officiel dit « SPLM »
+        return "SPLM"
     lisible = _nom_sirene(ao, nom)
     if lisible:
         return lisible
@@ -1676,6 +1678,9 @@ MONTANTS_ECRITS = {
     ("26-114012", "electricite"): ("Au plus 400 000 € par an pour ce lot, soit 1 600 000 € sur 4 ans", (400000, 1600000), None),
     # le maximum ne couvre que les commandes, un prix forfaitaire s'y ajoute (« prix mixtes »)
     ("26-115337", "menuiserie"): ("Un forfait, plus des commandes : au plus 40 000 € de commandes, toute la durée", (40000,), None),
+    # contrôle n° 76 : minimum et maximum dans la note de chaque lot ; estimation et maximum du même marché
+    ("26-120337", "electricite"): ("Au plus : 75 000 € (lot 2), 60 000 € (lot 3), 30 000 € (lot 4)", (75000, 60000, 30000), None),
+    ("26-116335", "electricite"): ("Estimé 255 000 €, au plus 600 000 €", (255000, 600000), None),
     # contrôle n° 61 : maximum d'accord-cadre propre à chaque lot (champ FrameworkMaximumAmount), que la fiche taisait
     ("26-113654", "electricite"): ("Au plus 800 000 € pour le lot 2, toute la durée", (800000,), None),
     ("26-123242", "electricite"): ("Au plus, toute la durée : 7 600 000 € (lots 1 et 2), 800 000 € (lot 3)", (7600000, 800000), True),
@@ -2722,6 +2727,7 @@ LIEUX_DITS = {
     "26-116654": "Tout le département, un secteur par lot",
     "26-117887": "Plusieurs sites du Morbihan, secteurs Ouest et Est",
     "26-123185": "Plusieurs sites du Morbihan",
+    "26-115780": "Neuvy-en-Sullias (45510)",        # le siège est à Orléans (contrôle n° 76)
     "26-118291": "Différents sites dans tout le département",
 }
 
@@ -3287,6 +3293,11 @@ CA_LUS = {
 }
 # lus le 25/12/2026 : le mot « minimum » ou « exigé » y parle d'autre chose, ou d'un lot d'un autre métier
 CA_ECARTES = {"26-125259", "26-120259", "26-120490", "26-121536", "26-122198", "26-116187", "26-122127", "26-120060", "26-112607"}
+# Attestation de formation amiante « sous-section 4 » demandée aux entreprises de ces lots, lue dans l'avis le 29/12/2026 (11 avis ouverts
+# la citent, les autres la réservent au désamianteur ou en font un critère de note) : (avis, métier ou None pour tous) -> précision, ou "".
+CAPACITE_AMIANTE = "capacité"      # à justifier, sans attestation imposée
+AMIANTE_LUS = {("26-115924", None): "", ("26-117390", None): "", ("26-118023", None): ", ou équivalent", ("26-120178", None): "", ("26-123169", None): CAPACITE_AMIANTE,
+               ("26-116631", "menuiserie"): "", ("26-116631", "peinture"): "", ("26-116631", "cvc"): "", ("26-123912", "menuiserie"): CAPACITE_AMIANTE}
 # un point entre deux chiffres (« 1.5 », « 1.500.000 ») ne finit pas la phrase
 _PHRASE = r"(?:[^.]|(?<=\d)\.(?=\d))"
 _CA_EXIGE = re.compile(rf"(?i)chiffres?\s+d.affaires?{_PHRASE}{{0,160}}?(?:minim|exig|au moins|sup[ée]rieur)"
@@ -3336,6 +3347,11 @@ def exigences_txt(ao: dict) -> str:
         out += '<span class="tag fort">Expérience des monuments historiques demandée : références de chantiers ou qualification</span>'
     if ca := ao.get("_ca"):
         out += f'<span class="tag fort">Chiffre d\'affaires minimum exigé : {esc(re.sub(r"(?<=[0-9]) (?=[0-9€])", chr(160), ca))}</span>'
+    if (amiante := AMIANTE_LUS.get((ao.get("idweb"), ao.get("_metier")), AMIANTE_LUS.get((ao.get("idweb"), None)))) is not None:
+        # contrôle n° 76 : deux avis acceptent d'autres preuves que l'attestation
+        out += ('<span class="tag fort">Personnel formé à l\'amiante (sous-section 4) : à justifier, voir l\'avis</span>'
+                if amiante is CAPACITE_AMIANTE else
+                f'<span class="tag fort">Attestation de formation amiante (sous-section 4) demandée{amiante}</span>')
     # Qualifelec ne concerne que l'électricité (même regard : affiché sur une fiche de peinture)
     noms = [n for n in ao.get("_qualifs") or [] if n != "Qualifelec" or ao.get("_metier") in ("electricite", "cvc")]
     if noms and ao.get("_equivalent"):
@@ -4303,12 +4319,14 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
 
 
 # Visite obligatoire dont le jour change selon le lot, lue dans l'avis : (avis, métier) -> (jour, heure). CHU de Clermont-Ferrand.
-VISITES_LUES = {("26-118158", "cvc"): (date(2027, 1, 7), " à 10h00"), ("26-118158", "electricite"): (date(2027, 1, 5), " à 10h00"),
+VISITES_LUES = {("26-116335", "electricite"): (date(2027, 1, 8), " inclus"),        # Antibes : « jusqu'au vendredi 08 janvier 2027 inclus » (n° 76)
+                ("26-118158", "cvc"): (date(2027, 1, 7), " à 10h00"), ("26-118158", "electricite"): (date(2027, 1, 5), " à 10h00"),
                 ("26-118158", "menuiserie"): (date(2027, 1, 8), " à 10h00"), ("26-118158", "peinture"): (date(2027, 1, 8), " à 10h00")}
 
 
 # Lots concernés par la visite obligatoire, quand l'avis le dit loin du mot « visite ». Flers (contrôle n° 74) : lot 1 seulement.
-VISITE_LOTS_LUS = {"26-122627": [1]}
+VISITE_LOTS_LUS = {"26-122627": [1],
+                   "26-119741": [2, 3]}      # « seuls les candidats répondant aux lots 2 et 3 » (contrôle n° 76)
 
 
 def visite_au_statut_trouble(a: dict) -> bool:
@@ -4455,6 +4473,8 @@ def pose_nommee(ao: dict, lots: list) -> bool:
 
 # Avis lus en entier, sans travail pour nos métiers malgré leurs codes. 26-124903 (Paris) : clôtures, tentes et bungalows à monter
 AVIS_HORS_SUJET = {"26-124903",
+                   "26-124172",      # Lyon, pont de l'Université : charpente métallique et plomb sous confinement, 13 M€ en un lot (contrôle n° 76)
+                   "26-119974",      # INRAE Theix : logiciel de supervision Panorama et bases SQL, un travail d'informaticien
                    "26-123883"}     # aspiration des poussières d'un atelier, zone ATEX : ni menuiserie ni chauffage (contrôle n° 71)
 # Contrôle n° 61 (26/12/2026, Chirongui) : un rectificatif paru à part n'était repris que pour sa date et sa visite. Les 54 qui visent
 # un avis affiché sont lus ; cinq changent ce que la fiche dit. {avis visé: (rectificatif, [(texte de l'avis, texte corrigé)])}
@@ -4662,7 +4682,9 @@ def charger_ouverts(sources: list) -> dict:
             a["_equivalent"] = bool(a["_qualifs"]) and qualif_ou_equivalent(textes[a.get("idweb")])
             a["_mh"] = monuments_demandes(textes[a.get("idweb")])
             a["_ca"] = CA_LUS.get((a.get("idweb"), metier)) or CA_LUS.get((a.get("idweb"), None))
-            a["_ca_a_lire"] = a.get("idweb") in ca_vus and not a["_ca"] and a.get("idweb") not in CA_ECARTES
+            # écarté pour un métier, un avis peut en gagner un autre ensuite (contrôle n° 75, 26-120060 : la menuiserie de Toulon)
+            a["_ca_a_lire"] = a.get("idweb") in ca_vus and not a["_ca"] and (
+                a.get("idweb") not in CA_ECARTES or any(i == a.get("idweb") for i, _ in CA_LUS))
             a["_ou_visiter"] = ou_visites.get(a.get("idweb"))
             a["_restreinte"] = restreintes.get(a.get("idweb"))
             a["_fourchette"] = fourchettes.get(a.get("idweb"))

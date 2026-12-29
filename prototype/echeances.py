@@ -81,6 +81,7 @@ REATTRIBUES_LUS = {
     # (26-34005, lot 5 Pyrénées-Atlantiques) ne nomme pas la commune.
     ("216401323", "2023S00002", "2023-08-02"): ("202642L01", "2026-07-07", "Bizanos, chauffage : 60 mois, autre entreprise"),
     # Contrôle n° 48 (24/12/2026)
+    ("256300120", "2023PRESTAELEC00", "2023-09-25"): ("2026", "2026-03-10", "Transports clermontois, entretien électrique : avis 25-137317, même montant de 4 000 000 € sur 48 mois"),
     ("217806405", "20232023088", "2023-06-13"): ("20252024503", "2025-04-22", "Vélizy, électricité : 24-145135 et 25-45600, même relance que les lots 3 et 7 (contrôle n° 74)"),
     ("219505047", "2024004", "2023-12-22"): ("2024013", "2024-09-16", "Presles, installations électriques : même entreprise, 100 000 € (24-74215)"),
     ("225700012", "2023SA009500000", "2023-09-21"): ("2025A010", "2025-12-23", "Moselle, postes à haute tension (25-85228, 25-142874)"),
