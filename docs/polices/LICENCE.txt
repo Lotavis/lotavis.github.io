@@ -1,0 +1,3 @@
+Police Barlow. Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow).
+Sous licence SIL Open Font License 1.1 : https://openfontlicense.org
+Fichiers réduits aux lettres du français.
