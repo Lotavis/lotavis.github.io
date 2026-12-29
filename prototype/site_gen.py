@@ -18,9 +18,12 @@ Règles tirées de l'audit du 21/12/2026 (memoire/journal.md) :
 from __future__ import annotations
 
 import copy
+import functools
 import html
 import json
+import os
 import re
+import shutil
 import statistics
 import sys
 import unicodedata
@@ -29,6 +32,10 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+from habillage import transformer
+
+AVANT = os.environ.get("PAGES_AVANT")       # dossier où garder les pages département avant leur dessin
 
 from accents import apprendre, corriger, ville_dans_nom
 from lieux import dep_cp
@@ -225,13 +232,18 @@ var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
 location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
 document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
-li.style.opacity='.55';var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd\u2019hui à '+li.dataset.heure+' : trop tard pour répondre'}});
+li.style.opacity='.55';var e=li.querySelector('.eph');if(e){li.classList.remove('urgent','proche');e.querySelector('.fin').textContent='Fermé';e.querySelector('.a').textContent='à '+li.dataset.heure;
+var x=e.querySelector('.dans');x.removeAttribute('data-jour');x.textContent='trop tard pour répondre';return}
+var dd=li.querySelector('.faits dd');if(dd)dd.textContent='Fermé aujourd\u2019hui à '+li.dataset.heure+' : trop tard pour répondre'}});
 // Regards extérieurs du 26/12 (Hérault, réponse le 4 janvier) : « rien ne me dit que c'est très court ». Compté à la date du
 // visiteur, donc juste même si la mise à jour tarde.
 document.querySelectorAll('.fiches li.c').forEach(function(li){var dt=li.querySelector('.faits dt'),dd=li.querySelector('.faits dd');
 if(!dt||!dd||!/ avant le$/.test(dt.textContent))return;var m=/^(\\d\\d)\\/(\\d\\d)\\/(\\d{4})/.exec(dd.textContent);if(!m)return;
 var a=new Date(),n=Math.round((Date.UTC(+m[3],m[2]-1,+m[1])-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
 if(n<1||n>14)return;var s=document.createElement('small');s.textContent=n===1?'Demain':'Dans '+n+' jours';dd.appendChild(s)});
+document.querySelectorAll('.dans[data-jour]').forEach(function(x){var m=x.dataset.jour.split('-'),a=new Date(),
+n=Math.round((Date.UTC(+m[0],m[1]-1,+m[2])-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+x.textContent=n<0?'date passée':n===0?'aujourd\u2019hui':n===1?'demain':'dans '+n+' jours'});
 // Avis nouveaux depuis la dernière visite : la liste des avis vus reste dans le navigateur, rien n'est envoyé.
 (function(){var p=document.getElementById('nouveaux');if(!p)return;try{
 var l=[].slice.call(document.querySelectorAll('li[data-id]')),ids=l.map(function(x){return x.dataset.id});
@@ -272,12 +284,18 @@ def dep_tri(dep: str) -> tuple:
     return (len(dep), dep)  # 01…95, puis 971…
 
 
-# Une lettre à la fois, c'était un cinquième du temps de génération (mesuré le 29/12/2026).
-_SIGNES = re.compile("[" + "".join(re.escape(chr(i)) for i in range(sys.maxunicode + 1) if unicodedata.category(chr(i)) == "Mn") + "]+")
+# Seuls les bouts accentués sont transformés, et gardés : lire tout l'avis prenait la moitié de la génération, 230 s sur 460
+# (mesuré par échantillons le 29/12/2026).
+_ACCENTUES = re.compile(r"[^\x00-\x7f]+")
+
+
+@functools.lru_cache(maxsize=65536)
+def _sans_signes(bout: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", bout) if unicodedata.category(c) != "Mn")
 
 
 def sans_accent(t: str) -> str:
-    return t if t.isascii() else _SIGNES.sub("", unicodedata.normalize("NFD", t))
+    return t if t.isascii() else _ACCENTUES.sub(lambda m: _sans_signes(m.group()), t)
 
 
 _COMMUNS = None
@@ -1286,7 +1304,7 @@ def mel_utile(courriel: str | None) -> str:
     parfois deux dans la même case, séparés par un point-virgule : la fiche n'en montrait aucun (29/12/2026)."""
     for m in re.split(r"[;,\s]+", (courriel or "").strip()):
         if (re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[a-z]{2,}", m, flags=re.I)
-                and not re.match(r"(communication|presse|etat-?civil|urbanisme|webmaster|population|emploi|personn?el|comptecitoyen|service-administres|rp)\b", m, flags=re.I)):
+                and not re.match(r"(communication|presse|etat-?civil|urbanisme|webmaster|population|emploi|personn?el|comptecitoyen|service-administres|rp|(?:le[.-]?)?maire|dgs)\b", m, flags=re.I)):
             return m
     return ""
 
@@ -4370,7 +4388,8 @@ def pose_nommee(ao: dict, lots: list) -> bool:
 
 
 # Avis lus en entier, sans travail pour nos métiers malgré leurs codes. 26-124903 (Paris) : clôtures, tentes et bungalows à monter
-AVIS_HORS_SUJET = {"26-124903"}
+AVIS_HORS_SUJET = {"26-124903",
+                   "26-123883"}     # aspiration des poussières d'un atelier, zone ATEX : ni menuiserie ni chauffage (contrôle n° 71)
 # Contrôle n° 61 (26/12/2026, Chirongui) : un rectificatif paru à part n'était repris que pour sa date et sa visite. Les 54 qui visent
 # un avis affiché sont lus ; cinq changent ce que la fiche dit. {avis visé: (rectificatif, [(texte de l'avis, texte corrigé)])}
 CORRIGES_LUS = {
@@ -4686,8 +4705,20 @@ def main() -> None:
     paires = sorted(set(fin) | set(ouv) | {(m, d) for m in COURT for d in DEPS})
     indexables: list = []
 
+    departement = {f"{prefixe}{m}-{d}.html" for m, d in paires for prefixe in ("", "fin-")}
+    sans_dessin = []
+
     def ecrire(fichier: str, title: str, desc: str, body: str, index: bool = True, extra: str = "") -> None:
-        (out / fichier).write_text(page(fichier, title, desc, body, index, extra))
+        texte = page(fichier, title, desc, body, index, extra)
+        if fichier in departement:
+            if AVANT:       # la page d'avant le dessin, pour la comparaison (outils/verifier_dessin.py)
+                (Path(AVANT) / fichier).write_text(texte)
+            try:
+                texte = transformer(texte)
+            except Exception as e:      # l'ancien dessin plutôt qu'une page absente : le contenu reste juste
+                sans_dessin.append(fichier)
+                print(f"ATTENTION : {fichier} garde l'ancien dessin ({type(e).__name__} : {e})")
+        (out / fichier).write_text(texte)
         if index:
             indexables.append(fichier)
 
@@ -4987,6 +5018,10 @@ def main() -> None:
         p404 = p404.replace(rel, rel.replace('href="./', 'href="/').replace('href="g', 'href="/g').replace('href="r', 'href="/r')
                             .replace('href="a-', 'href="/a-'))
     (out / "404.html").write_text(p404)
+
+    if len(sans_dessin) > 20:
+        raise SystemExit(f"{len(sans_dessin)} pages sans le nouveau dessin : le contenu a changé de forme, rien n'est publié")
+    shutil.copytree(Path(__file__).parent / "polices", out / "polices", dirs_exist_ok=True)
 
     # --- plan du site : en dernier, à partir des fichiers réellement produits ---
     presents = [f for f in indexables if (out / f).exists()]

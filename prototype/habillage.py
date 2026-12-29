@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""Lotavis — dessin des pages département (accord de Hugo le 29/12/2026, 16:18), selon docs/DESIGN.md.
+
+site_gen.py écrit le contenu ; ce fichier l'habille : bande de date, frise, gestes, reste replié. Aucun chiffre n'est calculé
+ici, sauf le temps restant. Vérification : outils/verifier_dessin.py compare chaque fiche avant et après.
+"""
+from __future__ import annotations
+
+import re
+from collections import Counter
+from datetime import date
+
+from bs4 import BeautifulSoup
+
+HORIZON = 12
+MOIS_COURT = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
+MOIS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+             "novembre", "décembre"]
+MIN_FRISE = 3       # une frise d'une ou deux barres ne dit rien de plus que la fiche, et la repousse vers le bas
+
+CSS = """
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(polices/barlow-400-normal.fr.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(polices/barlow-600-normal.fr.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(polices/barlow-condensed-700-normal.fr.woff2) format("woff2")}
+:root{--papier:#F4F1EA;--encre:#161513;--jaune:#FFD400;--rouge:#D6311F;--gris:#57524a;--mono:ui-monospace,Menlo,Consolas,monospace;--trait:2px solid var(--encre)}
+@media(prefers-color-scheme:dark){:root{--papier:#161513;--encre:#F4F1EA;--gris:#b3ad9f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--papier);color:var(--encre);font:400 17px/1.5 Barlow,sans-serif;overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--jaune);outline-offset:2px;box-shadow:0 0 0 2px var(--encre)}
+.saut{position:absolute;left:-999px}.saut:focus{left:8px;top:8px;background:var(--papier);padding:8px 12px;z-index:9}
+.t,h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.01em}
+header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 24px;padding-top:12px;padding-bottom:8px;border-bottom:var(--trait)}
+.logo{font-size:30px;line-height:1;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{display:block;width:14px;height:26px;background:var(--jaune);border:var(--trait)}
+header nav{display:flex;flex-wrap:wrap;gap:0 18px;font-weight:600;font-size:16px}
+header nav a{display:inline-block;padding:7px 0;text-decoration:none}header nav a:hover{text-decoration:underline}
+.fil ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;font-size:15px;color:var(--gris)}
+.fil li{padding:4px 0}.fil li+li:before{content:"›";margin:0 8px}
+h1{font-size:42px;line-height:1;margin:8px 0 10px}h1 i{font-style:normal;display:inline-block}h1 span{display:block;font-size:26px;line-height:1.1;margin-top:4px}
+h2{font-size:26px;line-height:1.05;margin:38px 0 8px}
+.lead{font-size:18px;line-height:1.42;margin:0 0 6px;max-width:64ch}
+.preuve,.note,.sous{font-size:14px;color:var(--gris);max-width:76ch}.preuve{margin:0 0 16px}
+.aide{border-left:6px solid var(--jaune);padding:2px 0 2px 12px;margin:14px 0;max-width:72ch}
+
+/* Deux listes, deux gestes : prévenir avant l'annonce, ou répondre maintenant */
+.listes{display:flex;margin:0 0 16px;border:var(--trait)}
+.listes>*{flex:1 1 0;padding:8px 10px;text-decoration:none;font-weight:600;font-size:16px;line-height:1.2}
+.listes>*+*{border-left:var(--trait)}.listes b{font:700 22px/1 "Barlow Condensed",sans-serif;margin-right:4px}
+.listes [aria-current]{background:var(--encre);color:var(--papier)}.listes a:hover{background:var(--jaune);color:#161513}
+
+/* 1. La frise */
+.frise{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:var(--trait)}
+.frise>*{display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;height:124px;border-left:var(--trait)}
+.frise>*:first-child{border-left:0}
+.frise .barre{background:var(--encre);width:calc(100% - 10px);max-width:72px;margin:0 auto;border:var(--trait);border-bottom:0}
+.frise .tot{font-size:22px;line-height:1;text-align:center;padding:4px 0 3px}
+.frise .mois{font-size:16px;line-height:1;text-align:center;padding:6px 0 5px;border-top:var(--trait)}
+.frise .an{display:block;font:400 11px/1 var(--mono);margin-top:3px;color:var(--gris)}
+.frise .proche .barre{background:var(--jaune)}.frise .urgent .barre{background:var(--rouge)}
+.frise .vide{color:var(--gris)}.frise .vide .tot{font-size:17px}
+.frise a:hover .mois,.frise a:focus-visible .mois{background:var(--jaune);color:#161513}
+.frise a:hover .an{color:#161513}
+.legende{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--gris);margin:6px 0 0}
+.legende .k:before{content:"";display:inline-block;width:12px;height:12px;border:var(--trait);margin-right:6px;vertical-align:-1px}
+.legende .r:before{background:var(--rouge)}.legende .j:before{background:var(--jaune)}.legende .n:before{background:var(--encre)}
+main:has(#petits:checked) .planning,main:has(#petits:checked) h3 small{display:none}
+
+.outil{margin:16px 0 0}.outil label{display:flex;align-items:center;gap:12px;border:var(--trait);padding:9px 12px;cursor:pointer;line-height:1.3}
+.outil input{width:22px;height:22px;margin:0;accent-color:#161513;flex:none}.outil small{display:block}
+
+/* 2. La fiche « étiquette » */
+h3{font-size:26px;line-height:1;margin:28px 0 0;padding-bottom:6px;border-bottom:var(--trait);display:flex;flex-wrap:wrap;
+justify-content:space-between;align-items:baseline;gap:2px 12px;scroll-margin-top:10px}
+h3 small{font:400 14px/1.2 Barlow,sans-serif;text-transform:none;letter-spacing:0;color:var(--gris)}
+ul.fiches{list-style:none;margin:0;padding:0}
+.c{display:grid;grid-template-columns:104px minmax(0,1fr);border:var(--trait);margin:14px 0 0}
+.eph{border-right:var(--trait);display:flex;flex-direction:column;align-items:center;padding:14px 4px 12px;text-align:center;background:var(--encre);color:var(--papier)}
+.eph .fin{font-size:12px;line-height:1.15;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.eph .m{font-size:38px;line-height:.9}.eph .a{font-size:22px;line-height:1;margin-top:4px}
+.eph .dans{font-size:14px;line-height:1.2;margin-top:10px;font-weight:600}
+.proche>.eph{background:var(--jaune);color:#161513}.urgent>.eph{background:var(--rouge);color:#fff}
+.corps{padding:12px 14px 14px;min-width:0}
+.quoi{font-weight:600;font-size:19px;line-height:1.26;margin:0 0 4px}
+.qui{margin:0 0 10px;color:var(--gris);font-size:16px;line-height:1.35}
+.faits{display:flex;flex-wrap:wrap;gap:6px 30px;margin:0 0 10px}.faits dt{font-size:13px;color:var(--gris);line-height:1.3}
+.faits dd{margin:0;font:700 25px/1.1 "Barlow Condensed",sans-serif}
+.faits dd small{display:block;font:400 15px/1.3 Barlow,sans-serif}
+.petit{display:inline-block;border:var(--trait);padding:1px 7px;font:600 14px/1.3 Barlow,sans-serif;margin-top:4px}
+.jauge{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:16px;line-height:1.25}
+.jauge svg{display:block;height:22px;width:98px;flex:none}
+.jauge .p{fill:var(--encre);stroke:var(--encre)}.jauge .v{fill:none;stroke:var(--encre)}
+.tag{display:block;border-left:2px solid var(--gris);padding:0 0 0 10px;margin:0 0 7px;font-size:15px;line-height:1.35;color:var(--gris)}
+.tag.fort{border-left:6px solid var(--encre);padding-left:8px;color:var(--encre);font-weight:600}
+.tag.agir{border:var(--trait);background:var(--jaune);color:#161513;padding:7px 10px}
+.avis .eph .m{font-size:32px}.avis .eph .a{font-size:19px}.eph small{font-size:12px;line-height:1.2;margin-top:8px}
+.travaux{margin:0 0 10px;font-size:16px}.travaux .dit{color:var(--gris);font-size:14px}
+.tag.lot{border:0;padding:0;margin:2px 0 0;color:var(--encre);font-weight:600;font-size:17px;line-height:1.3}.tag.lot b{display:block}
+.faits .rien dd small{font-size:16px;margin-top:3px}
+.ref{font:400 13px/1.4 var(--mono);color:var(--gris);margin:0 0 10px}
+.c .note{margin:0 0 7px}
+.gestes{display:flex;flex-wrap:wrap;gap:8px}
+.gestes a,.copier{display:inline-block;border:var(--trait);padding:10px 14px;font:600 16px/1.25 Barlow,sans-serif;text-decoration:none;text-align:center;white-space:nowrap}
+.gestes a.un{background:var(--encre);color:var(--papier)}.gestes a:hover{background:var(--jaune);color:#161513}
+.copier{background:none;color:inherit;cursor:pointer;margin-right:12px}
+.source{font-size:14px;line-height:1.4;color:var(--gris);margin:8px 0 0}
+details>summary{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.prep{margin-top:6px}.prep[open]{padding-bottom:4px}.prep>summary{font-size:16px}.prep>summary small{display:inline-block;width:100%;text-decoration:none;padding-left:18px;font-weight:400;font-size:14px;color:var(--gris)}
+.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}
+.modele{white-space:pre-wrap;font-size:15px;border:1px dashed var(--gris);padding:12px;margin:6px 0 10px}
+.c.lots .fiches .c{border-width:2px 0 0;grid-template-columns:minmax(0,1fr)}
+.lots .fiches .eph{border-right:0;padding:7px 0;background:none!important;color:inherit!important}.lots .fiches .corps{padding:4px 0 12px}
+.eph.ligne,.lots .fiches .eph{flex-direction:row;align-items:baseline;gap:7px;text-align:left}
+.lots .fiches .eph>*{margin:0;font-size:16px}.lots .fiches .eph .dans{margin-left:auto}
+ul.liens{list-style:none;margin:0;padding:0;border-top:var(--trait)}
+ul.liens a{display:block;padding:10px 0;border-bottom:1px solid var(--gris);text-decoration:none}ul.liens a:hover{background:var(--jaune);color:#161513}
+footer{border-top:var(--trait);margin-top:38px;padding-top:12px;padding-bottom:30px;font-size:14px;color:var(--gris)}
+footer a{display:inline-block;padding:6px 0;margin-right:16px}
+.btn{display:inline-block;border:var(--trait);background:var(--encre);color:var(--papier);padding:10px 14px;font-weight:600;font-size:16px;line-height:1.25;text-decoration:none}.btn:hover{background:var(--jaune);color:#161513}
+@media(max-width:560px){header,main,footer{padding-left:16px;padding-right:16px}
+h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{font-size:17px;line-height:1.38}.preuve,.listes{margin-bottom:11px}.outil{margin-top:11px}h3{margin-top:24px}
+.c{grid-template-columns:minmax(0,1fr)}
+.eph{flex-direction:row;align-items:baseline;gap:7px;border-right:0;border-bottom:var(--trait);padding:8px 14px 7px;text-align:left}
+.eph .fin{margin:0;font-size:13px}.eph .m,.eph .a{font-size:27px;line-height:1;margin:0}.eph .dans{margin:0 0 0 auto;font-size:15px}.avis .eph{flex-wrap:wrap}.avis .eph .m{font-size:27px}.avis .eph .a{font-size:20px}.eph small{flex:1 0 100%;margin:0;font-size:13px}
+.frise>*{height:96px}.frise .barre{width:calc(100% - 4px);max-width:72px}.frise .tot{font-size:18px}.frise .mois{font-size:13px}.frise .an{display:none}
+.gestes a{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere;min-width:0}.avis .faits{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}}
+/* Imprimé, souvent sans les fonds : tout en noir sur blanc. Le noir passe après les couleurs de nuit. */
+@media print{:root{--papier:#fff;--encre:#000;--gris:#333}header nav,.outil,.listes,.planning,.legende,.prep,ul.liens{display:none}.c{break-inside:avoid}
+.c>.eph,.c.proche>.eph,.c.urgent>.eph,.gestes a.un,.tag.agir{background:none;color:#000}h2,h3{break-after:avoid}
+.avis .prep{display:block}.avis .prep>summary{display:none}.avis .prep::details-content{content-visibility:visible}}
+"""
+
+
+def rang(an: int, mois: int) -> int:
+    """Mois entre ce mois-ci et le mois de fin. La règle unique : frise, bloc date et texte."""
+    t = date.today()
+    return (an - t.year) * 12 + mois - t.month
+
+
+def classe(n: int) -> str:
+    return "urgent" if n < 3 else "proche" if n < 6 else ""
+
+
+def silhouettes(offres: int) -> str:
+    dessin = "".join(
+        f'<g class="{"p" if i < offres else "v"}" stroke-width="2" transform="translate({i * 22} 0)"><circle cx="9" cy="6" r="4.5"/>'
+        '<path d="M1.5 23v-4a7.5 7.5 0 0 1 15 0v4z"/></g>' for i in range(5))
+    return f'<svg viewBox="0 0 108 24" aria-hidden="true">{dessin}</svg>'
+
+
+def fin_de(li) -> tuple[int, int]:
+    """(année, mois) écrits sur la fiche : « vers 10/2027 »."""
+    dd = next(d.dd for d in li.select(".faits > div") if d.dt.get_text() == "Fin estimée")
+    m, a = re.search(r"(\d\d)/(\d{4})", dd.get_text()).groups()
+    return int(a), int(m)
+
+
+def morceau(html: str):
+    return BeautifulSoup(html, "html.parser")
+
+
+def etiquette_date(fins: list, autre: str = "") -> str:
+    (a, m), (a2, m2) = min(fins), max(fins)
+    n, n2 = rang(a, m), rang(a2, m2)
+    suite = f' <span class="dans">dans {n} mois{autre}</span>' if n == n2 else f' <span class="dans">puis jusqu\'à {MOIS_LONG[m2 - 1]} {a2}</span>'
+    return (f'<div class="eph"><span class="fin">Fin estimée</span> <span class="m t">{MOIS_COURT[m - 1]}</span> '
+            f'<span class="a t">{a}</span>{suite}</div>')
+
+
+def habiller(li) -> None:
+    """Une fiche du site → une fiche « étiquette ». Aucun texte n'est perdu : ce qui sert après l'appel est replié."""
+    dedans = li.select_one("ul.fiches")
+    fins = [fin_de(x) for x in dedans.select("li.c")] if dedans else [fin_de(li)]
+    li["class"] = [*li["class"], *([classe(rang(*min(fins)))] if classe(rang(*min(fins))) else [])]
+    if dedans:
+        for x in dedans.select("li.c"):
+            habiller(x)
+    autre = ""
+    for tag in [t for t in li.select(".tag") if t.find_parent("li") is li]:
+        texte = tag.get_text()
+        if re.match(r"Se termine dans \d+ mois$", texte):     # le bloc date le dit, avec la seule règle de calcul
+            tag.decompose()
+        elif d := re.search(r"fin en \d\d/\d{4} ou (\d\d/\d{4})", texte):
+            autre = f", ou en {d.group(1)}"
+        elif o := re.match(r"(\d+)( seule)? entreprises? avai", texte):
+            li.select_one(".faits").insert_after(morceau(f'<p class="jauge">{silhouettes(int(o.group(1)))}<span>{texte}</span></p>'))
+            tag.decompose()
+        elif re.match(r"Moins de [\d\s]+€ par an$", texte):      # le montant par an est écrit juste au-dessus
+            li["data-petit"] = ""
+            tag.decompose()
+        elif texte.startswith("Déjà remis en concurrence"):
+            tag["class"] = ["tag", "agir"]
+    if not dedans:
+        for d in li.select(".faits > div"):
+            if d.dt.get_text() == "Fin estimée":
+                d.decompose()
+            elif d.dt.get_text() == "Montant, toute la durée":
+                d.dt.string = "Montant total"
+            elif (n := re.fullmatch(r"(\d+) mois", d.dd.get_text())) and int(n.group(1)) % 12 == 0:
+                ans = int(n.group(1)) // 12
+                d.dd.string = f"{ans} an{'s' if ans > 1 else ''}"
+    if not dedans and (petit := next((d for d in li.select(".faits > div") if d.dt.get_text() == "Montant total"), None)) \
+            and li.has_attr("data-petit"):
+        petit.dd.append(morceau(' <span class="petit">Petit contrat</span>'))
+    # Le client ne sait pas s'il arrive trop tard : la fiche le dit quand la fin est à moins de 3 mois
+    if "urgent" in li["class"] and not li.find_parent("li") and not re.search(r"Déjà remis|appel d'offres proche", li.get_text()):
+        li.select_one(".faits, .qui").insert_after(morceau('<div class="tags"><span class="tag fort">Aucune annonce trouvée à ce jour : appelez dès maintenant</span></div>'))
+    # Les gestes : appeler, écrire. Le reste (source, phrase à dire, message, adresse, rappel) sous une seule ligne à ouvrir.
+    propres = lambda sel: [x for x in li.select(sel) if x.find_parent("li") is li]
+    gestes = next(iter(propres(".actions.contact")), None)
+    if gestes:
+        gestes["class"] = ["gestes"]
+        for i, a in enumerate(gestes.find_all("a")):
+            a["class"] = ["un"] if i == 0 and not li.select_one(":scope > .tags .agir") else []
+            if a["href"].startswith("mailto:"):
+                a.string = "E-mail prêt à compléter"
+    a_ranger = [x for x in li.find_all(["p", "div", "details"], recursive=False)
+                if set(x.get("class", [])) & {"source", "msg", "actions", "rappel"}]
+    seul = next((x for x in a_ranger if x.get_text().startswith("Cet acheteur a une autre fiche")), None)
+    if seul:
+        a_ranger.remove(seul)
+        seul.string = "Cet acheteur a une autre fiche sur cette page : un seul appel suffit."
+    titres = [x.summary.get_text() for x in a_ranger if x.name == "details"]
+    dit = [("que dire", any("Que dire" in t for t in titres)), ("message prêt", any("message prêt" in t for t in titres)),
+           ("rappel", any("rappel" in x.get("class", []) for x in a_ranger)), ("source du contact", bool(gestes) and not seul)]
+    noms = [n for n, oui in dit if oui] or ["adresse de l'acheteur"]
+    if a_ranger:
+        tete = (noms[0].capitalize() if len(noms) == 1 else
+                f'{"Préparer l’appel" if gestes else "Joindre l’acheteur"}<small>{", ".join(noms).capitalize()}</small>')
+        prep = morceau(f'<details class="prep"><summary>{tete}</summary></details>')
+        # regard extérieur (29/12, électricien) : « les conseils sont cachés sous deux ouvertures, je risque d'appeler sans les lire »
+        dire = lambda x: x.name == "details" and "Que dire" in x.summary.get_text()
+        for x in sorted(a_ranger, key=lambda x: not dire(x)):
+            if dire(x):
+                x["open"] = ""
+            prep.details.append(x.extract())
+        li.append(prep)
+    corps = morceau('<div class="corps"></div>')
+    for x in list(li.children):
+        corps.div.append(x.extract())
+    li.append(morceau(etiquette_date(fins, autre)))
+    li.append(corps)
+
+
+def frise(fins: list, ancres: set, n_gros: int) -> str:
+    par_rang = Counter(rang(*f) for f in fins)
+    t, maxi, cases, vus = date.today(), max(par_rang.values()), [], set()
+    for i in range(min(par_rang), max(HORIZON, max(par_rang)) + 1):
+        an, mo = t.year + (t.month - 1 + i) // 12, (t.month - 1 + i) % 12 + 1
+        n = par_rang.get(i, 0)
+        mois = f'<span class="mois t">{MOIS_COURT[mo - 1]}<span class="an">{an}</span></span>'
+        if not n:
+            cases.append(f'<span class="vide"><span class="tot t">0</span>{mois}</span>')
+            continue
+        vus.add(classe(i))
+        cible = f"m-{an}-{mo:02d}" if (an, mo) in ancres else "gros"
+        cases.append(f'<a class="{classe(i)}" href="#{cible}" aria-label="{MOIS_LONG[mo - 1]} {an} : {n} contrat{"s" if n > 1 else ""}">'
+                     f'<span class="tot t">{n}</span><span class="barre" style="height:{round(8 + 40 * n / maxi)}px"></span>{mois}</a>')
+    legende = "".join(f'<span class="k {c}">{txt}</span>' for cl, c, txt in (
+        ("urgent", "r", "moins de 3 mois"), ("proche", "j", "moins de 6 mois"), ("", "n", "6 mois et plus")) if cl in vus) if vus != {""} else ""
+    ans = {t.year + (t.month - 1 + i) // 12 for i in range(min(par_rang), max(HORIZON, max(par_rang)) + 1)}
+    annee = f", {ans.pop()}" if len(ans) == 1 else ""
+    tout = n_gros == len(fins)
+    grands = (f', {"tous des" if tout else f"dont {n_gros}"} <a href="#gros">gros marché{"s" if n_gros > 1 or tout else ""}</a>' if n_gros and not tout else "")
+    return (f'<div class="planning"><nav class="frise" aria-label="Contrats qui se terminent, mois par mois">{"".join(cases)}</nav>'
+            f'<p class="legende"><span>Contrats par mois de fin{annee}{grands}. Touchez un mois pour y aller.</span>{legende}</p></div>')
+
+
+def urgence(jours: int) -> str:
+    """Appels d'offres : le temps de préparer une réponse, pas des mois. Rouge à une semaine, jaune à trois."""
+    return "urgent" if jours <= 7 else "proche" if jours <= 21 else ""
+
+
+def habiller_avis(li) -> None:
+    """Un appel d'offres → la même étiquette : le jour limite et l'heure en tête, le lot du lecteur juste sous le titre."""
+    case = next(d for d in li.select(".faits > div") if re.search(r"avant le$|aujourd'hui$", d.dt.get_text()))
+    j, m, a, reste = re.match(r"(\d\d)/(\d\d)/(\d{4})(.*)", case.dd.decode_contents(), re.S).groups()
+    jours = (date(int(a), int(m), int(j)) - date.today()).days
+    dans = "aujourd'hui" if jours == 0 else "demain" if jours == 1 else f"dans {jours} jours"
+    heure = re.sub(r"^,? ?(?=à|heure|avant)", "", reste.partition("<small>")[0]).strip()
+    precision = "".join(f"<small>{x}</small>" for x in re.findall(r"<small>(.*?)</small>", reste))
+    titre = "Répondre" if "Répondre" in case.dt.get_text() else "Candidater"
+    if urgence(jours):
+        li["class"] = [*li["class"], urgence(jours)]
+    li["class"] = [*li["class"], "avis"]
+    case.decompose()
+    for d in li.select(".faits > div"):        # « Montant : l'avis n'en donne pas » : une ligne de texte, pas un chiffre
+        if d.dd.get_text() == "L'avis n'en donne pas":
+            d["class"] = ["rien"]
+    for t in li.select(".tag"):                # une visite obligatoire sans date compte autant qu'avec une date
+        if t.get_text().startswith("Visite du site obligatoire"):
+            t["class"] = ["tag", "fort"]
+    if not li.select(".faits > div"):
+        li.select_one(".faits").decompose()
+    gestes = li.select_one(".actions")
+    if gestes:
+        gestes["class"] = ["gestes"]
+        for i, x in enumerate(gestes.find_all("a")):
+            x["class"] = ["un"] if i == 0 else []
+    ranger = [x for x in li.find_all("p", recursive=False) if x.get_text().startswith("Référence de l'acheteur") and "se télécharge" not in x.get_text()
+              or "source" in x.get("class", [])]
+    if ranger:
+        a_contact = any(x.select_one('a[href^="tel:"], a[href^="mailto:"]') for x in ranger)
+        a_ref = any("Référence" in x.get_text() for x in ranger)
+        noms = [n for n, oui in (("contact", a_contact), ("référence", a_ref)) if oui]
+        prep = morceau(f'<details class="prep"><summary>Une question sur ce marché ?<small>{", ".join(noms).capitalize()}</small></summary></details>'
+                       if noms else '<details class="prep"><summary>Une question sur ce marché ?</summary></details>')
+        for x in ranger:
+            prep.details.append(x.extract())
+        li.append(prep)
+    corps = morceau('<div class="corps"></div>')
+    for x in list(li.children):
+        corps.div.append(x.extract())
+    li.append(morceau(f'<div class="eph"><span class="fin">{titre} avant le</span> <span class="m t">{int(j)} {MOIS_COURT[int(m) - 1]}</span> '
+                      f'<span class="a t">{heure}</span> <span class="dans" data-jour="{a}-{m}-{j}">{dans}</span>{precision}</div>'))
+    li.append(corps)
+
+
+def transformer_avis(s) -> None:
+    main = s.main
+    fiches = main.select("li.c")
+    for li in fiches:
+        habiller_avis(li)
+    metier, dep = re.match(r"(.+?) : appels d'offres ouverts — (.+)", main.h1.get_text()).groups()
+    main.h1.clear()
+    main.h1.append(morceau(f"{metier} — <i>{dep}</i><span>Appels d'offres ouverts</span>"))
+    lead = main.select_one(".lead")
+    n = int(re.match(r"\d+", lead.get_text()).group(0))
+    vers = next((a for p in main.select(".aide") for a in p.select("a") if re.fullmatch(r"\d+ contrats? d'entretien", a.get_text())), None)
+    listes, suite = '<nav class="listes" aria-label="Les deux listes">', ""
+    if vers:
+        k = vers.get_text().split()[0]
+        listes += f'<a href="{vers["href"]}"><b>{k}</b>à renouveler</a>'
+        vers.find_parent("p").decompose()
+        # regard extérieur (29/12, profil 2) : « à renouveler par qui ? J'ai dû cliquer pour comprendre »
+        suite = '<p class="note">« À renouveler » : des contrats d\'entretien tenus par d\'autres, bientôt finis. À préparer avant l\'annonce.</p>'
+    listes += f'<span aria-current="page"><b>{n}</b>appel{"s" if n > 1 else ""} d\'offres</span></nav>'
+    lead.insert_after(morceau(listes + suite))
+    for x in lead.find_all(string=re.compile("Pour un autre, la visite")):
+        x.replace_with(x.replace("Pour un autre, la visite", "Pour un autre marché, la visite"))
+    preuve = main.select_one(".preuve").extract()
+    preuve.string = f"Gratuit, sans inscription. Bulletin officiel (BOAMP), {re.search(r'[0-9/]{10}', preuve.get_text()).group(0)}."
+    lead.insert_after(preuve)
+
+
+def transformer(page: str) -> str:
+    """La page département écrite par site_gen.py → la même, dans le dessin de Lotavis. Lève une erreur si un repère manque."""
+    s = morceau(page)
+    main = s.main
+    ouverts = "appels d'offres ouverts" in main.h1.get_text()
+    if not main.select_one("li.c"):         # rien dans ce département : le titre et les liens, sans liste
+        metier, quoi, dep = re.match(r"(.+?) : (.+?) — (.+)", main.h1.get_text()).groups()
+        main.h1.clear()
+        main.h1.append(morceau(f"{metier} — <i>{dep}</i><span>{quoi[0].upper() + quoi[1:]}</span>"))
+    elif ouverts:
+        transformer_avis(s)
+    else:
+        transformer_fin(s)
+    s.select_one("a.brand").replace_with(morceau('<a class="logo t" href="./"><i></i>Lotavis</a>'))
+    s.style.string = CSS
+    assert len(main.select(".eph")) == len(main.select("li.c")), "une fiche sans date"
+    return str(s)
+
+
+def transformer_fin(s) -> None:
+    main = s.main
+    fiches = [li for li in main.select("li.c") if not li.select_one("ul.fiches")]
+    fins = [fin_de(li) for li in fiches]
+    gros = main.select_one("#gros")
+    fins_gros = [fin_de(li) for li in gros.find_next("ul", class_="fiches").select("li.c") if not li.select_one("ul.fiches")] if gros else []
+    for li in [x for x in main.select("li.c") if x.find_parent("li") is None]:
+        habiller(li)
+    ancres = set()
+    for h in main.select("h3[data-mois]"):
+        nom, an = h.get_text().split()
+        mo = MOIS_LONG.index(nom) + 1
+        ancres.add((int(an), mo))
+        h["id"] = f"m-{an}-{mo:02d}"
+        ici, bas = fins.count((int(an), mo)) - fins_gros.count((int(an), mo)), fins_gros.count((int(an), mo))
+        h.append(morceau(f'<small>{ici} contrat{"s" if ici > 1 else ""}{f" et {bas} en gros marchés, plus bas" if bas else ""}</small>'))
+    metier, dep = re.match(r"(.+?) : contrats publics à renouveler — (.+)", main.h1.get_text()).groups()
+    main.h1.clear()
+    main.h1.append(morceau(f"{metier} — <i>{dep}</i><span>Contrats publics à renouveler</span>"))
+    lead = main.select_one(".lead")
+    vers = next((a for a in lead.select("a") if re.fullmatch(r"\d+ appels? d'offres", a.get_text())), None)
+    n = len(fiches)
+    avec_frise = n >= MIN_FRISE and len(set(fins)) > 1       # tout finit le même mois : une seule barre n'apprend rien
+    listes = f'<nav class="listes" aria-label="Les deux listes"><span aria-current="page"><b>{n}</b>à renouveler</span>'
+    if vers:
+        k = vers.get_text().split()[0]
+        listes += f'<a href="{vers["href"]}"><b>{k}</b>appel{"s" if int(k) > 1 else ""} d\'offres</a>'
+        texte = re.sub(r" Pour répondre dès maintenant, à d'autres travaux : <a [^>]*>[^<]*</a>\.", "", lead.decode_contents())
+        assert texte != lead.decode_contents(), "lien vers les appels d'offres"
+        lead.clear()
+        lead.append(morceau(texte))
+    # le nombre d'acheteurs et les gros marchés sont dits par la frise et les titres de mois
+    if avec_frise:
+        texte = re.sub(r" chez \d+ acheteurs publics", "", lead.decode_contents())
+        texte = re.sub(r" Parmi eux, .*?en bas de page</a>\.", "", texte)
+        lead.clear()
+        lead.append(morceau(texte))
+    lead.insert_after(morceau(listes + "</nav>"))
+    preuve = main.select_one(".preuve").extract()
+    preuve.string = f"Gratuit, sans inscription. Données de l'État, {re.search(r'[0-9/]{10}', preuve.get_text()).group(0)}."
+    lead.insert_after(preuve)
+    if case := main.select_one(".outil.petits label span"):
+        k = re.search(r"\((\d+) sur (\d+)\)", case.get_text())
+        seuil = re.search(r"moins de ([\d\s]+€) par an", case.get_text()).group(1)
+        reste = case.small.extract()
+        case.clear()
+        case.append(morceau(f"<b>Moins de {seuil} par an</b> ({k.group(1)} sur {k.group(2)})"))
+        case.append(reste)
+    if avec_frise:
+        main.select_one(".listes").insert_after(morceau(frise(fins, ancres, len(fins_gros))))
