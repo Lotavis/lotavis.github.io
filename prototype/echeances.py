@@ -345,6 +345,8 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    # Joué-lès-Tours (contrôle n° 68) : 347 490 € pour 83 mois dans l'attribution 20-96852 ; la source compte 8 années au lieu de 7
+    ("213701220", "2020jQD4jPj6Ko00", "2020-07-07"): (347490, 83),
     # Promocil : total du lot pour toutes ses entreprises (202137-2024) ; la source porte la part de chacune
     **{("445520398", r, "2023-12-04"): (m, 48) for r, m in {
         "241011718": 2048000, "241009586": 432000, "2410095538": 484800, "24100955611": 1292808, "24100956116": 48000,
@@ -551,6 +553,7 @@ DUREES_DOUTEUSES |= {
 # Montant peut-être annuel, sans avis pour trancher : la fiche le dit et ne divise pas (contrôle n° 58). SIS du Haut-Rhin : les
 # 5 lots de 2023 font 47 932 € déclarés sur 48 mois ; le contrat d'avant, les mêmes 5 lots, 39 853 € sur 12 mois (2022S00006).
 MONTANTS_FLOUS = {("286800230", f"2023S0008{n}") for n in range(2, 7)}
+MONTANTS_FLOUS |= {("215702218", "201967400200")}  # Florange (contrôle n° 68) : 182 433 € pour 8 ans, gaz compris, de tous les bâtiments communaux
 MONTANTS_FLOUS |= {("213805625", "2023_010")}      # Vizille : 34 389 € à la signature, le double dans la version de 2025
 # Deux montants publiés pour le même contrat, sans rien pour trancher : (autre montant, avis). Région PACA, lycées d'Allauch et
 # de Châteaurenard : 401 569 € et 220 031 € dans la source, 42 672 € et 16 043 € dans l'attribution 24-6998 (contrôle n° 58).
@@ -1164,6 +1167,9 @@ _ALTEAL = "Entretien des équipements de chauffage et d’eau chaude sanitaire d
 _AIX = "Accord-cadre de travaux pour l’entretien des bâtiments des hôpitaux d’Aix-en-Provence et de Pertuis"
 _IRVE = "Travaux et maintenance des bornes de recharge pour véhicules électriques"
 OBJETS_LUS.update({
+    # Avis 23-74265 : lot 1 = est, lot 2 = ouest ; la source écrit « LOT 01 » pour les deux (contrôle n° 68)
+    ("220600019", "202323A0010L0100"): "Accord-cadre à bons de commande pour les câblages voix, données, images (VDI) des collèges départementaux - Lot 1 : secteur est",
+    ("220600019", "202323A0010L0200"): "Accord-cadre à bons de commande pour les câblages voix, données, images (VDI) des collèges départementaux - Lot 2 : secteur ouest",
     **{("445520398", r): f"Travaux d’entretien courant des logements de Promocil : {t}" for r, t in _PROMOCIL.items()},
     **{("446320285", r): f"Travaux d’entretien courant des logements de L’Avesnoise : {t}" for r, t in _AVESNOISE.items()},
     ("630802262", "2023202302005"): f"{_ALTEAL} - Lot 5 : Colomiers et nord-ouest", ("630802262", "2023202302006"): f"{_ALTEAL} - Lot 6 : Colomiers et nord-est",
@@ -1197,6 +1203,128 @@ OBJETS_LUS.update({
     ("404877086", "248242Lot0100"): f"{_GIRONDE} - Lot 1 : Gironde ouest (Castelnau, Le Bouscat, Le Teich, Mérignac, Pessac)",
     **{("404877086", x): f"{_GIRONDE} - Lot 2 : Gironde est (Artigues, Bordeaux, Carbon-Blanc, Langon, Libourne)" for x in ("248242Lot02", "248242Lot0200")},
 })
+
+# Contrats d'entretien au titre muet (29/12/2026) : leur avis dit « entretien » ou « maintenance », la source n'écrit que le lot.
+# Déjà relancés, donc laissés de côté : Annecy (26-118873), Annemasse (26-22541), Isère (26-57422),
+# Argenteuil lots 6 à 9 et CCAS (25-117201).
+# Chaque avis a été lu (numéros à droite) ; le nom de l'acheteur a été comparé en entier, la durée et le montant aussi.
+ENTRETIEN_LU = set()      # l'avis lu dit que le contrat revient : « rénovation » ou « aménagement » dans son titre ne l'écarte pas
+
+
+def _lots(siren, avis, lots):
+    """Titre lisible des lots d'un même avis : {référence: nom du lot}."""
+    ENTRETIEN_LU.update((siren, r) for r in lots)
+    OBJETS_LUS.update({(siren, r): f"{avis} - {lot}" for r, lot in lots.items()})
+
+
+_lots("250601879", "Travaux et maintenance de l’éclairage public", {     # 23-118023
+    "2023TX1800": "Lot 1 : Riviera française et pays des Paillons"})
+_lots("200047165", "Marché de travaux d’entretien, de petites et grosses réparations des bâtiments", {    # 23-178743, 24-133667
+    "24-1053783-2": "Lot 2 : électricité et câblage réseau, zone 1", "24-1053784-3": "Lot 3 : électricité et câblage réseau, zone 2"})
+_lots("211300637", "Entretien du patrimoine de la ville de Miramas", {   # 23-90582
+    "2023T001200": "Lot 2 : étanchéité", "2023T001300": "Lot 3 : menuiserie aluminium, volets roulants, vitrerie",
+    "2023T001500": "Lot 5 : menuiserie bois et PVC", "202323T001600": "Lot 6 : électricité courant fort",
+    "2023T001700": "Lot 7 : plomberie, sanitaire, chauffage", "2023T001800": "Lot 8 : peinture, sols souples, faux plafonds"})
+_lots("213101579", "Petits travaux de second œuvre pour l’entretien des bâtiments de la ville de Cugnaux", {   # 24-13082
+    "2024-0302": "Lot 2 : électricité courant fort", "2024-0303": "Lot 3 : électricité courant faible",
+    "2024-0307": "Lot 7 : menuiseries aluminium, PVC et bois", "2024-0310": "Lot 10 : stores et occultations",
+    "2024-0311": "Lot 11 : plomberie, sanitaire, chauffage, ventilation", "2024-0313": "Lot 13 : vitrerie, miroiterie"})
+_lots("216001750", "Travaux d’entretien divers des bâtiments communaux de Crépy-en-Valois", {     # 23-33731
+    "202323T0200200": "Lot 2 : couverture et étanchéité", "202323T0200400": "Lot 4 : électricité courant fort et faible",
+    "202323T0200500": "Lot 5 : plomberie, chauffage, ventilation", "202323T0200700": "Lot 7 : menuiseries"})
+_lots("217801653", "Travaux d’entretien et de grosses réparations des bâtiments communaux des Clayes-sous-Bois", {   # 23-102336
+    "202323MT01304": "Lot 4 : stores et volets roulants", "202323MT01305": "Lot 5 : plafonds suspendus",
+    "202323MT0130600": "Lot 6 : peinture, revêtements muraux et de sols", "202323MT0130700": "Lot 7 : plomberie, chauffage, ventilation",
+    "202323MT0130800": "Lot 8 : électricité"})
+_lots("217806405", "Travaux de maintenance et petits aménagements des bâtiments de Vélizy-Villacoublay", {     # 23-29415, 23-89036
+    "20232023082": "Lot 2 : couverture", "20232023084": "Lot 4 : menuiseries métalliques et PVC, vitrerie",
+    "20232023085": "Lot 5 : menuiseries bois, agencement", "20232023086": "Lot 6 : volets roulants, stores, rideaux",
+    "20232023088": "Lot 8 : électricité", "202320230810": "Lot 10 : peinture, ravalement"})
+_lots("217805860", "Travaux d’entretien des bâtiments de la ville de Sartrouville", {"20230900": "Lot 1 : menuiseries extérieures"})
+_lots("219103868", "Travaux d’entretien et d’aménagement des bâtiments communaux de Mennecy", {   # 23-64506
+    "2023_05-261_200": "Lot 2 : électricité", "2023_05-261_400": "Lot 4 : plomberie, chauffage, ventilation, climatisation",
+    "2023_05-261_500": "Lot 5 : menuiseries, peinture, serrurerie, vitrerie"})
+_lots("219105210", "Travaux d’entretien des bâtiments communaux de Ris-Orangis", {      # 23-74470, 24-32865
+    "2023120200": "Lot 2 : menuiseries extérieures, serrurerie", "2023120300": "Lot 3 : peinture et revêtement de sol"})
+_lots("219200250", "Travaux d’entretien des bâtiments de la ville de Colombes", {       # 22-104469, 23-60981
+    "2023M22202400": "Lot 4 : plomberie, zone est", "2023M22202600": "Lot 6 : électricité, zone est",
+    "2023M22202700": "Lot 7 : électricité, zone ouest", "2023M22203000": "Lot 10 : menuiseries bois et PVC, zone est",
+    "2023M22203100": "Lot 11 : menuiseries bois et PVC, zone ouest"})
+_lots("219500188", "Entretien, aménagement et création de bâtiments d’Argenteuil", {      # 23-27510, 23-153173
+    "2023230022L200": "Lot 2 : vitrerie, miroiterie, menuiserie extérieure", "2023230022L500": "Lot 5 : étanchéité",
+    "2023230022L1000": "Lot 10 : plomberie, chauffage, ventilation",
+    "2023230022L1100": "Lot 11 : climatisation"})
+_BURES = "Travaux d’entretien et de rénovation dans les bâtiments de Bures-sur-Yvette"
+_lots("219101227", _BURES, {           # 22-148405, 23-77047, 24-48449 ; le lot 8 (vitrage) de 2023 a été relancé en 2024
+    "202304202202": "Lot 2 : faux plafonds", "202304202203": "Lot 3 : électricité", "202304202204": "Lot 4 : peinture",
+    "202304202205": "Lot 5 : sols souples", "202304202206": "Lot 6 : menuiseries", "20230420220900": "Lot 9 : plomberie",
+    "202403202402": "Lot 2 de 2024 : vitrage"})
+_lots("218300986", "Travaux et entretien tous corps d’état pour la commune du Pradet", {       # 23-57420, 23-147666, 23-148157
+    "20232023-21AO00": "Lot 2 : électricité courants forts et faibles", "20232023-23AO": "Lot 4 : menuiserie aluminium et acier, serrurerie",
+    "20232023-24AO00": "Lot 5 : charpente bois et couverture", "20232023-25AO00": "Lot 6 : faux plafonds, sols souples et peinture",
+    "20232023-26AO00": "Lot 7 : étanchéité", "20232023-27AO00": "Lot 8 : plomberie et zinguerie",
+    "20232023-28AO01": "Lot 9 : chauffage, climatisation et VMC"})
+_lots("200055655", "Travaux d’entretien et de maintenance des bâtiments de Roissy Pays de France", {     # 23-50240, 23-149294
+    "202323022100": "Lot 4 : plomberie, sanitaire", "2023230240100": "Lot 6 : étanchéité", "2023230251": "Lot 7 : couverture"})
+_lots("200059228", "Travaux d’entretien, de réparation et de rénovation des bâtiments de Grand Paris Sud", {     # 22-163425, 23-116418
+    "2023M0510400": "Lot 4 : étanchéité", "2023M0510500": "Lot 5 : menuiserie métallique, vitrerie, stores",
+    "2023M0510700": "Lot 7 : plomberie, sanitaires", "2023M0510800": "Lot 8 : chauffage, VMC, climatisation"})
+_lots("249740101", "Travaux de maintenance corrective des bâtiments du Territoire de la Côte Ouest", {     # 23-58381, 23-155700
+    "202323DTP106400": "Lot 4 : étanchéité", "202323DTP106500": "Lot 5 : menuiserie métallique, serrurerie",
+    "202323DTP106600": "Lot 6 : menuiserie bois", "202323DTP106800": "Lot 8 : plomberie, sanitaire, VMC"})
+_lots("269500153", "Travaux tous corps d’état pour l’hôpital Novo", {"20232023T0343600": "Lot 5 : couverture, entretien courant"})     # 23-30839
+_lots("260900238", "Travaux d’entretien et travaux courants des hôpitaux des Pyrénées ariégeoises", {     # 23-55106, 24-57552
+    "20240500": "Menuiseries aluminium et stores"})
+_lots("216201939", "Marché d’exploitation de chauffage et de maintenance technique de la ville de Calais", {     # 19-45474
+    "2019MdsmidvQNE00": "Lot 2 : équipements sportifs avec production de chaleur"})
+_lots("213001555", "Gestion et maintenance de l’éclairage public de Manduel", {"2021-07-000": "Contrat de performance énergétique"})     # 21-145433
+_lots("219711231", "Entretien des climatiseurs et VMC de la Collectivité de Saint-Barthélemy", {     # 23-65590, 23-127304
+    "2023qLIyeb1S3P00": "Lot 1 : capitainerie", "2023x0Ho_c6tbX00": "Lot 2 : école primaire de Gustavia",
+    "2023TVh1HLyakJ00": "Lot 3 : école maternelle de Gustavia et son annexe", "2023rnlrxZjr_Y00": "Lot 4 : bâtiment des droits de quai",
+    "2023UzAwRNV76d00": "Lot 5 : caserne des pompiers et logement attenant", "20236znwRYtCXw00": "Lot 6 : police territoriale",
+    "2023nIadXTmThz00": "Lot 7 : école de voile", "2023vGGFAxd1Nb00": "Lot 8 : piscine territoriale", "2023BT5gpRUrTF00": "Lot 9 : ancienne mairie",
+    "2023cwgUHiphTa00": "Lot 10 : théâtre du Paradis", "2023Y-sDLV8DRM00": "Lot 11 : bâtiment de la trésorerie",
+    "20234YJB9v9eZ_00": "Lot 12 : bâtiment du Wall House"})
+_lots("218300499", "Travaux d’entretien courant et de grosses réparations dans les bâtiments de la ville de Cuers", {     # 24-131666
+    "202525RL0109": "Lot 9 : menuiserie extérieure, vitrerie, stores", "202525RL0113": "Lot 13 : chauffage, ventilation, climatisation"})
+_lots("217300656", "Travaux d’entretien et de maintenance des bâtiments de la ville de Chambéry", {     # 22-112543
+    "202322080800": "Lot 8 : peintures intérieures et extérieures, ravalement"})
+_lots("200008811", "Travaux d’entretien et de rénovation des bâtiments communaux de Koungou", {     # 23-30760
+    "2023_CK_141": "Lot 8 : plomberie, ventilation, climatisation"})
+_lots("492713912", "Travaux d’entretien de courants faibles (télévision, interphonie, contrôle d’accès) de Côte d’Azur Habitat", {     # 22-126121
+    "2023A5KxI6zmYf00": "Lot 1 : agences d’Antibes, Carros, Saint-Augustin et Las Planas",
+    "2023ZKevQtMCuE00": "Lot 2 : agences de Bon Voyage, Menton-Ariane et Le Forum"})
+# Ceux que la source classe « marché » ne passent pas la requête sans cette liste.
+TITRES_SANS_MOT |= {(s, r) for s, refs in {
+    "200047165": "24-1053783-2 24-1053784-3", "213101579": "2024-0302 2024-0303 2024-0307 2024-0310 2024-0311 2024-0313",
+    "217801653": "202323MT01304 202323MT01305", "218300986": "20232023-23AO", "200055655": "2023230251", "260900238": "20240500",
+    "219101227": "202304202202 202304202203 202304202204 202304202205 202304202206 202403202402", "218300499": "202525RL0109 202525RL0113",
+}.items() for r in refs.split()}
+# EPDEF : la source cite le numéro de l'appel d'offres comme s'il était un accord-cadre.
+SANS_ACCORD_PARENT |= {("200047165", "24-1053783-2"), ("200047165", "24-1053784-3")}
+ACCORDS_LUS |= {(s, r) for s, refs in {
+    "217806405": "20232023082 20232023084 20232023085 20232023086 20232023088 202320230810", "218300986": "20232023-23AO",
+    "219101227": "202304202202 202304202203 202304202204 202304202205 202304202206"}.items() for r in refs.split()}
+DOUBLONS_ECARTES.add(frozenset(("2023230251", "202323022100")))      # Roissy, lots 7 et 4 de la même entreprise
+# Montant d'une année saisi comme total : l'avis écrit « maximum annuel » (Miramas, Colombes), ou donne
+# exactement 3 ou 4 fois la somme de la source (Cugnaux, Les Clayes-sous-Bois).
+MONTANTS_ANNUELS.update({(s, r): n for s, n, refs in (
+    ("211300637", 4, "2023T001200 2023T001300 2023T001500 202323T001600 2023T001700 2023T001800"),
+    ("213101579", 3, "2024-0302 2024-0303 2024-0307 2024-0310 2024-0311 2024-0313"),
+    ("217801653", 4, "202323MT01304 202323MT01305 202323MT0130600 202323MT0130700 202323MT0130800"),
+    ("219200250", 4, "2023M22202400 2023M22202600 2023M22202700 2023M22203000 2023M22203100")) for r in refs.split()})
+# Maximum du lot écrit dans l'avis, quand la source porte une autre somme.
+CONTRATS_LUS.update({(s, r, d): m for s, d, mois, lots in (
+    ("216001750", "2023-07-13", 45, {"202323T0200200": 600000, "202323T0200400": 400000, "202323T0200500": 480000, "202323T0200700": 800000}),
+    ("218300986", "2023-10-18", 48, {"20232023-21AO00": 1600000, "20232023-23AO": 1600000, "20232023-24AO00": 1200000,
+                                      "20232023-26AO00": 1000000, "20232023-27AO00": 2000000, "20232023-28AO01": 2000000}),
+    ("218300986", "2023-10-20", 48, {"20232023-25AO00": 1000000}),
+    ("200055655", "2023-10-23", 48, {"202323022100": 2500000, "2023230240100": 3500000, "2023230251": 4000000}),
+    ("200059228", "2023-07-20", 48, {"2023M0510400": 6000000, "2023M0510500": 6000000, "2023M0510700": 7200000, "2023M0510800": 7200000}),
+    ("249740101", "2023-11-02", 48, {"202323DTP106500": 750000})) for r, m in ((r, (x, mois)) for r, x in lots.items())})
+CHIFFRES_DU_TEXTE |= {k[:2] for k in CONTRATS_LUS if k[0] in ("216001750", "218300986", "200055655", "200059228", "249740101", "213701220")}
+FINS_LUES.update({**{("217806405", r): "2027-05-01" for r in "20232023082 20232023084 20232023085 20232023086 20232023088 202320230810".split()},
+                  ("218300499", "202525RL0109"): "2027-05-25", ("218300499", "202525RL0113"): "2027-05-25"})
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
@@ -1912,7 +2040,8 @@ def main() -> None:
           AND acheteur_departement_code IS NOT NULL
           AND montant BETWEEN 1000 AND 5000000
           -- montant que la source elle-même juge suspect ou aberrant par rapport aux marchés comparables
-          AND montant_anomalie IS NULL
+          -- (sauf un contrat relu dont le montant est repris de l'avis : Roissy, couverture)
+          AND (montant_anomalie IS NULL OR (left(acheteur_id, 9), id) IN ({", ".join(f"('{s}', '{r}')" for s, r in sorted(TITRES_SANS_MOT))}))
           AND ({cpv_sql})
           AND ({rec_sql} OR (left(acheteur_id, 9), id) IN ({", ".join(f"('{s}', '{r}')" for s, r in sorted(TITRES_SANS_MOT))})
                OR lower(nature) LIKE 'accord%' OR codeCPV LIKE '507%' OR codeCPV LIKE '500%' OR codeCPV LIKE '50232%')
@@ -1958,7 +2087,8 @@ def main() -> None:
         metier = METIERS_LUS.get(((siret or "")[:9], ref), metier)
         if metier and hors_metier(metier, objet):       # le code contredit le titre (CPAM, ventilation codée « électricité »)
             metier = None if re.search(r"photovolt|solaire|\boeuvre (?:suite|d.art)\b", _plat(objet)) else metier_objet(objet)
-        if not metier or hors_metier(metier, objet) or ponctuel(objet) or controle_seul(objet):
+        if not metier or hors_metier(metier, objet) or controle_seul(objet) \
+                or (ponctuel(objet) and ((siret or "")[:9], ref) not in ENTRETIEN_LU):
             continue
         if len(re.findall(r"[a-zà-ÿ]{4,}", (objet or "").lower())) < 1:   # objet vide ou réduit à un code
             continue

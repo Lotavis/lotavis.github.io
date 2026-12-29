@@ -343,6 +343,14 @@
   "telephone": "03 82 52 32 41",
   "vus": 4
  },
+ "25060187900043": {
+  "courriel": "marches@sictiam.fr",
+  "idweb": "26-124372",
+  "nom": "SICTIAM (06)",
+  "paru": "2026-12-23",
+  "telephone": "04 92 96 92 92",
+  "vus": 8
+ },
  "25060187900068": {
   "courriel": "marches@sictiam.fr",
   "idweb": "26-101382",
@@ -382,6 +390,14 @@
   "paru": "2026-12-23",
   "telephone": null,
   "vus": 19
+ },
+ "26090023800148": {
+  "courriel": null,
+  "idweb": "26-119397",
+  "nom": "Centre hospitalier des vallées de l'Ariège",
+  "paru": "2026-12-11",
+  "telephone": "05 61 03 30 30",
+  "vus": 7
  },
  "26130002400013": {
   "courriel": "cellule.marches@ch-aubagne.fr",
@@ -550,6 +566,14 @@
   "paru": "2026-12-23",
   "telephone": "05 55 05 60 32",
   "vus": 8
+ },
+ "26950015300011": {
+  "courriel": "sjm@ght-novo.fr",
+  "idweb": "26-65196",
+  "nom": "HOPITAL NOVO",
+  "paru": "2026-07-02",
+  "telephone": "01 30 75 45 22",
+  "vus": 5
  },
  "26972086800026": {
   "courriel": null,

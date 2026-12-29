@@ -74,7 +74,7 @@ def symbolique(c: dict) -> bool:
 def petit(c: dict) -> bool:
     """Moins de 50 000 € par an. Regard extérieur du 23/12 (chauffagiste, 3 salariés) : le seuil sur toute la durée
     cachait un contrat de 38 304 € par an sur 4 ans, à sa taille. Aucun ancien « petit marché » n'est perdu."""
-    return par_annee(c) < PETIT_MARCHE and not symbolique(c)
+    return par_annee(c) < PETIT_MARCHE and not symbolique(c) and not c.get("montant_flou")     # Florange, contrôle n° 68
 
 
 def gros(c: dict) -> bool:
@@ -1486,7 +1486,7 @@ def card_fin(c: dict, place: str = "fiche") -> str:
     titre = re.sub(r"\bsis (?=du (?:Haut|Bas)-Rhin)", "SIS ", titre)      # service d'incendie et de secours (contrôle n° 58)
     if cadre and "Accord-cadre" not in tags:
         tags += CADRE_TAG
-    return avec_sigles(f"""<li class="c" data-m="{PETIT_MARCHE if symbolique(c) else int(par_annee(c))}"><p class="quoi">{esc(titre)}</p>
+    return avec_sigles(f"""<li class="c" data-m="{PETIT_MARCHE if symbolique(c) or c.get("montant_flou") else int(par_annee(c))}"><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
 <div><dt>{"Montant publié" if c.get("montant_flou") or c.get("montant_autre") else "Montant, toute la durée"}</dt><dd>{"non connu<br><small>l'acheteur a écrit 1 000 € sur 22 contrats très différents</small>" if symbolique(c) else euro(c['montant']) + par_an}</dd></div>
@@ -2158,8 +2158,15 @@ _EN_CHIFFRE = {"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "douze": 1
 _PREMIERE = re.compile(rf"(?:pour une (?:duree|periode)|(?:duree|periode) initiale|hors reconduction\)|\bpour)(?: initiale| ferme| previsionnelle)*"
                        rf"\s*(?:est |fixee a |: )?(?:de |d.\s?)?\(?{_NOMBRE}\)?(?:\s*\(?s?\)?\s*\(?{_NOMBRE}\)?)?\s*(mois|an)s?\b")
 _FOIS = re.compile(rf"(?:reconduct|recondui|renouvel)[^.|]{{0,60}}?\b{_NOMBRE}\)?(?:\s*\({_NOMBRE}\))?\s*fois|"
+                   rf"(?:reconduit|renouvele)e? pour {_NOMBRE} (?:autres )?periodes annuelles|"      # 26-109755
                    rf"comprend {_NOMBRE}\)?(?:\s*\({_NOMBRE}\))? reconductions|"
                    rf"nombre[^.|]{{0,40}}reconduction[^.|]{{0,30}}?(?:fixee? a|:)\s*{_NOMBRE}")
+
+
+# Contrôle n° 68 : « Durée 12 mois, reconductible 3 fois » (Metz), « d'un an reconductible 1 fois » (Vedène) n'étaient pas lus
+_PERIODE_RECONDUCTIBLE = re.compile(rf"(?<!\d){_NOMBRE}\)?\s*(mois|an)s?\)?,? (?:reconductible|renouvelable)")
+_EN_TOUT = re.compile(rf"duree maximale,? toutes periodes confondues,? est (?:de|fixee a) {_NOMBRE}\)? (mois|an)s?\b")
+_SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susceptible d'etre (?:reconduit|renouvele)|renouvelable)")
 
 
 def _an_mois(mois: float) -> str:
@@ -2188,6 +2195,7 @@ def duree_renouvelable(ao: dict) -> str | None:
         if m.group(0).startswith("pour ") and "pour une" not in m.group(0) and re.search(r"(?:ht|ttc|euros?|€|\(s\))\s*$", avant):
             continue
         premieres.add(chiffre(m.group(1)) * (12 if m.group(3) == "an" else 1))
+    premieres |= {chiffre(m[1]) * (12 if m[2] == "an" else 1) for m in _PERIODE_RECONDUCTIBLE.finditer(texte)}
     fois = {chiffre(next(g for g in m.groups() if g)) for m in _FOIS.finditer(texte)}
     base = "cac:PlannedPeriod/cbc:"
     try:
@@ -2211,6 +2219,12 @@ def duree_renouvelable(ao: dict) -> str | None:
         if 1 <= mois <= 13:
             return f"jusqu'au {fin:%d/%m/%Y}, renouvelable {n} fois"
         return f"jusqu'au {fin:%d/%m/%Y} au plus tard, renouvellements compris" if round(mois / 12) == 1 + n else None
+    if not n and 1 <= champ <= 12 and premiere in (0, champ) and _SE_RENOUVELLE.search(texte.replace("’", "'")):
+        # Contrôle n° 68 (Champigny, 26-118149) : 1 600 000 € au plus, et rien pour dire sur combien de temps
+        en_tout = {chiffre(m[1]) * (12 if m[2] == "an" else 1) for m in _EN_TOUT.finditer(texte)}
+        if len(en_tout) == 1 and max(en_tout) > champ:
+            return f"{_an_mois(champ)}, renouvelable, {_an_mois(max(en_tout))} au plus"
+        return f"{_an_mois(champ)}, renouvelable (nombre de fois non écrit)"
     if not 1 <= n <= 4:
         return None
     if not premiere and 1 <= champ <= 12:
@@ -2218,6 +2232,8 @@ def duree_renouvelable(ao: dict) -> str | None:
     if not premiere or champ and premiere > champ + 1 or premiere * (1 + n) > 121:
         return None
     # Valence (26-120183) : 2 ans puis 1 an. « 2 ans, renouvelable 1 fois » se lirait 4 ans : le total ou rien de trompeur
+    if n == 1 and premiere + 1 < champ < 2 * premiere - 1:       # regard extérieur (29/12, Meyzieu) : « 2 ans renouvelés une fois, ça fait 4 »
+        return f"{_an_mois(premiere)}, puis {_an_mois(champ - premiere)} de plus au maximum"
     if champ > premiere + 1 and (premiere != 12 or round(champ) != 12 * (1 + n)):
         return f"{_an_mois(premiere)}, renouvelable {n} fois, {_an_mois(champ)} au plus"
     if premiere != 12:
@@ -2984,6 +3000,54 @@ def periode_montant(ao: dict, texte: str) -> str:
 MONTANT_AFFICHE = r"<dt>(?:Maximum|Montant estimé|Montant écrit)|<b>[^<]*€ (?:estimés|maximum par an)"
 
 
+def lots_par_dep(ao: dict) -> dict:
+    """{département: noms des lots de l'avis qui le nomment}, tous métiers. Contrôle n° 68 (26-111095, lycées d'Auvergne-Rhône-Alpes) :
+    douze pages disaient « demandez-lui où sont les travaux » alors que l'avis a un lot par département."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return {}
+    noms_lots = [" ".join(html.unescape(v).split()) for c, v in _feuilles(d)
+                 if re.search(r"ProcurementProjectLot/cac:ProcurementProject/cbc:Name(/#text)?$|lots/lot/(?:intitule|description)$", c)]
+    trouves: dict = {}
+    for nom in dict.fromkeys(noms_lots):
+        reste, deps = f" {re.sub(r'[^a-z0-9]+', ' ', sans_accent(nom).lower())} ", set()
+        for n in sorted(_DEP_PAR_NOM, key=len, reverse=True):       # « haute loire » avant « loire »
+            if n in ("lot", "nord"):                                # « Lot 4 », « Isère Nord » : ni le Lot, ni le Nord
+                continue
+            motif = r"\b" + r" ".join(re.escape(w.rstrip("s")) + "s?" for w in re.sub(r"[^a-z0-9]+", " ", n).split()) + r"\b"
+            if re.search(motif, reste):
+                deps.add(_DEP_PAR_NOM[n])
+                reste = re.sub(motif, " ", reste)
+        if " bordeaux " in reste:                # 26-119085 : quatre lots « Bordeaux Métropole Sud », « Bordeaux Centre 1 »…
+            deps.add("33")
+        for dep in deps:
+            trouves.setdefault(dep, []).append(nom)
+    return trouves
+
+
+def limite_lots(ao: dict) -> str:
+    """Nombre de lots qu'une entreprise peut demander ou gagner, lu dans la case officielle, s'il est inférieur au nombre de lots.
+    Contrôle n° 68 (Toulouse, 26-117589) : un seul lot par entreprise, et la fiche n'en disait rien."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return ""
+    feuilles, total = list(_feuilles(d)), nb_lots(ao)
+    def plus_petit(case: str) -> int:
+        vus = [int(v) for c, v in feuilles if re.search(rf"cbc:{case}(?:/#text)?$", c) and v.strip().isdigit()]
+        return min([v for v in vus if v] or [total])
+    demandes, gagnes = plus_petit("MaximumLotsSubmittedNumeric"), plus_petit("MaximumLotsAwardedNumeric")
+    if demandes < total:
+        return "Une entreprise peut répondre pour " + ("un seul lot" if demandes == 1 else f"{demandes} lots au plus") \
+            + (f", et en gagner {gagnes}" if gagnes < demandes else "")
+    if gagnes < total:
+        return "Une entreprise peut gagner " + ("un seul lot" if gagnes == 1 else f"{gagnes} lots au plus")
+    return ""
+
+
 def venu_d_ailleurs(ao: dict, dep: str) -> bool:
     """Avis étalé sur au moins trois départements, vu depuis un autre que celui de l'acheteur."""
     return len(ao.get("_deps") or []) >= 3 and bool(ao.get("_dep_acheteur")) and ao["_dep_acheteur"] != dep
@@ -3350,8 +3414,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     zone = ao.get("_deps") or []
     if dep and venu_d_ailleurs(ao, dep):
         # deux regards extérieurs (24/12) prenaient la fiche pour une erreur, même avec la liste des départements
-        rect += (f'<span class="tag">Acheteur d\'un autre département ({esc(DEPS.get(ao["_dep_acheteur"], ao["_dep_acheteur"]))}). Son avis cite '
-                 f"{len(zone)} départements, dont celui-ci : demandez-lui où sont les travaux</span>")
+        siens = (ao.get("_lots_dep") or {}).get(dep, [])
+        rect += (f'<span class="tag">Acheteur d\'un autre département ({esc(DEPS.get(ao["_dep_acheteur"], ao["_dep_acheteur"]))}). Son avis '
+                 + (f"a {'un lot' if len(siens) == 1 else 'des lots'} pour celui-ci : "
+                    + esc(", ".join(f"« {l} »" for l in siens[:3]) + (f" et {len(siens) - 3} autre{'s' if len(siens) > 4 else ''}" if len(siens) > 3 else ""))
+                    if siens else f"cite {len(zone)} départements, dont celui-ci : demandez-lui où sont les travaux") + "</span>")
     elif len(zone) >= 2:
         noms_zone = [DEPS[d] for d in zone]
         rect += (f'<span class="tag">D\'après l\'avis, travaux dans {len(zone)} départements'
@@ -3361,6 +3428,8 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     # « dans cet avis » : 8 avis sur 36 ne reprennent pas tous les lots du marché (26-105760 : 9 sur 13).
     if (ao.get("_combien") or 1) >= 8:
         rect += f'<span class="tag">{ao["_combien"]} lots dans cet avis : vous pouvez répondre pour un seul</span>'
+    if limite := ao.get("_limite_lots"):
+        rect += f'<span class="tag fort">{limite}</span>'
     if ao.get("_relance"):
         rect += RELANCE_TAG
     if part_absente:
@@ -3775,7 +3844,12 @@ def _titre_avis(a: dict) -> str | None:
 
 
 # Contrôle n° 66 : l'objet est coupé dans l'avis lui-même, l'intitulé entier n'y est nulle part.
-OBJETS_COUPES = {"26-123185": "Adaptation aux fortes chaleurs - Fourniture et pose de stores extérieurs, volets roulants, films solaires et stores "
+OBJETS_COUPES = {
+    # Contrôle n° 68 : titres corrigés par l'acheteur (rectificatifs 26-122736 et 26-118004)
+    "26-121324": "Remplacement des installations de rafraîchissement de l'unité de neurochirurgie (rez-de-chaussée) de l'hôpital neurologique",
+    "26-116393": "Marché Public Global de Performance pour la conception, la réalisation, la maintenance et l'exploitation d'une centrale photovoltaïque, "
+                 "ainsi que la fourniture, l'installation et la maintenance d'une borne de recharge en libre accès pour véhicules électriques",
+    "26-123185": "Adaptation aux fortes chaleurs - Fourniture et pose de stores extérieurs, volets roulants, films solaires et stores "
                               "intérieurs/rideaux pour les bâtiments relevant du patrimoine du département du Morbihan"}
 
 
@@ -4388,6 +4462,8 @@ def charger_ouverts(sources: list) -> dict:
         dossiers = {a.get("idweb"): adresse_dossier(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
         combien = {a.get("idweb"): nb_lots(a) for a in aos}
+        lots_permis = {a.get("idweb"): limite_lots(a) for a in aos}         # avant `analyse`, qui retire le texte de l'avis
+        lots_deps = {a.get("idweb"): lots_par_dep(a) for a in aos}
         textes = {a.get("idweb"): texte_avis(a) for a in aos}
         par_lot = {a.get("idweb"): montants_lots(a) for a in aos}
         cands = {a.get("idweb"): date_candidatures(a) for a in aos if not a.get("datelimitereponse")}
@@ -4463,6 +4539,8 @@ def charger_ouverts(sources: list) -> dict:
             a["_standard"] = sieges.get(a.get("idweb"))
             a["_dossier"] = dossiers.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
+            a["_limite_lots"] = lots_permis.get(a.get("idweb"))
+            a["_lots_dep"] = lots_deps.get(a.get("idweb"))
             a["_numeros"] = numeros.get(a.get("idweb"))
             if a.get("idweb") in cands:
                 a["_candidatures"] = cands[a["idweb"]]
@@ -4635,7 +4713,9 @@ def main() -> None:
                      + "".join(blocs)
                      + '<p class="note">La date de fin est une estimation : date de signature + durée déclarée par '
                        "l'acheteur. Un contrat peut être prolongé ou ne pas être relancé : seul l'acheteur "
-                       "peut vous le dire.</p>")
+                       "peut vous le dire."
+                       # regard extérieur (29/12, Rhône) : « rien ne dit que l'information est cachée exprès ou absente »
+                       " Nous n'affichons pas le nom des entreprises en place, exprès : l'acheteur peut vous le donner.</p>")
         else:
             # regard extérieur du 22/12 (couvreur, Dordogne) : page vide, il partait sans voir les 2 appels
             # d'offres ouverts du département, cités tout en bas. On les met en premier.
@@ -4656,6 +4736,14 @@ def main() -> None:
         # --- appels d'offres ouverts ---
         items, f = ouv.get((metier, dep), []), f"{metier}-{dep}.html"
         if items:
+            def urgent_en_bas(grands_: list, hauts: list) -> str:
+                """Regard extérieur (29/12, Rhône) : « les plus urgents n'y sont pas en premier », deux gros marchés à rendre avant
+                la première fiche de la page étaient tout en bas."""
+                premier = min((date_affichee(a) for a in grands_), default="9999")
+                if not re.match(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])", premier) or premier >= min((date_affichee(a) for a in hauts), default="0"):
+                    return ""
+                return f" (réponse avant le {date.fromisoformat(premier[:10]):%d/%m}{' pour le premier' if len(grands_) > 1 else ''})"
+
             # regard extérieur (24/12, couvreur, Isère) : la mairie de Montreuil en première fiche, il partait. Un avis étalé
             # sur trois départements ou plus passe après les chantiers du coin, sauf dans le département de l'acheteur.
             items = sorted(items, key=lambda a: (venu_d_ailleurs(a, dep), visite_passee(a), rang_metier(a, metier), date_affichee(a)))
@@ -4670,7 +4758,8 @@ def main() -> None:
                 if len({rang_metier(a, metier) for a in a_temps}) > 1 else "par date limite, la plus proche en premier"
                 if len(a_temps) > 1 else "",
                 "à la fin, ceux dont la visite obligatoire est passée" if 0 < len(a_temps) < len(proches) else "",
-                "puis les avis venus d'un autre département" if proches and len(proches) < len(normaux) else "") if x)
+                "puis les avis venus d'un autre département" if proches and len(proches) < len(normaux) else "",
+                "les gros marchés sont à part, en bas de page" if grands and len(a_temps) > 1 else "") if x)
             ordre = ordre.replace("; ", " ; ")
             for debut, phrase in (("à la fin, ceux", "à la fin, les avis"), ("puis les avis", "les avis du département, puis ceux")):
                 ordre = phrase + ordre[len(debut):] if ordre.startswith(debut) else ordre
@@ -4689,7 +4778,7 @@ def main() -> None:
                      + ("les acheteurs attendent" if len(items) > 1 else "l'acheteur attend") + " des offres en ce moment."
                      # mesuré le 26/12 : première fiche sous le premier écran sur 119 pages mobiles de 311 ; le seuil est écrit plus bas
                      + ((" Tous sont de gros marchés." if len(grands) > 1 else " C'est un gros marché.") if len(grands) == len(items) else
-                        f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, <a href="#gros">en bas de page</a>.' if grands else "")
+                        f' Dont {pluriel(len(grands), "gros marché", "gros marchés")}, <a href="#gros">en bas de page</a>{urgent_en_bas(grands, a_temps or normaux)}.' if grands else "")
                      # regard extérieur (26/12, électricien, Rennes) : « le 5 du haut me paraît gonflé », deux visites étaient passées
                      + (f" Pour {n_passes if n_passes > 1 else 'un autre' if grands else 'un'}, la visite obligatoire est déjà passée."
                         if 0 < n_passes < len(items) else " Attention : la visite obligatoire est déjà passée." if n_passes else "")
@@ -4812,7 +4901,8 @@ def main() -> None:
     tot_ouv = len({a.get("idweb") for v in ouv.values() for a in v})
     if exemples:
         body += ('<h2>Exemple : ce que vous allez trouver</h2><ul class="fiches">'
-                 + "".join(card_fin(c) for c in exemples) + "</ul>")
+                 # regard extérieur (29/12) : « Commune de Labry, je ne sais pas où c'est »
+                 + "".join(card_fin(c).replace("</p>\n<dl", f" · {esc(DEPS.get(c['dep'], ''))} ({c['dep']})</p>\n<dl", 1) for c in exemples) + "</ul>")
     body += (f'<h2 id="renouveler">Contrats à renouveler ({espace(tot_fin)})</h2>'
              '<p class="sous"><strong>À préparer.</strong> Ces contrats se terminent dans les 12 mois : '
              "l'acheteur peut en relancer un, et il est encore temps de l'appeler.</p>"
