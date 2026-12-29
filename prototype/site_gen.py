@@ -272,8 +272,12 @@ def dep_tri(dep: str) -> tuple:
     return (len(dep), dep)  # 01…95, puis 971…
 
 
+# Une lettre à la fois, c'était un cinquième du temps de génération (mesuré le 29/12/2026).
+_SIGNES = re.compile("[" + "".join(re.escape(chr(i)) for i in range(sys.maxunicode + 1) if unicodedata.category(chr(i)) == "Mn") + "]+")
+
+
 def sans_accent(t: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+    return t if t.isascii() else _SIGNES.sub("", unicodedata.normalize("NFD", t))
 
 
 _COMMUNS = None
@@ -452,8 +456,12 @@ def message_pret(c: dict) -> str:
     if deja_ouvert(c):
         return ""
     texte = texte_message(c)
+    co = coordonnees_contrat(c) or {}
+    sans_mel = ("Nous n'avons pas d'e-mail pour cet acheteur : demandez-le d'abord au téléphone. " if co.get("telephone") and
+                not mel_utile(co.get("courriel")) else "")
     return (f'<details class="msg"><summary>Lire ou copier le message prêt</summary>'
-            f'<p class="source">Complétez les mots entre [crochets] avant d\'envoyer.</p>'
+            # regard extérieur (29/12, Vaulx-en-Velin) : un message prêt, et aucun e-mail où l'envoyer
+            f'<p class="source">{sans_mel}Complétez les mots entre [crochets] avant d\'envoyer.</p>'
             f'<p class="modele">{esc(texte)}</p>'
             f'<button type="button" class="copier">Copier le message</button> '
             f'<a href="guide.html#message">Conseils</a></details>')
@@ -1008,6 +1016,9 @@ def nom_acheteur(nom: str) -> str:
     # 37 fiches au contrôle n° 8.
     for motif, clair in ABREV_ACHETEUR:
         t = re.sub(motif, clair, t, flags=re.I)
+    # « Commune le Cannet », « Commune Emerainville » : le « de » manque dans la source (6 acheteurs, 29/12/2026)
+    t = re.sub(r"(?i)^commune le (?=[a-zà-ÿ])", "Commune du ", t)
+    t = re.sub(r"(?i)^commune (?=l(?:a|es) [a-zà-ÿ]|(?!d[eu]?s? |[dl]['’]|les? |la |nouvelle|urbaine)[a-zà-ÿ]{3})", "Commune de ", t)
     t = noms_lieux(casse(re.sub(r"\s*\((Mairie)\)$", "", t)))
     # Sigles d'acheteurs : « Région aura Dpgil » se lisait comme un verbe (contrôle n° 6).
     t = re.sub(r"[A-Za-zÀ-ÿ]+", lambda m: m.group(0).upper() if m.group(0).lower() in SIGLES_ACHETEUR else m.group(0), t)
@@ -1270,6 +1281,16 @@ def cle_contact(c: dict) -> tuple | None:
     return ((c.get("acheteur_siret") or c["acheteur"])[:9], tel) if tel else None
 
 
+def mel_utile(courriel: str | None) -> str:
+    """Le premier e-mail à afficher, ou "" : mal formé, ou celui d'un service où le message se perdrait. L'annuaire en écrit
+    parfois deux dans la même case, séparés par un point-virgule : la fiche n'en montrait aucun (29/12/2026)."""
+    for m in re.split(r"[;,\s]+", (courriel or "").strip()):
+        if (re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[a-z]{2,}", m, flags=re.I)
+                and not re.match(r"(communication|presse|etat-?civil|urbanisme|webmaster|population|emploi|personn?el|comptecitoyen|service-administres|rp)\b", m, flags=re.I)):
+            return m
+    return ""
+
+
 def bloc_contact(c: dict, place: str = "fiche") -> str:
     """Un seul endroit pour joindre l'acheteur : appeler, écrire, puis la source et l'adresse. Le numéro de
     l'annuaire est celui de l'accueil : la fiche dit quel service demander.
@@ -1283,9 +1304,7 @@ def bloc_contact(c: dict, place: str = "fiche") -> str:
     tel, courriel = co.get("telephone"), co.get("courriel") or ""
     # une adresse de la communication, de l'état civil… n'est pas l'accueil : le message s'y perdrait (regard
     # extérieur du 23/12 : communication@ville-vaulx-en-velin.fr)
-    if (not re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[a-z]{2,}", courriel, flags=re.I)
-            or re.match(r"(communication|presse|etat-?civil|urbanisme|webmaster)\b", courriel, flags=re.I)):
-        courriel = ""
+    courriel = mel_utile(courriel)
     if deja_ouvert(c):
         courriel = ""
     if place == "groupe":       # l'e-mail cite un lot précis : il reste sur la fiche du lot
@@ -2417,6 +2436,12 @@ def une_seule_fois(corps: str) -> str:
     for phrase in REPETEES:
         tete, sep, suite = corps.partition(phrase)
         corps = tete + sep + suite.replace(phrase, "")
+    # regard extérieur (29/12, Rhône) : « Vaulx-en-Velin y revient six fois, avec les mêmes phrases ». Mesuré : 607 et 913 fois.
+    for longue, courte in (("Accord-cadre : l'acheteur commande les travaux au fur et à mesure. Le montant est en général un maximum, "
+                            "pas une somme garantie</span>", "Accord-cadre : en général, le montant est un maximum</span>"),
+                           (", pour voir si l'appel d'offres est paru.</p>", ".</p>")):
+        tete, sep, suite = corps.partition(longue)
+        corps = tete + sep + suite.replace(longue, courte)
     # « CVC » revient jusqu'à 7 fois sur une page de chauffage : expliqué sur la première fiche seulement
     dit = f"CVC = {SIGLES_DITS['CVC']}"
     tete, sep, suite = corps.partition(dit)
@@ -3287,7 +3312,8 @@ def exigences_txt(ao: dict) -> str:
 FUSEAUX = {"971": "America/Guadeloupe", "972": "America/Martinique", "973": "America/Cayenne", "974": "Indian/Reunion",
            "975": "America/Miquelon", "976": "Indian/Mayotte", "977": "America/St_Barthelemy", "978": "America/Marigot"}
 # le champ et le texte se contredisent : le champ dit le 20, le texte le 21 à midi, heure locale
-HEURES_LUES = {"26-118108": "L'avis écrit aussi le 21/01/2027 à 12h00, heure locale : vérifiez dans le dossier"}
+# 26-116051 : « 12h00, heure de la Guadeloupe (UTC-4) », dans une phrase de l'avis (contrôle n° 70)
+HEURES_LUES = {"26-116051": "Heure locale", "26-118108": "L'avis écrit aussi le 21/01/2027 à 12h00, heure locale : vérifiez dans le dossier"}
 
 
 def decalage_ecrit(texte: str) -> int | None:

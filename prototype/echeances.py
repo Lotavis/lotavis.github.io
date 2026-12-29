@@ -548,6 +548,9 @@ DUREES_DOUTEUSES |= {
     ("231300021", "2023231963"): 44, ("231300021", "2023231964"): 44,      # Région PACA : 44 mois dans l'avis 23-121171, 45 signés
     ("200083228", "20230322090000"): 58,    # Ancenis : 01/10/2023 au 30/06/2028 dans l'avis 23-39411, 49 mois signés
     ("213700503", "202424026VOI"): 48,      # Chambray-lès-Tours, éclairage : 48 mois dans l'avis 24-98048, 35 signés
+    # Contrôle n° 70, contrats remis le 29/12
+    ("219400413", "2022S05539"): 60,        # Ivry-sur-Seine : 60 mois dans les avis 22-44391 et 22-94539, 66 dans la source
+    ("248900334", "20240920231"): 36,       # Grand Sénonais : 36 mois dans l'avis 23-173568, 40 dans la source
     ("218300192", "20242023-29"): 48,       # Bormes-les-Mimosas, climatisation : 48 mois dans l'avis 24-7934, 36 signés
 }
 # Montant peut-être annuel, sans avis pour trancher : la fiche le dit et ne divise pas (contrôle n° 58). SIS du Haut-Rhin : les
@@ -670,6 +673,7 @@ RETIRES_LUS = {
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
 # Accords-cadres à bons de commande selon leur avis, que la source n'indique pas (contrôle n° 49, avis lus un par un).
 ACCORDS_LUS = {(s, r) for s, refs in {
+    "219400413": "2022S05539",                      # Ivry-sur-Seine, 22-94539 : 3 000 000 € de commandes au plus sur 4 679 300 €
     "213701220": "202406TX-2024200 202406TX2",      # 23-178980, accord-cadre
     "445520398": "241009586", "446320285": "249947653 249947708 2499477210 2499477311 2499477916 2499478521 2499478723 2499478824",    # 202137-2024, 419778-2024
     # Domanys : le même montant, 180 000 €, pour cinq lots et trois entreprises : un maximum de commandes
@@ -773,6 +777,20 @@ SANS_ACCORD_PARENT = {(siren, r) for siren, refs in {
 # 29/12/2026) : la fiche du lot 1 portait le nom des deux lots, et le lot 2, tenu par une autre entreprise, n'était nulle part (23-178980).
 TITRES_SANS_MOT = {("213701220", "202406TX2")}
 
+# Contrats dont la source juge le montant « suspect » (il est seulement élevé), comparés à leur avis d'attribution le 29/12/2026.
+# Les autres restent écartés, mais listés dans out/montants_suspects.json : jusque-là, ils disparaissaient sans trace.
+MONTANTS_CONFIRMES = {
+    ("248900334", "20240920231"),        # Grand Sénonais, 24-22405 : 854 396,40 € TTC de forfait + 4 000 000 € HT de maximum
+    ("217701697", "168976884400400"),    # Émerainville, 23-102698 : 1 250 000 € par an au maximum
+    ("213000326", "2023qbhev0000000"),   # Beaucaire, 23-175766, lot 2
+    ("216202507", "2022S00006"),         # Courrières, 22-106727 : 2 315 227 € à la signature
+    ("219200466", "202396661600"),       # Malakoff, 23-147520, lot 7
+    ("219400678", "2021ZtCB91QD2F00"),   # Saint-Mandé, 21-105101 : 3 590 949 € sur 6 ans à la signature
+    ("195112966", "20192019S1683000"),   # Université de Reims, 19-129867, lot 2
+    ("219400413", "2022S05539"),         # Ivry-sur-Seine, 22-94539
+}
+# Lus et laissés dehors : Évreux (relancé, 26-79249, début le 01/07/2027), Malakoff lot 9 (relancé, 26-76739), Carhaix (relancé
+# en 2024 au TED, 87878-2024), EPDAHAA (relancé, 23-178743), Louvroil (déjà affiché sous 20215600).
 # Nombre d'entreprises d'un lot, écrit dans l'avis d'attribution, quand la source fait une ligne par entreprise.
 TITULAIRES_LUS = {
     ("445520398", "241011718"): 8, ("445520398", "241009586"): 4, ("445520398", "2410095538"): 5, ("445520398", "24100955611"): 6,
@@ -796,7 +814,7 @@ FINS_LUES = {
     ("216902569", "202316_L0400"): "2027-06-30",         # Vaulx-en-Velin, lot 4 : même accord-cadre que les lots 1 et 3
     # Contrôle n° 65 : dates écrites dans l'avis d'origine, le contrat commence après la signature (5 943 avis comparés)
     ("215104217", "2022S00015"): "2027-06-30",           # Reims, froid : 01/07/2022 au 30/06/2027 (22-11940)
-    ("195112966", "20192019S1669900"): "2027-09-30", ("195112966", "20192019S1683300"): "2027-09-30",      # 19-45526
+    ("195112966", "20192019S1669900"): "2027-09-30", ("195112966", "20192019S1683000"): "2027-09-30", ("195112966", "20192019S1683300"): "2027-09-30",      # 19-45526
     ("261300024", "2022130500"): "2027-09-01",           # Aubagne, hôpital (22-74489)
     ("212800510", "20232022MABO31"): "2027-10-30",       # Bonneval (22-80641)
     ("598201325", "202072531200"): "2027-06-30",         # Evolea : « se terminera le 30 juin 2027 » (20-61686)
@@ -1166,7 +1184,18 @@ _AVESNOISE = {"249947653": "couverture, bardage, zinguerie et gouttières, secte
 _ALTEAL = "Entretien des équipements de chauffage et d’eau chaude sanitaire des logements d’Altéal"
 _AIX = "Accord-cadre de travaux pour l’entretien des bâtiments des hôpitaux d’Aix-en-Provence et de Pertuis"
 _IRVE = "Travaux et maintenance des bornes de recharge pour véhicules électriques"
+_NIORT = "Travaux neufs, grosses réparations et entretien des bâtiments de l’hôpital de Niort"
 OBJETS_LUS.update({
+    # Avis 24-14841, 24-16349 et 24-27486 : les huit premiers contrats portent le même titre, et le tri en cachait quatre comme « réattribués »
+    **{("267900017", f"2024500{n}" if n < 10 else f"202450{n}"): f"{_NIORT} - {t}" for n, t in {
+        2: "Menuiseries extérieures aluminium et métalliques, zone sud", 3: "Menuiseries extérieures aluminium et métalliques, zone nord",
+        4: "Chauffage, ventilation, climatisation et plomberie, zone sud", 5: "Chauffage, ventilation, climatisation et plomberie, zone nord",
+        8: "Revêtements de sols et de murs, zone sud", 9: "Revêtements de sols et de murs, zone nord",
+        10: "Peinture et tenture, zone sud", 11: "Peinture et tenture, zone nord",
+        12: "Étanchéité des toitures-terrasses, zone sud", 13: "Étanchéité des toitures-terrasses, zone nord"}.items()},
+    ("195112966", "20192019S1683000"): "Exploitation du chauffage, de l’eau chaude, de l’eau glacée et de la climatisation de l’Université de Reims - Lot 2 : campus Moulin de la Housse",
+    ("248900334", "20240920231"): "Travaux, exploitation et maintenance de l’éclairage public et de la signalisation tricolore du Grand Sénonais",
+    ("219400413", "2022S05539"): "Exploitation des installations de génie climatique des bâtiments communaux (entretien courant, gros entretien et travaux)",
     # Avis 23-74265 : lot 1 = est, lot 2 = ouest ; la source écrit « LOT 01 » pour les deux (contrôle n° 68)
     ("220600019", "202323A0010L0100"): "Accord-cadre à bons de commande pour les câblages voix, données, images (VDI) des collèges départementaux - Lot 1 : secteur est",
     ("220600019", "202323A0010L0200"): "Accord-cadre à bons de commande pour les câblages voix, données, images (VDI) des collèges départementaux - Lot 2 : secteur ouest",
@@ -2050,7 +2079,7 @@ def main() -> None:
           AND montant BETWEEN 1000 AND 5000000
           -- montant que la source elle-même juge suspect ou aberrant par rapport aux marchés comparables
           -- (sauf un contrat relu dont le montant est repris de l'avis : Roissy, couverture)
-          AND (montant_anomalie IS NULL OR (left(acheteur_id, 9), id) IN ({", ".join(f"('{s}', '{r}')" for s, r in sorted(TITRES_SANS_MOT))}))
+          AND (montant_anomalie IS NULL OR (left(acheteur_id, 9), id) IN ({", ".join(f"('{s}', '{r}')" for s, r in sorted(TITRES_SANS_MOT | MONTANTS_CONFIRMES))}))
           AND ({cpv_sql})
           AND ({rec_sql} OR (left(acheteur_id, 9), id) IN ({", ".join(f"('{s}', '{r}')" for s, r in sorted(TITRES_SANS_MOT))})
                OR lower(nature) LIKE 'accord%' OR codeCPV LIKE '507%' OR codeCPV LIKE '500%' OR codeCPV LIKE '50232%')
@@ -2067,6 +2096,21 @@ def main() -> None:
     # première fiche vue : sans tri, la « référence à citer » d'un même contrat changeait entre deux mises à jour
     # (52 contrats sur 851 entre deux passages du 22/12/2026).
     rows.sort(key=lambda r: tuple("" if x is None else str(x) for x in r))
+    # Ce que le filtre « montant suspect » retire est écrit : 38 contrats affichables, dont 8 au montant confirmé par l'avis (29/12/2026)
+    suspects = con.execute(f"""
+        SELECT acheteur_nom, left(acheteur_id, 9), id, min(dateNotification)::VARCHAR, max(dureeMois)::INT, max(montant), min(objet)
+        FROM read_parquet('{URL}')
+        WHERE montant_anomalie IS NOT NULL AND ({cpv_sql}) AND montant BETWEEN 1000 AND 5000000 AND dureeMois BETWEEN 1 AND 120
+          AND ({rec_sql} OR lower(nature) LIKE 'accord%' OR codeCPV LIKE '507%')
+          AND NOT ({" OR ".join(f"codeCPV LIKE '{p}%'" for p in CPV_ECLUS)})
+        GROUP BY ALL
+        HAVING (min(dateNotification) + to_months(max(dureeMois)::INT))::DATE
+               BETWEEN DATE '{date.today() + timedelta(days=60)}' AND DATE '{date.today() + timedelta(days=365)}'
+        ORDER BY 1, 3, 4
+    """).fetchall()
+    suspects = [x for x in suspects if (x[1], x[2]) not in MONTANTS_CONFIRMES | TITRES_SANS_MOT]
+    (Path(__file__).parent / "out" / "montants_suspects.json").write_text(json.dumps(suspects, ensure_ascii=False, indent=1))
+    print(f"{len(suspects)} contrats au montant suspect écartés -> out/montants_suspects.json")
     out = []
     reserves = 0
     a_jour = versions_a_jour(con)
