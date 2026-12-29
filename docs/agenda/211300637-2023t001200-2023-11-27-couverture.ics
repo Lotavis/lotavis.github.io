@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211300637-2023t001200-2023-11-27-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Miramas : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien du patrimoine de la ville de Miramas - Lot
+  2 : étanchéité\nAcheteur : Commune de Miramas\nFin estimée : vers 11
+ /2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023T001200\
+ nTéléphone : 08 00 01 31 40\nDemandez si l'appel d'offres est paru\, si
+ non quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-
+ couverture-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Miramas : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

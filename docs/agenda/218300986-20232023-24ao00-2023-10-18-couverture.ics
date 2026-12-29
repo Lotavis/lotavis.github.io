@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218300986-20232023-24ao00-2023-10-18-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune le Pradet : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux et entretien tous corps d’état pour la co
+ mmune du Pradet - Lot 5 : charpente bois et couverture\nAcheteur : Commun
+ e le Pradet\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\n
+ Référence à citer : 20232023-24AO00\nTéléphone : 04 94 08 69 47\nDem
+ andez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel
+  site.\nFiche : https://lotavis.fr/fin-couverture-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune le Pradet : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217806405-20232023088-2023-06-13-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Vélizy-Villacoublay (mairie) : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Travaux de maintenance et petits aménagements des b
+ âtiments de Vélizy-Villacoublay - Lot 8 : électricité\nAcheteur : Com
+ mune de Vélizy-Villacoublay (mairie)\nFin estimée : vers 05/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 20232023088\nTéléphone
+  : 01 34 58 50 00\nDemandez si l'appel d'offres est paru\, sinon quand il
+  paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-
+ 78.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Vélizy-Villacoublay (mairie) : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

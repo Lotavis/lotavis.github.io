@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216001750-202323t0200700-2023-07-13-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Crépy-en-Valois (mairie) : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Travaux d’entretien divers des bâtiments communau
+ x de Crépy-en-Valois - Lot 7 : menuiseries\nAcheteur : Commune de Crépy
+ -en-Valois (mairie)\nFin estimée : vers 04/2027\, à confirmer avec l'ac
+ heteur\nRéférence à citer : 202323T0200700\nTéléphone : 03 44 59 44 
+ 44\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et s
+ ur quel site.\nFiche : https://lotavis.fr/fin-menuiserie-60.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Crépy-en-Valois (mairie) : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

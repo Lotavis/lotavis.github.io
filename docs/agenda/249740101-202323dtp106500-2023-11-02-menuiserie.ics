@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:249740101-202323dtp106500-2023-11-02-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Communauté d'agglomération territoire Côte Ouest : cont
+ rat bientôt fini
+DESCRIPTION:Contrat : Travaux de maintenance corrective des bâtiments du 
+ Territoire de la Côte Ouest - Lot 5 : menuiserie métallique\, serrureri
+ e\nAcheteur : Communauté d'agglomération territoire Côte Ouest\nFin es
+ timée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à cite
+ r : 202323DTP106500\nTéléphone : 02 62 32 12 12\nDemandez si l'appel d'
+ offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : htt
+ ps://lotavis.fr/fin-menuiserie-974.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'agglomération territoire Côte Ouest : 
+ contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

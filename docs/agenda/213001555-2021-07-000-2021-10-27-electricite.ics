@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213001555-2021-07-000-2021-10-27-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Manduel : contrat bientôt fini
+DESCRIPTION:Contrat : Gestion et maintenance de l’éclairage public de M
+ anduel - Contrat de performance énergétique\nAcheteur : Commune de Mand
+ uel\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéfére
+ nce à citer : 2021-07-000\nTéléphone : 04 34 39 50 60\nDemandez si l'a
+ ppel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFich
+ e : https://lotavis.fr/fin-electricite-30.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Manduel : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

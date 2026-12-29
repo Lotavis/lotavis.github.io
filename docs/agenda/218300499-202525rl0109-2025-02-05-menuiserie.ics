@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218300499-202525rl0109-2025-02-05-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Cuers : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant et de grosses réparat
+ ions dans les bâtiments de la ville de Cuers - Lot 9 : menuiserie extér
+ ieure\, vitrerie\, stores\nAcheteur : Commune de Cuers\nFin estimée : ve
+ rs 05/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202525R
+ L0109\nTéléphone : 04 94 13 50 70\nDemandez si l'appel d'offres est par
+ u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.f
+ r/fin-menuiserie-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Cuers : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

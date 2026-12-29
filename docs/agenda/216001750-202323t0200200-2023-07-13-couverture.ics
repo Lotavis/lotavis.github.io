@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216001750-202323t0200200-2023-07-13-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Crépy-en-Valois (mairie) : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Travaux d’entretien divers des bâtiments communau
+ x de Crépy-en-Valois - Lot 2 : couverture et étanchéité\nAcheteur : C
+ ommune de Crépy-en-Valois (mairie)\nFin estimée : vers 04/2027\, à con
+ firmer avec l'acheteur\nRéférence à citer : 202323T0200200\nTéléphon
+ e : 03 44 59 44 44\nDemandez si l'appel d'offres est paru\, sinon quand i
+ l paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-couverture-
+ 60.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Crépy-en-Valois (mairie) : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

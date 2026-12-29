@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219101227-202304202203-2023-06-19-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Bures-sur-Yvette (mairie) : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Travaux d’entretien et de rénovation dans les bâ
+ timents de Bures-sur-Yvette - Lot 3 : électricité\nAcheteur : Commune d
+ e Bures-sur-Yvette (mairie)\nFin estimée : vers 06/2027\, à confirmer a
+ vec l'acheteur\nRéférence à citer : 202304202203\nTéléphone : 01 69 
+ 18 24 24\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtr
+ a et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-91.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Bures-sur-Yvette (mairie) : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

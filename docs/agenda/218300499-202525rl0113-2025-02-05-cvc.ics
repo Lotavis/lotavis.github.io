@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:218300499-202525rl0113-2025-02-05-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Cuers : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant et de grosses réparat
+ ions dans les bâtiments de la ville de Cuers - Lot 13 : chauffage\, vent
+ ilation\, climatisation\nAcheteur : Commune de Cuers\nFin estimée : vers
+  05/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202525RL0
+ 113\nTéléphone : 04 94 13 50 70\nDemandez si l'appel d'offres est paru\
+ , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/
+ fin-cvc-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Cuers : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

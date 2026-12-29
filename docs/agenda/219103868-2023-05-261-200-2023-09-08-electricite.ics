@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219103868-2023-05-261-200-2023-09-08-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Mennecy : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et d’aménagement des bâtim
+ ents communaux de Mennecy - Lot 2 : électricité\nAcheteur : Commune de 
+ Mennecy\nFin estimée : vers 09/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 2023_05-261_200\nTéléphone : 01 69 90 80 30\nDemande
+ z si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel sit
+ e.\nFiche : https://lotavis.fr/fin-electricite-91.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Mennecy : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

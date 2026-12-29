@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216201939-2019mdsmidvqne00-2019-06-26-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Calais : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’exploitation de chauffage et de maintena
+ nce technique de la ville de Calais - Lot 2 : équipements sportifs avec 
+ production de chaleur\nAcheteur : Commune de Calais\nFin estimée : vers 
+ 06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2019Mdsmid
+ vQNE00\nTéléphone : 03 21 46 62 00\nDemandez si l'appel d'offres est pa
+ ru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.
+ fr/fin-cvc-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Calais : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

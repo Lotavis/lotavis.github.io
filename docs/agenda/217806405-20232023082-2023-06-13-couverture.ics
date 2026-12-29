@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217806405-20232023082-2023-06-13-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Vélizy-Villacoublay (mairie) : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Travaux de maintenance et petits aménagements des b
+ âtiments de Vélizy-Villacoublay - Lot 2 : couverture\nAcheteur : Commun
+ e de Vélizy-Villacoublay (mairie)\nFin estimée : vers 05/2027\, à conf
+ irmer avec l'acheteur\nRéférence à citer : 20232023082\nTéléphone : 
+ 01 34 58 50 00\nDemandez si l'appel d'offres est paru\, sinon quand il pa
+ raîtra et sur quel site.\nFiche : https://lotavis.fr/fin-couverture-78.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Vélizy-Villacoublay (mairie) : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

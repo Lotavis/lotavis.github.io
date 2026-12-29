@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216001750-202323t0200500-2023-07-13-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Crépy-en-Valois (mairie) : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Travaux d’entretien divers des bâtiments communau
+ x de Crépy-en-Valois - Lot 5 : plomberie\, chauffage\, ventilation\nAche
+ teur : Commune de Crépy-en-Valois (mairie)\nFin estimée : vers 04/2027\
+ , à confirmer avec l'acheteur\nRéférence à citer : 202323T0200500\nT
+ éléphone : 03 44 59 44 44\nDemandez si l'appel d'offres est paru\, sino
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cv
+ c-60.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Crépy-en-Valois (mairie) : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

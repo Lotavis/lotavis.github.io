@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219103868-2023-05-261-400-2023-09-08-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Commune de Mennecy : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et d’aménagement des bâtim
+ ents communaux de Mennecy - Lot 4 : plomberie\, chauffage\, ventilation\,
+  climatisation\nAcheteur : Commune de Mennecy\nFin estimée : vers 09/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 2023_05-261_400\
+ nTéléphone : 01 69 90 80 30\nDemandez si l'appel d'offres est paru\, si
+ non quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-
+ cvc-91.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Mennecy : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:260900238-20240500-2024-05-16-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier des Vallées d'Ariège : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et travaux courants des hôpit
+ aux des Pyrénées Ariégeoises - Menuiseries aluminium et stores\nAchete
+ ur : Centre Hospitalier des Vallées d'Ariège\nFin estimée : vers 08/20
+ 27\, à confirmer avec l'acheteur\nRéférence à citer : 20240500\nTél
+ éphone : 05 61 03 30 30\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-menui
+ serie-09.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier des Vallées d'Ariège : contrat bi
+ entôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

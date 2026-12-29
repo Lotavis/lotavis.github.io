@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219105210-2023120300-2023-11-15-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Ris-Orangis : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien des bâtiments communaux de Ri
+ s-Orangis - Lot 3 : peinture et revêtement de sol\nAcheteur : Commune de
+  Ris-Orangis\nFin estimée : vers 11/2027\, à confirmer avec l'acheteur\
+ nRéférence à citer : 2023120300\nTéléphone : 01 69 02 52 52\nDemande
+ z si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel sit
+ e.\nFiche : https://lotavis.fr/fin-peinture-91.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Ris-Orangis : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

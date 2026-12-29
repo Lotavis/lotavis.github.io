@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219711231-2023x0ho-c6tbx00-2023-08-31-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Collectivité de Saint-Barthélemy : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des climatiseurs et VMC de la Collectivit
+ é de Saint-Barthélemy - Lot 2 : école primaire de Gustavia\nAcheteur :
+  Collectivité de Saint-Barthélemy\nFin estimée : vers 08/2027\, à con
+ firmer avec l'acheteur\nRéférence à citer : 2023x0Ho_c6tbX00\nTéléph
+ one : 05 90 29 80 40\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-977.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Collectivité de Saint-Barthélemy : contrat bientôt 
+ fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

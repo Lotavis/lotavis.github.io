@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211300637-202323t001600-2023-11-27-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Miramas : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien du patrimoine de la ville de Miramas - Lot
+  6 : électricité courant fort\nAcheteur : Commune de Miramas\nFin estim
+ ée : vers 11/2027\, à confirmer avec l'acheteur\nRéférence à citer :
+  202323T001600\nTéléphone : 08 00 01 31 40\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.fr/fin-electricite-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Miramas : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

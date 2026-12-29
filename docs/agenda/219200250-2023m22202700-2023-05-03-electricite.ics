@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219200250-2023m22202700-2023-05-03-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Colombes : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien des bâtiments de la ville de 
+ Colombes - Lot 7 : électricité\, zone ouest\nAcheteur : Commune de Colo
+ mbes\nFin estimée : vers 05/2027\, à confirmer avec l'acheteur\nRéfér
+ ence à citer : 2023M22202700\nTéléphone : 01 47 60 80 00\nDemandez si 
+ l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nF
+ iche : https://lotavis.fr/fin-electricite-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Colombes : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
