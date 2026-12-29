@@ -1,0 +1,986 @@
+{
+ "13000176100365": {
+  "avis": 20,
+  "courriel": "commande-publique.mef.sg.dirmed@developpement-durable.gouv.fr",
+  "idweb": "26-119392",
+  "nom": "DIR MED",
+  "paru": "2026-12-11",
+  "vus": 9
+ },
+ "18004601300017": {
+  "avis": 20,
+  "courriel": "marches-publics@monuments-nationaux.fr",
+  "idweb": "26-123181",
+  "nom": "Centre des monuments nationaux",
+  "paru": "2026-12-18",
+  "vus": 14
+ },
+ "18004602100028": {
+  "avis": 20,
+  "courriel": "achat@centrepompidou.fr",
+  "idweb": "26-124233",
+  "nom": "CENTRE POMPIDOU",
+  "paru": "2026-12-24",
+  "vus": 20
+ },
+ "18009004500014": {
+  "avis": 20,
+  "courriel": "serviceachat@cnmss.fr",
+  "idweb": "26-121299",
+  "nom": "EPA / CNMSS",
+  "paru": "2026-12-17",
+  "vus": 10
+ },
+ "18340008400012": {
+  "avis": 20,
+  "courriel": "service.marches@crous-montpellier.fr",
+  "idweb": "26-104018",
+  "nom": "CROUS de Montpellier - Occitanie",
+  "paru": "2026-10-28",
+  "vus": 11
+ },
+ "19561718800600": {
+  "avis": 20,
+  "courriel": "daf.marches@listes.univ-ubs.fr",
+  "idweb": "26-116644",
+  "nom": "UNIVERSITE BRETAGNE SUD",
+  "paru": "2026-12-03",
+  "vus": 12
+ },
+ "19753472000010": {
+  "avis": 20,
+  "courriel": "marches@ensam.eu",
+  "idweb": "26-114271",
+  "nom": "ENSAM",
+  "paru": "2026-11-26",
+  "vus": 4
+ },
+ "20000881100016": {
+  "avis": 20,
+  "courriel": "commandepublique@koungou.fr",
+  "idweb": "26-120949",
+  "nom": "Ville de Koungou (976)",
+  "paru": "2026-12-15",
+  "vus": 14
+ },
+ "20002702700016": {
+  "avis": 2,
+  "courriel": "achats-publics@arcsudbretagne.fr",
+  "idweb": "26-74801",
+  "nom": "COM DE COMMUNES ARC SUD BRETAGNE",
+  "paru": "2026-07-28",
+  "vus": 2
+ },
+ "20003052600012": {
+  "avis": 1,
+  "courriel": "commande.publique@ried-marckolsheim.fr",
+  "idweb": "25-90071",
+  "nom": "Communauté de Communes du Ried de Marckolsheim",
+  "paru": "2025-08-08",
+  "vus": 1
+ },
+ "20003986500106": {
+  "avis": 20,
+  "courriel": "marchespublics@eurometropolemetz.eu",
+  "idweb": "26-123798",
+  "nom": "Euro-Métropole de Metz",
+  "paru": "2026-12-22",
+  "vus": 10
+ },
+ "20004293500011": {
+  "avis": 13,
+  "courriel": "marches@hautbugey-agglomeration.fr",
+  "idweb": "26-115553",
+  "nom": "HAUT BUGEY AGGLOMERATION",
+  "paru": "2026-11-29",
+  "vus": 11
+ },
+ "20004306500016": {
+  "avis": 20,
+  "courriel": "marches-achats@cc-valdamboise.fr",
+  "idweb": "26-118203",
+  "nom": "Communauté de communes du Val d'Amboise",
+  "paru": "2026-12-09",
+  "vus": 18
+ },
+ "20005480700017": {
+  "avis": 20,
+  "courriel": "commandepublique-entreprises@ampmetropole.fr",
+  "idweb": "26-123818",
+  "nom": "Métropole Aix Marseille Provence",
+  "paru": "2026-12-23",
+  "vus": 17
+ },
+ "20005588700018": {
+  "avis": 12,
+  "courriel": "marchespublics@mairie-mayenne.net",
+  "idweb": "26-100369",
+  "nom": "MAYENNE COMMUNAUTE",
+  "paru": "2026-10-17",
+  "vus": 12
+ },
+ "20005646300017": {
+  "avis": 6,
+  "courriel": "marchespublics@ville-ab2s.fr",
+  "idweb": "26-78846",
+  "nom": "Mairie Auneau-Bleury-St-Symphorien",
+  "paru": "2026-08-06",
+  "vus": 6
+ },
+ "20005706500019": {
+  "avis": 13,
+  "courriel": "commandepublique@pj2s.fr",
+  "idweb": "26-104353",
+  "nom": "Ville de Port-Jérôme-sur-Seine",
+  "paru": "2026-10-28",
+  "vus": 12
+ },
+ "20005743800018": {
+  "avis": 5,
+  "courriel": "marches@loire-authion.fr",
+  "idweb": "26-64220",
+  "nom": "Commune de Loire-Authion (49) et CCAS",
+  "paru": "2026-07-01",
+  "vus": 5
+ },
+ "20005785900015": {
+  "avis": 15,
+  "courriel": "marches@coeuressonne.fr",
+  "idweb": "26-40982",
+  "nom": "Coeur Essonne Agglomeration",
+  "paru": "2026-04-22",
+  "vus": 4
+ },
+ "20005922800011": {
+  "avis": 20,
+  "courriel": "commande.publique@grandparissud.fr",
+  "idweb": "26-122221",
+  "nom": "CA GRAND PARIS SUD SEINE ESSONNE SENART",
+  "paru": "2026-12-19",
+  "vus": 19
+ },
+ "20006612400013": {
+  "avis": 2,
+  "courriel": "marches.publics@gaillac-graulhet.fr",
+  "idweb": "25-28606",
+  "nom": "Communauté d'agglomération Gaillac Graulhet",
+  "paru": "2025-03-14",
+  "vus": 1
+ },
+ "20006768400015": {
+  "avis": 20,
+  "courriel": "marches@epernay-agglo.fr",
+  "idweb": "26-113133",
+  "nom": "Communauté d'Agglomération Epernay Coteaux et Plaine de Champagne",
+  "paru": "2026-11-22",
+  "vus": 9
+ },
+ "20007167800011": {
+  "avis": 20,
+  "courriel": "marches-contrats@choletagglomeration.fr",
+  "idweb": "26-120455",
+  "nom": "Cholet Agglomération",
+  "paru": "2026-12-14",
+  "vus": 20
+ },
+ "20007178500014": {
+  "avis": 20,
+  "courriel": "marchespublics@ctlf.fr",
+  "idweb": "26-123110",
+  "nom": "CA Chauny-Tergnier-La Fère",
+  "paru": "2026-12-18",
+  "vus": 20
+ },
+ "20007254400055": {
+  "avis": 4,
+  "courriel": "marches@cc2m.fr",
+  "idweb": "25-135417",
+  "nom": "Communauté de Communes des 2 Morin",
+  "paru": "2025-12-09",
+  "vus": 2
+ },
+ "21060004500012": {
+  "avis": 20,
+  "courriel": "commandepub-passation@ville-antibes.fr",
+  "idweb": "26-122254",
+  "nom": "Ville d'Antibes (06)",
+  "paru": "2026-12-17",
+  "vus": 20
+ },
+ "21060018500016": {
+  "avis": 16,
+  "courriel": "marches-publics@biot.fr",
+  "idweb": "25-99240",
+  "nom": "Ville de Biot",
+  "paru": "2025-09-07",
+  "vus": 9
+ },
+ "21060030000011": {
+  "avis": 20,
+  "courriel": "marches@lecannet.com",
+  "idweb": "26-116711",
+  "nom": "Ville du Cannet (06)",
+  "paru": "2026-12-02",
+  "vus": 15
+ },
+ "21060152200175": {
+  "avis": 20,
+  "courriel": "achats@ville-valbonne.fr",
+  "idweb": "26-115293",
+  "nom": "Commune de Valbonne (06)",
+  "paru": "2026-11-29",
+  "vus": 10
+ },
+ "21110145600013": {
+  "avis": 18,
+  "courriel": "marches_publics@communefleury.fr",
+  "idweb": "25-134650",
+  "nom": "Mairie de Fleury d'Aude",
+  "paru": "2025-12-06",
+  "vus": 8
+ },
+ "21130047000443": {
+  "avis": 20,
+  "courriel": "commande.publique@istres.fr",
+  "idweb": "26-81388",
+  "nom": "Commune D'Istres",
+  "paru": "2026-08-18",
+  "vus": 6
+ },
+ "21130112200084": {
+  "avis": 12,
+  "courriel": "sce.marchespublics@mairie-de-velaux.fr",
+  "idweb": "26-86381",
+  "nom": "Mairie de Velaux",
+  "paru": "2026-09-06",
+  "vus": 9
+ },
+ "21140333200011": {
+  "avis": 14,
+  "courriel": "marches-publics@ville-honfleur.fr",
+  "idweb": "26-97220",
+  "nom": "Mairie de Honfleur",
+  "paru": "2026-10-09",
+  "vus": 13
+ },
+ "21220113100019": {
+  "avis": 3,
+  "courriel": "commande.publique@lannion.bzh",
+  "idweb": "25-103783",
+  "nom": "Mairie de lannion",
+  "paru": "2025-09-18",
+  "vus": 2
+ },
+ "21240037800015": {
+  "avis": 5,
+  "courriel": "commande-publique@bergerac.fr",
+  "idweb": "25-109834",
+  "nom": "VILLE DE BERGERAC",
+  "paru": "2025-10-05",
+  "vus": 5
+ },
+ "21280051000019": {
+  "avis": 3,
+  "courriel": "marchespublics@ville-bonneval.fr",
+  "idweb": "26-11727",
+  "nom": "Ville de Bonneval",
+  "paru": "2026-02-03",
+  "vus": 1
+ },
+ "21310157900018": {
+  "avis": 20,
+  "courriel": "marches.publics@mairie-cugnaux.fr",
+  "idweb": "26-109092",
+  "nom": "MAIRIE DE CUGNAUX",
+  "paru": "2026-11-09",
+  "vus": 13
+ },
+ "21310433400015": {
+  "avis": 4,
+  "courriel": "marchespublics@portetgaronne.fr",
+  "idweb": "26-38722",
+  "nom": "Mairie de portet sur garonne",
+  "paru": "2026-04-17",
+  "vus": 4
+ },
+ "21310506700010": {
+  "avis": 20,
+  "courriel": "commande.publique@mairie-saint-orens.fr",
+  "idweb": "26-112531",
+  "nom": "Ville de Saint Orens de Gameville",
+  "paru": "2026-11-21",
+  "vus": 17
+ },
+ "21310561200013": {
+  "avis": 8,
+  "courriel": "marches.publics@mairie-lunion.fr",
+  "idweb": "26-104477",
+  "nom": "Mairie de L'Union",
+  "paru": "2026-10-27",
+  "vus": 7
+ },
+ "21330119500011": {
+  "avis": 20,
+  "courriel": "service.achats@cenon.fr",
+  "idweb": "26-124232",
+  "nom": "Commune de Cenon",
+  "paru": "2026-12-24",
+  "vus": 18
+ },
+ "21340057500014": {
+  "avis": 10,
+  "courriel": "marches-publics@castelnau-le-lez.fr",
+  "idweb": "26-104286",
+  "nom": "Ville de Castelnau-le-lez",
+  "paru": "2026-10-27",
+  "vus": 10
+ },
+ "21340129200015": {
+  "avis": 14,
+  "courriel": "marches.publics@ville-lattes.fr",
+  "idweb": "26-6385",
+  "nom": "Ville de Lattes",
+  "paru": "2026-01-19",
+  "vus": 5
+ },
+ "21340337100015": {
+  "avis": 2,
+  "courriel": "marches.publics@villeneuvelesmaguelone.fr",
+  "idweb": "25-30264",
+  "nom": "MAIRIE DE VILLENEUVE-LES-MAGUELONE",
+  "paru": "2025-03-19",
+  "vus": 2
+ },
+ "21350049900016": {
+  "avis": 2,
+  "courriel": "marchespublics@ville-cancale.fr",
+  "idweb": "25-85046",
+  "nom": "COMMUNE DE CANCALE",
+  "paru": "2025-07-26",
+  "vus": 2
+ },
+ "21370195600012": {
+  "avis": 17,
+  "courriel": "servicemarches@ville-lariche.fr",
+  "idweb": "26-79369",
+  "nom": "MAIRIE DE LA RICHE",
+  "paru": "2026-08-11",
+  "vus": 6
+ },
+ "21380317400019": {
+  "avis": 4,
+  "courriel": "marches.publics@ville-pontdeclaix.fr",
+  "idweb": "26-73478",
+  "nom": "Mairie de Pont de Claix",
+  "paru": "2026-07-24",
+  "vus": 3
+ },
+ "21380382800010": {
+  "avis": 7,
+  "courriel": "commande-publique@mairie-st-egreve.fr",
+  "idweb": "26-117379",
+  "nom": "MAIRIE DE ST EGREVE",
+  "paru": "2026-12-05",
+  "vus": 4
+ },
+ "21380527800016": {
+  "avis": 4,
+  "courriel": "marches@vaujany.fr",
+  "idweb": "26-97744",
+  "nom": "Commune de Vaujany (38)",
+  "paru": "2026-10-11",
+  "vus": 3
+ },
+ "21440109300015": {
+  "avis": 20,
+  "courriel": "contact.marches@nantesmetropole.fr",
+  "idweb": "26-124249",
+  "nom": "VILLE DE NANTES",
+  "paru": "2026-12-24",
+  "vus": 20
+ },
+ "21440114300018": {
+  "avis": 20,
+  "courriel": "marchespublics@mairie-orvault.fr",
+  "idweb": "26-122490",
+  "nom": "Ville d'Orvault",
+  "paru": "2026-12-17",
+  "vus": 18
+ },
+ "21440184600016": {
+  "avis": 20,
+  "courriel": "carenemarchespublics@saintnazaireagglo.fr",
+  "idweb": "26-114571",
+  "nom": "Ville De Saint Nazaire",
+  "paru": "2026-11-25",
+  "vus": 12
+ },
+ "21440190300155": {
+  "avis": 20,
+  "courriel": "marchespublics@saintsebastien.fr",
+  "idweb": "26-120969",
+  "nom": "Ville de Saint Sébastien sur Loire",
+  "paru": "2026-12-15",
+  "vus": 13
+ },
+ "21440204200110": {
+  "avis": 6,
+  "courriel": "marches.publics@mairie-thouare.fr",
+  "idweb": "26-50666",
+  "nom": "Mairie de Thouaré-sur-Loire",
+  "paru": "2026-05-22",
+  "vus": 6
+ },
+ "21490099500017": {
+  "avis": 20,
+  "courriel": "marches-contrats@choletagglomeration.fr",
+  "idweb": "26-119624",
+  "nom": "COMMUNE DE CHOLET",
+  "paru": "2026-12-10",
+  "vus": 20
+ },
+ "21560162600017": {
+  "avis": 6,
+  "courriel": "marchespublics@ploemeur.net",
+  "idweb": "26-121428",
+  "nom": "Mairie de Ploemeur",
+  "paru": "2026-12-16",
+  "vus": 4
+ },
+ "21570160800014": {
+  "avis": 8,
+  "courriel": "marches@creutzwald.fr",
+  "idweb": "26-115717",
+  "nom": "Mairie de Creutzwald",
+  "paru": "2026-12-01",
+  "vus": 8
+ },
+ "21570306700011": {
+  "avis": 13,
+  "courriel": "marches.publics@ville-hayange.fr",
+  "idweb": "26-114989",
+  "nom": "Mairie d'Hayange",
+  "paru": "2026-11-26",
+  "vus": 12
+ },
+ "21590009300018": {
+  "avis": 20,
+  "courriel": "marches-publics@villeneuvedascq.fr",
+  "idweb": "26-119145",
+  "nom": "Mairie de Villeneuve d'Ascq",
+  "paru": "2026-12-09",
+  "vus": 5
+ },
+ "21590163800019": {
+  "avis": 11,
+  "courriel": "marchespublics@ville-croix.fr",
+  "idweb": "26-108625",
+  "nom": "Mairie de CROIX",
+  "paru": "2026-11-09",
+  "vus": 11
+ },
+ "21590365900013": {
+  "avis": 8,
+  "courriel": "marchespublics@louvroil.fr",
+  "idweb": "26-106730",
+  "nom": "Commune de Louvroil",
+  "paru": "2026-11-04",
+  "vus": 4
+ },
+ "21590368300013": {
+  "avis": 20,
+  "courriel": "service-achats@ville-lamadeleine.fr",
+  "idweb": "26-124614",
+  "nom": "COMMUNE DE LA MADELEINE",
+  "paru": "2026-12-24",
+  "vus": 20
+ },
+ "21590507600018": {
+  "avis": 17,
+  "courriel": "marchespublics@ville-ronchin.fr",
+  "idweb": "26-124835",
+  "nom": "Mairie de RONCHIN",
+  "paru": "2026-12-24",
+  "vus": 12
+ },
+ "21620193900016": {
+  "avis": 20,
+  "courriel": "marches.publics@grandcalais.fr",
+  "idweb": "26-106162",
+  "nom": "Ville de Calais",
+  "paru": "2026-11-03",
+  "vus": 19
+ },
+ "21670300900011": {
+  "avis": 20,
+  "courriel": "achats.publics@molsheim.fr",
+  "idweb": "26-101558",
+  "nom": "COMMUNE DE MOLSHEIM",
+  "paru": "2026-10-19",
+  "vus": 17
+ },
+ "21670348800017": {
+  "avis": 10,
+  "courriel": "commande.publique@obernai.fr",
+  "idweb": "26-37542",
+  "nom": "Mairie d'Obernai",
+  "paru": "2026-04-15",
+  "vus": 2
+ },
+ "21670447800017": {
+  "avis": 20,
+  "courriel": "commande.publique@ville-schiltigheim.fr",
+  "idweb": "26-73699",
+  "nom": "Ville de Schiltigheim",
+  "paru": "2026-07-24",
+  "vus": 19
+ },
+ "21710310000012": {
+  "avis": 3,
+  "courriel": "service.marches@mairie-montchanin.org",
+  "idweb": "26-25517",
+  "nom": "COMMUNE DE MONTCHANIN",
+  "paru": "2026-03-12",
+  "vus": 2
+ },
+ "21730065600014": {
+  "avis": 12,
+  "courriel": "marchespublics@mairie-chambery.fr",
+  "idweb": "26-74845",
+  "nom": "Ville de Chambéry",
+  "paru": "2026-07-27",
+  "vus": 5
+ },
+ "21740173600012": {
+  "avis": 20,
+  "courriel": "marches.publics@megeve.fr",
+  "idweb": "26-116937",
+  "nom": "Commune De Megeve",
+  "paru": "2026-12-02",
+  "vus": 6
+ },
+ "21760475000083": {
+  "avis": 6,
+  "courriel": "marches.publics@franquevillesaintpierre.com",
+  "idweb": "26-16133",
+  "nom": "Mairie de Franqueville St Pierre",
+  "paru": "2026-02-16",
+  "vus": 2
+ },
+ "21760540100017": {
+  "avis": 20,
+  "courriel": "commande-publique@rouen.fr",
+  "idweb": "25-120475",
+  "nom": "Ville de Rouen",
+  "paru": "2025-10-28",
+  "vus": 9
+ },
+ "21770169700013": {
+  "avis": 9,
+  "courriel": "marches@mairie-emerainville.fr",
+  "idweb": "26-101586",
+  "nom": "Mairie d'Emerainville",
+  "paru": "2026-10-21",
+  "vus": 8
+ },
+ "21780224800013": {
+  "avis": 4,
+  "courriel": "marchespublics@letanglaville.fr",
+  "idweb": "26-88923",
+  "nom": "Commune de L'Etang La Ville",
+  "paru": "2026-09-14",
+  "vus": 2
+ },
+ "21780423600016": {
+  "avis": 17,
+  "courriel": "commande.publique@montigny78.fr",
+  "idweb": "26-120404",
+  "nom": "Mairie de Montigny Le Bretonneux",
+  "paru": "2026-12-15",
+  "vus": 13
+ },
+ "21780490500016": {
+  "avis": 20,
+  "courriel": "commande-publique@ville-plaisir.fr",
+  "idweb": "26-75123",
+  "nom": "Ville de Plaisir",
+  "paru": "2026-07-29",
+  "vus": 7
+ },
+ "21780640500015": {
+  "avis": 20,
+  "courriel": "marchespublics@velizy-villacoublay.fr",
+  "idweb": "26-117044",
+  "nom": "Commune de Vélizy-Villacoublay",
+  "paru": "2026-12-04",
+  "vus": 20
+ },
+ "21830019200018": {
+  "avis": 20,
+  "courriel": "service.marches@ville-bormes.fr",
+  "idweb": "26-63019",
+  "nom": "Ville de Bormes Les Mimosas (83)",
+  "paru": "2026-06-26",
+  "vus": 4
+ },
+ "21830049900017": {
+  "avis": 15,
+  "courriel": "marches@cuers.fr",
+  "idweb": "26-87064",
+  "nom": "Mairie De Cuers",
+  "paru": "2026-09-08",
+  "vus": 3
+ },
+ "21830054900019": {
+  "avis": 4,
+  "courriel": "marches@lafarlede.fr",
+  "idweb": "26-24162",
+  "nom": "Commune de La Farlède",
+  "paru": "2026-03-11",
+  "vus": 4
+ },
+ "21830119000011": {
+  "avis": 20,
+  "courriel": "commande-publique@ville-sainttropez.fr",
+  "idweb": "26-112979",
+  "nom": "VILLE DE SAINT-TROPEZ",
+  "paru": "2026-11-22",
+  "vus": 4
+ },
+ "21840087700013": {
+  "avis": 20,
+  "courriel": "marches.publics@ville-orange.fr",
+  "idweb": "26-108910",
+  "nom": "VILLE D’ORANGE",
+  "paru": "2026-11-09",
+  "vus": 13
+ },
+ "21840088500016": {
+  "avis": 2,
+  "courriel": "marchespublics@perneslesfontaines.fr",
+  "idweb": "26-58056",
+  "nom": "Ville de Pernes les Fontaines (84)",
+  "paru": "2026-06-13",
+  "vus": 2
+ },
+ "21870750300015": {
+  "avis": 13,
+  "courriel": "marchespublics@ville-isle.fr",
+  "idweb": "26-119759",
+  "nom": "MAIRIE D'ISLE",
+  "paru": "2026-12-10",
+  "vus": 13
+ },
+ "21910136700015": {
+  "avis": 3,
+  "courriel": "marches@ville-champlan.fr",
+  "idweb": "26-104193",
+  "nom": "Ville de Champlan",
+  "paru": "2026-10-28",
+  "vus": 3
+ },
+ "21910386800010": {
+  "avis": 14,
+  "courriel": "marches-publics@mennecy.fr",
+  "idweb": "26-113085",
+  "nom": "Mairie de Mennecy",
+  "paru": "2026-11-20",
+  "vus": 14
+ },
+ "21920076300015": {
+  "avis": 10,
+  "courriel": "marches-publics@mairie-vaucresson.fr",
+  "idweb": "26-85053",
+  "nom": "Ville de Vaucresson",
+  "paru": "2026-09-03",
+  "vus": 7
+ },
+ "21930030800018": {
+  "avis": 14,
+  "courriel": "marches.publics@mairie-dugny.fr",
+  "idweb": "26-40402",
+  "nom": "VILLE DE DUGNY (93)",
+  "paru": "2026-04-22",
+  "vus": 6
+ },
+ "21930061300011": {
+  "avis": 7,
+  "courriel": "service.achat@villedupre.fr",
+  "idweb": "26-111537",
+  "nom": "Ville du Pré Saint-Gervais",
+  "paru": "2026-11-18",
+  "vus": 7
+ },
+ "21940044700013": {
+  "avis": 5,
+  "courriel": "commandepublique@limeil.fr",
+  "idweb": "25-134604",
+  "nom": "Commune De Limeil-Brevannes",
+  "paru": "2025-12-07",
+  "vus": 2
+ },
+ "21950500500013": {
+  "avis": 20,
+  "courriel": "marches@ville-pontoise.fr",
+  "idweb": "26-66484",
+  "nom": "Ville de Pontoise",
+  "paru": "2026-07-03",
+  "vus": 4
+ },
+ "21950582300019": {
+  "avis": 20,
+  "courriel": "commande.publique@sannois.fr",
+  "idweb": "26-125088",
+  "nom": "Commune de Sannois",
+  "paru": "2026-12-28",
+  "vus": 17
+ },
+ "21971116500015": {
+  "avis": 2,
+  "courriel": "cellule.achatspublics@mornealeau.fr",
+  "idweb": "26-120639",
+  "nom": "Ville de Morne à l'Eau (971)",
+  "paru": "2026-12-17",
+  "vus": 2
+ },
+ "21971118100012": {
+  "avis": 20,
+  "courriel": "commandepublique@ville-petitbourg.fr",
+  "idweb": "26-115434",
+  "nom": "Ville de Petit-Bourg (971)",
+  "paru": "2026-11-27",
+  "vus": 9
+ },
+ "21971123100072": {
+  "avis": 20,
+  "courriel": "commande.publique@comstbarth.fr",
+  "idweb": "26-116532",
+  "nom": "Collectivité de Saint Barthélemy (977)",
+  "paru": "2026-12-03",
+  "vus": 9
+ },
+ "21972224600010": {
+  "avis": 20,
+  "courriel": "commande.publique@stjoseph972.fr",
+  "idweb": "26-96189",
+  "nom": "ville de Saint-Joseph",
+  "paru": "2026-10-05",
+  "vus": 20
+ },
+ "21974009900011": {
+  "avis": 20,
+  "courriel": "marches.publics@saint-andre.re",
+  "idweb": "26-125065",
+  "nom": "VILLE DE SAINT ANDRÉ",
+  "paru": "2026-12-28",
+  "vus": 20
+ },
+ "22010001000010": {
+  "avis": 20,
+  "courriel": "commande.publique@ain.fr",
+  "idweb": "26-119466",
+  "nom": "Département de l'Ain",
+  "paru": "2026-12-10",
+  "vus": 2
+ },
+ "22060001900016": {
+  "avis": 20,
+  "courriel": "marches@departement06.fr",
+  "idweb": "26-122586",
+  "nom": "CD des A-M - Direction de la Construction, de l'Immobilier et du Patrimoine",
+  "paru": "2026-12-18",
+  "vus": 18
+ },
+ "22070001700019": {
+  "avis": 20,
+  "courriel": "commandepublique@ardeche.fr",
+  "idweb": "26-84967",
+  "nom": "Département de l'Ardèche",
+  "paru": "2026-09-01",
+  "vus": 2
+ },
+ "22110001900019": {
+  "avis": 20,
+  "courriel": "marches@aude.fr",
+  "idweb": "26-122401",
+  "nom": "Département de l'Aude",
+  "paru": "2026-12-19",
+  "vus": 20
+ },
+ "22280001300013": {
+  "avis": 20,
+  "courriel": "achatpublic@eurelien.fr",
+  "idweb": "26-112135",
+  "nom": "Conseil départemental d'Eure-et-Loir",
+  "paru": "2026-11-18",
+  "vus": 4
+ },
+ "22370001400010": {
+  "avis": 20,
+  "courriel": "commande-publique@departement-touraine.fr",
+  "idweb": "26-98352",
+  "nom": "Conseil départemental d'Indre et Loire",
+  "paru": "2026-10-12",
+  "vus": 5
+ },
+ "22490001900015": {
+  "avis": 20,
+  "courriel": "commande-publique@maine-et-loire.fr",
+  "idweb": "26-124494",
+  "nom": "DEPARTEMENT DU MAINE ET LOIRE",
+  "paru": "2026-12-24",
+  "vus": 19
+ },
+ "22640001800876": {
+  "avis": 20,
+  "courriel": "missionmarches@le64.fr",
+  "idweb": "26-122912",
+  "nom": "Département des Pyrénées-Atlantiques",
+  "paru": "2026-12-20",
+  "vus": 16
+ },
+ "22700001500015": {
+  "avis": 20,
+  "courriel": "commandepublique@haute-saone.fr",
+  "idweb": "26-125269",
+  "nom": "Département de la Haute-Saône",
+  "paru": "2026-12-28",
+  "vus": 17
+ },
+ "22870851700989": {
+  "avis": 20,
+  "courriel": "marches-publics@haute-vienne.fr",
+  "idweb": "26-116548",
+  "nom": "Conseil Départemental Haute-Vienne",
+  "paru": "2026-12-02",
+  "vus": 8
+ },
+ "23130002100012": {
+  "avis": 20,
+  "courriel": "servicedesmarches@maregionsud.fr",
+  "idweb": "26-111551",
+  "nom": "Région Provence-Alpes-Côte d'Azur",
+  "paru": "2026-11-17",
+  "vus": 7
+ },
+ "24010061000080": {
+  "avis": 10,
+  "courriel": "marchespublics@3cm.fr",
+  "idweb": "26-105347",
+  "nom": "Communauté de Communes de la Côtière à Montluel",
+  "paru": "2026-10-29",
+  "vus": 8
+ },
+ "24192720100095": {
+  "avis": 16,
+  "courriel": "marches.publics@tulleagglo.fr",
+  "idweb": "26-49018",
+  "nom": "Communauté d'agglomération de Tulle - Tulle agglo",
+  "paru": "2026-05-20",
+  "vus": 4
+ },
+ "24370075400035": {
+  "avis": 20,
+  "courriel": "commandepublique@tours-metropole.fr",
+  "idweb": "26-122337",
+  "nom": "Tours métropole Val de Loire",
+  "paru": "2026-12-17",
+  "vus": 7
+ },
+ "24440040400129": {
+  "avis": 20,
+  "courriel": "contact.marches@nantesmetropole.fr",
+  "idweb": "26-124609",
+  "nom": "Nantes Métropole",
+  "paru": "2026-12-24",
+  "vus": 20
+ },
+ "24440064400013": {
+  "avis": 20,
+  "courriel": "carenemarchespublics@saintnazaireagglo.fr",
+  "idweb": "26-123927",
+  "nom": "Saint-Nazaire Agglomération -  la Carene",
+  "paru": "2026-12-22",
+  "vus": 13
+ },
+ "24490001500011": {
+  "avis": 20,
+  "courriel": "marches.dag@angersloiremetropole.fr",
+  "idweb": "26-124080",
+  "nom": "Angers Loire Metropole (49)",
+  "paru": "2026-12-24",
+  "vus": 15
+ },
+ "24600037600078": {
+  "avis": 20,
+  "courriel": "achats@pays-clermontois.fr",
+  "idweb": "26-83612",
+  "nom": "CC du Clermontois",
+  "paru": "2026-08-28",
+  "vus": 9
+ },
+ "24600092100022": {
+  "avis": 7,
+  "courriel": "marchespublics@ccpoh.fr",
+  "idweb": "25-143112",
+  "nom": "Communauté de Communes des Pays de l'Oise et d'Halatte (60)",
+  "paru": "2025-12-31",
+  "vus": 5
+ },
+ "24660041500102": {
+  "avis": 3,
+  "courriel": "marches-publics@roussillon-conflent.fr",
+  "idweb": "25-112519",
+  "nom": "Communauté de communes Roussillon Conflent",
+  "paru": "2025-10-09",
+  "vus": 1
+ },
+ "24710058900099": {
+  "avis": 20,
+  "courriel": "service.marches@chalonsursaone.fr",
+  "idweb": "26-121110",
+  "nom": "Ville de Chalon-sur-Saône",
+  "paru": "2026-12-17",
+  "vus": 20
+ },
+ "24890033400033": {
+  "avis": 20,
+  "courriel": "marchespublics@grand-senonais.fr",
+  "idweb": "26-118645",
+  "nom": "Communauté d&#039;Agglomération du Grand Sénonais",
+  "paru": "2026-12-08",
+  "vus": 12
+ },
+ "24974010100038": {
+  "avis": 20,
+  "courriel": "marche@tco.re",
+  "idweb": "26-125334",
+  "nom": "Communauté d'Agglomération Territoire de la Côte Ouest (974)",
+  "paru": "2026-12-29",
+  "vus": 20
+ },
+ "24974011900063": {
+  "avis": 20,
+  "courriel": "achat.marche@cinor.re",
+  "idweb": "26-124009",
+  "nom": "COMMUNAUTE INTERCOMMUNALE NORD REUNION",
+  "paru": "2026-12-23",
+  "vus": 20
+ },
+ "26220050400088": {
+  "avis": 4,
+  "courriel": "commande.publique@lannion.bzh",
+  "idweb": "26-61562",
+  "nom": "Mairie de lannion",
+  "paru": "2026-06-24",
+  "vus": 3
+ },
+ "92993941100013": {
+  "avis": 20,
+  "courriel": "mp_achats@saintdenis.fr",
+  "idweb": "26-116796",
+  "nom": "VILLE DE SAINT-DENIS",
+  "paru": "2026-12-04",
+  "vus": 15
+ }
+}

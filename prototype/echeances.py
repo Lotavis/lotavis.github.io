@@ -1753,21 +1753,30 @@ def compter_titres(con, fiches: list) -> None:
     montant non plus : le nombre est donc un minimum, et la fiche dit « au moins »."""
     sirets = sorted({f["acheteur_siret"] for f in fiches if re.fullmatch(r"\w+", f.get("acheteur_siret") or "")})
     groupes: dict[tuple, list] = {}
-    for ref, siret, objet, signe, tits, montant in sorted(con.execute(f"""
+    for ref, siret, objet, signe, tits, montant, versions in sorted(con.execute(f"""
         SELECT id, acheteur_id, min(objet) FILTER (WHERE donneesActuelles), min(dateNotification),
                list(DISTINCT left(titulaire_id, 9)) FILTER (WHERE donneesActuelles AND titulaire_id IS NOT NULL),
-               min(montant) FILTER (WHERE donneesActuelles)
+               min(montant) FILTER (WHERE donneesActuelles), list(DISTINCT montant) FILTER (WHERE montant > 0)
         FROM read_parquet('{URL}') WHERE acheteur_id IN ({",".join(f"'{s}'" for s in sirets)})
         GROUP BY uid, id, acheteur_id""").fetchall(), key=lambda r: (len(r[0] or ""), r[0] or "", r[1])):
         if signe:
             groupes.setdefault((siret, _titre(objet)), []).append(
-                (re.sub(r"[^a-z0-9]", "", (ref or "").lower()), signe, frozenset(tits or ()), montant))
+                (re.sub(r"[^a-z0-9]", "", (ref or "").lower()), signe, frozenset(tits or ()), montant, frozenset(versions or ())))
+
+    def copie(d: tuple, tits, signe_, versions) -> bool:
+        """Contrôle n° 69 (Habitat du Gard 20235075XX) : la seconde ligne n'a pas d'entreprise et porte le montant d'avant
+        l'avenant. Même jour, même entreprise ou aucune, un montant commun parmi toutes les versions : le même contrat."""
+        if any(d[0] in paire for paire in DOUBLONS_ECARTES):      # référence coupée : ses montants sont ceux de plusieurs lots (Terres de Loire)
+            return False
+        return d[3] == signe_ and bool(d[4] & versions) and (not d[1] or not tits or d[1] == tits)
+
     for f in fiches:
         signe = date.fromisoformat(f["notifie_le"])
         distincts: list = []
-        for ref, s_, tits, montant in groupes.get((f["acheteur_siret"], _titre(f["objet"])), ()):
-            if abs((s_ - signe).days) <= 183 and not any(_meme_declaration(*d, ref, tits, montant) for d in distincts):
-                distincts.append((ref, tits, montant))
+        for ref, s_, tits, montant, versions in groupes.get((f["acheteur_siret"], _titre(f["objet"])), ()):
+            if abs((s_ - signe).days) <= 183 and not any(_meme_declaration(*d[:3], ref, tits, montant) or copie(d, tits, s_, versions)
+                                                         for d in distincts):
+                distincts.append((ref, tits, montant, s_, versions))
         # jamais moins que ce que la page montre (Erilia, 25/12/2026 : « au moins 7 » dans un groupe de 9 fiches)
         montres = {g["reference"] for g in fiches if g["acheteur_siret"] == f["acheteur_siret"]
                    and _titre(g["objet"]) == _titre(f["objet"])

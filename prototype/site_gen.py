@@ -436,7 +436,8 @@ def quoi_dire(c: dict) -> str:
             f"« Bonjour, [nom], entreprise {de} à [ville]. Qui s'occupe de vos contrats {de} ? »\n\n"
             f"« Vous avez un contrat signé le {datetime.fromisoformat(c['notifie_le']):%d/%m/%Y}{esc(ref)} : {esc(objet.rstrip(' .'))}{'' if objet.endswith('…') else '.'} Quand se "
             "termine-t-il ? Comptez-vous le relancer, et sur quelle plateforme ? »\n\n"
-            "Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas. "
+            + ("" if (coordonnees_contrat(c) or {}).get("mel_avis") else
+               "Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas. ") +
             "Cet acheteur a d'autres contrats sur cette page ? Parlez-en dans le même coup de téléphone.</p></details>")
 
 
@@ -1135,7 +1136,7 @@ def page(fichier: str, title: str, desc: str, body: str, index: bool = True, ext
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : {date.today():%d/%m/%Y}.
 Lotavis n'est pas un service de l'administration.</p>
-<a href="guide.html">Guide</a><a href="repondre.html">Répondre à un appel d'offres</a><a href="a-propos.html">À propos</a></footer>
+<a href="guide.html">Guide</a><a href="repondre.html">Répondre à un appel d'offres</a><a href="a-propos.html">À propos</a><a href="a-propos.html#mentions">Mentions légales</a></footer>
 {JS}</body></html>"""
 
 
@@ -1168,15 +1169,22 @@ def coordonnees_annuaire(c: dict) -> dict | None:
 
 
 _AVIS_CONTACTS = None
+_MELS_MARCHES = None
 
 
 def coordonnees_contrat(c: dict) -> dict | None:
     """L'annuaire de l'administration d'abord ; s'il n'a ni téléphone ni e-mail, le contact de service que l'acheteur
     écrit dans ses appels d'offres (contacts_avis.json, relu à la main, écrit par avis_contacts.py)."""
-    global _AVIS_CONTACTS
+    global _AVIS_CONTACTS, _MELS_MARCHES
     co = coordonnees_annuaire(c)
     if co and (co.get("telephone") or co.get("courriel")):
-        return co
+        # Contrôle n° 68 (Vélizy, Castelnau-le-Lez) : l'annuaire donne l'e-mail de l'accueil, parfois celui de la communication,
+        # quand les avis de l'acheteur donnent celui du service des marchés. Cherché par outils/contacts_marches.py, relu à la main.
+        if _MELS_MARCHES is None:
+            f = Path(__file__).parent / "mels_marches.json"
+            _MELS_MARCHES = json.loads(f.read_text()) if f.exists() else {}
+        mel = _MELS_MARCHES.get(c.get("acheteur_siret"))
+        return {**co, "courriel": mel["courriel"], "mel_avis": mel} if mel else co
     if _AVIS_CONTACTS is None:
         f = Path(__file__).parent / "contacts_avis.json"
         _AVIS_CONTACTS = json.loads(f.read_text()) if f.exists() else {}
@@ -1300,7 +1308,9 @@ def bloc_contact(c: dict, place: str = "fiche") -> str:
     if tel:
         CONTACTS_DITS.add(cle)
     if boutons:
-        quoi = "Numéro et e-mail de l'accueil" if tel and courriel else "Numéro de l'accueil" if tel else "E-mail de l'accueil"
+        mel_avis = co.get("mel_avis") if courriel else None
+        quoi = ("Numéro et e-mail de l'accueil" if tel and courriel and not mel_avis else "Numéro de l'accueil" if tel else
+                "E-mail de l'accueil")
         source = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">annuaire officiel ↗</a>' if fiche
                   else "annuaire officiel")
         quand = f", fiche mise à jour le {co['mis_a_jour']}" if co.get("mis_a_jour") else ""
@@ -1316,8 +1326,12 @@ def bloc_contact(c: dict, place: str = "fiche") -> str:
             quoi = quoi.replace("de l'accueil", "de l'acheteur")
             source = (f'<a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(co["idweb"])}" target="_blank" rel="noopener">'
                       f'un de ses appels d\'offres ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
-        out += (f'<p class="source">{quoi} : demandez le service technique ou le service des marchés. '
-                f'Source : {source}{quand}.'
+        du_service = (f'E-mail du service des marchés, lu dans <a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(mel_avis["idweb"])}" '
+                      f'target="_blank" rel="noopener">un de ses appels d\'offres ↗</a>, paru le '
+                      f'{datetime.fromisoformat(mel_avis["paru"]):%d/%m/%Y}.' if mel_avis else "")
+        out += ('<p class="source">'
+                + (f'{quoi} : demandez le service technique ou le service des marchés. Source : {source}{quand}.' if tel or not mel_avis else "")
+                + (" " if tel and mel_avis else "") + du_service
                 + (" Avant d'envoyer l'e-mail, complétez les mots entre [crochets]." if courriel else "") + "</p>")
         if tel and not deja_ouvert(c):
             out += quoi_dire(c)
@@ -2142,6 +2156,9 @@ def duree_avis(ao: dict) -> str | None:
 
 
 EN_OPTION = "<small>Certains travaux sont en option</small>"
+# Contrôle n° 69 (Monte Cristo) : l'option ne porte que sur ces lots, écrits dans l'avis. 13 avis ont une option,
+# le contrôle en a relevé 5 rattachées à des lots, relues le 29/12/2026 ; 26-124661 garde la mention, l'option y dépasse ces lots.
+OPTION_LOTS_LUS = {"26-118225": {2}, "26-123849": {15}, "26-117655": {1}, "26-116805": {1, 3, 5}}
 
 
 def _duree_dite(mois: float) -> str:
@@ -2927,7 +2944,7 @@ def visite_txt(ao: dict) -> str:
 
 
 _INSCRIPTION = re.compile(r"(?i)à l['’]improviste|\bs['’]\s?(?:inscri|enregistr)|\binscriptions?\b(?! (?:au|sur (?:un|le|l.un des)|à (?:un|l.un des)) (?:registre|r[ôo]le|tableau|ordre|répertoire))|contacter préalablement|"
-                          r"(?:confirm|indiqu)er (?:leur|votre|sa) (?:présence|venue|participation)|prévenir au moins|"
+                          r"(?:confirm|indiqu)er (?:leur|votre|sa) (?:présence|venue|participation)|confirmation de (?:leur |votre |sa )?présence|prévenir au moins|"
                           r"(?:prise|prendre|prendront|fixer|demand\w*)(?: \w+){0,2} (?:de |d['’])?(?:un )?(?:rendez.?vous|rdv)|"
                           r"(?:sur|par) (?:prise de )?(?:rendez.?vous|rdv)|(?:prendre|prendront) (?:contact|attache)")
 
@@ -2936,7 +2953,7 @@ def visite_sur_inscription(texte: str) -> bool:
     """L'avis demande de s'inscrire ou de prendre rendez-vous pour la visite. Regard extérieur du 26/12 (peinture,
     Saint-Denis, 26-123742) : « je pourrais rater la visite ». Lu le 26/12/2026 sur 78 avis ; « lieu du rendez-vous » et
     « rendez-vous à l'école » ne sont pas une inscription."""
-    return any(_INSCRIPTION.search(texte[max(0, m.start() - 120):m.end() + 420]) for m in re.finditer(r"(?i)\bvisites?\b", texte))
+    return any(_INSCRIPTION.search(texte[max(0, m.start() - 120):m.end() + 420]) for m in re.finditer(r"(?i)\bvisites?(?:Detail)?\b", texte))
 
 
 def fourchette_avis(ao: dict) -> tuple | None:
@@ -3376,6 +3393,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     # l'option en dernier : lues à la suite, « en option » puis « pour l'ensemble des lots » disaient que tous les lots sont en option
     duree = ao.get("_duree") or ""
     option = EN_OPTION if duree.endswith(EN_OPTION) else ""
+    if option and (seuls := OPTION_LOTS_LUS.get(ao.get("idweb"))):
+        miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", l) for l in ao.get("lots_elec") or [] if not l.startswith("Marché entier")]
+        if miens and all(miens) and not {int(m[1]) for m in miens} & seuls:
+            option = ""
     duree_txt = f"<div><dt>Durée du marché</dt><dd>{duree.replace(EN_OPTION, '')}{tous_lots}{option}</dd></div>" if duree else ""
     lien, hote = ao.get("_dossier") or ("", "")
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>.' if ref else "")
@@ -4936,7 +4957,7 @@ def main() -> None:
                 "<h1>Cette page n'existe pas, ou plus</h1>"
                 '<p class="lead">Les listes changent chaque jour : un marché clôturé disparaît.</p>'
                 '<p><a class="btn" href="/">Revenir à l\'accueil</a></p>', index=False)
-    for rel in ('href="./#', 'href="./"', 'href="guide.html"', 'href="repondre.html"', 'href="a-propos.html"'):
+    for rel in ('href="./#', 'href="./"', 'href="guide.html"', 'href="repondre.html"', 'href="a-propos.html"', 'href="a-propos.html#mentions"'):
         p404 = p404.replace(rel, rel.replace('href="./', 'href="/').replace('href="g', 'href="/g').replace('href="r', 'href="/r')
                             .replace('href="a-', 'href="/a-'))
     (out / "404.html").write_text(p404)
@@ -4968,7 +4989,7 @@ GUIDE = """
 <h2>1. Trouvez la bonne personne</h2>
 <p>Dans une mairie ou un établissement public, deux services comptent : le <strong>service technique</strong>
 (il connaît le besoin) et le <strong>service des marchés</strong>, parfois appelé « commande publique »
-(il lance la procédure). Sur chaque fiche Lotavis, vous avez le téléphone et l'e-mail de l'accueil quand
+(il lance la procédure). Sur chaque fiche Lotavis, vous avez le téléphone de l'accueil et un e-mail quand
 l'annuaire officiel de l'administration ou un avis récent de l'acheteur les donne : demandez l'un de ces deux services. Dans une petite commune, écrivez au secrétariat de mairie.</p>
 
 <h2 id="message">2. Présentez-vous en quelques lignes</h2>
@@ -5081,7 +5102,20 @@ avez déjà vus. Elle reste sur votre appareil : nous ne la recevons pas.</p>
 aucun compte à créer, aucune carte bancaire demandée.</p>
 <p>Une erreur sur une fiche, une question ? Écrivez à <a href="mailto:contact@lotavis.fr">contact@lotavis.fr</a>. Pour une erreur,
 donnez la référence du contrat ou le numéro de l'avis. Pour répondre à un marché, c'est l'acheteur qu'il faut contacter, pas Lotavis.</p>
-<p>Les mentions légales complètes seront ajoutées sur cette page.</p>"""
+MENTIONS"""
+
+# Cas A, choisi le 29/12/2026 (Hugo a laissé le choix) : site non professionnel, l'identité n'est donnée qu'à l'hébergeur.
+# Le texte affirme que GitHub la connaît : il ne s'affiche qu'une fois que Hugo a dit l'avoir remplie. À la première vente,
+# passer au cas B avant d'encaisser (docs/MENTIONS-LEGALES.md).
+IDENTITE_CHEZ_GITHUB = True      # confirmé par Hugo le 29/12/2026
+MENTIONS = """<h2 id="mentions">Mentions légales</h2>
+<p>Lotavis est un site gratuit, tenu à titre non professionnel par Hugo. Contact :
+<a href="mailto:contact@lotavis.fr">contact@lotavis.fr</a>.</p>
+<p>Son identité a été communiquée à l'hébergeur, comme le permet l'article 1-1 de la loi n° 2004-575 du 21 juin 2004.</p>
+<p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis,
+<a href="https://github.com/contact" target="_blank" rel="noopener">github.com/contact ↗</a>.</p>"""
+A_PROPOS = A_PROPOS.replace("MENTIONS", MENTIONS if IDENTITE_CHEZ_GITHUB else
+                            "<p>Les mentions légales complètes seront ajoutées sur cette page.</p>")
 
 
 if __name__ == "__main__":
