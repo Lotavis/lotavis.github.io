@@ -477,6 +477,16 @@ def deja_ouvert(c: dict) -> bool:
     return bool(ao) and ao.get("sur", True) and (ao.get("date_limite") or "9")[:10] >= date.today().isoformat()
 
 
+def avant_le(ao: dict, dep: str) -> str:
+    """« avant le 07/01/2027 à 12h00 » : date limite d'une relance ouverte, à l'heure écrite par l'acheteur quand elle est connue.
+    Pas outre-mer : l'heure écrite y est tantôt locale, tantôt celle de Paris."""
+    if not ao.get("date_limite"):
+        return ""
+    jour = datetime.fromisoformat(ao["date_limite"])
+    jour = jour.astimezone(ZoneInfo("Europe/Paris")) if jour.tzinfo else jour
+    return f" avant le {jour:%d/%m/%Y}" + (f" à {ao['heure']}" if ao.get("heure") and dep not in FUSEAUX else "")
+
+
 def message_pret(c: dict) -> str:
     if deja_ouvert(c):
         return ""
@@ -1228,6 +1238,9 @@ def coordonnees_contrat(c: dict) -> dict | None:
     """L'annuaire de l'administration d'abord ; s'il n'a ni téléphone ni e-mail, le contact de service que l'acheteur
     écrit dans ses appels d'offres (contacts_avis.json, relu à la main, écrit par avis_contacts.py)."""
     global _AVIS_CONTACTS, _MELS_MARCHES
+    if (c.get("acheteur_siret") or "")[:9] in ("445520398", "446320285") and "secteur Caudry" in (c.get("objet_lisible") or c["objet"]):
+        return {"courriel": "caudry@groupe-sai.fr", "lieu": "de l'agence de Caudry", "nom": "Avesnoise Promocil", "paru": "2026-12-30",
+                "site": "https://www.groupe-sai.fr/contact", "telephone": "03 27 75 71 00"}       # contrôle n° 83 : l'agence du secteur
     co = coordonnees_annuaire(c)
     if co and (co.get("telephone") or co.get("courriel")):
         # Contrôle n° 68 (Vélizy, Castelnau-le-Lez) : l'annuaire donne l'e-mail de l'accueil, parfois celui de la communication,
@@ -1457,6 +1470,13 @@ def avec_sigles(fiche: str) -> str:
     return avant + note + balise + apres
 
 
+# Contrôle n° 83 : le montant signé est très loin de celui de l'avis d'origine ; « en général un maximum » serait faux. Avis lus le 30/12/2026.
+MONTANTS_ORIGINE = {
+    ("271927212", "202323005800"): ("4 800 000 € pour 48 mois", "23-155837"),       # Corrèze Habitat, chaufferies
+    ("130025810", "2177901"): ("160 000 € pour chaque lot", "22-141507"),           # rectorat de Normandie, chéneaux
+}
+
+
 def card_fin(c: dict, place: str = "fiche") -> str:
     d = datetime.fromisoformat(c["fin_estimee"])
     reste = mois_restants(c["fin_estimee"])
@@ -1472,8 +1492,7 @@ def card_fin(c: dict, place: str = "fiche") -> str:
                  f'{" (clos)" if clos else ""} : il remplace peut-être ce contrat. '
                  f'<a href="{esc(ao_.get("url") or "")}" target="_blank" rel="noopener">Vérifier l\'avis ↗</a></span>')
     elif ao_:
-        quand = (f" avant le {datetime.fromisoformat(ao_['date_limite']).astimezone(ZoneInfo('Europe/Paris')):%d/%m/%Y}"
-                 if ao_.get("date_limite") else "")
+        quand = avant_le(ao_, c["dep"])
         tags += (f'<span class="tag fort">Déjà remis en concurrence : l\'appel d\'offres est ouvert, répondez{quand}. '
                  f'<a href="{esc(ao_.get("url") or "")}" target="_blank" rel="noopener">Voir l\'avis ↗</a></span>')
         lot_ = LOTS_RELANCE.get((c.get("reference"), ao_.get("idweb")))
@@ -1567,6 +1586,10 @@ def card_fin(c: dict, place: str = "fiche") -> str:
         tags = (f'<span class="tag fort">Deux montants publiés : {euro(c["montant"])} dans les données des contrats signés, '
                 f'{euro(c["montant_autre"])} dans <a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(c["montant_autre_avis"])}" '
                 'target="_blank" rel="noopener">l\'avis d\'attribution ↗</a>. Demandez à l\'acheteur lequel est le bon</span>') + tags
+    if dit := MONTANTS_ORIGINE.get(((c.get("acheteur_siret") or "")[:9], c.get("reference"))):
+        tags = (f'<span class="tag fort"><a href="https://www.boamp.fr/pages/avis/?q=idweb:{dit[1]}" target="_blank" rel="noopener">'
+                f"L'avis d'origine ↗</a> annonçait {esc(dit[0])} : demandez à l'acheteur combien il a vraiment dépensé</span>"
+                + tags.replace(". Le montant est en général un maximum, pas une somme garantie", ""))
     titre, cadre = titre_clair(c.get("objet_lisible") or propre(c["objet"]))
     titre = re.sub(r"\bsis (?=du (?:Haut|Bas)-Rhin)", "SIS ", titre)      # service d'incendie et de secours (contrôle n° 58)
     if cadre and "Accord-cadre" not in tags:
@@ -2376,6 +2399,16 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 
 # Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
 DUREES_LUES = {
+    # Durée écrite pour chaque lot, que la fiche taisait ; cases et phrases lues le 30/12/2026
+    "26-114743": "13 mois, préparation comprise", "26-122959": "22 mois, préparation comprise", "26-123560": "33 mois, préparation comprise",
+    "26-120177": "jusqu'au 21/02/2028, renouvelable une fois 1 an",
+    "26-124181": "6 mois pour le lot 3", "26-123740": "2 ans pour le lot d'éclairage", "26-120782": "51 mois pour le lot 2, préparation comprise",
+    "26-119180": "jusqu'au 31/12/2033 pour le lot 2", "26-125039": "jusqu'au 31/12/2030 au plus tard, renouvellements compris",
+    "26-124832": "4 ans pour vos lots",
+    "26-124655": "2 ans, garantie de 12 mois comprise",       # contrôle n° 84
+    ("26-124905", "electricite"): "265 jours pour le lot 11", ("26-124905", "cvc"): "265 jours pour le lot 12",
+    ("26-124905", "peinture"): "14 jours pour le lot 10", ("26-124905", "couverture"): "3 mois pour le lot 2, 40 jours pour le lot 3",
+    ("26-124905", "menuiserie"): "1 mois pour le lot 5, 3 mois pour le lot 7",
     "26-122263": "5 mois", "26-125344": "20 mois",       # contrôle n° 83
     "26-123714": "4 mois pour les lots 4 et 5, 5 mois pour le lot 3",
     # contrôle n° 82 : durée écrite dans une phrase, absente de la fiche ; phrases lues le 30/12/2026
@@ -2883,9 +2916,8 @@ def fiches_fin(liste: list) -> str:
         titre = re.sub(r"(?i)[\s(:,-]*\blots?\s*(n\s*°?\s*)?\d+[a-z]?\b.*$", "",
                        g[0].get("objet_lisible") or propre(g[0]["objet"])).strip(" -:,(")
         # Regard extérieur du 23/12 : « répondez avant le 05/01 » ne se voyait qu'une fois les lots dépliés
-        dates = [c["appel_ouvert"].get("date_limite") for c in g if (c.get("appel_ouvert") or {}).get("sur")]
-        presse = min((d for d in dates if d), default="")
-        quand = f" avant le {datetime.fromisoformat(presse).astimezone(ZoneInfo('Europe/Paris')):%d/%m/%Y}" if presse else ""
+        dates = [c["appel_ouvert"] for c in g if (c.get("appel_ouvert") or {}).get("sur")]
+        quand = avant_le(min((a for a in dates if a.get("date_limite")), key=lambda a: a["date_limite"], default={}), g[0]["dep"])
         ouvert = (f'<p><span class="tag fort">Déjà remis en concurrence{"" if len(dates) == len(g) else f" pour {len(dates)} des {len(g)} {voir}"} : '
                   f'répondez{quand}</span></p>'
                   if dates else "")
@@ -3598,6 +3630,9 @@ ATTESTATIONS_LUES = {
     ("26-117024", "electricite"): "L'avis exige 15 personnes au moins dans l'entreprise et Qualifelec Mgti classe 3 pour le lot 14, 10 personnes et la Qualibat 5912 pour le lot 16, 2 personnes et des références pour le lot 20, ou équivalent",
     ("26-117024", "menuiserie"): "L'avis exige 10 personnes au moins dans l'entreprise, la Qualibat 3521 ou équivalent pour le lot 7, des références pour le lot 9",
     ("26-117024", "peinture"): "L'avis exige 10 personnes au moins dans l'entreprise et des références pour le lot 10",
+    # contrôle n° 84
+    ("26-124655", None): "Au moins un chantier de menuiseries extérieures sur monument historique, en site occupé, dans les cinq dernières années : c'est le minimum exigé",
+    ("26-121566", None): "Le contrat comprend des documents « en diffusion restreinte » : le dossier dit quelles précautions prendre",
     ("26-124328", None): "Le marché comprend aussi le désamiantage, les faux plafonds, la peinture, les sols et les cloisons",       # contrôle n° 79
     ("26-108597", None): "Un certificat de qualification, ou équivalent, est à joindre : voir l'article 2.14 du règlement de la consultation",
 }
@@ -3638,9 +3673,13 @@ RENDEZ_VOUS_LUS = {
 REFERENCES_ADMISES = {"26-122023", "26-114611", "26-123894"}
 
 
+# La mention lue à la main dit déjà quelle expérience des monuments historiques est exigée (contrôle n° 84)
+ATTESTATIONS_MH = {("26-124655", None)}
+
+
 def exigences_txt(ao: dict) -> str:
     out = ""
-    if ao.get("_mh"):
+    if ao.get("_mh") and (ao.get("idweb"), None) not in ATTESTATIONS_MH:
         out += '<span class="tag fort">Expérience des monuments historiques demandée : références de chantiers ou qualification</span>'
     if ca := ao.get("_ca"):
         out += f'<span class="tag fort">Chiffre d\'affaires minimum exigé : {esc(re.sub(r"(?<=[0-9]) (?=[0-9€])", chr(160), ca))}</span>'
@@ -3790,7 +3829,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     qui = re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao))
     lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(sans_faute(lieu.replace('LIBOUNRE', 'LIBOURNE')))}</dd></div>" if lieu else ""
     # même regard : « 9 mois : tout en bas, on m'apprend que c'est tout le marché, pas la peinture »
-    tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 and not re.search(r"selon le lot|certains lots|pour les? lots? \d|pour vos lots", ao.get("_duree") or "") else ""
+    tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 and not re.search(r"selon le lot|certains lots|pour les? lots? (?:\d|d')|pour vos lots", ao.get("_duree") or "") else ""
     # l'option en dernier : lues à la suite, « en option » puis « pour l'ensemble des lots » disaient que tous les lots sont en option
     duree = ao.get("_duree") or ""
     option = EN_OPTION if duree.endswith(EN_OPTION) else ""
@@ -5051,7 +5090,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_contact"] = joindre.get(a.get("idweb"))
             a["_standard"] = sieges.get(a.get("idweb"))
             a["_dossier"] = dossiers.get(a.get("idweb"))
-            a["_duree"] = durees.get(a.get("idweb"))
+            a["_duree"] = DUREES_LUES.get((a.get("idweb"), metier)) or durees.get(a.get("idweb"))
             a["_options"] = options.get(a.get("idweb"))
             a["_limite_lots"] = lots_permis.get(a.get("idweb"))
             a["_tous_lots"] = a.get("idweb") in tous_coches

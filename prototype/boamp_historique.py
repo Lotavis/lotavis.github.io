@@ -39,6 +39,26 @@ def _feuilles(o, chemin=""):
         yield chemin, str(o)
 
 
+def heure_ecrite(feuilles: list, limite: str | None) -> str | None:
+    """« 12h00 » : l'heure limite des offres telle que l'acheteur l'écrit, le jour de `limite`. Contrôle n° 83 : 30 contrats
+    « déjà remis en concurrence » donnaient la date sans l'heure. Le champ de l'API n'est pas repris : il est tantôt à l'heure
+    de Paris, tantôt en temps universel. Rien si deux lots ont deux heures."""
+    if not limite:
+        return None
+    if re.search(r"T(?!00:00)\d\d:\d\d.*\+0[12]:00$", limite):       # heure lue dans la phrase du report, déjà à Paris
+        return f"{limite[11:13]}h{limite[14:16]}"
+    heures, jour = set(), ""
+    for chemin, v in feuilles:
+        if chemin.endswith("TenderSubmissionDeadlinePeriod/cbc:EndDate"):
+            jour = v[:10]
+        elif chemin.endswith("TenderSubmissionDeadlinePeriod/cbc:EndTime") and jour == limite[:10]:
+            heures.add(v[:5])
+        elif chemin.endswith("/dateReceptionOffres") and v[:10] == limite[:10] and re.match(r"T\d\d:\d\d", v[10:]):
+            heures.add(v[11:16])
+    heures -= {"00:00"}
+    return heures.pop().replace(":", "h") if len(heures) == 1 else None
+
+
 def court(r: dict) -> dict:
     """Ce qui sert au rapprochement : SIRET de l'acheteur (eForms CompanyID, FNSimple siret) et noms de lots."""
     try:
@@ -46,7 +66,9 @@ def court(r: dict) -> dict:
     except ValueError:
         d = {}
     sirets, lots = set(), []
-    for chemin, v in _feuilles(d):
+    feuilles = list(_feuilles(d))
+    limite = date_reportee(r, r.get("donnees"))
+    for chemin, v in feuilles:
         if re.search(r"(PartyLegalEntity/cbc:CompanyID(/#text)?|/siret|/codeIdentificationNational)$", chemin):
             s = re.sub(r"\D", "", v)
             if len(s) in (9, 14):
@@ -60,7 +82,7 @@ def court(r: dict) -> dict:
             lots[-1] = f"{lots[-1]} | {v[:200]}"
     return {"idweb": r.get("idweb"), "objet": r.get("objet"), "acheteur": r.get("nomacheteur"),
             "sirens": sorted(sirets), "lots": lots, "parution": r.get("dateparution"),
-            "date_limite": date_reportee(r, r.get("donnees")), "url": r.get("url_avis")}
+            "date_limite": limite, "heure": heure_ecrite(feuilles, limite), "url": r.get("url_avis")}
 
 
 # Contrôle n° 42 : 9 contrats relancés passaient, leur avis n'étant classé sous aucun de nos dix termes (« Eclairage public »,

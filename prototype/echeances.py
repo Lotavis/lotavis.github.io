@@ -21,7 +21,7 @@ import json
 import re
 import unicodedata
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -335,7 +335,7 @@ RELANCES_TED_LUES = {(s, r): avis for s, refs, avis in (
     ("780705703", "25-033-2 25-033-3",
      ("839434-2026", "2026-12-03", "2027-01-07T12:00:00+01:00", True, "Services d'astreinte de dépannages sur le patrimoine d'Inolya")),
     ("279200224", "2023-9161-01 2023-9162 2023-9163-01 2023-9164-00",
-     ("26-125359", "2026-12-30", "2027-02-08", True, "Entretien des installations de ventilation sanitaire")),
+     ("26-125359", "2026-12-30", "2027-02-08T12:00:00+01:00", True, "Entretien des installations de ventilation sanitaire")),
     # Même acheteur, même travail, mais l'avis ne nomme pas les bâtiments : « peut-être »
     ("342143955", "2022M004100 2022M003800",
      ("397364-2026", "2026-06-10", "2026-07-13", False, "Exploitation des installations de chauffage, ventilation et climatisation")),
@@ -609,7 +609,8 @@ MONTANTS_FLOUS |= {("215702218", "201967400200")}  # Florange (contrôle n° 68)
 MONTANTS_FLOUS |= {("213805625", "2023_010")}      # Vizille : 34 389 € à la signature, le double dans la version de 2025
 # Deux montants publiés pour le même contrat, sans rien pour trancher : (autre montant, avis). Région PACA, lycées d'Allauch et
 # de Châteaurenard : 401 569 € et 220 031 € dans la source, 42 672 € et 16 043 € dans l'attribution 24-6998 (contrôle n° 58).
-MONTANTS_DOUBLES = {("231300021", "2023231963"): (42672, "24-6998"), ("231300021", "2023231964"): (16043, "24-6998")}
+MONTANTS_DOUBLES = {("231300021", "2023231963"): (42672, "24-6998"), ("231300021", "2023231964"): (16043, "24-6998"),
+                    ("130023385", "20232023S2105800"): (336691, "23-74687")}       # Sorbonne, toitures : même jour, même titulaire (contrôle n° 84)
 # Titre coupé et commun à tous les lots : le nom du lot vient du code de prestation officiel (contrôle n° 58, Grand Est).
 # Ajouté après les comparaisons, comme LIEU_AU_TITRE.
 TITRE_GRAND_EST = "ACCORD-CADRE RELATIF AUX TRAVAUX D’ENTRETIEN COURANT, DE MAINTENANCE, DE MISE EN CONFORMITE ET D’AME"
@@ -865,6 +866,7 @@ TITULAIRES_LUS = {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    ("362801011", "2022umvpp0000000"): "2027-12-31",     # Vivest : 3 ans fermes « à compter du 1er janvier 2023 », puis 2 ans (471714-2022, contrôle n° 84)
     ("413782509", "24S"): "2027-06-30",                  # Vallon Vert (626112-2024)
     ("495176158", "2023170"): "2027-12-31",
     **{("630802262", f"202320230{2000 + n}"): "2027-12-31" for n in (5, 6, 7, 8)},
@@ -1706,7 +1708,7 @@ def _lot_present(objet: str, lots) -> bool:
 
 
 def _banal(mot: str) -> bool:
-    return mot.isdigit() or mot in _BANALS \
+    return mot.isdigit() or mot in _BANALS or mot.startswith("courant") \
         or any(mot.startswith(p) for ps in MOTS_METIER.values() for p in ps)
 
 
@@ -2000,7 +2002,7 @@ def sans_titulaire(objet: str | None, titulaire: str | None) -> str | None:
     # La fin doit être le nom lui-même (ou presque tout le nom) : « - Électricité » devant le titulaire
     # « SARL ELECTRICITE MARTIN » est le nom du lot, pas celui de l'entreprise.
     # (un nom court comme « ISS » se trouve dans « assainissement » : il doit être toute la fin)
-    if any(q.lower().startswith(w) for ws in MOTS_METIER.values() for w in ws if len(w) >= 5):
+    if q.lower().startswith("courant") or any(q.lower().startswith(w) for ws in MOTS_METIER.values() for w in ws if len(w) >= 5):
         return objet          # « - Couverture » devant « COUVERTURE DUPONT » : le nom du lot (revue de code n° 9)
     if t and len(q) >= 3 and len(tete.strip()) >= 12 and (
             (t in q if len(t) >= 5 else q == t) or (q in t and len(q) >= 0.6 * len(t))
@@ -2548,6 +2550,8 @@ def main() -> None:
                 reports[i] = r["datelimitereponse"]
     for h in {id(h): h for hs in (*avis_par_siren.values(), sans_siren) for h in hs}.values():
         if h["idweb"] in reports:
+            if not h.get("date_limite") or datetime.fromisoformat(h["date_limite"]) != datetime.fromisoformat(reports[h["idweb"]]):
+                h["heure"] = None         # l'heure lue était celle d'avant le report, même s'il ne change que l'heure
             h["date_limite"] = reports[h["idweb"]]
     vides = {"objet", "autres", "petits", "annexes", "gestion", "centre", "cite", "universite", "ghu", "ght", "contrat",
              "air", "groupe", "zone", "secteur"}
@@ -2604,6 +2608,7 @@ def main() -> None:
         if ted := RELANCES_TED_LUES.get((siren, f["reference"])):
             num, paru, limite, sur, objet = ted
             avis = {"idweb": num, "parution": paru, "date_limite": limite, "objet": objet,
+                    "heure": f"{limite[11:13]}h{limite[14:16]}" if limite and "T" in limite else None,
                     "url": f"https://www.boamp.fr/pages/avis/?q=idweb:{num}" if re.match(r"\d\d-\d+$", num) else _TED + num}
         # une référence tronquée (« 20 ») couvre plusieurs contrats : la clé porte alors aussi la date de signature
         lue = RELANCES_BOAMP_LUES.get((siren, f["reference"])) \
@@ -2653,7 +2658,7 @@ def main() -> None:
                                      "relance_boamp_close_le": fin_avis})
             continue
         if avis:
-            f["appel_ouvert"] = {"idweb": avis["idweb"], "date_limite": avis.get("date_limite"),
+            f["appel_ouvert"] = {"idweb": avis["idweb"], "date_limite": avis.get("date_limite"), "heure": avis.get("heure"),
                                  "url": avis.get("url"), "objet": avis["objet"], "sur": sur,
                                  "parution": avis.get("parution")}
         reste.append(f)

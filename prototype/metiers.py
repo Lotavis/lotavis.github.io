@@ -31,7 +31,7 @@ HORS_METIER = {
 # Le code CPV est saisi par l'acheteur, parfois pour tout le marché et pas pour le lot : « lot 1 peinture »
 # rangé en couverture (contrôle n° 4). Si l'objet nomme un autre métier et pas le sien, la fiche sort.
 MOTS_METIER = {
-    "electricite": ("electri", "eclairage", "courant", "cablage", "luminaire", "photovolt", "alarme", "ssi",
+    "electricite": ("electri", "eclairage", "courant f", "courants f", "courant electr", "cablage", "luminaire", "photovolt", "alarme", "ssi",
                     "incendie", "groupe electrogene", "haute tension", "basse tension"),
     "cvc": ("chauff", "plomb", "clim", "ventil", "sanitaire", "cvc", "thermi", "froid", "gaz", "chaud", "vmc",
             "eau", "pompe", "aeraul", "frigor"),

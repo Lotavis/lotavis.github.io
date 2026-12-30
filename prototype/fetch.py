@@ -281,8 +281,9 @@ def date_rectifiee(donnees, parution: str | None = None) -> str | None:
                                  + r'".{0,200}?"lireDate"\s*:\s*"(\d{4}-\d\d-\d\dT\d\d:\d\d)', texte, re.S))), None)
     if m:
         return _iso_paris(m.group(1)[:4], m.group(1)[5:7], m.group(1)[8:10], m.group(1)[11:13], m.group(1)[14:16])
-    m = re.search(r"(?:r[ée]ception|remise|d[ée]p[oô]t)\s+des\s+(?:plis|offres|candidatures)[^.]{0,120}?lire\s*:?\s*\\?\"?\s*"
+    m = re.search(r"(?:r[ée]ception|remise|d[ée]p[oô]t)\s+des\s+(?:plis|offres|candidatures)[^.]{0,120}?(?<!lieu de\s)lire\s*:?\s*\\?\"?\s*"
                   r"(?:le\s+)?(\d\d)/(\d\d)/(\d{4})(?:\D{0,25}?(\d{1,2})\s*[:hH]\s*(\d\d)?)?", texte, re.I | re.S)
+    # contrôle n° 84 (26-119329) : « au lieu de lire le 15/01, il convient de lire le 29/01 » gardait l'ancienne date
     if m:
         j, mo, a, h, mi = m.groups()
         if h is None or int(h) > 23:
