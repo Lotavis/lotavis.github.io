@@ -989,7 +989,7 @@ SIGLES_ACHETEUR = {
     "aura", "paca", "sivom", "sivu", "crous", "sictom", "smictom", "ccas", "cias", "sdis", "opac", "oph", "chu",
     "chr", "chru", "ght", "cnrs", "inrae", "drac", "ddt", "ddtm", "dreal", "cpam", "caf", "sncf", "ratp", "edf",
     "onf", "vnf", "cci", "cma", "siaep", "sde", "sdea", "sieds", "sem", "spl", "epfl", "epfli", "ephad", "ehpad",
-    "msa", "ars", "dgfip", "ddfip", "drfip", "dpgil", "sgami", "esid", "usid", "ugap", "cea", "insa", "iut", "hlm",
+    "msa", "ars", "dgfip", "ddfip", "drfip", "dpgil", "sgami", "esid", "usid", "ugap", "cea", "insa", "iut", "hlm", "chan", "chdlc", "psvl",
     "sa", "sas", "scic", "gip", "epic", "epa", "cdc", "cnfpt", "cdg", "sidec", "syded", "sydev", "sdee", "sdec",
 }
 
@@ -2589,7 +2589,12 @@ PLATEFORMES = re.compile(r"(?:^|\.)(?:marches-publics\.gouv\.fr|marches-publics\
                          r"marches\.megalis\.bretagne\.bzh|demat-ampa\.fr|marches\.ternum-bfc\.fr|webmarche\.solaere\.recia\.fr|klekoon\.com|"
                          r"marchespublics\.paysdelaloire\.fr|mpe\.mairie-marseille\.fr|marchespublics\.nantesmetropole\.fr|eguadeloupe\.com|"
                          r"profilacheteur\.meuse\.fr|plateforme\.alsacemarchespublics\.eu)$")
-PLATEFORMES_SANS_LIEN = re.compile(r"(?:^|\.)(?:achatpublic\.com|marches-securises\.fr)$")
+# Contrôle n° 78 : 42 avis sans adresse affichée, lus un par un le 30/12/2026 ; 40 en donnent une, sur ces plateformes
+PLATEFORMES_SANS_LIEN = re.compile(r"(?:^|\.)(?:achatpublic\.com|marches-securises\.fr|safetender\.com|megalis\.bretagne\.bzh|bretagne-marchespublics\.com|"
+                                   r"marchesonline\.com|centreofficielles\.com|centraledesmarches\.com|alsacemarchespublics\.eu|maximilien\.fr|"
+                                   r"eadministration\.lafibre64\.fr|ariarepro\.fr|amf28\.org|coyelaforet\.com)$|^marchespublics[.-]")
+# adresse mal écrite dans la case (« marches-public.gouv.fr », « gouv..fr »), juste dans le texte de l'avis
+DOSSIERS_LUS = {"26-111299": ("", "marches-publics.gouv.fr"), "26-121811": ("", "marches-publics.gouv.fr")}
 CASES_DOSSIER = ("/urlDocConsul", "cac:CallForTendersDocumentReference/cac:Attachment/cac:ExternalReference/cbc:URI", "/urlProfilAch",
                  "/urlProfilAcheteur", "cbc:BuyerProfileURI")
 
@@ -2602,7 +2607,11 @@ def adresse_dossier(ao: dict) -> tuple | None:
         d = json.loads(d) if isinstance(d, str) else (d or {})
     except ValueError:
         return None
-    feuilles = [(c, html.unescape(v.strip())) for c, v in _feuilles(d) if v and re.match(r"\s*https?://", v, re.I)]
+    if ao.get("idweb") in DOSSIERS_LUS:
+        return DOSSIERS_LUS[ao["idweb"]]
+    # « www.marches-securises.fr » sans « https:// » (7 avis)
+    feuilles = [(c, re.sub(r"(?i)^www\.", "https://www.", html.unescape(v.strip()))) for c, v in _feuilles(d)
+                if v and re.match(r"\s*(?:https?://|www\.)", v, re.I)]
     liens, noms = [], []
     for case in CASES_DOSSIER:
         for u in (v for c, v in feuilles if c.endswith(case)):
@@ -2610,7 +2619,7 @@ def adresse_dossier(ao: dict) -> tuple | None:
                 p = urllib.parse.urlsplit(u)
             except ValueError:
                 continue
-            hote = (p.hostname or "").removeprefix("www.")
+            hote = (p.hostname or "").removeprefix("www.").removeprefix("api.publication.").removeprefix("demat.")
             hote = re.sub(r"^.+\.(?=(?:e-marchespublics|achatpublic)\.com$|marches-securises\.fr$|(?:aws-achat|marches-publics)\.info$)", "", hote)   # tient sur un téléphone
             if PLATEFORMES.search(hote) and re.search(r"\d{4,}", p.path + "?" + p.query) and not re.search(r"\s", u):
                 liens.append((u, hote))
@@ -2836,6 +2845,14 @@ def _cle_ville(x: str) -> str:
     return re.sub(r"\bsaint\b", "st", re.sub(r"\bsainte\b", "ste", x))
 
 
+def ref_utile(ref: str | None) -> bool:
+    """Un code à chiffres, ou un code sans chiffre mais tapé comme tel (« HBR/LD », « REST_SCOL_TRAV », « RELC-MATISSE ») :
+    il retrouve la consultation sur la plateforme. Un nom d'acheteur ou un titre, non. 12 avis de plus le 30/12/2026."""
+    if not ref or len(ref) > 40 or re.search(r"(?i)x{3}|\.\.\.|…|voir |https?:|www\.", ref):
+        return False
+    return bool(re.search(r"\d|\w_\w|\w ?/ ?\w|^[A-Z]{3,}-[A-Z]", ref) or re.search(r"\b[A-Z]{2,}-\w+-[A-Z]{3,}", ref))
+
+
 def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
     """(référence de l'acheteur, lieu des travaux) lus dans l'avis, None quand la source n'est pas nette.
     Regard extérieur du 23/12 (électricien) : le lien du dossier ouvrait l'accueil d'un site de 990 consultations,
@@ -2859,7 +2876,7 @@ def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
                 ville, cp = adr.get("cbc:CityName"), adr.get("cbc:PostalZone")
                 lieux.add(f"{ville} ({cp})" if ville and cp else "")
     # regard extérieur du 23/12 (menuisier) : « Marché 2027XXXX », « 2026PB_TRVX_CIS_ROU...(voir DCE) » ne retrouvent rien
-    if not ref or not re.search(r"\d", ref) or len(ref) > 40 or re.search(r"(?i)x{3}|\.\.\.|…|voir ", ref):
+    if not ref_utile(ref):
         ref = None
     if ao.get("idweb") in LIEUX_DITS:
         return ref, LIEUX_DITS[ao["idweb"]]
@@ -2883,7 +2900,7 @@ def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
             connu = _cle_ville(f"{ao.get('nomacheteur') or ''} {acheteur_avis(ao)} {ao.get('objet') or ''}")
             if k and f" {k} " not in f" {connu} " and re.fullmatch(r"[A-Za-zÀ-ÿœŒ' ’-]{2,40}", v) \
                     and not re.search(r"(?i)secteur|m[ée]tropole|sites?\b|divers|d[ée]partement|r[ée]gion", v):
-                return (ref if ref and re.search(r"\d", ref) and len(ref) <= 40 else None), _lieu_lisible(v)
+                return ref, _lieu_lisible(v)
     lieu = lieux.pop() if len(lieux) == 1 else ""
     cps = re.findall(r"(?<!\d)(\d{2})\s?(\d{3})(?!\d)", lieu)
     deps = {str(x).zfill(2) for x in ao.get("code_departement") or []}      # la source écrit « 5 », pas « 05 »
@@ -3461,10 +3478,21 @@ ATTESTATIONS_LUES = {
     ("26-115924", "cvc"): _ATTESTATION_FLUIDES + " pour le lot 7",
     # contrôle n° 78
     ("26-115803", "electricite"): "Qualifications MGTI (courants forts) et CFMGTI2 (courants faibles) : niveau minimal exigé pour le lot 17",
+    ("26-124328", None): "Le marché comprend aussi le désamiantage, les faux plafonds, la peinture, les sols et les cloisons",       # contrôle n° 79
     ("26-108597", None): "Un certificat de qualification, ou équivalent, est à joindre : voir l'article 2.14 du règlement de la consultation",
 }
-# Visites et rendez-vous que la lecture automatique ne voit pas : chaque phrase lue dans l'avis (contrôle n° 78, 30/12/2026)
+# Les prochains avis du même genre : une visite proposée avec d'autres mots, jamais une exigence. Essayé sur 576 avis le 30/12/2026.
+VISITE_AUTREMENT = re.compile(r"(?:souhait|desir|peuvent|pourra|invite)[^.|]{0,80}\bvisit(?:e|er)\b|"
+                              r"\bvisites? [^.|]{0,90}(?:sur rendez|a la demande|non obligatoire|n'est pas obligatoire|facultative|pas de caractere obligatoire)")
+
+
+def visite_autrement(texte: str) -> bool:
+    texte = " ".join(sans_accent(texte or "").lower().replace("’", "'").split())
+    return bool(VISITE_AUTREMENT.search(texte)) and not re.search(r"(?<!non )(?<!pas )obligat\w+ [^.|]{0,60}visite|visites? [^.|]{0,60}(?<!pas )(?<!non )(?<!caractere )obligatoires?\b", texte)
+
+
 _VISITE_DEMANDE = "Visite du site conseillée, pas obligatoire : "
+# Visites et rendez-vous que la lecture automatique ne voit pas : chaque phrase lue dans l'avis (contrôle n° 78, 30/12/2026)
 RENDEZ_VOUS_LUS = {
     "26-108597": "L'avis demande de prendre rendez-vous avec la mairie, sans dire si c'est obligatoire : appelez-la vite",
     "26-118169": "Visite du site possible sur rendez-vous avec les services techniques : l'avis ne la dit pas obligatoire",
@@ -3472,6 +3500,8 @@ RENDEZ_VOUS_LUS = {
     "26-117120": "Visite du site possible à la demande, sur rendez-vous avec l'acheteur",
     "26-120155": _VISITE_DEMANDE + "vous la faites seul, sans rendez-vous",
     "26-120178": _VISITE_DEMANDE + "elle sert à voir les rues et les accès, pas les logements",
+    ("26-122547", "electricite"): "Visite des lieux pas obligatoire pour votre lot, le lot 8 : pour la faire, voir l'avis",
+    "26-119616": "Visite du site pas obligatoire : le terrain est nu et en libre accès",
     "26-115627": "Visite du site prévue : le règlement de la consultation dit comment, et si elle est obligatoire",
     "26-120713": "Visite du site : l'article 6.2 du règlement de la consultation dit si elle est obligatoire",
 }
@@ -3490,8 +3520,10 @@ def exigences_txt(ao: dict) -> str:
                 '<span class="tag fort">Travaux annoncés sur des matériaux amiantés (sous-section 4) et du plomb : demandez à l\'acheteur si votre lot est concerné</span>'
                 if amiante is ANNONCE_AMIANTE else
                 f'<span class="tag fort">Attestation de formation amiante (sous-section 4) demandée{amiante}</span>')
-    if rendez_vous := RENDEZ_VOUS_LUS.get(ao.get("idweb")):
+    if rendez_vous := RENDEZ_VOUS_LUS.get(ao.get("idweb")) or RENDEZ_VOUS_LUS.get((ao.get("idweb"), ao.get("_metier"))):
         out += f'<span class="tag fort">{esc(rendez_vous)}</span>'
+    elif ao.get("_visite_autrement"):
+        out += '<span class="tag">L\'avis parle d\'une visite du site, sans l\'imposer : voir l\'avis pour la faire</span>'
     if attestation := ATTESTATIONS_LUES.get((ao.get("idweb"), ao.get("_metier")), ATTESTATIONS_LUES.get((ao.get("idweb"), None))):
         out += f'<span class="tag fort">{esc(attestation)}</span>'
     # Qualifelec ne concerne que l'électricité (même regard : affiché sur une fiche de peinture)
@@ -3855,6 +3887,7 @@ def charger_fin() -> dict:
                     r["objet_lisible"] = r["objet_lisible"].rstrip(" ,;:-–/'’") + "…"
                 if (r["acheteur_siret"] or "")[:9] + "|" + r["reference"] in OBJETS_ENTIERS:
                     r["objet_lisible"] = r["objet_lisible"].rstrip("… ").replace("mer et Pins", "Mer et Pins")
+                r["objet_lisible"] = re.sub(r"\bsa (d['’]HLM)\b", r"SA \1", r["objet_lisible"])       # contrôle n° 78
                 r["acheteur_lisible"] = ville_dans_nom(nom_acheteur(corriger(r["acheteur"], table)), r.get("ville"))
                 for d in deps_contrat(r):
                     groups[(r["metier"], d)].append(r)
@@ -3992,6 +4025,7 @@ def apprendre_nuts(aos: list) -> None:
 
 # Lieu lu dans l'avis quand la source ne donne que le siège de l'acheteur (contrôle n° 41 : 77 avis relus, 3 mal placés).
 LIEUX_AVIS_LUS = {
+    "26-119851": ["78", "92"],          # SID Île-de-France : « Yvelines (78) et Hauts-de-Seine (92) » (contrôle n° 79)
     "26-123242": ["92", "93", "94"],    # Sipperec, siège à Paris : communes de la périphérie (Sceaux, Livry-Gargan, Orly…)
     # Région Auvergne-Rhône-Alpes, siège à Lyon : 13 lots « 1 - ALLIER » … « 13 - HAUTE SAVOIE », tous dans le seul Rhône
     "26-111095": ["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"],
@@ -4827,6 +4861,8 @@ def charger_ouverts(sources: list) -> dict:
             a["_visite"] = visites.get(a.get("idweb"))
             a["_visite_autres"] = visite_des_autres(textes[a.get("idweb")], (a["_visite"] or (None,))[0])
             a["_visite_libre"] = libres.get(a.get("idweb"))
+            a["_visite_autrement"] = (not (a["_visite"] or a["_visite_libre"] or dites.get(a.get("idweb")) or a["_visite_autres"])
+                                      and visite_autrement(textes[a.get("idweb")]))
             a["_visite_dite"], a["_visite_an"] = dites.get(a.get("idweb")), mauvaises.get(a.get("idweb"))
             a["_visite_an_debut"] = debuts_visite.get(a.get("idweb"))
             a["_visite_an_heure"] = heure_visite(textes[a.get("idweb")], a["_visite_an"]) if a["_visite_an"] else ""

@@ -368,9 +368,8 @@ CONTRATS_LUS = {
     ("495176158", "2023178", "2024-03-14"): (416000, 45), ("495176158", "202317800", "2024-03-14"): (416000, 45),
     # Attributions du TED relues le 28/12
     ("272800020", "202316ch", "2023-07-31"): (1369940, 48),         # Chartres, lot 1 : 342 485,12 € par an (471026-2023) ; 649 838 € après avenant, inexpliqué
-    ("214401846", "2023031409MVE", "2023-08-03"): (144000, 48),     # Saint-Nazaire : maximum sur 4 ans, lots 5, 7 et 13 (548806-2023)
-    ("214401846", "2023031409MVG", "2023-08-03"): (172000, 48),
-    ("214401846", "2023031409MVM", "2023-08-03"): (316000, 48),
+    # Saint-Nazaire, lots 5, 7 et 13 : retirés le 30/12/2026 (contrôle n° 79). 144 000, 172 000 et 316 000 € sont le maximum de tout le
+    # groupement (ville, agglomération, sept communes et CCAS, 23-124993) ; la source donne la part de chaque acheteur.
     ("273000018", "20235075XX", "2023-12-14"): (224104, 48),        # Habitat du Gard : forfait et maximum, « toutes reconductions comprises » (767781-2023)
     ("211403332", "2023M2023060100", "2023-08-04"): (214999, 48),   # Honfleur (contrôle n° 67) : 214 999 € HT dans l'avis 23-55408, la source porte le TTC (x 1,2)
     ("215701608", "2022XW2201100", "2022-12-22"): (340951, 60),     # Creutzwald : 340 950,55 € HT (727289-2022), la source porte environ ce prix TTC
@@ -696,7 +695,7 @@ ACCORDS_LUS = {(s, r) for s, refs in {
                  "2023202300040000 2023202300040100 2023202300040200 202398560700 2023202300039300 "
                  "2023202300005500 2023202300006000 2023202300005600 2023202300005700",
     "223700014": "2023219",                                          # Indre-et-Loire, lot 6 (54668-2024)
-    "214401846": "2023031409MVG 2023031409MVE 2023031409MVM",        # Saint-Nazaire : minimum et maximum par lot (548806-2023)
+    "214401846": "2023031409MVG 2023031409MVE 2023031409MVM",        # Saint-Nazaire : bons de commande, minimum et maximum par lot (548806-2023)
     "223800012": "2023065",                                          # Isère : exécuté par bons de commande (444422-2023)
     "212201131": "20232023000106",                                   # Lannion, lot 6 (365190-2023)
     "219200763": "20230013",                                         # Vaucresson, éclairage public (386161-2023)
@@ -873,7 +872,7 @@ FINS_LUES = {
 
 CHIFFRES_DU_TEXTE = {("211403332", "2023M2023060100"),     # Honfleur, montant HT de l'avis
                      *(("445520398", r) for r in "241011718 241009586 2410095538 24100955611 24100956116 24-1009568-23 24100956924".split()),      # Promocil
-                     ("214501694", "20240140"), ("272800020", "202316ch"), ("214401846", "2023031409MVE"), ("214401846", "2023031409MVG"), ("214401846", "2023031409MVM"),
+                     ("214501694", "20240140"), ("272800020", "202316ch"), 
                      ("273000018", "20235075XX"), ("215701608", "2022XW2201100"),
                      *(("058811670", r) for r in (   # Erilia, voir CONTRATS_LUS
                          "2023198400", "202319800", "2023198300", "2023198600", "20231981000", "2023198900", "2023198700",
