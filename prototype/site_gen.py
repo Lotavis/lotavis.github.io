@@ -1070,6 +1070,18 @@ def nom_acheteur(nom: str) -> str:
     t = re.sub(r"(?i)(?<=sang )gest\b", "Grand Est", t)                       # « EFS GEST » (contrôle n° 28)
     t = re.sub(r"^CC (?=d[eu']|des )", "Communauté de communes ", t)
     t = re.sub(r"^CA (?=d[eu']|des )", "Communauté d'agglomération ", t)
+    # « CA Cholet Agglomération », « CC Liffré-Cormier Communauté », « CH Agen-Nérac » : 45 fiches relues le 30/12.
+    # Quand le nom dit déjà « communauté » ou « agglo », le sigle est retiré : il répète.
+    m = re.match(r"^(CC|CA) (?!d[eu]\b|des\b|d['’])(.+)$", t)
+    if m:
+        t = (m[2][:1].upper() + m[2][1:] if re.search(r"(?i)\bagglo|\bcommunaut", m[2])
+             else {"CC": "Communauté de communes ", "CA": "Communauté d'agglomération "}[m[1]] + m[2])
+    t = re.sub(r"^CH (?=[A-ZÀ-Ýdl])", "Centre hospitalier ", t)
+    t = re.sub(r"^CHS (?=d[eu])", "Centre hospitalier spécialisé ", t)
+    t = re.sub(r"^CHD (?=[A-Z])", "Centre hospitalier départemental ", t)
+    t = re.sub(r"^SM (?=[A-Zd])", "Syndicat mixte ", t)
+    t = re.sub(r"^SI (?=[A-Zd])", "Syndicat intercommunal ", t)
+    t = re.sub(r"^CD des A-M\b", "Conseil départemental des Alpes-Maritimes", t)
     # « Ville De Grenoble », « Tarn Et Garonne », « Département de L Isère »
     t = re.sub(r"(?<= )(De|Du|Des|La|Le|Les|Et|En|Sur|Sous|Aux|Au|D|L)(?= |['’])", lambda m: m.group(1).lower(), t)
     t = re.sub(r"\b([dl]) (?=[AEIOUYÉÈHaeiouyéèh])", r"\1'", t)
@@ -1092,13 +1104,15 @@ def nom_acheteur(nom: str) -> str:
     t = re.sub(r"\b([Dd])e (?=[AEIOUYÉÈÊÎaeiouyéèêî][a-zà-ÿ])", lambda m: m.group(1) + "'", t)   # « Commune de Obernai »
     t = re.sub(r"(?<=[a-zà-ÿ]-)(SUR|SOUS|EN|LES|LE|LA|DE|DU|DES)(?=-)", lambda m: m.group(1).lower(), t)
     t = re.sub(r"\b([Dd])e ?'", r"\1'", t)
+    t = re.sub(r"(?i)^((?:groupe hospitalier|h[ôo]pital) .+?) \(\d{2,3} CH\)$", r"\1", t)      # « Groupe Hospitalier du Havre (76 CH) »
     t = t[:1].upper() + t[1:]
-    if len(t) <= 90:
+    # jusqu'à 100 lettres sans parenthèse : 90 coupait « Alpes-Méditerranée », « l'Environnement », « Île-de-France »
+    if len(t) <= (90 if "(" in t else 100):
         return t
     # contrôle n° 23 : « Sema71 agissant … Bourgogne-Franche-Comté -… », « Lille Métropole Habitat … (OPAC Lille
     # Métropole… » : on retire d'abord la parenthèse (le second nom), puis on coupe à une virgule ou un tiret.
     sans = re.sub(r"\s*\([^)]*(?:\)|$)", "", t).strip()
-    if 15 <= len(sans) <= 90:
+    if 15 <= len(sans) <= 100:
         return sans
     t = sans if len(sans) >= 15 else t
     coupe = max(t.rfind(" - ", 0, 90), t.rfind(", ", 0, 90), t.rfind(" : ", 0, 90))
@@ -1461,6 +1475,7 @@ SIGLES_DITS = {
     "GTB": "gestion technique du bâtiment", "GTC": "gestion technique centralisée", "VDI": "réseau informatique et téléphone",
     "SIS": "service d'incendie et de secours", "CCAS": "centre communal d'action sociale",
     # regard extérieur du 26/12 (plombière, Nice) : « P2/P3 » pas compris, 27 fiches. P0 et P5 changent de sens selon l'acheteur.
+    "ECS": "eau chaude sanitaire", "CH": "centre hospitalier",
     "P1": "fourniture de l'énergie", "P2": "entretien courant et dépannage", "P3": "gros entretien et remplacement du matériel",
 }
 

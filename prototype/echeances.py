@@ -978,6 +978,9 @@ DISTINCTS_LUS = {("314684960", "202121M8900600"), ("314684960", "202121SEB200500
                  ("262600133", "20240135"), ("262600133", "20240136")}      # Valence, lots 5 et 6 : même prix, deux hôpitaux
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # Vouvray : « DE CHAUFFAGE, D.E C S, DE VENTILATION DE TRAITEMENT DE L’AIR ET CONNEXES … TYPE PF/ P2 ET PF AVEC GARANTIE TOTALE/P3 » (30/12)
+    ("213702814", "20214ENGIE"): "Contrat d’exploitation des installations de chauffage, d’eau chaude sanitaire, de ventilation et de traitement "
+                                 "de l’air des bâtiments communaux - P2 et P3 avec garantie totale",
     ("214601023", "20242024010027"): "Accord-cadre de travaux sur les toitures des bâtiments communaux",        # « TOITURES BAT CNX »
     ("796950038", "2022EXPLCHAUFF200"): "Exploitation, entretien et maintenance des chaufferies collectives, avec ou sans production d’eau chaude "
                                         "sanitaire - Lot 2 : chaufferies au fioul domestique",      # « CPI CHAUFFERIE FIOUL D\\'ORIGINE DOMESTIQUE »
