@@ -621,6 +621,9 @@ LOTS_GRAND_EST = {"45330000": "plomberie", "45331000": "chauffage, ventilation e
 # Contrats lus qui ne reviendront pas. Paris 2026T01870 : le chantier du 200 rue Saint-Maur (copie 2026T018700000), sous le
 # titre de l'accord-cadre et rangé dans l'Oise (contrôle n° 42).
 RETIRES_LUS = {
+    # GHT Grand Paris Nord-Est, « fournitures d'ateliers » : vente de quincaillerie par Foussier, aucun entretien (lu le 30/12/2026 ;
+    # première fiche de fin-cvc-93, le regard extérieur la disait hors sujet)
+    ("200018034", "20230189"), ("200018034", "2023018900"), ("200018034", "2023018901"),
                # EPDEF (29/12/2026) : lots non reconduits après un an, remis en concurrence (23-178743) et réattribués le 15/04/2024 (24-133667)
                ("200047165", "202393529400"), ("200047165", "202393529500"),
                # Lille Métropole Habitat (29/12/2026) : lots réattribués depuis à d'autres entreprises, même métier et même secteur. Menuiserie et

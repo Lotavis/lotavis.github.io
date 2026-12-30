@@ -461,7 +461,7 @@ CSS_CARTE = """
 /* une recherche tapée remplace la carte par ses résultats, juste dessous */
 main:has(#q:not(:placeholder-shown)) .bloc-carte{display:none}
 /* recherche sans résultat : la note « Aucun contrat » dessous se lisait comme sa réponse (regard extérieur du 30/12) */
-#rien:not([hidden])~.aide{display:none}
+#rien:not([hidden])~.aide{display:none}main:has(#q:not(:placeholder-shown)):not(:has(.deps .vide:not([hidden]))) .deps~.aide:not(#rien){display:none}
 .paliers{--p1:#ded8c9;--p2:#a59b84;--p3:#57524a;--p4:#161513;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--gris);margin:10px 0 0}
 .paliers i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid var(--gris)}
 .outil input[type=search]{width:100%;height:auto;border:var(--trait);border-radius:0;background:none;color:inherit;font:400 17px/1.3 Barlow,sans-serif;padding:11px 12px;-webkit-appearance:none;appearance:none}
@@ -519,7 +519,7 @@ def transformer_metier(page: str) -> str:
              f'{trace(PARIS, HAUTEUR_PARIS, 235)}</div><div><p>Outre-mer</p><div class="mer">{"".join(map(case, mer))}</div></div></div></div></div>')
     outil = main.select_one(".outil")
     outil.insert_after(morceau(carte))
-    outil.input["placeholder"] = "Département ou code postal"     # l'ancien texte était coupé à 375 px
+    outil.input["placeholder"] = "Ville, code postal ou département"     # l'ancien texte était coupé à 375 px
     if (aide := main.select_one(".aide")) and "plusieurs départements" in aide.get_text():
         aide["class"] = "note"          # sous la carte : elle la repoussait vers le bas
         main.select_one(".bloc-carte").insert_after(aide.extract())
