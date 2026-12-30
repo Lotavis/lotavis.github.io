@@ -7,13 +7,12 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270602
 DTEND;VALUE=DATE:20270603
 SUMMARY:Appeler Vendée Logement ESH : contrat bientôt fini
-DESCRIPTION:Contrat : Marché d’entretien des équipements de chauffage\
- , VMC et robinetterie 2023-2027 - “marché d’entretien des équipemen
- ts de robinetterie collectives et individuelles”\nAcheteur : Vendée Lo
- gement ESH\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nR
- éférence à citer : 2022S00335\nTéléphone : 02 51 45 23 00\nDemandez 
- si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.
- \nFiche : https://lotavis.fr/fin-cvc-85.html
+DESCRIPTION:Contrat : Marché d’entretien des équipements de robinetter
+ ie collectives et individuelles\nAcheteur : Vendée Logement ESH\nFin est
+ imée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer
+  : 2022S00335\nTéléphone : 02 51 45 23 00\nDemandez si l'appel d'offres
+  est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://l
+ otavis.fr/fin-cvc-85.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Vendée Logement ESH : contrat bientôt fini
