@@ -6,12 +6,26 @@
   "ted": "459818-2024",
   "telephone": "01 46 29 22 00"
  },
+ "13001235400010": {
+  "courriel": "dcppa.sg.drieat-if@developpement-durable.gouv.fr",
+  "idweb": "26-122560",
+  "nom": "DRIEAT Île-de-France (ancienne DRIEA)",
+  "paru": "2026-12-20",
+  "telephone": "01 40 61 80 80"
+ },
  "13002622200013": {
   "courriel": "marches-publics@institut-agro.fr",
   "nom": "INESAAE",
   "paru": "2026-12-14",
   "ted": "866802-2026",
   "telephone": null
+ },
+ "16000017000037": {
+  "courriel": null,
+  "nom": "C2RMF",
+  "paru": "2026-12-30",
+  "site": "https://c2rmf.fr/contact",
+  "telephone": "01 81 72 92 00"
  },
  "17440000200054": {
   "courriel": "achats@pays-de-la-loire.gouv.fr",
@@ -20,12 +34,54 @@
   "paru": "2026-10-24",
   "telephone": null
  },
+ "17975640800029": {
+  "courriel": "sacspm@aviation-civile.gouv.fr",
+  "idweb": "24-94827",
+  "nom": "Service de l'Aviation Civile de Saint-Pierre et Miquelon",
+  "paru": "2024-08-15",
+  "telephone": null
+ },
  "18000602500134": {
   "courriel": "sam-occitanie@ird.fr",
   "nom": "INSTITUT DE RECHERCHE POUR LE DEVELOPPEMENT (IRD)",
   "paru": "2026-09-14",
   "ted": "629845-2026",
   "telephone": "04 67 41 61 00"
+ },
+ "18003604800809": {
+  "courriel": "achats.montpellier@inserm.fr",
+  "idweb": "26-113289",
+  "nom": "Inserm DR Occitanie Méditerranée",
+  "paru": "2026-11-24",
+  "telephone": "04 67 63 61 46"
+ },
+ "18007003902223": {
+  "courriel": "marches-paca@inrae.fr",
+  "idweb": "26-118841",
+  "nom": "INRAE - Centre PACA",
+  "paru": "2026-12-10",
+  "telephone": "04 32 72 20 00"
+ },
+ "18008901304462": {
+  "courriel": "dr20.liste.marches@cnrs.fr",
+  "idweb": "25-124221",
+  "nom": "CNRS Délégation Côte d'Azur",
+  "paru": "2025-11-07",
+  "telephone": null
+ },
+ "18008904700070": {
+  "courriel": "achats-grenoble@inria.fr",
+  "idweb": "26-56421",
+  "nom": "Centre Inria de l'Université Grenoble Alpes",
+  "paru": "2026-06-08",
+  "telephone": null
+ },
+ "18201003300013": {
+  "courriel": "marches-publics@cci.corsica",
+  "idweb": "26-125330",
+  "nom": "Établissement public du commerce et de l'industrie de Corse",
+  "paru": "2026-12-30",
+  "telephone": "04 95 54 44 44"
  },
  "19511296600435": {
   "courriel": "direction.achats@univ-reims.fr",
@@ -47,6 +103,20 @@
   "paru": "2024-06-26",
   "ted": "379868-2024",
   "telephone": null
+ },
+ "20002678900038": {
+  "courriel": "marches@syaden.fr",
+  "idweb": "26-49287",
+  "nom": "SYADEN",
+  "paru": "2026-05-20",
+  "telephone": "04 68 11 56 30"
+ },
+ "20002678900046": {
+  "courriel": "marches@syaden.fr",
+  "idweb": "26-49287",
+  "nom": "SYADEN",
+  "paru": "2026-05-20",
+  "telephone": "04 68 11 56 30"
  },
  "20003452800014": {
   "courriel": null,
@@ -97,6 +167,34 @@
   "ted": "306021-2024",
   "telephone": "05 45 38 00 00"
  },
+ "25620416500037": {
+  "courriel": null,
+  "idweb": "26-72441",
+  "nom": "SM Artois Mobilités",
+  "paru": "2026-07-22",
+  "telephone": "03 61 48 01 39"
+ },
+ "26060031700077": {
+  "courriel": "marches@mairie-le-cannet.fr",
+  "idweb": "25-102744",
+  "nom": "CCAS du Cannet",
+  "paru": "2025-09-16",
+  "telephone": "04 92 18 23 26"
+ },
+ "26280004800015": {
+  "courriel": null,
+  "nom": "Les Hôpitaux de Chartres",
+  "paru": "2026-12-30",
+  "site": "https://www.ch-chartres.fr/",
+  "telephone": "02 37 30 30 30"
+ },
+ "26750045201928": {
+  "courriel": "hnd-cellule-des-marches@aphp.fr",
+  "idweb": "26-61486",
+  "nom": "Hôpital Marin de Hendaye",
+  "paru": "2026-06-22",
+  "telephone": null
+ },
  "26760191200012": {
   "courriel": "secretariat@ehpad-forgesleseaux.fr",
   "nom": "EHPAD Fondation Beaufils",
@@ -139,6 +237,13 @@
   "ted": "715668-2026",
   "telephone": "04 95 30 15 50"
  },
+ "27280002000013": {
+  "courriel": null,
+  "nom": "C'Chartres Habitat",
+  "paru": "2026-12-30",
+  "site": "https://www.c-chartres-habitat.com/",
+  "telephone": "02 37 25 65 25"
+ },
  "27300001800013": {
   "courriel": "servicemarches@hdg30.fr",
   "nom": "Habitat du Gard - Office Public de l'Habitat",
@@ -154,10 +259,10 @@
   "telephone": "02 40 67 07 07"
  },
  "27490003400019": {
-  "courriel": "courrier.marches@mlhabitat.fr",
-  "nom": "Maine-et-Loire Habitat",
-  "paru": "2024-09-04",
-  "ted": "531517-2024",
+  "courriel": "courrier.marches@meldomys.fr",
+  "idweb": "26-121417",
+  "nom": "Meldomys",
+  "paru": "2026-12-17",
   "telephone": "02 41 81 68 00"
  },
  "27720003600196": {
@@ -351,6 +456,13 @@
   "site": "https://www.groupe-sai.fr/contact",
   "telephone": "03 27 60 80 20"
  },
+ "46780056100053": {
+  "courriel": null,
+  "nom": "FDI Habitat",
+  "paru": "2026-12-30",
+  "site": "https://www.fdi-habitat.fr/contact",
+  "telephone": "04 67 69 66 60"
+ },
  "48241421600044": {
   "courriel": "contact@lvan.fr",
   "nom": "Société publique locale Le Voyage à Nantes",
@@ -400,6 +512,13 @@
   "paru": "2026-07-06",
   "telephone": "04 70 48 16 00"
  },
+ "77566610000018": {
+  "courriel": null,
+  "nom": "FNCCR",
+  "paru": "2026-12-30",
+  "site": "https://www.fnccr.asso.fr/",
+  "telephone": "01 40 62 16 40"
+ },
  "77953712500022": {
   "courriel": "directionachats@alpeshabitat.fr",
   "nom": "Alpes Isère Habitat",
@@ -442,12 +561,33 @@
   "ted": "115099-2026",
   "telephone": "03 29 82 98 11"
  },
+ "78821496300027": {
+  "courriel": null,
+  "nom": "Institut du Cancer de Montpellier",
+  "paru": "2026-12-30",
+  "site": "https://www.icm.unicancer.fr/en/montpellier-cancer-institute/coming-icm",
+  "telephone": "04 67 61 31 00"
+ },
  "78951516000016": {
   "courriel": "marches.publics@t2c.fr",
   "nom": "T2C - Régie des Transports Urbains de l'Agglomération Clermontoise",
   "paru": "2024-08-30",
   "ted": "520303-2024",
   "telephone": "04 73 28 56 56"
+ },
+ "79695003800011": {
+  "courriel": "contact@lozerehabitations.fr",
+  "idweb": "26-114411",
+  "nom": "Lozère Habitations",
+  "paru": "2026-11-25",
+  "telephone": "04 66 49 19 36"
+ },
+ "81751739400018": {
+  "courriel": null,
+  "nom": "TBS Education",
+  "paru": "2026-12-30",
+  "site": "https://www.tbs-education.fr/contact/",
+  "telephone": "05 61 29 49 49"
  },
  "83187208000013": {
   "courriel": "marches-publics.rpa@niceazurparking.fr",

@@ -311,6 +311,40 @@ RELANCES_BOAMP_LUES = {
     ("214301574", "2025V2025008"): ("26-60344", True),   # Le Puy-en-Velay, éclairage public, début 01/02/2027
     ("130027816", "2023120008619100"): ("26-96636", True),   # SGC de Guadeloupe : DEETS Jarry et Fouillole au lot 4
 }
+# Relances absentes de l'historique BOAMP : parues au seul journal européen, ou le jour même. Contrôle n° 81 (30/12/2026) : 71 560 avis
+# français lus au TED (outils/ted_archive.py), rapprochés par outils/relances_ted.py, chaque avis retenu ouvert en entier.
+# {(SIREN, référence): (avis, paru le, réponse avant, sûr, objet)}. Clos et sûr : retiré. Ouvert : signalé. Pas sûr : « peut-être ».
+_TED = "https://ted.europa.eu/fr/notice/-/detail/"
+RELANCES_TED_LUES = {(s, r): avis for s, refs, avis in (
+    # Pas-de-Calais Habitat : l'avis de 2022 finit au plus tard le 20/06/2026 ; lots 37 à 40 « Étanchéité » signés le 02/06/2025 (14720-2026)
+    ("344077672", "MC23012600000066 MC23012600000068 MC23012600000069 MC23012600000072",
+     ("43192-2025", "2025-01-21", "2025-03-04", True, "Travaux d'entretien et de grosses réparations du patrimoine de Pas-de-Calais habitat")),
+    ("273000018", "20235075XX 20235075XXXXXX00", ("580528-2026", "2026-08-21", "2026-09-22", True, "Entretien et maintenance des panneaux photovoltaïques")),
+    ("492713912", "2023A5KxI6zmYf00 2023ZKevQtMCuE00",      # attribué le 12/08/2026 (560205-2026), mêmes deux lots
+     ("364807-2026", "2026-05-28", "2026-06-29", True, "Travaux d'entretien annuel de courants faibles")),
+    ("274400027", " ".join(f"20212{n}NMH00" for n in range(34, 41)),      # les sept agences sont dans les cinq lots, début 01/07/2027
+     ("706901-2026", "2026-10-13", "2026-11-13", True, "Exploitation, maintenance et renouvellement des installations thermiques collectives")),
+    ("413782509", " ".join(f"2019S0149LOT{n}00" for n in range(2, 7)),    # sous-stations, « tout le patrimoine », début 01/03/2027
+     ("313770-2026", "2026-05-07", "2026-06-01", True, "Exploitation des installations collectives de chauffage du patrimoine de LMH")),
+    ("362801011", "2022i6yp80000000 2022rp2yk0000000",      # un seul contrat signé le 19/12/2024 (516281-2025), tout le patrimoine
+     ("646907-2024", "2024-10-24", "2024-11-25", True, "Maintenance des VMC sanitaires sur le patrimoine de Vivest")),
+    ("217300656", "202322080800", ("532239-2026", "2026-07-31", "2026-09-21", True, "Travaux sur le parc immobilier de la ville de Chambéry")),
+    # Ouverts aujourd'hui
+    ("883333783", "2023202300005500 2023202300005600 2023202300005700 2023202300006000",
+     ("874269-2026", "2026-12-16", "2027-01-25T12:00:00+01:00", True, "Travaux d'entretien du patrimoine de Grand Dole Habitat")),
+    ("780705703", "25-033-2 25-033-3",
+     ("839434-2026", "2026-12-03", "2027-01-07T12:00:00+01:00", True, "Services d'astreinte de dépannages sur le patrimoine d'Inolya")),
+    ("279200224", "2023-9161-01 2023-9162 2023-9163-01 2023-9164-00",
+     ("26-125359", "2026-12-30", "2027-02-08", True, "Entretien des installations de ventilation sanitaire")),
+    # Même acheteur, même travail, mais l'avis ne nomme pas les bâtiments : « peut-être »
+    ("342143955", "2022M004100 2022M003800",
+     ("397364-2026", "2026-06-10", "2026-07-13", False, "Exploitation des installations de chauffage, ventilation et climatisation")),
+    ("380572453", "2024lvfba0000000 2024xbtfi0000000 2024pfi3s0000000",      # lots « Eau chaude solaire » par zone
+     ("455631-2026", "2026-07-02", "2026-08-03", False, "Entretien courant du parc locatif de la SEMAC")),
+    ("279000038", "2022Ty7_DieAT400", ("696184-2025", "2025-10-22", "2025-11-20", False, "Exploitation de chaufferies collectives de type PFI")),
+    ("392456372", "2023080000000001", ("434158-2026", "2026-06-25", "2026-07-24", False, "Exploitation des installations thermiques secondaires")),
+    ("413782509", "24S", ("313770-2026", "2026-05-07", "2026-06-01", False, "Exploitation des installations collectives de chauffage du patrimoine de LMH")),
+) for r in refs.split()}
 AVIS_ANCIENS = Path(__file__).parent / "avis_anciens.json.gz"      # avis récurrents du 28/03/2024 au 23/12/2026
 # Paires lues et écartées (« SIREN|référence|avis »). Une paire absente d'ici est écrite « à relire » dans le journal.
 RELANCES_BOAMP_ECARTEES = Path(__file__).parent / "relances_ecartees.json"
@@ -565,6 +599,7 @@ DUREES_DOUTEUSES |= {
     ("219400413", "2022S05539"): 60,        # Ivry-sur-Seine : 60 mois dans les avis 22-44391 et 22-94539, 66 dans la source
     ("248900334", "20240920231"): 36,       # Grand Sénonais : 36 mois dans l'avis 23-173568, 40 dans la source
     ("215904095", "2024T00002"): 48,        # Monchecourt, éclairage : « 2024-2028 » (2024130), même entreprise, signé 17 jours après
+    ("214401093", "2022F00051"): 48,        # Nantes, postes haute tension : 48 mois dans l'avis 22-39797, 60 dans la source
     ("218300192", "20242023-29"): 48,       # Bormes-les-Mimosas, climatisation : 48 mois dans l'avis 24-7934, 36 signés
 }
 # Montant peut-être annuel, sans avis pour trancher : la fiche le dit et ne divise pas (contrôle n° 58). SIS du Haut-Rhin : les
@@ -2566,6 +2601,10 @@ def main() -> None:
             if ok:
                 n, avis = max(ok, key=lambda x: (x[0], x[1]["idweb"]))
                 sur = n >= 3  # deux mots en commun : on signale l'avis sans retirer la fiche
+        if ted := RELANCES_TED_LUES.get((siren, f["reference"])):
+            num, paru, limite, sur, objet = ted
+            avis = {"idweb": num, "parution": paru, "date_limite": limite, "objet": objet,
+                    "url": f"https://www.boamp.fr/pages/avis/?q=idweb:{num}" if re.match(r"\d\d-\d+$", num) else _TED + num}
         # une référence tronquée (« 20 ») couvre plusieurs contrats : la clé porte alors aussi la date de signature
         lue = RELANCES_BOAMP_LUES.get((siren, f["reference"])) \
             or RELANCES_BOAMP_LUES.get((siren, f["reference"], f["notifie_le"]))

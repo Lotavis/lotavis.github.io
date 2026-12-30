@@ -558,7 +558,7 @@ def fichier_agenda(cle: str, jour: date, resume: str, notes: str) -> bytes:
 
 # Fautes de frappe recopiées des avis (regard extérieur du 24/12 : « textes mal relus »). Trouvées en comparant chaque mot
 # rare des fiches aux mots fréquents, puis relues une par une.
-FAUTES = {"chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
+FAUTES = {"industtriel": "industriel", "chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
           "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
           "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
           "ventilaiton": "ventilation", "revêtemets": "revêtements", "ravaux": "travaux",
@@ -1273,7 +1273,13 @@ def etat_acheteur(siret: str | None) -> tuple:
 # Littoral ni Bassin minier dans les lots de l'avis ». Descriptions des lots lues dans l'avis le 24/12/2026.
 _GRFRT = ("Dans cet avis, cherchez le lot « GRFRT » : il regroupe Arras, Douai, Valenciennes, Gravelines, Wimereux, Outreau, "
           "Roubaix, Tourcoing et Villeneuve-d'Ascq")
-LOTS_RELANCE = {("2023S23772", "26-102749"): _GRFRT, ("20232023S2377000", "26-102749"): _GRFRT,
+LOTS_RELANCE = {("2023202300005500", "874269-2026"): "Dans le nouvel avis : lot 2, couverture et zinguerie",      # numéros lus au journal européen
+                ("2023202300005600", "874269-2026"): "Dans le nouvel avis : lot 7, installation électrique",
+                ("2023202300005700", "874269-2026"): "Dans le nouvel avis : lot 3, menuiseries tous types",
+                ("2023202300006000", "874269-2026"): "Dans le nouvel avis : lot 8, plomberie et sanitaire",
+                ("25-033-2", "839434-2026"): "Dans le nouvel avis : lot 2, électricité",
+                ("25-033-3", "839434-2026"): "Dans le nouvel avis : lot 3, multi-travaux",
+                ("2023S23772", "26-102749"): _GRFRT, ("20232023S2377000", "26-102749"): _GRFRT,
                 ("20232023S2375200", "26-102749"): _GRFRT}
 
 
@@ -2334,6 +2340,7 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 
 # Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
 DUREES_LUES = {
+    "26-122023": "16 semaines au maximum, préparation comprise",       # contrôle n° 81 : écrite dans une phrase
     # contrôle n° 80 : la case et le texte ne disent pas la même chose, la fiche se taisait ; textes lus le 30/12/2026
     "26-111512": "19 mois et 3 semaines, préparation comprise",
     "26-116880": "24 mois, dont 11 mois de travaux environ, préparation comprise",
@@ -3278,6 +3285,22 @@ def limite_lots(ao: dict) -> str:
     return ""
 
 
+def tous_lots_coches(ao: dict) -> bool:
+    """Seule la case « tous les lots » est cochée (contrôle n° 70 : 26-118651, 26-118225). boamp.fr écrit « Possibilité de présenter
+    une offre pour : tous lots » : permis ou imposé, l'avis ne tranche pas. eForms : « all », offre exigée pour tous les lots."""
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return False
+    if nb_lots(ao) < 2:
+        return False
+    cases = [c for c, _ in _feuilles(d)]
+    if any(c.endswith("/lots/tousLots") for c in cases):
+        return not any(c.endswith(("/lots/unLot", "/lots/plusieursLot")) for c in cases)
+    return any(re.search(r"PartPresentationCode(?:/#text)?$", c) and v == "all" for c, v in _feuilles(d))
+
+
 def venu_d_ailleurs(ao: dict, dep: str) -> bool:
     """Avis étalé sur au moins trois départements, vu depuis un autre que celui de l'acheteur."""
     return len(ao.get("_deps") or []) >= 3 and bool(ao.get("_dep_acheteur")) and ao["_dep_acheteur"] != dep
@@ -3535,6 +3558,10 @@ RENDEZ_VOUS_LUS = {
 }
 
 
+# L'avis écrit « ou références équivalentes » : la fiche disait de le demander (contrôle n° 81). Les cinq passages proches lus le 30/12/2026.
+REFERENCES_ADMISES = {"26-122023", "26-114611", "26-123894"}
+
+
 def exigences_txt(ao: dict) -> str:
     out = ""
     if ao.get("_mh"):
@@ -3556,7 +3583,10 @@ def exigences_txt(ao: dict) -> str:
         out += f'<span class="tag fort">{esc(attestation)}</span>'
     # Qualifelec ne concerne que l'électricité (même regard : affiché sur une fiche de peinture)
     noms = [n for n in ao.get("_qualifs") or [] if n != "Qualifelec" or ao.get("_metier") in ("electricite", "cvc")]
-    if noms and ao.get("_equivalent"):
+    if noms and ao.get("idweb") in REFERENCES_ADMISES:
+        out += (f'<span class="tag">Qualification citée : {esc(", ".join(noms))}. L\'avis accepte aussi des références de chantiers '
+                "équivalentes : joignez-les</span>")
+    elif noms and ao.get("_equivalent"):
         out += (f'<span class="tag">Qualification citée : {esc(", ".join(noms))} ou équivalent. Si vous ne l\'avez pas, demandez '
                 "à l'acheteur si vos références de chantiers suffisent</span>")
     elif noms:
@@ -3743,7 +3773,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     # dit la taille du chantier, et qu'on n'en prend qu'un. En dessous de 8, les chantiers sont de toutes tailles.
     # « dans cet avis » : 8 avis sur 36 ne reprennent pas tous les lots du marché (26-105760 : 9 sur 13).
     # Décines (26-122131) : huit lots écrits, « il n'est plus possible de candidater » aux six premiers
-    if (ao.get("_combien") or 1) >= 8 and ao.get("idweb") != "26-122131":
+    if ao.get("_tous_lots"):
+        rect += (f'<span class="tag fort">{ao["_combien"]} lots dans cet avis, qui parle d\'une offre pour « tous les lots » : '
+                 "demandez à l'acheteur si vous pouvez répondre pour un seul</span>")
+    elif (ao.get("_combien") or 1) >= 8 and ao.get("idweb") != "26-122131":
         rect += f'<span class="tag">{ao["_combien"]} lots dans cet avis : vous pouvez répondre pour un seul</span>'
     if limite := ao.get("_limite_lots"):
         rect += f'<span class="tag fort">{limite}</span>'
@@ -4846,6 +4879,7 @@ def charger_ouverts(sources: list) -> dict:
         dossiers = {a.get("idweb"): adresse_dossier(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
         combien = {a.get("idweb"): nb_lots(a) for a in aos}
+        tous_coches = {a.get("idweb") for a in aos if tous_lots_coches(a)}
         lots_permis = {a.get("idweb"): limite_lots(a) for a in aos}         # avant `analyse`, qui retire le texte de l'avis
         lots_deps = {a.get("idweb"): lots_par_dep(a) for a in aos}
         textes = {a.get("idweb"): texte_avis(a) for a in aos}
@@ -4933,6 +4967,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_duree"] = durees.get(a.get("idweb"))
             a["_options"] = options.get(a.get("idweb"))
             a["_limite_lots"] = lots_permis.get(a.get("idweb"))
+            a["_tous_lots"] = a.get("idweb") in tous_coches
             a["_lots_dep"] = lots_deps.get(a.get("idweb"))
             a["_numeros"] = numeros.get(a.get("idweb"))
             if a.get("idweb") in cands:
