@@ -920,7 +920,9 @@ _FORMULES = [re.compile("(?i)^" + f) for f in (
     r"march[ée] public (?:de |relatif aux? )(?=travaux|prestations)", r"march[ée] public relatif aux? ",
     r"march[ée] de (?=travaux|prestations)", r"les prestations sont relatives à (?:des |la |l['’])?",
     r"travaux relatifs (?:à l['’]opération de |à la |à l['’]|au )(?=re|ré|dé|con|cré|amé|ext|mis)",
-    r"le projet consiste en (?:la |le |les |l['’]|une? )")]
+    r"le projet (?:consiste en|a pour objet) (?:la |le |les |l['’]|une? )",
+    r"il s['’]agit de confier à une entreprise habilitée les prestations de ",
+    r"de fixer les (?=conditions d['’]exploitation)", r"de la (?=maintenance )")]
 
 
 CADRE_TAG = '<span class="tag">Accord-cadre : travaux commandés au fur et à mesure</span>'
@@ -1014,6 +1016,10 @@ def titre_clair(t: str) -> tuple[str, bool]:
     t = re.sub(r"(?i)\s*[-–(]*\s*(?:procédure (?:de )?)?\bMAPA\)?$", "", t)
     # contrôle n° 82 : « mairie de Braine-. », « et d'un d'un plateau », « maintenance de de climatiseurs » viennent de la source
     t = re.sub(r"\.?\s*-\.\s*$", "", t)
+    # planches du 30/12 : une phrase de procédure ou un début de liste après le vrai titre
+    t = re.sub(r"(?i)[. ]+(?:- )?(?:le (?:présent )?marché (?:est (?:passé|de type)|a pour objet)|les prestations du marché se décomposent|"
+               r"cette prestation comprend|il se décompose en \w+ lots$).*$", "", t)
+    t = re.sub(r"\. ?- ?(?=[A-ZÀ-Ý])", " - ", t)       # « Pays de la Loire. - Lot 2A »
     t = re.sub(r"\.? - \d\d-\d\d-\d{3}$", "", t)       # numéro interne de l'acheteur (contrôle n° 86, Inria)
     t = re.sub(r"(?i)(?<![\w'’-])(d['’]une?|de|des|du|le|la|les|et) \1(?= )", r"\1", t)
     t = sans_doublon_titre(courants(t))
@@ -1072,11 +1078,12 @@ def nom_acheteur(nom: str) -> str:
     t = re.sub(r"^CA (?=d[eu']|des )", "Communauté d'agglomération ", t)
     # « CA Cholet Agglomération », « CC Liffré-Cormier Communauté », « CH Agen-Nérac » : 45 fiches relues le 30/12.
     # Quand le nom dit déjà « communauté » ou « agglo », le sigle est retiré : il répète.
-    m = re.match(r"^(CC|CA) (?!d[eu]\b|des\b|d['’])(.+)$", t)
+    m = re.match(r"^(CC|CA|Cc|Ca) (?!d[eu]\b|des\b|d['’])(.+)$", t)
     if m:
         t = (m[2][:1].upper() + m[2][1:] if re.search(r"(?i)\bagglo|\bcommunaut", m[2])
-             else {"CC": "Communauté de communes ", "CA": "Communauté d'agglomération "}[m[1]] + m[2])
-    t = re.sub(r"^CH (?=[A-ZÀ-Ýdl])", "Centre hospitalier ", t)
+             else {"CC": "Communauté de communes ", "CA": "Communauté d'agglomération "}[m[1].upper()] + m[2])
+    t = re.sub(r"^C[Hh] (?=[A-ZÀ-Ýdl])", "Centre hospitalier ", t)
+    t = re.sub(r"(?i)-travaux$", "", t)      # « CH Saint-Brieuc-Paimpol-Tréguier-travaux »
     t = re.sub(r"^CHS (?=d[eu])", "Centre hospitalier spécialisé ", t)
     t = re.sub(r"^CHD (?=[A-Z])", "Centre hospitalier départemental ", t)
     t = re.sub(r"^SM (?=[A-Zd])", "Syndicat mixte ", t)
@@ -5409,7 +5416,7 @@ def main() -> None:
                 premier = min((date_affichee(a) for a in grands_), default="9999")
                 if not re.match(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])", premier) or premier >= min((date_affichee(a) for a in hauts), default="0"):
                     return ""
-                return f" (réponse avant le {date.fromisoformat(premier[:10]):%d/%m}{' pour le premier' if len(grands_) > 1 else ''})"
+                return f" (réponse avant le\u00a0{date.fromisoformat(premier[:10]):%d/%m}{' pour le premier' if len(grands_) > 1 else ''})"
 
             # regard extérieur (24/12, couvreur, Isère) : la mairie de Montreuil en première fiche, il partait. Un avis étalé
             # sur trois départements ou plus passe après les chantiers du coin, sauf dans le département de l'acheteur.
