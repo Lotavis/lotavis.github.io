@@ -96,6 +96,37 @@ def lire(q: str) -> dict:
     raise AssertionError("inatteignable")
 
 
+def uniques(lus: list[dict]) -> list[dict]:
+    """Un avis par numéro : quand la source bouge entre deux pages, un avis peut aussi être rendu deux fois."""
+    return list({x["idweb"]: x for x in lus}.values())
+
+
+def oublies(where: str, select: str, lus: list[dict]) -> list[dict]:
+    """Avis que la lecture page par page a sautés. Le 30/12/2026, la source a bougé entre deux pages : 26-125541, ouvert jusqu'au
+    04/02, a quitté le site sans une alerte. La liste des numéros est redemandée d'un seul coup, et ce qui manque est relu."""
+    q = urllib.parse.urlencode({"where": where, "select": "idweb"})
+    for essai in range(3):
+        try:
+            with urllib.request.urlopen(f"{API.replace('/records', '/exports/json')}?{q}", timeout=120) as rep:
+                attendus = {x["idweb"] for x in json.load(rep)}
+            break
+        except (OSError, http.client.HTTPException, ValueError) as e:       # la vérification manque, pas les avis : on continue et on le dit
+            if essai == 2 or isinstance(e, urllib.error.HTTPError):
+                print(f"ATTENTION : avis sautés non vérifiés ({e})")
+                return []
+            time.sleep(5 * (essai + 1))
+    vus = {x["idweb"] for x in lus}
+    manque, out = sorted(attendus - vus), []
+    for i in range(0, len(manque), 100):
+        liste = ",".join(f"'{x}'" for x in manque[i:i + 100])
+        out += lire(urllib.parse.urlencode({"where": f"idweb in ({liste})", "select": select, "limit": 100})).get("results", [])
+    if manque:
+        print(f"{len(manque)} avis sautés par la lecture, relus : {', '.join(manque[:20])}")
+    if len(out) != len(manque):
+        print(f"ATTENTION : {len(manque) - len(out)} avis sautés n'ont pas été rendus")
+    return out
+
+
 def date_douteuse(r: dict) -> bool:
     """Date limite à plus de 8 mois de la parution, sans que l'avis parle d'un système ouvert en permanence (SAD) : faute
     de frappe le plus souvent. Lus le 24/12/2026 : « 28/06/2202 », « 24/03/2055 », travaux de bureaux clos en « 2029 »."""
@@ -130,6 +161,7 @@ def travaux_hors_categorie(days: int) -> list[dict]:
         offset += len(batch)
         if not batch or offset >= data.get("total_count", 0):
             break
+    out = uniques(out + oublies(where, FIELDS, out))
     garde.write_text(json.dumps(out, ensure_ascii=False))
     return out
 
@@ -160,7 +192,7 @@ def fetch(metier: str, days: int) -> list[dict]:
     today = (dt.date.today() - dt.timedelta(days=30)).isoformat()
     where = (f"dateparution>='{since}' AND nature='APPEL_OFFRE' AND ({terms}) "
              f"AND (datelimitereponse>='{today}' OR datelimitereponse IS NULL AND dateparution>='{recent}')")
-    out, offset = [], 0
+    out, lus, offset = [], [], 0
     while True:
         q = urllib.parse.urlencode({
             "where": where, "select": FIELDS, "limit": 100, "offset": offset,
@@ -168,19 +200,21 @@ def fetch(metier: str, days: int) -> list[dict]:
         })
         data = lire(q)
         batch = data.get("results", [])
-        for r in batch:
-            r["datelimitereponse"] = date_reportee(r, r.get("donnees"))
-            if date_douteuse(r):
-                print(f"date limite douteuse, avis écarté : {r['idweb']} paru le {r['dateparution']}, "
-                      f"limite {r['datelimitereponse'][:10]} : {(r.get('objet') or '')[:80]}")
-                continue
-            if metier not in TITRES or de_la_categorie(metier, r):
-                out.append(r)
-            elif titre_du_metier(metier, r):
-                out.append({**r, "par_titre": True})
+        lus += batch
         offset += len(batch)
         if not batch or offset >= data.get("total_count", 0):
-            return out
+            break
+    for r in uniques(lus + oublies(where, FIELDS, lus)):
+        r["datelimitereponse"] = date_reportee(r, r.get("donnees"))
+        if date_douteuse(r):
+            print(f"date limite douteuse, avis écarté : {r['idweb']} paru le {r['dateparution']}, "
+                  f"limite {r['datelimitereponse'][:10]} : {(r.get('objet') or '')[:80]}")
+            continue
+        if metier not in TITRES or de_la_categorie(metier, r):
+            out.append(r)
+        elif titre_du_metier(metier, r):
+            out.append({**r, "par_titre": True})
+    return out
 
 
 def anciens_ouverts(avant: str) -> list[str]:
@@ -226,36 +260,39 @@ def rectificatifs(days: int) -> list[dict]:
     if vieux := anciens_ouverts(since):
         where = f"({where}) OR nature!='APPEL_OFFRE' AND annonce_lie in ({','.join(repr(i) for i in vieux)})"
     out, offset = [], 0
+    champs = "idweb,etat,nature,annonce_lie,datelimitereponse,dateparution,donnees"
     while True:
         q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "dateparution asc, idweb asc",
-                                    "select": "idweb,etat,nature,annonce_lie,datelimitereponse,dateparution,donnees"})
+                                    "select": champs})
         data = lire(q)
         batch = data.get("results", [])
-        for r in batch:
-            # La nouvelle date limite n'est pas dans `datelimitereponse` (vide) mais dans le texte du rectificatif.
-            donnees = r.pop("donnees", None)
-            r["datelimitereponse"] = r.get("datelimitereponse") or date_rectifiee(donnees, r.get("dateparution"))
-            r["datelimitereponse"] = date_reportee(r, donnees)
-            # Le rectificatif parle-t-il de la date limite ? Sinon (durée, critères, téléphone, visite), inutile
-            # d'envoyer l'artisan vérifier une date qui n'a pas changé (contrôle n° 15 : 9 avis sur 9).
-            texte = donnees if isinstance(donnees, str) else json.dumps(donnees or "", ensure_ascii=False)
-            if r.get("nature") == "ANNULATION":
-                r["etat"] = "ANNULATION"
-            elif r.get("nature") == "ATTRIBUTION" and r.get("etat") == "INITIAL":
-                r["etat"] = "SANS SUITE"
-                r["lots_clos"] = len(re.findall(r"(?i)sans suite\.?\s*(?:\\n|\"|$|d[ée]claration sans suite)|clos-nw", html.unescape(texte)))
-                r["datelimitereponse"] = None       # la date d'un résultat n'est pas une nouvelle date limite
-            r["parle_visite"] = bool(re.search(r"(?i)\bvisites?\b", texte))      # les dates de visite ont pu changer
-            if r["parle_visite"] and r["etat"] == "RECTIFICATIF":
-                r["donnees"] = donnees              # lu par site_gen.visite_avis
-            if r["etat"] == "RECTIFICATIF" and (corr := texte_corrige(donnees)):
-                r["correction"] = corr              # ce que l'acheteur corrige, dates comprises (contrôle n° 61)
-            r["parle_date"] = bool(_CLE.search(texte) or re.search(r"(?i)ReceptionOffres|(?:Remise|Recept)Candidatures|date\s+limite|DLRO|"
-                                                                   r"TenderSubmissionDeadline", texte))
         out += batch
         offset += len(batch)
         if not batch or offset >= data.get("total_count", 0):
-            return out
+            break
+    out = uniques(out + oublies(where, champs, out))          # une annulation sautée laisserait un avis clos affiché comme ouvert
+    for r in out:
+        # La nouvelle date limite n'est pas dans `datelimitereponse` (vide) mais dans le texte du rectificatif.
+        donnees = r.pop("donnees", None)
+        r["datelimitereponse"] = r.get("datelimitereponse") or date_rectifiee(donnees, r.get("dateparution"))
+        r["datelimitereponse"] = date_reportee(r, donnees)
+        # Le rectificatif parle-t-il de la date limite ? Sinon (durée, critères, téléphone, visite), inutile
+        # d'envoyer l'artisan vérifier une date qui n'a pas changé (contrôle n° 15 : 9 avis sur 9).
+        texte = donnees if isinstance(donnees, str) else json.dumps(donnees or "", ensure_ascii=False)
+        if r.get("nature") == "ANNULATION":
+            r["etat"] = "ANNULATION"
+        elif r.get("nature") == "ATTRIBUTION" and r.get("etat") == "INITIAL":
+            r["etat"] = "SANS SUITE"
+            r["lots_clos"] = len(re.findall(r"(?i)sans suite\.?\s*(?:\\n|\"|$|d[ée]claration sans suite)|clos-nw", html.unescape(texte)))
+            r["datelimitereponse"] = None       # la date d'un résultat n'est pas une nouvelle date limite
+        r["parle_visite"] = bool(re.search(r"(?i)\bvisites?\b", texte))      # les dates de visite ont pu changer
+        if r["parle_visite"] and r["etat"] == "RECTIFICATIF":
+            r["donnees"] = donnees              # lu par site_gen.visite_avis
+        if r["etat"] == "RECTIFICATIF" and (corr := texte_corrige(donnees)):
+            r["correction"] = corr              # ce que l'acheteur corrige, dates comprises (contrôle n° 61)
+        r["parle_date"] = bool(_CLE.search(texte) or re.search(r"(?i)ReceptionOffres|(?:Remise|Recept)Candidatures|date\s+limite|DLRO|"
+                                                               r"TenderSubmissionDeadline", texte))
+    return out
 
 
 def _iso_paris(a, mo, j, h, mi) -> str | None:

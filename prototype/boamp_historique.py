@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from fetch import date_reportee
+from fetch import date_reportee, oublies, uniques
 
 API = "https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records"
 TERMES = ["electricite", "chauffage", "plomberie", "climatisation", "ventilation", "couverture", "étanchéité",
@@ -160,18 +160,19 @@ def main(jours: int, nature: str = "APPEL_OFFRE", nom: str = "boamp_historique.j
         fin = (debut.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
         where = (f"dateparution>='{debut.isoformat()}' AND dateparution<'{fin.isoformat()}' "
                  f"AND nature='{nature}' AND ({termes})")
-        offset = 0
+        offset, du_mois = 0, []
+        champs = "idweb,objet,nomacheteur,dateparution,datelimitereponse,url_avis,etat,annonce_lie,donnees"
         while True:
-            q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "idweb asc",
-                                        "select": "idweb,objet,nomacheteur,dateparution,datelimitereponse,url_avis,etat,annonce_lie,donnees"})
+            q = urllib.parse.urlencode({"where": where, "limit": 100, "offset": offset, "order_by": "idweb asc", "select": champs})
             data = _lire(f"{API}?{q}")
             batch = data.get("results", [])
-            out += [court(x) for x in batch]
+            du_mois += [court(x) for x in batch]
             offset += len(batch)
             if offset >= 9900 and offset < data.get("total_count", 0):
                 raise SystemExit(f"Plus de 9 900 avis entre le {debut} et le {fin} : découper plus fin")
             if not batch or offset >= data.get("total_count", 0):
                 break
+        out += uniques(du_mois + [court(x) for x in oublies(where, champs, du_mois)])
         debut = fin
     if nature == "APPEL_OFFRE":
         try:

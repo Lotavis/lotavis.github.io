@@ -568,7 +568,7 @@ def fichier_agenda(cle: str, jour: date, resume: str, notes: str) -> bytes:
 
 # Fautes de frappe recopiées des avis (regard extérieur du 24/12 : « textes mal relus »). Trouvées en comparant chaque mot
 # rare des fiches aux mots fréquents, puis relues une par une.
-FAUTES = {"industtriel": "industriel", "chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
+FAUTES = {"plublic": "public", "industtriel": "industriel", "chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
           "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
           "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
           "ventilaiton": "ventilation", "revêtemets": "revêtements", "ravaux": "travaux",
@@ -2952,6 +2952,8 @@ LIEUX_DITS = {
     "26-116654": "Tout le département, un secteur par lot",
     "26-117887": "Plusieurs sites du Morbihan, secteurs Ouest et Est",
     "26-123185": "Plusieurs sites du Morbihan",
+    "26-123235": "652 route de l'Église, 27270 Broglie",      # « Plusieurs lieux » dans la case générale, l'adresse dans chaque lot (contrôle n° 85)
+    "26-119569": "34 boulevard de Mulhouse, 59100 Roubaix",
     "26-115780": "Neuvy-en-Sullias (45510)",        # le siège est à Orléans (contrôle n° 76)
     "26-118291": "Différents sites dans tout le département",
 }
@@ -3233,7 +3235,9 @@ def visite_txt(ao: dict) -> str:
             suite = ("le contact pour la visite est dans l'avis" if ou == "contact" else
                      "à demander sur la plateforme de l'acheteur" if ou == "plateforme" else
                      "l'avis ne donne pas de date, prenez rendez-vous auprès de l'acheteur" if ou == "rendezvous" else
-                     "l'avis ne donne pas les dates. Cherchez-les dans le dossier à télécharger, au « règlement de la consultation » (les règles pour répondre)")
+                     "l'avis ne donne pas les dates. Cherchez-les dans le dossier à télécharger, au « règlement de la consultation » (les règles pour répondre)"
+                     # contrôle n° 85 (Bouilly, 26-125541 : « visite OBLIGATOIRE sur RDV ») : 25 avis lus le 30/12/2026
+                     + (". Il faut s'inscrire ou prendre rendez-vous avant de venir" if ao.get("_inscription") else ""))
             lot = ". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else ""
             return f'<span class="tag{fort}">{debut} : {suite}{lot}{serre}</span>'
         return f'<span class="tag{fort}">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier{serre}</span>'
@@ -4517,11 +4521,21 @@ _FIN_VISITE = re.compile(r"question|demarrage|debut des travaux|periode de prepa
                          r"date limite des (?:offres|plis)|prend(?:ra)? effet|debut du (?:contrat|marche)|renseignements complementaires|demandes avant|duree du|delai d")
 
 
+_LOT_SUIVANT = re.compile(r"\s*(?:«[^»]{0,80}»)?\s*(?:,|et|&)?\s*n\s*°\s*((?:\d{1,2}(?!\d|h|/)(?:\s*(?:,|-|et|a|&)\s*)*)+)")
+
+
 def _numeros_lots(t: str) -> set:
     """Numéros écrits après « lot(s) » : « lots 1 à 6, 12 à 13 et 16 », « lots 01 -02 et 04 », « Lot 2 GROS OEUVRE Lot 3 »."""
     out = set()
     for m in re.finditer(r"\blots?(?: suivants?)?(?: \(?s\)?)?\s*:?\s*(?:n\s*°?\s*s?\s*)?((?:\d{1,2}(?!\d|h|/)(?:\s*(?:,|-|et|a|&)\s*)*)+)", t):
         s_ = m.group(1)
+        # Contrôle n° 85 : « lots n°01, 02, n°03 n°04 » (Carmaux) et « lots n°04 « Gros-oeuvre » et n°05 » (Blaye) s'arrêtaient au
+        # premier « n° » répété, et le couvreur lisait que la visite ne le concernait pas
+        fin = m.end()
+        while r := _LOT_SUIVANT.match(t, fin):
+            s_, fin = f"{s_}, {r.group(1)}", r.end()
+        if re.match(r"\s*[a-z]", t[fin:]) and re.search(r":\s*\d{1,2}\s*-\s*$", t[m.start():fin]):      # « lots : 1- GROS-OEUVRE 13- AMENAGEMENTS » (Bernay)
+            s_ += ", " + ", ".join(re.findall(r"(?<![\d/-])(\d{1,2})\s*-\s*[a-z]{3}", re.split(r"[.;]", t[fin:fin + 250])[0]))
         for x, y in re.findall(r"(\d{1,2})\s*a\s*(\d{1,2})", s_):
             out |= set(range(int(x), int(y) + 1))
         out |= {int(x) for x in re.findall(r"\d{1,2}", s_)}

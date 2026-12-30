@@ -610,7 +610,10 @@ MONTANTS_FLOUS |= {("213805625", "2023_010")}      # Vizille : 34 389 € à la 
 # Deux montants publiés pour le même contrat, sans rien pour trancher : (autre montant, avis). Région PACA, lycées d'Allauch et
 # de Châteaurenard : 401 569 € et 220 031 € dans la source, 42 672 € et 16 043 € dans l'attribution 24-6998 (contrôle n° 58).
 MONTANTS_DOUBLES = {("231300021", "2023231963"): (42672, "24-6998"), ("231300021", "2023231964"): (16043, "24-6998"),
-                    ("130023385", "20232023S2105800"): (336691, "23-74687")}       # Sorbonne, toitures : même jour, même titulaire (contrôle n° 84)
+                    ("130023385", "20232023S2105800"): (336691, "23-74687"),        # Sorbonne, toitures : même jour, même titulaire (contrôle n° 84)
+                    # Saint-Avertin et Artois Mobilités : seuls restants des 54 écarts avec les attributions BOAMP lus le 30/12/2026
+                    ("213702087", "202020201801"): (520378, "20-106168"), ("256204165", "2023SM0300"): (3803074, "23-80931"),
+                    ("130006513", "20232023S2773100"): (172958, "23-130456")}       # Fontainebleau (contrôle n° 85)
 # Titre coupé et commun à tous les lots : le nom du lot vient du code de prestation officiel (contrôle n° 58, Grand Est).
 # Ajouté après les comparaisons, comme LIEU_AU_TITRE.
 TITRE_GRAND_EST = "ACCORD-CADRE RELATIF AUX TRAVAUX D’ENTRETIEN COURANT, DE MAINTENANCE, DE MISE EN CONFORMITE ET D’AME"
@@ -1202,7 +1205,7 @@ OBJETS_LUS = {
                                  "tricolores, éclairage des stades et des cités HLM",
     # L'Étang-la-Ville : apostrophes perdues par la source (« DINSTALLATION ET DENTRETIEN DE LÉCLAIRAGE »).
     ("217802248", "2023MP03"): "Installation et entretien de l'éclairage extérieur des espaces publics et des terrains "
-                               "sportifs, de la signalisation tricolore et des illuminations festives",
+                               "sportifs, de la signalisation tricolore et des illuminations festives, enfouissement des réseaux",
     # Ivry-sur-Seine : le titre recopiait l'objet des trois lots ; celui-ci est le lot 2 (avis 22-163611), des travaux.
     ("219400413", "2025T01924"): "Travaux d'éclairage public et de signalisation lumineuse tricolore",
     # Baugé-en-Anjou : « BATIMENTS CLASSES » s'affichait « bâtiments classes » ; la copie 173330481988500 dit « classés »
