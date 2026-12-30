@@ -4002,7 +4002,7 @@ def liste_deps(prefixe: str, comptes: dict, mot: str, acheteurs: dict = {}, autr
     return ('<div class="outil"><label for="q" class="saut">Chercher un département</label>'
             '<input id="q" type="search" placeholder="Tapez un numéro ou un nom de département" '
             f'autocomplete="off"></div><ul class="deps">{items}</ul>'
-            '<p id="rien" class="aide" role="status" hidden>Aucun département trouvé. Tapez son nom, son numéro ou votre code postal, pas le nom de la ville.</p>')
+            '<p id="rien" class="aide" role="status" hidden>Tapez votre code postal, ou le nom ou le numéro de votre département : la recherche ne connaît pas les villes.</p>')
 
 
 # Demandé par tous les regards extérieurs du 29/12/2026 : « qui est derrière, et pourquoi c'est gratuit ? »
@@ -4073,7 +4073,7 @@ def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
                              (f"{m}-{dep}.html", ouv, "appels d'offres ouverts")):
             n = len(data.get((m, dep), []))
             if f != courant and n:
-                liens.append(f'<li><a href="{f}">{nom} : {mot} ({n})</a></li>')
+                liens.append(f'<li><a href="{f}">{nom} : {mot}&nbsp;({n})</a></li>')
     return f"<h2>Aussi dans ce département</h2><ul class=\"liens\">{''.join(liens)}</ul>" if liens else ""
 
 
@@ -5731,6 +5731,7 @@ ne paie pour y figurer. Il n'y a pas de publicité, aucun compte à créer, aucu
 <p>Toutes les données sont publiques et officielles :</p>
 <ul><li>les <strong>contrats à renouveler</strong> viennent des « données essentielles de la commande publique »,
 publiées par les acheteurs publics et regroupées sur data.gouv.fr (Licence Ouverte 2.0) ;</li>
+<li>les contours de la carte : référentiel géographique Opendatasoft (Licence Ouverte 2.0) ;</li>
 <li>les <strong>appels d'offres ouverts</strong> viennent du BOAMP, le bulletin officiel des annonces de marchés
 publics (DILA) ;</li>
 <li>des montants, des durées et des contacts viennent aussi du TED, le journal européen des marchés publics, et de l'annuaire

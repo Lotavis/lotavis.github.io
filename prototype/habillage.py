@@ -13,6 +13,8 @@ from datetime import date
 
 from bs4 import BeautifulSoup
 
+from carte_france import FRANCE, HAUTEUR, HAUTEUR_PARIS, PARIS
+
 HORIZON = 12
 MOIS_COURT = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
 MOIS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
@@ -437,37 +439,29 @@ def transformer_fin(s) -> None:
         main.select_one(".listes").insert_after(morceau(frise(fins, ancres, len(fins_gros))))
 
 
-# Pages métier : la carte de France en carreaux, un par département, à la place qu'il occupe chez ses voisins. Faite à la main le
-# 29/12/2026 : des contours exacts rendaient Paris et sa couronne intouchables au doigt, et la page deux fois plus lourde.
-CARTE = """
-.  .  .  .  .  .  62 59 .  .  .
-.  .  .  .  .  76 80 02 08 .  .
-.  .  50 14 27 95 60 51 55 57 .
-29 22 35 61 78 75 93 77 52 54 67
-.  56 53 72 28 92 94 10 70 88 68
-.  44 49 37 41 91 45 89 21 25 90
-.  85 79 86 36 18 58 71 39 74 .
-.  17 16 87 23 03 42 69 01 73 .
-.  33 24 19 15 63 43 07 38 05 .
-.  40 47 46 12 48 30 84 26 04 .
-.  64 32 82 81 34 .  13 83 06 .
-.  .  65 31 11 .  .  .  .  .  2B
-.  .  .  09 66 .  .  .  .  .  2A
-"""
+# Pages métier : la carte de France, avec les vrais contours (carte_france.py). Jusqu'au 30/12/2026 c'était une grille de carreaux :
+# Hugo ne reconnaissait pas la France. Paris et sa couronne, trop petits pour le doigt, sont redessinés en grand sous la carte.
 OUTRE_MER = ["971", "972", "973", "974", "976"]
 PALIERS = [(1, 2), (3, 5), (6, 10), (11, None)]
 
 CSS_CARTE = """
-.carte{--p1:#ded8c9;--p2:#a59b84;--p3:#57524a;--p4:#161513;display:grid;grid-template-columns:repeat(11,1fr);gap:3px;max-width:500px;margin:18px 0 0}
-.carte>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:700 20px/1 "Barlow Condensed",sans-serif;text-decoration:none;border:2px solid var(--p)}
+.carte{--p1:#ded8c9;--p2:#a59b84;--p3:#57524a;--p4:#161513;max-width:600px;margin:14px 0 0}
+.carte svg{display:block;width:100%;height:auto}
+.carte path{fill:var(--p);stroke:var(--papier);stroke-width:3;stroke-linejoin:round}.carte .p0 path{fill:var(--papier);stroke:var(--gris);stroke-width:2}
+.carte text{font:700 32px/1 "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;fill:currentColor;pointer-events:none;stroke:var(--p);stroke-width:7;stroke-linejoin:round;paint-order:stroke}.carte .p0 text{stroke:var(--papier)}
+.carte svg a{background:none;cursor:pointer}.carte svg a:hover path{fill:var(--jaune);stroke:var(--encre)}.carte svg a:hover text{fill:#161513;stroke:var(--jaune)}
+.zoom{display:flex;gap:18px;align-items:flex-end;margin-top:10px}.zoom>div:first-child{flex:none;width:132px}.zoom p{margin:0 0 6px;font-size:14px;line-height:1.25;color:var(--gris)}
+.mer{display:flex;flex-wrap:wrap;gap:4px}
+.mer a{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 19px/1 "Barlow Condensed",sans-serif;text-decoration:none;border:2px solid var(--p)}
 .p0{--p:var(--gris);color:var(--gris);border-width:1px!important}
 .p1{--p:var(--p1);background:var(--p);color:var(--encre)}.p2{--p:var(--p2);background:var(--p);color:var(--encre)}
 .p3{--p:var(--p3);background:var(--p);color:var(--papier)}.p4{--p:var(--p4);background:var(--p);color:var(--papier)}
 @media(prefers-color-scheme:dark){.carte,.paliers{--p1:#35322c!important;--p2:#5a554b!important;--p3:#b3ad9f!important;--p4:#F4F1EA!important}}
-.carte a:hover{background:var(--jaune);color:#161513;border-color:var(--encre)}
-.mer{margin-top:10px}
+.mer a:hover{background:var(--jaune);color:#161513;border-color:var(--encre)}
 /* une recherche tapée remplace la carte par ses résultats, juste dessous */
 main:has(#q:not(:placeholder-shown)) .bloc-carte{display:none}
+/* recherche sans résultat : la note « Aucun contrat » dessous se lisait comme sa réponse (regard extérieur du 30/12) */
+#rien:not([hidden])~.aide{display:none}
 .paliers{--p1:#ded8c9;--p2:#a59b84;--p3:#57524a;--p4:#161513;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--gris);margin:10px 0 0}
 .paliers i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid var(--gris)}
 .outil input[type=search]{width:100%;height:auto;border:var(--trait);border-radius:0;background:none;color:inherit;font:400 17px/1.3 Barlow,sans-serif;padding:11px 12px;-webkit-appearance:none;appearance:none}
@@ -477,8 +471,8 @@ main:has(#q:not(:placeholder-shown)) .bloc-carte{display:none}
 .deps li{break-inside:avoid;border-bottom:1px solid var(--gris)}
 .deps a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;text-decoration:none}.deps a:hover{background:var(--jaune);color:#161513}
 .deps b{display:inline-block;min-width:38px;font:700 21px/1 "Barlow Condensed",sans-serif}
-.deps span{display:flex;align-items:baseline;flex:1 1 auto}.deps b{flex:none}.deps em{font-style:normal;font-size:15px;line-height:1.25;color:var(--gris);text-align:right;flex:0 1 auto;max-width:58%}.deps a:hover em{color:#161513}
-@media(max-width:560px){.deps{columns:1}.carte{gap:2px;margin-top:12px}.carte>*{font-size:16px}}
+.deps span{display:flex;align-items:baseline;flex:1 1 auto;white-space:nowrap}.deps b{flex:none}.deps em{font-style:normal;font-size:15px;line-height:1.25;color:var(--gris);text-align:right;flex:0 1 auto;max-width:58%}.deps a:hover em{color:#161513}
+@media(max-width:560px){.deps{columns:1}.carte text{font-size:34px}}
 @media print{.carte,.paliers{display:none}}
 """
 
@@ -498,19 +492,31 @@ def transformer_metier(page: str) -> str:
         assert code not in liens, f"département {code} écrit deux fois"
         liens[code] = (li.a["href"], 0 if li.get("class") else int(li.em.get_text().split()[0]), li.span.get_text()[len(code):], li.em.get_text())
 
-    def case(code: str, place: str = "") -> str:
+    def lien(code: str, dedans: str) -> str:
         href, n, nom, texte = liens[code]
-        return f'<a class="p{palier(n)}" href="{href}" tabindex="-1" title="{html.escape(nom)} : {texte}"{place}>{code}</a>'
+        return f'<a class="p{palier(n)}" href="{href}" tabindex="-1"><title>{html.escape(nom)} : {texte}</title>{dedans}</a>'
 
-    rangs = [r.split() for r in CARTE.strip().splitlines()]
-    cases = "".join(case(c, f' style="grid-area:{y}/{x}"') for y, r in enumerate(rangs, 1) for x, c in enumerate(r, 1) if c != ".")
-    vus = {c for r in rangs for c in r}
-    mer = OUTRE_MER + sorted(c for c, l in liens.items() if re.search(r"\d", l[3]) and c not in vus and c not in OUTRE_MER)
+    def case(code: str) -> str:
+        href, n, nom, texte = liens[code]
+        return f'<a class="p{palier(n)}" href="{href}" tabindex="-1" title="{html.escape(nom)} : {texte}">{code}</a>'
+
+    def trace(contours: dict, haut: int, large: int, muets: tuple = ()) -> str:
+        # les départements sans contrat en dernier : leur trait fin passe par-dessus celui des voisins
+        ordre = sorted(contours, key=lambda c: palier(liens[c][1]) == 0)
+        # sur la grande carte, Paris et sa couronne mènent au dessin agrandi : le doigt tombait sur le voisin (regard extérieur du 30/12)
+        grand = lambda c: f'<a class="p{palier(liens[c][1])}" href="#couronne" tabindex="-1"><title>Voir Paris et sa couronne en grand</title><path d="{contours[c][0]}"/></a>'
+        return (f'<svg viewBox="-3 -3 {large + 6} {haut + 6}">' + "".join(
+            grand(c) if c in muets else lien(c, f'<path d="{contours[c][0]}"/><text x="{contours[c][1]}" y="{contours[c][2]}">{c}</text>')
+            for c in ordre) + "</svg>")
+
+    assert set(FRANCE) <= set(liens), sorted(set(FRANCE) - set(liens))
+    mer = OUTRE_MER + sorted(c for c, l in liens.items() if re.search(r"\d", l[3]) and c not in FRANCE and c not in OUTRE_MER)
     mot = "contrat" if "à renouveler" in main.h1.get_text() else "marché"
     legende = "".join(f'<span><i class="p{i}"></i>{bas}{f" à {haut}" if haut else " et plus"}</span>' for i, (bas, haut) in enumerate(PALIERS, 1))
     # la liste dessous dit la même chose au clavier et aux lecteurs d'écran : la carte ne les fait pas passer deux fois
     carte = (f'<div class="bloc-carte" aria-hidden="true"><p class="paliers"><span>Nombre de {mot}s :</span><span><i></i>aucun</span>{legende}</p>'
-             f'<div class="carte">{cases}</div><div class="carte mer">{"".join(map(case, mer))}</div></div>')
+             f'<div class="carte">{trace(FRANCE, HAUTEUR, 1000, tuple(PARIS))}<div class="zoom"><div class="paris" id="couronne"><p>Paris et sa couronne</p>'
+             f'{trace(PARIS, HAUTEUR_PARIS, 235)}</div><div><p>Outre-mer</p><div class="mer">{"".join(map(case, mer))}</div></div></div></div></div>')
     outil = main.select_one(".outil")
     outil.insert_after(morceau(carte))
     outil.input["placeholder"] = "Département ou code postal"     # l'ancien texte était coupé à 375 px
