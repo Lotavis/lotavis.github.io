@@ -163,12 +163,23 @@ var m=b.parentNode.querySelector('.modele'),t=m.textContent;var ok=function(){b.
 var sel=function(){var r=document.createRange();r.selectNodeContents(m);getSelection().removeAllRanges();getSelection().addRange(r);
 b.textContent='Texte sélectionné : appuyez sur Copier'};
 if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,sel)}else{sel()}})})();
-(function(){var q=document.getElementById('q');if(q){q.addEventListener('input',function(){
+(function(){var q=document.getElementById('q'),villes={};if(q){q.addEventListener('input',function(){
 // Contrôle n° 72 : « cote d or », « saint martin », « bouches du rhone » ne trouvaient rien. Mots séparés, sans signe ; un code postal vaut son département.
-var mots=function(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean)};
-var v=mots(q.value),n=0,z=v.join('');if(/^\d{5}$/.test(z))v=[/^20[01]/.test(z)?'2a':/^20/.test(z)?'2b':z.slice(0,/^9[78]/.test(z)?3:2)];
+var mots=function(t){return t.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean)};
+var v=mots(q.value),n=0,z=v.filter(function(x){return/^\d{5}$/.test(x)})[0]||v.join('');if(/^\d{5}$/.test(z))v=[/^20[01]/.test(z)?'2a':/^20/.test(z)?'2b':z.slice(0,/^9[78]/.test(z)?3:2)];
 document.querySelectorAll('.deps li').forEach(function(li){var k=mots(li.dataset.k),oui=v.length?v.every(function(x){return k.some(function(y){return y.indexOf(x)===0})}):li.className!=='vide';
-li.hidden=!oui;if(oui)n++});var rien=document.getElementById('rien');if(rien)rien.hidden=n>0})}
+li.hidden=!oui;if(oui)n++});var rien=document.getElementById('rien'),ici=document.getElementById('ville');if(!rien||!ici)return;ici.hidden=true;
+// Une ville (outils/villes.py) : la table de sa première lettre n'est lue que si on tape trois lettres. Même règle que cle() : st = saint, article en moins.
+var c=v.map(function(x){return x==='st'?'saint':x==='ste'?'sainte':x});while(c.length>1&&(/^\d+$/.test(c[c.length-1])||c[c.length-1]==='cedex'))c.pop();
+if(c.length>1&&/^(le|la|les|l)$/.test(c[0]))c.shift();c=c.join(' ');
+if(!/^[a-z]/.test(c)||c.length<3){rien.hidden=n>0;return}
+rien.hidden=true;var tape=q.value,f=c[0],fin=function(t){if(q.value!==tape)return;var d=t[c]?t[c].split(' '):[],exact=d.length;
+if(!n&&!exact&&c.length>3)Object.keys(t).forEach(function(k){if(k.indexOf(c)===0)t[k].split(' ').forEach(function(x){if(d.indexOf(x)<0)d.push(x)})});
+document.querySelectorAll('.deps li').forEach(function(li){if(li.hidden&&d.indexOf(li.dataset.k.split(' ')[0].toUpperCase())>=0){li.hidden=false;n++}});
+if(exact){ici.textContent='« '+tape.trim()+' » : '+(exact>1?'communes de ce nom dans les départements ':'commune du département ')+d.join(', ')+'.';ici.hidden=false}
+rien.hidden=n>0};
+villes[f]=villes[f]||fetch('villes/'+f+'.json').then(function(r){return r.ok?r.json():{}}).catch(function(){villes[f]=0;return{}});villes[f].then(fin)});
+q.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var l=document.querySelectorAll('.deps li:not([hidden]) a');if(l.length===1)location.href=l[0].href})}
 var p=document.getElementById('petits');if(p){var f=function(){
 document.querySelectorAll('.fiches li[data-m]').forEach(function(li){li.hidden=p.checked&&+li.dataset.m>=50000});
 document.querySelectorAll('h3[data-mois]').forEach(function(h){var n=h.nextElementSibling;
