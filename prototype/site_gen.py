@@ -5333,15 +5333,17 @@ def main() -> None:
                              + fiches_fin(grands) + "</ul>" + (resume if len(grands) == len(items) else ""))
             # regard extérieur (28/12, électricien, Nord) : « 11 lignes grises, je saute », « gros marché expliqué en bas de page »,
             # « un seul appel : coup de fil ou appel d'offres ? » (la phrase est passée dans « Que dire au téléphone ? »)
+            plus_tard = " (ou plus tard, quand la fiche donne deux dates)" if any(map(fin_autre, items)) else ""
             tenus = "tenus par d'autres entreprises, se terminent" if len(items) > 1 else "tenu par une autre entreprise, se termine"
             corps = (f'<p class="lead">{pluriel(len(items), "contrat")} d\'entretien, '
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
                      f'{tenus} '
                      # deux regards extérieurs (23/12, Baugé) : « dans les 12 mois » en haut, « 2027 ou 2028 » sur la fiche
-                     f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates" if any(map(fin_autre, items)) else "dans les 12 mois"} chez '
+                     # la parenthèse passe après l'acheteur : « deux dates chez un seul acheteur » se lisait de travers (planches du 30/12)
+                     'dans les 12 mois chez '
                      # deux regards extérieurs (28/12, Yonne) : « 6 contrats annoncés, mais c'est un seul appel à passer »
-                     + (f"un seul acheteur public : <strong>un seul coup de téléphone pour les {len(items)}</strong>. " if seul_appel else
-                        f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}. ')
+                     + (f"un seul acheteur public{plus_tard} : <strong>un seul coup de téléphone pour les {len(items)}</strong>. " if seul_appel else
+                        f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}{plus_tard}. ')
                      # mesuré le 26/12 : première fiche sous le premier écran sur 119 pages mobiles de 311
                      + ((f"Tous sont de gros marchés, plus de {euro(GROS_MARCHE)} par an. " if len(grands) > 1 else
                          f"C'est un gros marché, plus de {euro(GROS_MARCHE)} par an. ") if len(grands) == len(items) else
@@ -5686,7 +5688,7 @@ micro-entreprise peut répondre aussi.</p>
 site le « profil d'acheteur ». Le dossier décrit le travail demandé et contient les papiers à remplir.</p>
 <p>Le lien s'arrête parfois à l'accueil de ce site, au milieu de centaines d'annonces. Cherchez alors avec la référence de
 l'acheteur, écrite dans l'avis officiel et, le plus souvent, sur la fiche Lotavis. Toujours introuvable ? L'avis officiel indique souvent un
-contact : appelez-le.</p>
+contact : <span style="white-space:nowrap">appelez-le</span>.</p>
 
 <h2>2. Lisez d'abord le « règlement de la consultation »</h2>
 <p>C'est le mode d'emploi. Dans l'avis, « voir RC » renvoie à ce document. Il dit quels papiers rendre, avant quelle heure, comment les offres seront notées, et si une
