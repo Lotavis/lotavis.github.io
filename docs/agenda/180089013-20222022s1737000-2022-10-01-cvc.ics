@@ -8,15 +8,14 @@ DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
 SUMMARY:Appeler Centre national de la recherche scientifique (CNRS UMR 622
  7 Gredeg) : contrat bientôt fini
-DESCRIPTION:Contrat : Il s’agit de confier à une entreprise habilitée 
- les prestations de maintenance\, de réparation et de dépannage des équ
- ipements techniques concernant les installations de chauffage\, de climat
- isation\, d’extraction\, de ventilation mécanique contrôlée et la…
- \nAcheteur : Centre national de la recherche scientifique (CNRS UMR 6227 
- Gredeg)\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéf
- érence à citer : 20222022S1737000\nDemandez si l'appel d'offres est par
- u\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.f
- r/fin-cvc-06.html
+DESCRIPTION:Contrat : Maintenance\, réparation et dépannage des équipem
+ ents techniques concernant les installations de chauffage\, de climatisat
+ ion\, d’extraction\, de ventilation mécanique contrôlée et la…\nAc
+ heteur : Centre national de la recherche scientifique (CNRS UMR 6227 Gred
+ eg)\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéfére
+ nce à citer : 20222022S1737000\nDemandez si l'appel d'offres est paru\, 
+ sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fi
+ n-cvc-06.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Centre national de la recherche scientifique (CNRS UMR

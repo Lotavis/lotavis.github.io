@@ -7,14 +7,14 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
 SUMMARY:Appeler Commune de Nantua : contrat bientôt fini
-DESCRIPTION:Contrat : De fixer les conditions d’exploitation des install
- ations de génie thermique\, à assurer par l’exploitant. - Celui-ci as
- surera les prestations P1 P2 P3 avec intéressement aux économies d’é
- nergies (MTI+GT principalement) sur le…\nAcheteur : Commune de Nantua\n
- Fin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence 
- à citer : 2023S00001\nTéléphone : 04 74 75 20 55\nDemandez si l'appel 
- d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
- ttps://lotavis.fr/fin-cvc-01.html
+DESCRIPTION:Contrat : Conditions d’exploitation des installations de gé
+ nie thermique\, à assurer par l’exploitant - Celui-ci assurera les pre
+ stations P1 P2 P3 avec intéressement aux économies d’énergies (MTI+G
+ T principalement) sur le…\nAcheteur : Commune de Nantua\nFin estimée :
+  vers 10/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023
+ S00001\nTéléphone : 04 74 75 20 55\nDemandez si l'appel d'offres est pa
+ ru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.
+ fr/fin-cvc-01.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Commune de Nantua : contrat bientôt fini
