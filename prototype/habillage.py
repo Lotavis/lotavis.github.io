@@ -58,7 +58,7 @@ h2{font-size:26px;line-height:1.05;margin:38px 0 8px}
 .frise .barre{background:var(--encre);width:calc(100% - 10px);max-width:72px;margin:0 auto;border:var(--trait);border-bottom:0}
 .frise .tot{font-size:22px;line-height:1;text-align:center;padding:4px 0 3px}
 .frise .mois{font-size:16px;line-height:1;text-align:center;padding:6px 0 5px;border-top:var(--trait)}
-.frise .an{display:block;font:400 11px/1 var(--mono);margin-top:3px;color:var(--gris)}
+.frise .an{display:block;font:400 12px/1 var(--mono);margin-top:3px;color:var(--gris)}
 .frise .proche .barre{background:var(--jaune)}.frise .urgent .barre{background:var(--rouge)}
 .frise .vide{color:var(--gris)}.frise .vide .tot{font-size:17px}
 .frise a:hover .mois,.frise a:focus-visible .mois{background:var(--jaune);color:#161513}
@@ -101,7 +101,7 @@ ul.fiches{list-style:none;margin:0;padding:0}
 .avis .eph .m{font-size:32px}.avis .eph .a{font-size:19px}.eph small{font-size:12px;line-height:1.2;margin-top:8px}
 .travaux{margin:0 0 10px;font-size:16px}.travaux .dit{color:var(--gris);font-size:14px}
 .tag.lot{border:0;padding:0;margin:2px 0 0;color:var(--encre);font-weight:600;font-size:17px;line-height:1.3}.tag.lot b{display:block}
-.faits .rien dd small{font-size:16px;margin-top:3px}
+.faits .rien dd small{font-size:16px;margin-top:3px}.faits .long dd{font:600 17px/1.3 Barlow,sans-serif}
 .ref{font:400 13px/1.4 var(--mono);color:var(--gris);margin:0 0 10px}
 .c .note{margin:0 0 7px}
 .gestes{display:flex;flex-wrap:wrap;gap:8px}
@@ -123,12 +123,13 @@ footer{border-top:var(--trait);margin-top:38px;padding-top:12px;padding-bottom:3
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 .btn{display:inline-block;border:var(--trait);background:var(--encre);color:var(--papier);padding:10px 14px;font-weight:600;font-size:16px;line-height:1.25;text-decoration:none}.btn:hover{background:var(--jaune);color:#161513}
 @media(max-width:560px){header,main,footer{padding-left:16px;padding-right:16px}
+.fil li+li+li:last-child{display:none}
 h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{font-size:17px;line-height:1.38}.preuve{margin-bottom:7px}.listes{margin-bottom:11px}.outil{margin-top:11px}h3{margin-top:24px}
 .c{grid-template-columns:minmax(0,1fr)}
 .eph{flex-direction:row;align-items:baseline;gap:7px;border-right:0;border-bottom:var(--trait);padding:8px 14px 7px;text-align:left}
-.eph .fin{margin:0;font-size:13px}.eph .m,.eph .a{font-size:27px;line-height:1;margin:0}.eph .dans{margin:0 0 0 auto;font-size:15px}.avis .eph{flex-wrap:wrap}.avis .eph .m{font-size:27px}.avis .eph .a{font-size:20px}.eph small{flex:1 0 100%;margin:0;font-size:13px}
+.eph .fin{margin:0;font-size:13px}.eph .m,.eph .a{font-size:27px;line-height:1;margin:0}.eph .dans{margin:0 0 0 auto;font-size:15px}.eph{flex-wrap:wrap}.eph .m,.eph .a{white-space:nowrap}.avis .eph .m{font-size:27px}.avis .eph .a{font-size:20px}.eph small{flex:1 0 100%;margin:0;font-size:13px}
 .frise>*{height:96px}.frise .barre{width:calc(100% - 4px);max-width:72px}.frise .tot{font-size:18px}.frise .mois{font-size:13px}.frise .an{display:none}
-.gestes a{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere;min-width:0}.avis .faits{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}}
+.gestes a{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere;min-width:0}.avis .faits{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.avis .faits .long{grid-column:1/-1}}
 /* Imprimé, souvent sans les fonds : tout en noir sur blanc. Le noir passe après les couleurs de nuit. */
 @media print{:root{--papier:#fff;--encre:#000;--gris:#333}header nav,.outil,.listes,.planning,.legende,.prep,ul.liens{display:none}.c{break-inside:avoid}
 .c>.eph,.c.proche>.eph,.c.urgent>.eph,.gestes a.un,.tag.agir{background:none;color:#000}h2,h3{break-after:avoid}
@@ -176,6 +177,15 @@ def etiquette_date(fins: list, autre: str = "") -> str:
             f'<span class="a t">{a}</span>{suite}</div>')
 
 
+def marquer_longs(li) -> None:
+    """Une adresse ou une phrase ne s'écrit pas comme un chiffre : au-delà de 30 signes, taille du texte. Vu le 30/12/2026 en
+    regardant les 451 hauts de page : des lieux sur six lignes en gros caractères serrés."""
+    for d in li.select(".faits > div"):
+        gros = "".join(x if isinstance(x, str) else "" if x.name == "small" else x.get_text() for x in d.dd.children)
+        if len(" ".join(gros.split())) > 30:
+            d["class"] = [*d.get("class", []), "long"]
+
+
 def habiller(li) -> None:
     """Une fiche du site → une fiche « étiquette ». Aucun texte n'est perdu : ce qui sert après l'appel est replié."""
     dedans = li.select_one("ul.fiches")
@@ -211,6 +221,7 @@ def habiller(li) -> None:
     if not dedans and (petit := next((d for d in li.select(".faits > div") if d.dt.get_text() == "Montant total"), None)) \
             and li.has_attr("data-petit"):
         petit.dd.append(morceau(' <span class="petit">Petit contrat</span>'))
+    marquer_longs(li)
     # Le client ne sait pas s'il arrive trop tard : la fiche le dit quand la fin est à moins de 3 mois
     if "urgent" in li["class"] and not li.find_parent("li") and not re.search(r"Déjà remis|appel d'offres proche", li.get_text()):
         li.select_one(".faits, .qui").insert_after(morceau('<div class="tags"><span class="tag fort">Aucune annonce trouvée à ce jour : appelez dès maintenant</span></div>'))
@@ -296,6 +307,7 @@ def habiller_avis(li) -> None:
     for d in li.select(".faits > div"):        # « Montant : l'avis n'en donne pas » : une ligne de texte, pas un chiffre
         if d.dd.get_text() == "L'avis n'en donne pas":
             d["class"] = ["rien"]
+    marquer_longs(li)
     for t in li.select(".tag"):                # une visite obligatoire sans date compte autant qu'avec une date
         if t.get_text().startswith("Visite du site obligatoire"):
             t["class"] = ["tag", "fort"]

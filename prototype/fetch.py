@@ -285,7 +285,8 @@ def rectificatifs(days: int) -> list[dict]:
             r["etat"] = "SANS SUITE"
             r["lots_clos"] = len(re.findall(r"(?i)sans suite\.?\s*(?:\\n|\"|$|d[ée]claration sans suite)|clos-nw", html.unescape(texte)))
             r["datelimitereponse"] = None       # la date d'un résultat n'est pas une nouvelle date limite
-        r["parle_visite"] = bool(re.search(r"(?i)\bvisites?\b", texte))      # les dates de visite ont pu changer
+        # « \\n », « \\t » écrits dans le JSON collent une lettre au mot : « tVisite » n'était pas vu (contrôle n° 86, Piennes, 26-124594)
+        r["parle_visite"] = bool(re.search(r"(?i)\bvisites?\b", re.sub(r"\\+[nrt]", " ", texte)))      # les dates de visite ont pu changer
         if r["parle_visite"] and r["etat"] == "RECTIFICATIF":
             r["donnees"] = donnees              # lu par site_gen.visite_avis
         if r["etat"] == "RECTIFICATIF" and (corr := texte_corrige(donnees)):

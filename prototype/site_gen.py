@@ -256,9 +256,9 @@ var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(
 var n={j:j,v:ids,s:1};if(a){if(a.j===j){n.b=a.b;n.k=a.k;n.t=a.t}else{n.b=a.v;n.k=a.j;n.t=a.s}}
 localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
 var t=l.filter(function(x){var i=de(x);return(i.length<2||n.t)&&!i.some(function(y){return n.b.indexOf(y)>=0})});if(!t.length)return;
-t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
+t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Ajouté depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=t.length+(t.length>1?' nouveaux avis':' nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
+p.textContent=t.length+(t.length>1?' avis ajoutés':' avis ajouté')+' depuis votre visite du '+n.k.slice(0,5)+' (date gardée sur votre appareil).';
 p.hidden=false}catch(e){}})();
 </script>""".replace("SEUIL", str(PETIT_MARCHE))
 
@@ -572,7 +572,7 @@ FAUTES = {"plublic": "public", "industtriel": "industriel", "chmabres": "chambre
           "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
           "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
           "ventilaiton": "ventilation", "revêtemets": "revêtements", "ravaux": "travaux",
-          "chaudiéres": "chaudières", "côtentin": "Cotentin", "de allier": "de l'Allier"}        # contrôle n° 64
+          "chaudiéres": "chaudières", "côtentin": "Cotentin", "de allier": "de l'Allier", "marchés susbsequent": "marchés subséquents"}        # contrôle n° 64
 FAUTES_RE = re.compile(r"\b(?:" + "|".join(FAUTES) + r")\b", re.I)
 
 
@@ -1003,6 +1003,7 @@ def titre_clair(t: str) -> tuple[str, bool]:
     t = re.sub(r"(?i)\s*[-–(]*\s*(?:procédure (?:de )?)?\bMAPA\)?$", "", t)
     # contrôle n° 82 : « mairie de Braine-. », « et d'un d'un plateau », « maintenance de de climatiseurs » viennent de la source
     t = re.sub(r"\.?\s*-\.\s*$", "", t)
+    t = re.sub(r"\.? - \d\d-\d\d-\d{3}$", "", t)       # numéro interne de l'acheteur (contrôle n° 86, Inria)
     t = re.sub(r"(?i)(?<![\w'’-])(d['’]une?|de|des|du|le|la|les|et) \1(?= )", r"\1", t)
     t = sans_doublon_titre(courants(t))
     t = t[:1].upper() + t[1:]
@@ -2606,8 +2607,9 @@ def etiquette_lot(lot: str, ao: dict) -> str:
     t = re.sub(r"\b(\w{5,}) \1\b", r"\1", t, flags=re.I)                    # 26-117914 : « Électricité électricité »
     # 27/12 (menuisier, Gironde) : « menuiserie Extérieures », « plâtrerie Menuiserie intérieure »
     t = re.sub(r"(?<=[a-zà-ÿ] )(?:Ext[ée]rieur|Int[ée]rieur|Menuiserie|Peinture|Plomberie|[ÉE]lectricité|Couverture|Chauffage|Zinguerie|Ventilation|"
-               r"Sanitaire|Climatisation|Aluminium|Bois|Serrurerie|Bardage|[ÉE]tanchéité)(?=e?s?\b)", lambda m: m.group(0).lower(), t)
+               r"Sanitaire|Climatisation|Aluminium|Bois|Serrurerie|Ferronnerie|Bardage|[ÉE]tanchéité)(?=e?s?\b)", lambda m: m.group(0).lower(), t)
     t = re.sub(r"(?<=\w) Et (?=\w)", " et ", t)
+    t = re.sub(r"^(\d{1,2}[A-Z])\s*[,:–-]\s*(?=[a-zà-ÿ]{3})", r"Lot \1 : ", t)       # « 5A, menuiseries extérieures » (INRAE, 26-122535)
     t = re.sub(r"\bde (?=étanchéité|électricité)", "d'", t)
     if ao.get("_fluides") and re.search(r"""(?i)\bfluides?["»\s]*$""", t):
         t = f"{t} ({ao['_fluides']})"
@@ -3224,6 +3226,8 @@ def visite_txt(ao: dict) -> str:
         qui = ("Prenez contact avant : le contact pour la visite est dans l'avis" if ao.get("_ou_visiter") == "contact"
                else "Vérifiez la date auprès de l'acheteur")
         return f'<span class="tag fort">{debut} : l\'avis écrit {ecrit}, sans doute une erreur pour {an.year + 1}. {qui}</span>'
+    if not fin and not rects and ao["idweb"] in VISITES_JOURS:
+        return f'<span class="tag fort">{debut} : {VISITES_JOURS[ao["idweb"]]}</span>'
     if not fin:
         # regard extérieur du 26/12 (Mauguio, réponse le 4 janvier, visite sans date) : « rien ne me dit que c'est serré »
         lim = ao.get("datelimitereponse")
@@ -3591,6 +3595,33 @@ def qualifications_avis(a: dict) -> list:
     return noms
 
 
+# Qualification demandée lot par lot, lue dans l'avis : elle s'affichait sur les fiches de tous les métiers (contrôle n° 86, 61 avis
+# relus le 30/12/2026). {avis: {métier: noms}} ; un métier absent n'a rien à fournir, d'après l'avis.
+QUALIFS_LUES = {
+    "26-112149": {"cvc": ["Qualibat"], "electricite": ["Qualifelec"], "peinture": ["Qualibat"]},
+    "26-114990": {"cvc": ["Qualifelec"], "electricite": ["Qualifelec"]},         # lot 8, CVC et plomberie : « Qualifelec Mgti », écrit tel quel
+    "26-115058": {"cvc": ["Qualibat"], "electricite": ["Qualifelec"], "peinture": ["Qualibat"]},
+    "26-115281": {"cvc": ["Qualibat"]},
+    "26-115924": {"couverture": ["Qualibat"], "electricite": ["Qualifelec"]},
+    "26-117757": {"couverture": ["Qualibat"]},                                    # 3212 : étanchéité, le lot 1
+    "26-118459": {},                                                              # lot 6, fluides médicaux : voir ATTESTATIONS_LUES
+    "26-119569": {"cvc": ["Qualibat"], "electricite": ["Qualifelec"], "menuiserie": ["Qualibat"], "peinture": ["Qualibat"]},
+    "26-119709": {},                                                              # lot 3, gros œuvre
+    "26-120060": {"cvc": ["Qualibat", "Qualifelec"], "electricite": ["Qualifelec"], "menuiserie": ["Qualibat"], "peinture": ["Qualibat"]},
+    "26-120702": {"menuiserie": ["Qualibat"], "peinture": ["Qualibat"]},
+    "26-121293": {"cvc": ["Qualibat"], "electricite": ["Qualifelec"]},
+    "26-122365": {"menuiserie": ["Qualibat"]},                                    # lot 3, façade à ossature bois
+    "26-122956": {"cvc": ["Qualibat"], "menuiserie": ["Qualibat"], "peinture": ["Qualibat"]},
+    "26-122970": {"couverture": ["Qualibat"], "cvc": ["Qualibat"], "electricite": ["Mgti", "Cfmgti", "RGE"], "menuiserie": ["Qualibat"]},
+    "26-122988": {"cvc": ["Qualibat"], "electricite": ["Qualifelec"]},
+    "26-123000": {"electricite": ["Qualifelec"], "menuiserie": ["Qualibat"]},
+    "26-123004": {"couverture": ["Qualibat"], "cvc": ["Qualibat"], "peinture": ["Qualibat"]},
+    "26-123141": {"electricite": ["Mgti 2"]},
+    "26-123742": {"menuiserie": ["Qualibat"]},
+    "26-125526": {"cvc": ["Qualibat"], "electricite": ["Lcpt", "Mgti", "Cflcpt"]},
+}
+
+
 _EQUIVALENT = re.compile(r"equivalen|\bou (?:par |a defaut )?(?:des |de |les |leurs )?references|tout (?:autre )?moyen de preuve")
 
 
@@ -3634,6 +3665,7 @@ ATTESTATIONS_LUES = {
     ("26-117024", "electricite"): "L'avis exige 15 personnes au moins dans l'entreprise et Qualifelec Mgti classe 3 pour le lot 14, 10 personnes et la Qualibat 5912 pour le lot 16, 2 personnes et des références pour le lot 20, ou équivalent",
     ("26-117024", "menuiserie"): "L'avis exige 10 personnes au moins dans l'entreprise, la Qualibat 3521 ou équivalent pour le lot 7, des références pour le lot 9",
     ("26-117024", "peinture"): "L'avis exige 10 personnes au moins dans l'entreprise et des références pour le lot 10",
+    ("26-118459", "cvc"): "Qualibat 5122 et certification ISO 13485, ou équivalents, demandées pour le lot des fluides médicaux seulement",      # n° 86
     # contrôle n° 84
     ("26-124655", None): "Au moins un chantier de menuiseries extérieures sur monument historique, en site occupé, dans les cinq dernières années : c'est le minimum exigé",
     ("26-121566", None): "Le contrat comprend des documents « en diffusion restreinte » : le dossier dit quelles précautions prendre",
@@ -3722,7 +3754,8 @@ FUSEAUX = {"971": "America/Guadeloupe", "972": "America/Martinique", "973": "Ame
            "975": "America/Miquelon", "976": "Indian/Mayotte", "977": "America/St_Barthelemy", "978": "America/Marigot"}
 # le champ et le texte se contredisent : le champ dit le 20, le texte le 21 à midi, heure locale
 # 26-116051 : « 12h00, heure de la Guadeloupe (UTC-4) », dans une phrase de l'avis (contrôle n° 70)
-HEURES_LUES = {"26-116051": "Heure locale", "26-118108": "L'avis écrit aussi le 21/01/2027 à 12h00, heure locale : vérifiez dans le dossier"}
+# 26-106996 : « heure de la Réunion (GTM+4) » (contrôle n° 86)
+HEURES_LUES = {"26-116051": "Heure locale", "26-106996": "Heure locale", "26-118108": "L'avis écrit aussi le 21/01/2027 à 12h00, heure locale : vérifiez dans le dossier"}
 
 # Contrôle n° 72 : l'avis et la plateforme où l'offre se dépose ne donnent pas la même heure. On montre la plus tôt, et on le dit.
 # 26-124685 (Nuits-Saint-Georges) : 17h30 dans l'avis, 12h00 sur marches.ternum-bfc.fr, page lue le 29/12/2026.
@@ -3898,7 +3931,9 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         rect += (f'<span class="tag fort">{ao["_combien"]} lots dans cet avis, qui parle d\'une offre pour « tous les lots » : '
                  "demandez à l'acheteur si vous pouvez répondre pour un seul</span>")
     elif (ao.get("_combien") or 1) >= 8 and ao.get("idweb") != "26-122131":
-        rect += f'<span class="tag">{ao["_combien"]} lots dans cet avis : vous pouvez répondre pour un seul</span>'
+        # regard extérieur du 30/12 (Pessac, 26-98084) : « la visite est passée », puis « vous pouvez répondre » : « je lis non, puis oui »
+        rect += (f'<span class="tag">{ao["_combien"]} lots dans cet avis'
+                 + ("" if "est passée" in rect else " : vous pouvez répondre pour un seul") + "</span>")
     if limite := ao.get("_limite_lots"):
         rect += f'<span class="tag fort">{limite}</span>'
     if ao.get("_relance"):
@@ -3931,6 +3966,13 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     lies = ao.get("annonce_lie") or [] if ao.get("etat") == "RECTIFICATIF" else []
     ids = [ao.get("idweb") or "", *([lies] if isinstance(lies, str) else lies)]
     repere = "" if ao.get("etat") == "RECTIFICATIF" and len(ids) < 2 else f' data-id="{esc(" ".join(ids))}"'
+    # Même regard (Saint-Denis-de-Pile, Saint-Macaire) : boamp.fr montre un rectificatif, la fiche n'en disait rien. 62 fiches sur 796,
+    # dates déjà appliquées pour la plupart. Le lien mène à la correction elle-même.
+    corr = max((r for r in RECTIFICATIFS if r.get("etat") == "RECTIFICATIF" and r["idweb"] not in rect
+                and ao.get("idweb") in (r.get("annonce_lie") or [])), key=lambda r: (r.get("dateparution") or "", r["idweb"]), default=None)
+    if corr and corr.get("dateparution"):
+        dossier = (f'<a href="https://www.boamp.fr/pages/avis/?q=idweb%3A{esc(corr["idweb"])}" target="_blank" rel="noopener">'
+                   f'Correction du {datetime.fromisoformat(corr["dateparution"][:10]):%d/%m} par l\'acheteur ↗</a>') + dossier
     return avec_sigles(f"""<li class="c"{repere}{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(typo(titre))}</p>
 <p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
 {travaux}<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
@@ -4709,8 +4751,13 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
 
 # Visite obligatoire dont le jour change selon le lot, lue dans l'avis : (avis, métier) -> (jour, heure). CHU de Clermont-Ferrand.
 VISITES_LUES = {("26-116335", "electricite"): (date(2027, 1, 8), " inclus"),        # Antibes : « jusqu'au vendredi 08 janvier 2027 inclus » (n° 76)
+                ("26-116184", "couverture"): (date(2026, 10, 7), " à 09h00"),       # Tarascon, contrôle n° 86
                 ("26-118158", "cvc"): (date(2027, 1, 7), " à 10h00"), ("26-118158", "electricite"): (date(2027, 1, 5), " à 10h00"),
                 ("26-118158", "menuiserie"): (date(2027, 1, 8), " à 10h00"), ("26-118158", "peinture"): (date(2027, 1, 8), " à 10h00")}
+
+
+# Visite obligatoire certains jours de la semaine, sans date : la phrase de l'avis (contrôle n° 86, Toulouse)
+VISITES_JOURS = {"26-120985": "le mardi ou le jeudi, de 10h à 12h et de 14h à 16h"}
 
 
 # Lots concernés par la visite obligatoire, quand l'avis le dit loin du mot « visite ». Flers (contrôle n° 74) : lot 1 seulement.
@@ -4782,8 +4829,11 @@ def ou_visiter(a: dict) -> str | None:
     # « visiteDetail » est la case officielle de la visite : une fois sur trois, elle est la seule à en parler
     zones = [t[max(0, m.start() - 120):m.end() + 300]
              for m in re.finditer(r"\bvisites?(?:detail)?\b|\bvisiter\b", t)]
-    if not zones:
-        return None
+    if not zones:       # la case dit oui et rien d'autre (contrôle n° 86, Royan, 26-116930) : l'avis ne donne pas de date
+        try:
+            return "dossier" if case_visite(json.loads(a["donnees"]) if isinstance(a.get("donnees"), str) else a.get("donnees") or {}) else None
+        except ValueError:
+            return None
     contact = (r"(?:(?:\+33 ?\(?0?\)? ?|\b0)[1-9](?:[ .\-]?\d\d){4}\b|[\w.\-]+ ?@[\w\-]+\.\w+|"
                r"\b0\d{3}[ .]\d\d[ .]\d\d[ .]\d\d\b)")
     if any(re.search(r"\bvisite(?:s|r|detail)?\b(?:(?!renseignement|autresinform|recours|tribunal|procedure).){0,230}?" + contact, z)
@@ -5079,7 +5129,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_case_non"] = cases_non.get(a.get("idweb"))
             a["_relance"] = est_relance(a, textes[a.get("idweb")])
             a["_fluides"] = fluides.get(a.get("idweb"))
-            a["_qualifs"] = qualifs.get(a.get("idweb"))
+            a["_qualifs"] = QUALIFS_LUES[a["idweb"]].get(metier, []) if a.get("idweb") in QUALIFS_LUES else qualifs.get(a.get("idweb"))
             a["_equivalent"] = bool(a["_qualifs"]) and qualif_ou_equivalent(textes[a.get("idweb")])
             a["_mh"] = monuments_demandes(textes[a.get("idweb")])
             a["_ca"] = CA_LUS.get((a.get("idweb"), metier)) or CA_LUS.get((a.get("idweb"), None))
@@ -5253,7 +5303,7 @@ def main() -> None:
                     if courant:
                         blocs.append("</ul>")
                     courant = (d.year, d.month)
-                    blocs.append(f'<h3 data-mois>{MOIS[d.month - 1]} {d.year}</h3><ul class="fiches">')
+                    blocs.append(f'<h3 data-mois aria-level="2">{MOIS[d.month - 1]} {d.year}</h3><ul class="fiches">')
                     blocs.append([])
                 blocs[-1].append(c)
             if courant:
@@ -5277,7 +5327,7 @@ def main() -> None:
                      # regard extérieur (22/12, Savoie) : l'idée de prévenir avant l'annonce arrivait sous la 1re fiche
                      f'{tenus} '
                      # deux regards extérieurs (23/12, Baugé) : « dans les 12 mois » en haut, « 2027 ou 2028 » sur la fiche
-                     f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates," if any(map(fin_autre, items)) else "dans les 12 mois"} chez '
+                     f'{"dans les 12 mois, ou plus tard quand la fiche donne deux dates" if any(map(fin_autre, items)) else "dans les 12 mois"} chez '
                      # deux regards extérieurs (28/12, Yonne) : « 6 contrats annoncés, mais c'est un seul appel à passer »
                      + (f"un seul acheteur public : <strong>un seul coup de téléphone pour les {len(items)}</strong>. " if seul_appel else
                         f'{pluriel(acheteurs, "acheteur public", "acheteurs publics")}. ')
@@ -5673,7 +5723,7 @@ relancés près de chez eux.</p>
 <p>Hugo, un particulier, avec l'aide d'un agent IA. Le site a ouvert en décembre 2026. L'agent IA lit les données
 publiques, trie les contrats et écrit les fiches.</p>
 <p>Il se trompe parfois. À chaque changement important, vingt fiches tirées au hasard sont comparées à leur source officielle : fin décembre
-2026, chaque contrôle trouvait de zéro à trois fiches fausses, et quelques autres incomplètes ou peu claires. Ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
+2026, chaque contrôle trouvait de zéro à quatre fiches fausses, et quelques autres incomplètes ou peu claires. Ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
 <h2>Pourquoi c'est gratuit</h2>
 <p>Les données sont publiques, et le site coûte peu à tenir : son hébergement est gratuit. Aucun acheteur et aucune entreprise
 ne paie pour y figurer. Il n'y a pas de publicité, aucun compte à créer, aucune carte bancaire demandée.</p>
