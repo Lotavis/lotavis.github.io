@@ -179,7 +179,8 @@ DOUBLONS_ECARTES = {frozenset(p_) for p_ in (
 # Acheteur écrit dans l'avis quand la source nomme celui qui a passé le marché pour lui. Contrôle n° 67 : l'accord-cadre 23-147237 est
 # passé « par l'AP-HM pour le compte du CHPA » (SIRET du CHPA dans l'avis) ; deux lots étaient à Marseille, trois à Aix.
 _CHPA = ("Centre Hospitalier D Aix en Provence Pertuis (Chapp)", "20002932000013")
-ACHETEURS_LUS = {("261300081", "20240263"): _CHPA, ("261300081", "20240267"): _CHPA}
+ACHETEURS_LUS = {("311844997", "2023S28904"): ("Union Immobilière des Organismes de Sécurité Sociale du Haut-Rhin", "31184499700016"),   # nom collé et coupé dans la source
+                 ("261300081", "20240263"): _CHPA, ("261300081", "20240267"): _CHPA}
 
 # Lieu lu dans l'avis BOAMP quand les données essentielles ne donnent que l'adresse du siège : {(SIREN, référence):
 # département}. Contrôle n° 36 : les 93 contrats à code postal particulier (CEDEX) ont été lus, un seul est faux.
@@ -368,6 +369,7 @@ CONTRATS_LUS = {
     ("495176158", "2023178", "2024-03-14"): (416000, 45), ("495176158", "202317800", "2024-03-14"): (416000, 45),
     # Attributions du TED relues le 28/12
     ("272800020", "202316ch", "2023-07-31"): (1369940, 48),         # Chartres, lot 1 : 342 485,12 € par an (471026-2023) ; 649 838 € après avenant, inexpliqué
+    ("392456372", "2023080000000001", "2023-07-24"): (743980, 48),  # Pôle Habitat Colmar : 743 979,79 € à l'attribution (461083-2023), la source arrondit à 800 000
     # Saint-Nazaire, lots 5, 7 et 13 : retirés le 30/12/2026 (contrôle n° 79). 144 000, 172 000 et 316 000 € sont le maximum de tout le
     # groupement (ville, agglomération, sept communes et CCAS, 23-124993) ; la source donne la part de chaque acheteur.
     ("273000018", "20235075XX", "2023-12-14"): (224104, 48),        # Habitat du Gard : forfait et maximum, « toutes reconductions comprises » (767781-2023)
@@ -680,6 +682,8 @@ RETIRES_LUS = {
                ("130026883", "2024130019379100"),
                ("176902310", "2023130018480200"), ("176902310", "2023130018470400"),
                ("110010014", "2023120008991300"), ("110010014", "2023120008987700"), ("110010014", "2023120008996100"),
+               # Fleury : copies à 500 000 € des lots 1 et 2, déjà affichés à 2 000 000 € (23-50645)
+               ("211101456", "2023-10101"), ("211101456", "2023-10201"), ("211101456", "2023-10202"),
                ("212801344", "20222022m1600")}   # Dreux, tribune du parc des expositions : pas un travail d'électricien
 
 # Chiffres pris dans une version remplacée ou dans le texte de l'objet : aucune copie en vigueur ne les porte, c'est normal.
@@ -695,6 +699,19 @@ ACCORDS_LUS = {(s, r) for s, refs in {
                  "2023202300040000 2023202300040100 2023202300040200 202398560700 2023202300039300 "
                  "2023202300005500 2023202300006000 2023202300005600 2023202300005700",
     "223700014": "2023219",                                          # Indre-et-Loire, lot 6 (54668-2024)
+    "278300017": "20237ryiYCNLC700",                                # Toulon Habitat Méditerranée : « montant maximum sur 4 ans » (585251-2023)
+    "467800561": "2023P2022S65100 2023P2022S65200",                 # FDI Habitat : forfait et commandes, 100 000 € par an au plus par lot (76942-2023)
+    # Case « accord-cadre » de l'avis BOAMP, lue le 30/12/2026 (outils/accords_boamp.py) ; Velaux et la Somme : pour les dépannages seulement
+    "218707503": "2023A01",                                         # Commune D Isle (Mairie) (23-52550)
+    "211301122": "2024ENTRCHAUFF",                                  # Commune de Velaux (Mairie) (24-33115)
+    "210600045": "2024231180001200",                                # Commune d'Antibes (Mairie) (23-117160)
+    "200039865": "202323517A",                                      # Euro-Métropole de Metz (23-61888)
+    "228000014": "2023S00369",                                      # Département de la Somme (23-128256)
+    "215903683": "2024T00024",                                      # Commune de la Madeleine (Mairie) (23-12322)
+    "213500499": "2023202300002",                                   # Commune de Cancale (Mairie) (23-9525)
+    "219505005": "202323M002L100",                                  # Commune de Pontoise (Mairie) (23-72274)
+    "130006513": "20232023S2773100",                                # Établissement Public du Chateau de Fontainebl (23-130456)
+    "219200730": "202323CP000007",                                  # Commune de Suresnes (Mairie) (23-2976)
     "214401846": "2023031409MVG 2023031409MVE 2023031409MVM",        # Saint-Nazaire : bons de commande, minimum et maximum par lot (548806-2023)
     "223800012": "2023065",                                          # Isère : exécuté par bons de commande (444422-2023)
     "212201131": "20232023000106",                                   # Lannion, lot 6 (365190-2023)
@@ -867,12 +884,13 @@ FINS_LUES = {
     ("349338111", "2023000112312800"): "2027-12-31",
     ("267200517", "202323A04501"): "2027-06-30",        # CCAS, appels malades, 23-103940
     ("217701119", "2023_3300"): "2028-01-04", ("217701119", "2023380000000001"): "2028-01-04",   # Chessy, 23-128046
+    ("392456372", "2023080000000001"): "2027-08-31",            # Pôle Habitat Colmar, du 01/09/2023 au 31/08/2027 (280275-2023)
     ("218300507", "1782726279d4lqr4ti9b6t"): "2027-10-16",      # Draguignan, 26-64005
 }
 
 CHIFFRES_DU_TEXTE = {("211403332", "2023M2023060100"),     # Honfleur, montant HT de l'avis
                      *(("445520398", r) for r in "241011718 241009586 2410095538 24100955611 24100956116 24-1009568-23 24100956924".split()),      # Promocil
-                     ("214501694", "20240140"), ("272800020", "202316ch"), 
+                     ("214501694", "20240140"), ("272800020", "202316ch"), ("392456372", "2023080000000001"),
                      ("273000018", "20235075XX"), ("215701608", "2022XW2201100"),
                      *(("058811670", r) for r in (   # Erilia, voir CONTRATS_LUS
                          "2023198400", "202319800", "2023198300", "2023198600", "20231981000", "2023198900", "2023198700",
@@ -1096,6 +1114,8 @@ OBJETS_LUS = {
                                  "volets et fermetures, zones de Rouen et de Dieppe (lot 1)",
     ("227605409", "202337900"): "Accord-cadre à bons de commande pour l'entretien, la réparation et le remplacement de stores, "
                                  "volets et fermetures, zone du Havre (lot 2)",
+    ("211101456", "2023-10100"): "Éclairage public de la commune de Fleury, accord-cadre 2023-2026 (lot 1)",      # 23-50645, contrôle n° 80
+    ("211101456", "2023-10200"): "Éclairage public des campings de Fleury, accord-cadre 2023-2026 (lot 2)",
     ("130025810", "2177896"): "Maintenance préventive et corrective des chéneaux des bâtiments administratifs de l'académie de "
                                "Normandie. Un des deux lots : Seine-Maritime et Eure, ou Calvados (la source ne dit pas lequel)",
     ("130025810", "2177901"): "Maintenance préventive et corrective des chéneaux des bâtiments administratifs de l'académie de "
@@ -2184,7 +2204,7 @@ def main() -> None:
             lieu_dep = dep
         if ((siret or "")[:9], ref) in ACHETEURS_LUS:
             ach, siret = ACHETEURS_LUS[(siret or "")[:9], ref]
-            ville = "Aix-en-Provence"
+            ville = "Aix-en-Provence" if siret == _CHPA[1] else ville
         out.append({
             "metier": metier, "dep": lieu_dep, "dep_acheteur": dep, "acheteur": ach, "objet": objet,
             "montant": round(montant), "duree_mois": duree, "notifie_le": str(notif),

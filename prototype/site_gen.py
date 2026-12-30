@@ -652,7 +652,7 @@ def noms_lieux(t: str) -> str:
 _CASSE = None
 
 
-_SIGLES_LUS = re.compile(r"\b(?:Cma|Epms|Arac|Uer|Pmpp|Sebl|Cavp|Stfr|Cnea|Semec|Chbt|Ngap|Aml|Aelb|Sagpc|Chdlc|Psvl|Mci|Tdlh|"
+_SIGLES_LUS = re.compile(r"\b(?:Chan|Cma|Epms|Arac|Uer|Pmpp|Sebl|Cavp|Stfr|Cnea|Semec|Chbt|Ngap|Aml|Aelb|Sagpc|Chdlc|Psvl|Mci|Tdlh|"
                          r"Siemp|Cerp|Aooe|Chlv|Ghh|Driea|Macte|Dgeep|Chisc|Gbat|Pss|Cosor|Cpes|Siel|Etfe|Esh|Gs|Madd)\b")
 
 
@@ -681,6 +681,7 @@ def casse(t: str) -> str:
     # contrôle n° 57 : « Sites de la Cma », « bâtiments du Min d'Angers ». Relevé sur toutes les fiches, formes exactes.
     t = _SIGLES_LUS.sub(lambda m: m.group(0).upper(), t)
     t = re.sub(r"\bdu Min (?=d['’])", "du MIN ", t)
+    t = re.sub(r"\bdu [Ss]is (?=du |de |d['’])", "du SIS ", t)      # service d'incendie et de secours ; « bâtiment sis 20 rue » reste
     t = re.sub(r"\bà les[- ]Clayes-sous-[bB]ois\b", "aux Clayes-sous-Bois", t)
     return re.sub(r"\b(bois(?=-Colombes)|bras(?=-Panon)|quimper(?=-Cornouaille)|est(?=-Hérault))",
                   lambda m: m.group(0).capitalize(), t)
@@ -794,6 +795,7 @@ def objet_lisible(texte: str, table: dict, maxi: int = 300, decp: bool = False) 
     t = re.sub(r"^CVC_4_ARA_2023 - Maintenance/Exploitation CVC des logements de Gendarmerie du ",
                "Chauffage, ventilation et climatisation des logements de gendarmerie : maintenance et exploitation, ", t)
     t = re.sub(r"\bEntrtetien\b", "Entretien", t)
+    t = re.sub(r"(?<=\w) +,(?= )", ",", t)                # Toulon Habitat : « toitures terrasses , des couvertures »
     t = re.sub(r"\bdes installation\s*$", "des installations", t)          # LMH, 5 contrats : « garantie totale des installation »
     t = re.sub(r"[ .]*(?:Les prestations sont les suivantes\s*:\s*){2,}.*$", "", t, flags=re.S)     # Lille, Pont de Bois : la liste est coupée
     t = re.sub(r"(?i)\b(vent)ill(ation)", r"\1il\2", t)
@@ -989,7 +991,7 @@ SIGLES_ACHETEUR = {
     "aura", "paca", "sivom", "sivu", "crous", "sictom", "smictom", "ccas", "cias", "sdis", "opac", "oph", "chu",
     "chr", "chru", "ght", "cnrs", "inrae", "drac", "ddt", "ddtm", "dreal", "cpam", "caf", "sncf", "ratp", "edf",
     "onf", "vnf", "cci", "cma", "siaep", "sde", "sdea", "sieds", "sem", "spl", "epfl", "epfli", "ephad", "ehpad",
-    "msa", "ars", "dgfip", "ddfip", "drfip", "dpgil", "sgami", "esid", "usid", "ugap", "cea", "insa", "iut", "hlm", "chan", "chdlc", "psvl",
+    "msa", "ars", "dgfip", "ddfip", "drfip", "dpgil", "sgami", "esid", "usid", "ugap", "cea", "insa", "iut", "hlm",
     "sa", "sas", "scic", "gip", "epic", "epa", "cdc", "cnfpt", "cdg", "sidec", "syded", "sydev", "sdee", "sdec",
 }
 
@@ -1675,6 +1677,11 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
+    # avis entrés le 30/12, lus en entier
+    ("26-125317", "electricite"): ("Un forfait, plus des dépannages sur commande : au plus 160 000 € par an", (150000, 10000), None),   # ville 150 000, CCAS 10 000
+    ("26-125417", "cvc"): ("Un forfait, plus des commandes : au plus 150 000 € de commandes, toute la durée", (150000,), None),
+    ("26-125454", "couverture"): ("Au plus 100 000 € par période, 4 périodes au plus", (100000,), None),
+    ("26-125359", "cvc"): ("Au plus de 1 600 000 à 2 400 000 € selon le lot ; l'avis ne dit pas si le forfait est compris", (1600000, 2400000), None),
     # contrôle n° 75 : la case « estimation » de l'avis porte le maximum ; l'estimation est la somme des quatre périodes écrites
     ("26-115924", "couverture"): ("Au plus 1 855 000 € sur 4 ans, estimé 1 655 000 €", (1855000, 360000, 390000, 435000, 470000), None),
     ("26-115924", "electricite"): ("Au plus 1 855 000 € sur 4 ans, estimé 1 655 000 €", (1855000, 360000, 390000, 435000, 470000), None),
@@ -2223,13 +2230,20 @@ OPTION_LOTS_LUS = {"26-118225": {2}, "26-123849": {15}, "26-117655": {1}, "26-11
 # L'offre sans ce prix peut être écartée. 39 avis lus le 29/12/2026, dont 9 qui disent le contraire (« pas de variantes obligatoires »).
 _OPTION = r"(?:\bvariantes?\b|\bpse\b|prestations? supplementaires?)"
 _EXIGE = r"(?:exigee?s?|obligatoires?|obligatoirement|imposee?s?)"
-OPTION_EXIGEE = re.compile(rf"{_OPTION}(?:(?!{_OPTION})[^.|]){{0,90}}?\b{_EXIGE}|chiffrage[^.|]{{0,60}}{_OPTION}[^.|]{{0,30}}obligatoire|reponse a (?:la|ces) pse est obligatoire")
+OPTION_EXIGEE = re.compile(rf"{_OPTION}(?:(?!{_OPTION})[^.|]){{0,90}}?\b{_EXIGE}|chiffrage[^.|]{{0,60}}{_OPTION}[^.|]{{0,30}}obligatoire|reponse a (?:la|ces) pse est obligatoire|"
+                           # contrôle n° 80 : l'obligation est écrite avant l'option, ou l'option s'appelle « tranche » (6 avis, 14 fiches sans mention)
+                           rf"(?:obligation de (?:faire une proposition|chiffrer|repondre)|(?:doi(?:t|vent)|devront|devra) (?:imperativement|obligatoirement) "
+                           rf"(?:chiffrer|remettre|repondre|proposer))[^.|]{{0,90}}?{_OPTION}|\bpse\. le candidat est oblige d'y repondre|"
+                           r"tranches? optionnelles? a reponse obligatoire")
 OPTION_NIEE = re.compile(r"\b(?:pas|aucune?|sans|ni|non)\b|\bne (?:sont|comporte|comprend|prevoit)|\bn'est\b|autorisee?s?\b|facultatives et|visite")
 _LOTS_CITES = re.compile(r"\blots?\s*(?:n\s*°?s?\s*)?((?:\d{1,2}[a-z]?\b(?:\s*(?:,|;|-|/|et|&|ainsi que|au?(?!\s*\d+\s*(?:jour|mois|an|h\b|%)))?\s*(?:lots?\s*)?(?:n\s*°\s*)?(?=\d))?)+)")
 
 
 # Lots relus dans l'avis quand la phrase ne les donne pas d'un seul tenant (29/12/2026)
-OPTIONS_LUES = {"26-120568": {1, 3, 5, 7}, "26-121455": {1, 2}, "26-123603": {5, 6}, "26-124265": {17}, "26-122627": {1}, "26-112336": set(range(1, 10))}
+OPTIONS_LUES = {"26-120568": {1, 3, 5, 7}, "26-121455": {1, 2}, "26-123603": {5, 6}, "26-124265": {17}, "26-122627": {1}, "26-112336": set(range(1, 10)),
+                # contrôle n° 80, avis lus en entier : obligation pour tout le marché (120007, 118480, 121451, 113985) ou pour les lots écrits
+                **dict.fromkeys(("26-120007", "26-118480", "26-121451", "26-113985"), set(range(1, 100))),
+                "26-123500": {2}, "26-113598": {1, 3, 4}, "26-122945": {5, 6, 10, 14}, "26-123638": {1, 7}}
 
 
 def options_exigees(ao: dict) -> set | None:
@@ -2320,6 +2334,20 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 
 # Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
 DUREES_LUES = {
+    # contrôle n° 80 : la case et le texte ne disent pas la même chose, la fiche se taisait ; textes lus le 30/12/2026
+    "26-111512": "19 mois et 3 semaines, préparation comprise",
+    "26-116880": "24 mois, dont 11 mois de travaux environ, préparation comprise",
+    "26-119056": "10 semaines, plus 10 et 6 semaines pour les deux tranches en option",
+    "26-119085": "60, 65 ou 71 mois selon le lot",
+    "26-119478": "28 mois de travaux, préparation comprise",
+    "26-119824": "16 mois de travaux, préparation comprise",
+    "26-121036": "8 ans au plus, en plusieurs phases de travaux",
+    "26-121451": "5 mois, préparation comprise",
+    "26-122719": "36 mois de travaux, 17 mois pour certains lots, hors préparation",
+    "26-123619": "7 à 11 mois selon le lot",
+    "26-123715": "48 mois pour le marché, 84 mois pour les travaux sur commande",
+    "26-123982": "18 mois, préparation comprise, avec un arrêt entre juin et octobre 2027",
+    "26-125417": "jusqu'au 31/12/2027, renouvelable 3 fois 1 an, 44 mois au plus",
     "26-116335": "jusqu'au 31/12/2027, renouvelable 2 fois 1 an, 31/12/2029 au plus tard",
     "26-113549": "jusqu'au 07/01/2028, renouvelable une fois 12 mois",
     "26-123855": "jusqu'au 31/12/2028, renouvelable 2 fois 12 mois, 4 ans au plus",
@@ -3654,7 +3682,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     qui = re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao))
     lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(sans_faute(lieu.replace('LIBOUNRE', 'LIBOURNE')))}</dd></div>" if lieu else ""
     # même regard : « 9 mois : tout en bas, on m'apprend que c'est tout le marché, pas la peinture »
-    tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 else ""
+    tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 and not re.search(r"selon le lot|certains lots", ao.get("_duree") or "") else ""
     # l'option en dernier : lues à la suite, « en option » puis « pour l'ensemble des lots » disaient que tous les lots sont en option
     duree = ao.get("_duree") or ""
     option = EN_OPTION if duree.endswith(EN_OPTION) else ""
