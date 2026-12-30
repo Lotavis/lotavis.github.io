@@ -48,7 +48,7 @@ h2{font-size:26px;line-height:1.05;margin:38px 0 8px}
 .frise .barre{background:var(--encre);width:calc(100% - 10px);max-width:72px;margin:0 auto;border:var(--trait);border-bottom:0}
 .frise .tot{font-size:22px;line-height:1;text-align:center;padding:4px 0 3px}
 .frise .mois{font-size:16px;line-height:1;text-align:center;padding:6px 0 5px;border-top:var(--trait)}
-.frise .an{display:block;font:400 11px/1 var(--mono);margin-top:3px;color:var(--gris)}
+.frise .an{display:block;font:400 12px/1 var(--mono);margin-top:3px;color:var(--gris)}
 .frise .proche .barre{background:var(--jaune)}.frise .urgent .barre{background:var(--rouge)}
 .frise .vide{color:var(--gris)}.frise .vide .tot{font-size:17px}
 .frise a:hover .mois,.frise a:focus-visible .mois{background:var(--jaune);color:#161513}
@@ -91,7 +91,7 @@ ul.fiches{list-style:none;margin:0;padding:0}
 .avis .eph .m{font-size:32px}.avis .eph .a{font-size:19px}.eph small{font-size:12px;line-height:1.2;margin-top:8px}
 .travaux{margin:0 0 10px;font-size:16px}.travaux .dit{color:var(--gris);font-size:14px}
 .tag.lot{border:0;padding:0;margin:2px 0 0;color:var(--encre);font-weight:600;font-size:17px;line-height:1.3}.tag.lot b{display:block}
-.faits .rien dd small{font-size:16px;margin-top:3px}
+.faits .rien dd small{font-size:16px;margin-top:3px}.faits .long dd{font:600 17px/1.3 Barlow,sans-serif}
 .ref{font:400 13px/1.4 var(--mono);color:var(--gris);margin:0 0 10px}
 .c .note{margin:0 0 7px}
 .gestes{display:flex;flex-wrap:wrap;gap:8px}
@@ -113,12 +113,13 @@ footer{border-top:var(--trait);margin-top:38px;padding-top:12px;padding-bottom:3
 footer a{display:inline-block;padding:6px 0;margin-right:16px}
 .btn{display:inline-block;border:var(--trait);background:var(--encre);color:var(--papier);padding:10px 14px;font-weight:600;font-size:16px;line-height:1.25;text-decoration:none}.btn:hover{background:var(--jaune);color:#161513}
 @media(max-width:560px){header,main,footer{padding-left:16px;padding-right:16px}
+.fil li+li+li:last-child{display:none}
 h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{font-size:17px;line-height:1.38}.preuve{margin-bottom:7px}.listes{margin-bottom:11px}.outil{margin-top:11px}h3{margin-top:24px}
 .c{grid-template-columns:minmax(0,1fr)}
 .eph{flex-direction:row;align-items:baseline;gap:7px;border-right:0;border-bottom:var(--trait);padding:8px 14px 7px;text-align:left}
-.eph .fin{margin:0;font-size:13px}.eph .m,.eph .a{font-size:27px;line-height:1;margin:0}.eph .dans{margin:0 0 0 auto;font-size:15px}.avis .eph{flex-wrap:wrap}.avis .eph .m{font-size:27px}.avis .eph .a{font-size:20px}.eph small{flex:1 0 100%;margin:0;font-size:13px}
+.eph .fin{margin:0;font-size:13px}.eph .m,.eph .a{font-size:27px;line-height:1;margin:0}.eph .dans{margin:0 0 0 auto;font-size:15px}.eph{flex-wrap:wrap}.eph .m,.eph .a{white-space:nowrap}.avis .eph .m{font-size:27px}.avis .eph .a{font-size:20px}.eph small{flex:1 0 100%;margin:0;font-size:13px}
 .frise>*{height:96px}.frise .barre{width:calc(100% - 4px);max-width:72px}.frise .tot{font-size:18px}.frise .mois{font-size:13px}.frise .an{display:none}
-.gestes a{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere;min-width:0}.avis .faits{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}}
+.gestes a{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere;min-width:0}.avis .faits{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.avis .faits .long{grid-column:1/-1}}
 /* Imprimé, souvent sans les fonds : tout en noir sur blanc. Le noir passe après les couleurs de nuit. */
 @media print{:root{--papier:#fff;--encre:#000;--gris:#333}header nav,.outil,.listes,.planning,.legende,.prep,ul.liens{display:none}.c{break-inside:avoid}
 .c>.eph,.c.proche>.eph,.c.urgent>.eph,.gestes a.un,.tag.agir{background:none;color:#000}h2,h3{break-after:avoid}
@@ -128,7 +129,7 @@ h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{f
 <header><a class="logo t" href="./"><i></i>Lotavis</a>
 <nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
 <a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
-<main id="contenu"><nav aria-label="Fil d'Ariane" class="fil"><ol><li><a href="./">Accueil</a></li><li><a href="fin-peinture.html">Peinture</a></li><li aria-current="page">Oise (60)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.fr/"}, {"@type": "ListItem", "position": 2, "name": "Peinture", "item": "https://lotavis.fr/fin-peinture.html"}, {"@type": "ListItem", "position": 3, "name": "Oise (60)"}]}</script><h1>Peinture — <i>Oise (60)</i><span>Contrats publics à renouveler</span></h1><p class="lead">1 contrat d'entretien, tenu par une autre entreprise, se termine dans les 12 mois chez 1 acheteur public. Aucune annonce trouvée pour le remplacer : <strong>présentez-vous à l'acheteur avant que l'annonce paraisse.</strong></p><p class="note preuve">Gratuit, sans inscription. Données de l'État, 30/12/2026. <a href="a-propos.html#qui">Qui fait Lotavis, et pourquoi c’est gratuit</a></p><nav aria-label="Les deux listes" class="listes"><span aria-current="page"><b>1</b>à renouveler</span><a href="peinture-60.html"><b>2</b>appels d'offres</a></nav><h3 data-mois="" id="m-2027-07">juillet 2027<small>1 contrat</small></h3><ul class="fiches"><li class="c" data-m="300000"><div class="eph"><span class="fin">Fin estimée</span> <span class="m t">JUIL</span> <span class="a t">2027</span> <span class="dans">dans 7 mois</span></div><div class="corps"><p class="quoi">Travaux courants de peinture et de revêtements muraux destinés à ses différents locaux implantés sur le territoire de l’Agglomération Creil Sud Oise</p>
+<main id="contenu"><nav aria-label="Fil d'Ariane" class="fil"><ol><li><a href="./">Accueil</a></li><li><a href="fin-peinture.html">Peinture</a></li><li aria-current="page">Oise (60)</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.fr/"}, {"@type": "ListItem", "position": 2, "name": "Peinture", "item": "https://lotavis.fr/fin-peinture.html"}, {"@type": "ListItem", "position": 3, "name": "Oise (60)"}]}</script><h1>Peinture — <i>Oise (60)</i><span>Contrats publics à renouveler</span></h1><p class="lead">1 contrat d'entretien, tenu par une autre entreprise, se termine dans les 12 mois chez 1 acheteur public. Aucune annonce trouvée pour le remplacer : <strong>présentez-vous à l'acheteur avant que l'annonce paraisse.</strong></p><p class="note preuve">Gratuit, sans inscription. Données de l'État, 30/12/2026. <a href="a-propos.html#qui">Qui fait Lotavis, et pourquoi c’est gratuit</a></p><nav aria-label="Les deux listes" class="listes"><span aria-current="page"><b>1</b>à renouveler</span><a href="peinture-60.html"><b>2</b>appels d'offres</a></nav><h3 aria-level="2" data-mois="" id="m-2027-07">juillet 2027<small>1 contrat</small></h3><ul class="fiches"><li class="c" data-m="300000"><div class="eph"><span class="fin">Fin estimée</span> <span class="m t">JUIL</span> <span class="a t">2027</span> <span class="dans">dans 7 mois</span></div><div class="corps"><p class="quoi">Travaux courants de peinture et de revêtements muraux destinés à ses différents locaux implantés sur le territoire de l’Agglomération Creil Sud Oise</p>
 <p class="qui">CA Agglomération Creil Sud Oise</p>
 <dl class="faits">
 <div><dt>Montant total</dt><dd>1 200 000 €<br/><small>soit 300 000 € par an</small></dd></div>
@@ -202,8 +203,8 @@ var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(
 var n={j:j,v:ids,s:1};if(a){if(a.j===j){n.b=a.b;n.k=a.k;n.t=a.t}else{n.b=a.v;n.k=a.j;n.t=a.s}}
 localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
 var t=l.filter(function(x){var i=de(x);return(i.length<2||n.t)&&!i.some(function(y){return n.b.indexOf(y)>=0})});if(!t.length)return;
-t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
+t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Ajouté depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
-p.textContent=t.length+(t.length>1?' nouveaux avis':' nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
+p.textContent=t.length+(t.length>1?' avis ajoutés':' avis ajouté')+' depuis votre visite du '+n.k.slice(0,5)+' (date gardée sur votre appareil).';
 p.hidden=false}catch(e){}})();
 </script></body></html>
