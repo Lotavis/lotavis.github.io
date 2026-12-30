@@ -69,7 +69,10 @@ h2{font-size:26px;line-height:1.05;margin:38px 0 8px}
 main:has(#petits:checked) .planning,main:has(#petits:checked) h3 small{display:none}
 
 .outil{margin:16px 0 0}.outil label{display:flex;align-items:center;gap:12px;border:var(--trait);padding:9px 12px;cursor:pointer;line-height:1.3}
-.outil input{width:22px;height:22px;margin:0;accent-color:#161513;flex:none}.outil small{display:block}
+.outil input{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border:var(--trait);border-radius:0;background:transparent;display:grid;place-content:center;flex:none}
+.outil input:checked{background:var(--jaune)}.outil input:checked:before{content:"";width:14px;height:14px;background:#161513;clip-path:polygon(14% 44%,0 60%,40% 100%,100% 18%,84% 4%,38% 68%)}
+@media(forced-colors:active){.outil input{appearance:auto;-webkit-appearance:auto}.outil input:checked:before{content:none}}
+.outil small{display:block}
 
 /* 2. La fiche « étiquette » */
 h3{font-size:26px;line-height:1;margin:28px 0 0;padding-bottom:6px;border-bottom:var(--trait);display:flex;flex-wrap:wrap;

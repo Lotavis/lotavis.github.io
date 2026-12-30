@@ -924,6 +924,15 @@ def est_relance(ao: dict, texte: str) -> bool:
     return any(not re.search(r"recours|contest|\bpeut\b|\bpeuvent\b|\bpourra|\breserve", t[max(0, m.start() - 100):m.end()]) for m in _RELANCE_TEXTE.finditer(t))
 
 
+def typo(t: str) -> str:
+    """Titre affiché seulement, en dernier (contrôle du dessin, 30/12/2026) : « mairie " commune de St Georges sur l'Aa " » et
+    « installations électriques - des bâtiments du Cned ». Le message à l'acheteur et les rapprochements gardent la source."""
+    t = re.sub(r'["“]\s*([^"“”]+?)\s*["”]', "«\u00a0\\1\u00a0»", t)
+    t = re.sub(r"^TX (?=March)", "", t)      # reste de « SGAMI33-2026-46-TX » (contrôle n° 83)
+    t = re.sub(r"(?<= )([dl]) (?=[aeiouyéèêàhœ][a-zéèêàâîôûç]{2})", r"\1'", t)      # « reprise partielle d étanchéité »
+    return re.sub(r"(?<=\w) - (?=(?:des|du|et) |de l['’])", " ", t)
+
+
 def courants(t: str) -> str:
     """« CFO/CFA » écrit en entier. Seulement les deux ensemble : « CFA » seul est aussi un centre d'apprentis."""
     if re.search(r"(?i)courants? forts?\b.*courants? faibles?|forts et faibles", t):      # déjà écrit : « … faibles (CFO/CFA) »
@@ -1293,6 +1302,10 @@ SUCCESSEURS = {
     "197517188": ("l'université Paris-Panthéon-Assas", "13002995200012"),
     "130008857": ("Manufactures nationales - Sèvres et Mobilier national", "93910627400011"),
     "582008728": ("CDC Habitat Social", "55204648400325"),
+    # Lus le 30/12/2026 au registre officiel (recherche-entreprises.api.gouv.fr) ; fusion de L'Avesnoise : avis du CRHH, DREAL, 17/06/2024.
+    "446320285": ("Avesnoise Promocil, à Maubeuge, qui l'a absorbé", "44552039800030"),
+    "245701362": ("Thionville Fensch Agglomération, à Yutz", "99236773000015"),
+    "182010033": ("l'établissement public du commerce et de l'industrie de Corse", "99902196700016"),
     "130012354": ("la DRIEAT Île-de-France (environnement, aménagement, transports)", "13002932500011"),
 }
 
@@ -1382,9 +1395,9 @@ def bloc_contact(c: dict, place: str = "fiche") -> str:
         elif co.get("idweb"):      # contact lu dans un appel d'offres du même acheteur, pas dans l'annuaire
             quoi = quoi.replace("de l'accueil", "de l'acheteur")
             source = (f'<a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(co["idweb"])}" target="_blank" rel="noopener">'
-                      f'un de ses appels d\'offres ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
+                      f'un de ses avis officiels ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
         du_service = (f'E-mail du service des marchés, lu dans <a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(mel_avis["idweb"])}" '
-                      f'target="_blank" rel="noopener">un de ses appels d\'offres ↗</a>, paru le '
+                      f'target="_blank" rel="noopener">un de ses avis officiels ↗</a>, paru le '
                       f'{datetime.fromisoformat(mel_avis["paru"]):%d/%m/%Y}.' if mel_avis else "")
         out += ('<p class="source">'
                 + (f'{quoi} : demandez le service technique ou le service des marchés. Source : {source}{quand}.' if tel or not mel_avis else "")
@@ -1483,7 +1496,8 @@ def card_fin(c: dict, place: str = "fiche") -> str:
                  "reprendre la même entreprise. Demandez-lui s'il lancera une consultation.</span>")
     etat, quand = etat_acheteur(c.get("acheteur_siret"))
     if etat == "dissous":
-        q = f" le {datetime.fromisoformat(quand):%d/%m/%Y}" if quand else ""
+        # Ajaccio : fermée en 2020, contrat signé à ce nom en 2025. La date embrouille, elle n'est pas dite (contrôle n° 83).
+        q = f" le {datetime.fromisoformat(quand):%d/%m/%Y}" if quand and quand > (c.get("notifie_le") or "") else ""
         suite = SUCCESSEURS.get((c.get("acheteur_siret") or "")[:9])
         tags += (f'<span class="tag fort">Cet acheteur a changé de structure{q}. Adressez-vous à {esc(suite[0])}</span>'
                  if suite else
@@ -1557,7 +1571,7 @@ def card_fin(c: dict, place: str = "fiche") -> str:
     titre = re.sub(r"\bsis (?=du (?:Haut|Bas)-Rhin)", "SIS ", titre)      # service d'incendie et de secours (contrôle n° 58)
     if cadre and "Accord-cadre" not in tags:
         tags += CADRE_TAG
-    return avec_sigles(f"""<li class="c" data-m="{PETIT_MARCHE if symbolique(c) or c.get("montant_flou") else int(par_annee(c))}"><p class="quoi">{esc(titre)}</p>
+    return avec_sigles(f"""<li class="c" data-m="{PETIT_MARCHE if symbolique(c) or c.get("montant_flou") else int(par_annee(c))}"><p class="quoi">{esc(typo(titre))}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
 <div><dt>{"Montant publié" if c.get("montant_flou") or c.get("montant_autre") else "Montant, toute la durée"}</dt><dd>{"non connu<br><small>l'acheteur a écrit 1 000 € sur 22 contrats très différents</small>" if symbolique(c) else euro(c['montant']) + par_an}</dd></div>
@@ -1686,6 +1700,7 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
+    ("26-125823", "electricite"): ("Au plus 30 000 € par an", (30000,), None),        # Épagny Metz-Tessy, feux tricolores, 12 mois renouvelable 3 fois
     # avis entrés par la lecture des lots, lus le 30/12/2026
     ("26-115641", "electricite"): ("Au plus 200 000 € par an", (200000,), None), ("26-115641", "couverture"): ("Au plus 200 000 € par an", (200000,), None),
     ("26-115641", "cvc"): ("Au plus 180 000 € par an", (180000,), None), ("26-115641", "peinture"): ("Au plus 180 000 € par an", (180000,), None),
@@ -2361,6 +2376,8 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 
 # Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
 DUREES_LUES = {
+    "26-122263": "5 mois", "26-125344": "20 mois",       # contrôle n° 83
+    "26-123714": "4 mois pour les lots 4 et 5, 5 mois pour le lot 3",
     # contrôle n° 82 : durée écrite dans une phrase, absente de la fiche ; phrases lues le 30/12/2026
     "26-125541": "3 mois, préparation comprise",
     "26-125021": "14 mois",
@@ -2776,7 +2793,7 @@ def montants_lots(ao: dict, champ: str = ESTIME_DU_LOT) -> list:
                     montant = float(v.replace(",", ".").replace(" ", ""))
                 except ValueError:
                     pass
-        if montant and montant > 0:
+        if montant and montant >= 1000:      # « 1 € » (SGAMI Sud-Ouest) : même seuil que l'estimation du marché, contrôle n° 23
             out.extend((n, montant) for n in noms)
     return out
 
@@ -2882,7 +2899,7 @@ def fiches_fin(liste: list) -> str:
                                        f"{len(g)} contrats signés " + (f"le {fr[0]}" if len(jours) == 1 else f"entre le {fr[0]} et le {fr[1]}"))
                        .replace("Quand se termine-t-il ? Comptez-vous le relancer", "Quand se terminent-ils ? Comptez-vous les relancer")
                        .replace("le message prêt, plus bas", f"le message prêt, dans la fiche du {'lot' if all(num) else 'contrat'} qui vous intéresse"))
-        out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><p class="quoi">{esc(titre_clair(titre)[0])}</p>'
+        out.append(f'<li class="c lots" data-m="{int(min(par_annee(c) for c in g))}"><p class="quoi">{esc(typo(titre_clair(titre)[0]))}</p>'
                    f'<p class="qui">{esc(g[0].get("acheteur_lisible") or nom_acheteur(g[0]["acheteur"]))}</p>'
                    f'<p>{len(g)} {quoi}, {montants} chacun, toute la durée.{taille}</p>{ouvert}{contact}'
                    f'<details><summary><span class="ouvrir">Voir les {len(g)} {voir}</span></summary>'
@@ -2899,6 +2916,7 @@ VILLES_ECARTEES = {"26-118480", "26-121988", "26-122574"}
 # La source ne donne que l'adresse de l'acheteur, alors que les travaux couvrent un département (regard extérieur du 28/12, Nord :
 # « on irait à Lille ou dans tout le Nord ? »). Les 4 avis de ce genre sur 30 lieux relus, d'après leurs lots ou leur objet.
 LIEUX_DITS = {
+    "26-116689": "Plérin (22), site de l'Urssaf",
     "26-116654": "Tout le département, un secteur par lot",
     "26-117887": "Plusieurs sites du Morbihan, secteurs Ouest et Est",
     "26-123185": "Plusieurs sites du Morbihan",
@@ -3561,6 +3579,7 @@ def monuments_demandes(texte: str) -> bool:
 
 # Attestations citées dans l'avis et tues par la fiche : 26 passages lus le 29/12/2026 sur les avis ouverts. {(avis, métier): phrase}
 _ATTESTATION_FLUIDES = "Attestation de capacité pour les fluides frigorigènes demandée"
+_QUALIF_ANGOULEME = "Qualifications Qualifelec et APSAD obligatoires pour le lot d'électricité, dit l'avis"
 ATTESTATIONS_LUES = {
     ("26-116631", "electricite"): "Attestation APSAD (sécurité incendie) à joindre pour le lot 8 : sans elle, votre offre n'est pas régulière",
     ("26-115058", "electricite"): "Certification APSAD (détection) ou équivalence demandée pour le lot 2",
@@ -3572,6 +3591,13 @@ ATTESTATIONS_LUES = {
     ("26-115924", "cvc"): _ATTESTATION_FLUIDES + " pour le lot 7",
     # contrôle n° 78
     ("26-115803", "electricite"): "Qualifications MGTI (courants forts) et CFMGTI2 (courants faibles) : niveau minimal exigé pour le lot 17",
+    # contrôle n° 83
+    ("26-118763", "electricite"): _QUALIF_ANGOULEME, ("26-118763", "cvc"): _QUALIF_ANGOULEME,
+    ("26-117024", "couverture"): "L'avis exige 15 personnes au moins dans l'entreprise et la Qualibat 2312 pour le lot 4, 10 personnes et la Qualibat 3211 pour le lot 5, ou équivalent",
+    ("26-117024", "cvc"): "L'avis exige 10 personnes au moins dans l'entreprise et trois Qualibat (5112, 5232, 5312), ou équivalent",
+    ("26-117024", "electricite"): "L'avis exige 15 personnes au moins dans l'entreprise et Qualifelec Mgti classe 3 pour le lot 14, 10 personnes et la Qualibat 5912 pour le lot 16, 2 personnes et des références pour le lot 20, ou équivalent",
+    ("26-117024", "menuiserie"): "L'avis exige 10 personnes au moins dans l'entreprise, la Qualibat 3521 ou équivalent pour le lot 7, des références pour le lot 9",
+    ("26-117024", "peinture"): "L'avis exige 10 personnes au moins dans l'entreprise et des références pour le lot 10",
     ("26-124328", None): "Le marché comprend aussi le désamiantage, les faux plafonds, la peinture, les sols et les cloisons",       # contrôle n° 79
     ("26-108597", None): "Un certificat de qualification, ou équivalent, est à joindre : voir l'article 2.14 du règlement de la consultation",
 }
@@ -3587,7 +3613,10 @@ def visite_autrement(texte: str) -> bool:
 
 _VISITE_DEMANDE = "Visite du site conseillée, pas obligatoire : "
 # Visites et rendez-vous que la lecture automatique ne voit pas : chaque phrase lue dans l'avis (contrôle n° 78, 30/12/2026)
+_SENSIBLE = ("Marché « sensible » : l'État contrôle d'abord les candidats, seuls ceux sans réserve remettent une offre. "
+             "La visite du site est alors obligatoire, sur rendez-vous")
 RENDEZ_VOUS_LUS = {
+    "26-122263": _SENSIBLE, "26-122310": _SENSIBLE,       # contrôle n° 83, les deux avis lus
     # rectificatif 26-121916 : obligatoire pour les lots 1, 2, 3, 11 et 12, alors que l'avis disait le contraire
     ("26-120231", "electricite"): "Visite du site obligatoire pour ce lot, corrigé par l'acheteur : l'attestation de visite est à joindre à l'offre",
     ("26-120231", "cvc"): "Visite du site obligatoire pour ce lot, corrigé par l'acheteur : l'attestation de visite est à joindre à l'offre",
@@ -3630,6 +3659,8 @@ def exigences_txt(ao: dict) -> str:
         out += f'<span class="tag fort">{esc(attestation)}</span>'
     # Qualifelec ne concerne que l'électricité (même regard : affiché sur une fiche de peinture)
     noms = [n for n in ao.get("_qualifs") or [] if n != "Qualifelec" or ao.get("_metier") in ("electricite", "cvc")]
+    if re.search(r"Quali(?:felec|bat)", attestation or ""):      # l'exigence lue est déjà écrite au-dessus : pas de « vérifiez » en plus
+        noms = []
     if noms and ao.get("idweb") in REFERENCES_ADMISES:
         out += (f'<span class="tag">Qualification citée : {esc(", ".join(noms))}. L\'avis accepte aussi des références de chantiers '
                 "équivalentes : joignez-les</span>")
@@ -3857,7 +3888,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     lies = ao.get("annonce_lie") or [] if ao.get("etat") == "RECTIFICATIF" else []
     ids = [ao.get("idweb") or "", *([lies] if isinstance(lies, str) else lies)]
     repere = "" if ao.get("etat") == "RECTIFICATIF" and len(ids) < 2 else f' data-id="{esc(" ".join(ids))}"'
-    return avec_sigles(f"""<li class="c"{repere}{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(titre)}</p>
+    return avec_sigles(f"""<li class="c"{repere}{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(typo(titre))}</p>
 <p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
 {travaux}<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{lots}{rect}</div>{ref_txt}{ligne_contact(ao)}
@@ -4133,6 +4164,7 @@ def apprendre_nuts(aos: list) -> None:
 
 # Lieu lu dans l'avis quand la source ne donne que le siège de l'acheteur (contrôle n° 41 : 77 avis relus, 3 mal placés).
 LIEUX_AVIS_LUS = {
+    "26-116689": ["22"],                # Urssaf Bretagne, siège à Rennes : site de Plérin, « cotes d armor » (contrôle n° 83)
     "26-119851": ["78", "92"],          # SID Île-de-France : « Yvelines (78) et Hauts-de-Seine (92) » (contrôle n° 79)
     "26-123242": ["92", "93", "94"],    # Sipperec, siège à Paris : communes de la périphérie (Sceaux, Livry-Gargan, Orly…)
     # Région Auvergne-Rhône-Alpes, siège à Lyon : 13 lots « 1 - ALLIER » … « 13 - HAUTE SAVOIE », tous dans le seul Rhône
@@ -5451,7 +5483,7 @@ def main() -> None:
            "Qui fait Lotavis, d'où viennent les données et comment elles sont traitées.",
            fil(("Accueil", "./"), ("À propos", None)) + A_PROPOS)
     p404 = page("404.html", "Page introuvable | Lotavis", "Cette page n'existe pas ou plus.",
-                "<h1>Cette page n'existe pas, ou plus</h1>"
+                "<h1 style='margin-top:22px'>Cette page n'existe pas, ou plus</h1>"
                 '<p class="lead">Les listes changent chaque jour : un marché clôturé disparaît.</p>'
                 '<p><a class="btn" href="/">Revenir à l\'accueil</a></p>', index=False)
     for rel in ('href="./#', 'href="./"', 'href="guide.html"', 'href="repondre.html"', 'href="a-propos.html"', 'href="a-propos.html#mentions"'):
@@ -5588,7 +5620,7 @@ relancés près de chez eux.</p>
 <p>Hugo, un particulier, avec l'aide d'un agent IA. Le site a ouvert en décembre 2026. L'agent IA lit les données
 publiques, trie les contrats et écrit les fiches.</p>
 <p>Il se trompe parfois. À chaque changement important, vingt fiches tirées au hasard sont comparées à leur source officielle : fin décembre
-2026, ce contrôle trouvait le plus souvent une fiche fausse sur vingt. Ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
+2026, chaque contrôle trouvait de zéro à trois fiches fausses, et quelques autres incomplètes ou peu claires. Ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
 <h2>Pourquoi c'est gratuit</h2>
 <p>Les données sont publiques, et le site coûte peu à tenir : son hébergement est gratuit. Aucun acheteur et aucune entreprise
 ne paie pour y figurer. Il n'y a pas de publicité, aucun compte à créer, aucune carte bancaire demandée.</p>
