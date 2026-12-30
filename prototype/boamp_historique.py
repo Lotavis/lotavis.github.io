@@ -69,7 +69,11 @@ OBJET_METIER = re.compile(
     r"electri|eclairage|courants? (?:fort|faible)|alarme|intrusion|video|controles? d.acces|interphon|signalisation lum|"
     r"tricolore|portail|portes? |automati|motoris|desenfum|incendie|chauff|clim|ventil|plomb|thermi|cvc|frigori|froid|"
     r"sanitaire|toiture|couvertur|etanche|charpente|peint|menuis|serrur|stores?|volets?|fermeture|tous corps|"
-    r"corps d.etat|batiments?|multi.?techn|balis|reseaux? sec|photovolt|recharge|patrimoine")
+    r"corps d.etat|batiments?|multi.?techn|balis|reseaux? sec|photovolt|recharge|patrimoine|"
+    # 29/12/2026 (Chartres, 26-113497 ouvert, contrat affiché « dans 4 mois ») : 65 contrats du site n'avaient aucun de ces mots
+    r"electrogen|onduleur|haute tension|\bhta\b|\bht ?/ ?bt\b|transfo(?:rmat|\b)|condensateur|chaudiere|\bvmc\b|piscine|patinoire|nautique|"
+    r"installations? techniques?|energie|cloison|facade|appels? (?:malade|d.urgence)|cablage|infrastructures? numeri|\birve\b|"
+    r"illuminations?|decorations? lumin")
 OBJET_RECURRENT = re.compile(r"entretien|maintenance|exploitation|depannage|accord.cadre|bons? de commande|"
                              r"travaux courants|multi.?technique")
 

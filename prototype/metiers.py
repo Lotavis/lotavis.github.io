@@ -79,11 +79,18 @@ def hors_metier(metier: str, texte: str) -> bool:
     if metier == "electricite" and re.search(r"signaletique|panneautique|\bpistes? (?:de )?vtt\b", o) \
             and not re.search(r"electri|eclairage|lumineu|tricolore|courants? f", o):
         return True
+    # contrôle n° 78 (26-115733) : une réfection d'étanchéité suivie d'un générateur photovoltaïque est un marché de couvreur
+    if metier == "electricite" and re.search(r"^(?:(?!photovolt|solaire).)*(?<![a-z])(?:etancheite|couverture)(?![a-z]).*photovolt", o) \
+            and not re.search(r"electri|eclairage|courants? f|\bcf[oa]\b|centrale|ombriere", o):
+        return True
     # contrôle n° 43 (déchèterie de Rochefort) : « Etanchéité - Couverture - Bac-acier - Photovoltaïque » est un lot de
     # couvreur. Le photovoltaïque n'exclut que s'il est nommé avant l'étanchéité, la couverture ou la charpente.
     if metier == "couverture" and not re.search(r"centrale|ombriere|conception|exploitation", o):
-        o = re.sub(r"^((?:macro)?[\W_]*(?:lots?[\W_]*(?:n[\W_]*)?)?[\d\W_]*(?:travaux (?:de |d ))?"
-                   r"(?:etancheite|couverture|charpente)(?![a-z]).*?)(?<![a-z])photovoltaiques?(?![a-z])", r"\1", o)
+        # 30/12/2026 (contrôle n° 78, 26-115733) : « CNRS CEMES – étanchéité… » : ce qui précède le mot du couvreur ne compte pas,
+        # sauf un mot du photovoltaïque ou de l'électricité.
+        for _ in range(3):      # l'avis répète parfois l'intitulé (« … Photovoltaïque | … Photovoltaïque »)
+            o = re.sub(r"^((?:(?!photovolt|solaire|electri|panneau|production).)*?(?<![a-z])"
+                       r"(?:etancheite|couverture|charpente)(?![a-z]).*?)(?<![a-z])photovoltaiques?(?![a-z])", r"\1", o)
     if any(re.search(rf"\b{m}\b", o) for m in EXCLUS.get(metier, ())):
         return True
     # contrôle n° 28 : « réfection d'étanchéité du sol » de restaurants universitaires en couverture (1 avis)

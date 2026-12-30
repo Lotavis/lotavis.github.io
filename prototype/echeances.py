@@ -20,6 +20,7 @@ import html
 import json
 import re
 import unicodedata
+from collections import Counter
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -101,6 +102,10 @@ REATTRIBUES_LUS = {
     ("244400644", "2022040413MC", "2023-03-01"): ("2024121714MVA", "2025-06-13", "Saint-Nazaire agglomération : même prestation, autre entreprise"),
     ("264400524", "2022040413MC00", "2023-03-01"): ("2024121714MVA", "2025-06-13", "Saint-Nazaire CCAS : même prestation, autre entreprise"),
     ("214401846", "2022040413MC00", "2023-03-01"): ("2024121714MVA", "2025-06-13", "Saint-Nazaire ville : même groupement que l'agglomération et le CCAS"),
+    # Recherche par titre du 29/12/2026 (`outils/relances_par_titre.py`) : relances parues avant 45 % de la durée ou sous un autre nom
+    ("130001761", "2023130019488400", "2023-04-29"): ("24-1009", None, "DIR Méditerranée, projet InDiD : même objet relancé le 06/01/2024 sous le nom « DIRMED », 48 mois"),
+    ("783595036", "2021E0UMexxWMQ00", "2021-11-30"): ("2023VLUbvwhupu00", "2023-07-27", "Port de Dunkerque, vidéo et réseaux : même accord-cadre, 60 mois, 2 500 000 € (23-13358)"),
+    ("398729004", "2019CeSU7jUfea00", "2019-05-23"): ("2023113500", "2023-09-05", "Troyes Habitat, chauffage collectif : repris depuis le 01/07/2023 par le marché de Troyes Aube Habitat (23-29998), jusqu'en 2032"),
     ("215102120", "2023202309100", "2023-06-21"): ("2026202607", "2026-06-11", "Épernay, éclairage public : exploitation-maintenance, 60 mois"),
     ("212900245", "2023-03_EP100", "2023-03-17"): ("2024S00008", "2024-08-19", "Carhaix, éclairage public : entretien et maintenance, 48 mois, autre entreprise"),
     ("130025190", "2023170012066000", "2023-06-13"): ("2531141", "2024-08-12", "Compiègne, salles nobles : même titre, 48 mois (les logements restent)"),
@@ -228,6 +233,8 @@ LIEUX_LUS = {("268000148", "20192019F2155100"): "62",    # CHU d'Amiens pour les
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
     ("217604750", "2019CHAUFFAGE00"): ("26-61329", True),        # Franqueville-Saint-Pierre : tous les bâtiments, réponses closes le 23/07/2026
+    # Chartres et Dreux, groupes électrogènes : même titre, publié par le GHT d'Eure-et-Loir, réponse avant le 07/01/2027 (lu le 29/12/2026)
+    ("262800048", "202323113900"): ("26-113497", True),
     # Corse, électricité, arrondissement d'Ajaccio : lot 1 de 26-69549, attribué (26-120879) ; avis au nom d'un autre SIREN, 172000051
     ("172010001", "2023130018798000"): ("26-69549", True), ("172010001", "2023130018784800"): ("26-69549", True),
     # Contrôle n° 63 (28/12/2026) : relancés bien avant la moitié de leur durée. SDIS de la Marne, plomberie, lots 7 et 8 : je
@@ -276,6 +283,9 @@ RELANCES_BOAMP_LUES = {
     ("130029754", "2023S23772"): ("26-102749", True),   # Lille, lot GRFRT (Gravelines, Wimereux, Outreau), début 16/10/2027
     ("130029754", "20232023S2377000"): ("26-102749", True),   # Lille, lot GRFRT (Douai, Valenciennes), début 16/10/2027
     ("130029754", "20232023S2375200"): ("26-102749", True),   # Lille, lot GRFRT (Roubaix, Tourcoing), début 16/10/2027
+    # Piscine de Vernouillet (30/12/2026) : chauffage (26-98004) et traitement de l'eau (26-98209) relancés, début le 01/05/2027,
+    # offres closes le 27/11 ; le contrat « multitechnique » de 2023 ne dit pas ce qu'il couvre : signalé, pas retiré
+    ("200040277", "20234200"): ("26-98004", False),
     ("929939411", "202224CN-00019"): ("26-113399", False),   # Saint-Denis (Pierrefitte) : pas de lot menuiserie intérieure nommé, à vérifier
     ("219200466", "202396661200"): ("26-76739", True),   # Malakoff, lot 3 couverture
     ("219200466", "202396661300"): ("26-76739", True),   # Malakoff, lot 4 plomberie
@@ -553,6 +563,7 @@ DUREES_DOUTEUSES |= {
     # Contrôle n° 70, contrats remis le 29/12
     ("219400413", "2022S05539"): 60,        # Ivry-sur-Seine : 60 mois dans les avis 22-44391 et 22-94539, 66 dans la source
     ("248900334", "20240920231"): 36,       # Grand Sénonais : 36 mois dans l'avis 23-173568, 40 dans la source
+    ("215904095", "2024T00002"): 48,        # Monchecourt, éclairage : « 2024-2028 » (2024130), même entreprise, signé 17 jours après
     ("218300192", "20242023-29"): 48,       # Bormes-les-Mimosas, climatisation : 48 mois dans l'avis 24-7934, 36 signés
 }
 # Montant peut-être annuel, sans avis pour trancher : la fiche le dit et ne divise pas (contrôle n° 58). SIS du Haut-Rhin : les
@@ -1848,6 +1859,11 @@ def _acheteur_proche(a: str | None, b: str | None) -> bool:
     return bool(x and y) and (x <= y or y <= x)
 
 
+def _mots_titre(t: str | None) -> frozenset:
+    """Mots de quatre lettres et plus d'un titre, sans accent ni pluriel : pour reconnaître deux titres presque identiques."""
+    return frozenset(re.sub(r"[sx]$", "", m) for m in re.findall(r"[a-z]{4,}", _plat(html.unescape(t or ""))))
+
+
 def _titres_proches(f: dict, h: dict, au_moins: int, rares: frozenset = frozenset()) -> bool:
     """Au moins `au_moins` mots propres en commun, et la moitié du plus court des deux titres, hors noms d'acheteur ;
     ou un mot `rare` partagé (« Agglocéane », Dreux, contrôle n° 42), qui désigne un lieu mieux que tout le reste."""
@@ -2482,6 +2498,8 @@ def main() -> None:
     vides = {"objet", "autres", "petits", "annexes", "gestion", "centre", "cite", "universite", "ghu", "ght", "contrat",
              "air", "groupe", "zone", "secteur"}
     par_id = {h["idweb"]: h for hs in (*avis_par_siren.values(), sans_siren) for h in hs}
+    mots_avis = {i: _mots_titre(h.get("objet")) for i, h in par_id.items()}
+    noms_rares = {w for w, n in Counter(w for m in mots_avis.values() for w in m).items() if n <= 30}
     ecartees_decp = set(json.loads(REATTRIBUTIONS_ECARTEES.read_text())) if REATTRIBUTIONS_ECARTEES.exists() else set()
     decp_a_lire: dict = {}
     lus_mots = {((f.get("acheteur_siret") or "")[:9], f["metier"], f["_mots"]): REATTRIBUES_LUS[k] for f in garde_
@@ -2559,6 +2577,14 @@ def main() -> None:
                                 and rec_boamp.search(_plat(h["objet"]))
                                 and (du_metier(f["metier"], _plat(h["objet"]))
                                      or any(du_metier(f["metier"], _plat(l)) for l in h.get("lots") or ()))))]
+            # Chartres (29/12/2026) : le même titre publié sous le nom du groupement d'hôpitaux ; l'acheteur n'est pas comparé ici
+            mes_mots = _mots_titre(f["objet"])
+            if len(mes_mots) >= 5 and any(w in noms_rares for w in mes_mots):      # un nom propre au moins : 215 paires sans lui, aucune juste
+                deja_vus |= {x[0].rsplit("|", 1)[1] for x in a_lire if x[0].startswith(f"{siren}|{f['reference']}|")}
+                a_lire += [(f"{siren}|{f['reference']}|{i}", f, h) for i, h in par_id.items()
+                           if i not in deja_vus and mes_mots & mots_avis[i] & noms_rares
+                           and len(mes_mots & mots_avis[i]) >= 0.8 * len(mes_mots | mots_avis[i])
+                           and date.fromisoformat(h["parution"][:10]) >= seuil]
         # sans date limite écrite (427 des 16 205 avis anciens), un avis est tenu pour clos 4 mois après sa parution
         fin_avis = avis and (avis.get("date_limite") or (date.fromisoformat(avis["parution"][:10])
                                                          + timedelta(days=120)).isoformat())[:10]

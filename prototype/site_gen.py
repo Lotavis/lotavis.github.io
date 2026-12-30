@@ -249,12 +249,13 @@ n=Math.round((Date.UTC(+m[0],m[1]-1,+m[2])-Date.UTC(a.getFullYear(),a.getMonth()
 x.textContent=n<0?'date passée':n===0?'aujourd\u2019hui':n===1?'demain':'dans '+n+' jours'});
 // Avis nouveaux depuis la dernière visite : la liste des avis vus reste dans le navigateur, rien n'est envoyé.
 (function(){var p=document.getElementById('nouveaux');if(!p)return;try{
-var l=[].slice.call(document.querySelectorAll('li[data-id]')),ids=l.map(function(x){return x.dataset.id});
+var l=[].slice.call(document.querySelectorAll('li[data-id]')),de=function(x){return x.dataset.id.split(' ')},ids=[].concat.apply([],l.map(de));
 var c='lotavis:'+location.pathname.split('/').pop(),a=JSON.parse(localStorage.getItem(c)||'null');
 var d=new Date(),j=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
-var n={j:j,v:ids};if(a){if(a.j===j){n.b=a.b;n.k=a.k}else{n.b=a.v;n.k=a.j}}
+// s : la liste gardée compte les avis rectifiés (depuis le 29/12/2026) ; sans elle, ils passeraient tous pour nouveaux.
+var n={j:j,v:ids,s:1};if(a){if(a.j===j){n.b=a.b;n.k=a.k;n.t=a.t}else{n.b=a.v;n.k=a.j;n.t=a.s}}
 localStorage.setItem(c,JSON.stringify(n));if(!n.b)return;
-var t=l.filter(function(x){return n.b.indexOf(x.dataset.id)<0});if(!t.length)return;
+var t=l.filter(function(x){var i=de(x);return(i.length<2||n.t)&&!i.some(function(y){return n.b.indexOf(y)>=0})});if(!t.length)return;
 t.forEach(function(x){var s=document.createElement('span');s.className='tag fort';s.textContent='Nouveau depuis votre visite du '+n.k;
 var g=x.querySelector('.tags');g.insertBefore(s,g.firstChild)});
 p.textContent=t.length+(t.length>1?' nouveaux avis':' nouvel avis')+' depuis votre visite du '+n.k+'. Cette date est notée dans votre navigateur : nous ne la voyons pas.';
@@ -334,6 +335,8 @@ NOMS_PROPRES_COMPOSES = ("Verrières-le-Buisson", "Monte Cristo", "Deux Rives", 
 # sur 774 citaient un autre département que le leur ; 5 couvrent vraiment plusieurs départements, les autres sont des
 # « lot », « Loire », « Rhône » d'un nom de lieu ou d'organisme.
 ZONES_LUES = {
+    # DIR Sud-Ouest, appel d'urgence : A68 (31, 81), A64 (31), tunnels de Foix (09) et de Saint-Béat (31), écrits dans 22-140373
+    ("130001670", "2023170012079600"): ["31", "81", "09"],
     ("183400084", "2560176"): ["34", "30"],     # Crous : Montpellier et Nîmes, écrits dans le titre
     # CCI Occitanie, chauffage : lot 1 toute la région sauf Aveyron et Lozère, lot 2 ces deux-là (23-67535, contrôle n° 59)
     ("130022478", "20232023S1367200"): ["31", "09", "11", "30", "32", "34", "46", "65", "66", "81", "82"],
@@ -2216,6 +2219,80 @@ EN_OPTION = "<small>Certains travaux sont en option</small>"
 OPTION_LOTS_LUS = {"26-118225": {2}, "26-123849": {15}, "26-117655": {1}, "26-116805": {1, 3, 5}}
 
 
+# Contrôle n° 71 : « variante exigée pour le lot 3 », « les lots 01, 02 et 03 comportent des PSE obligatoires » n'étaient dits nulle part.
+# L'offre sans ce prix peut être écartée. 39 avis lus le 29/12/2026, dont 9 qui disent le contraire (« pas de variantes obligatoires »).
+_OPTION = r"(?:\bvariantes?\b|\bpse\b|prestations? supplementaires?)"
+_EXIGE = r"(?:exigee?s?|obligatoires?|obligatoirement|imposee?s?)"
+OPTION_EXIGEE = re.compile(rf"{_OPTION}(?:(?!{_OPTION})[^.|]){{0,90}}?\b{_EXIGE}|chiffrage[^.|]{{0,60}}{_OPTION}[^.|]{{0,30}}obligatoire|reponse a (?:la|ces) pse est obligatoire")
+OPTION_NIEE = re.compile(r"\b(?:pas|aucune?|sans|ni|non)\b|\bne (?:sont|comporte|comprend|prevoit)|\bn'est\b|autorisee?s?\b|facultatives et|visite")
+_LOTS_CITES = re.compile(r"\blots?\s*(?:n\s*°?s?\s*)?((?:\d{1,2}[a-z]?\b(?:\s*(?:,|;|-|/|et|&|ainsi que|au?(?!\s*\d+\s*(?:jour|mois|an|h\b|%)))?\s*(?:lots?\s*)?(?:n\s*°\s*)?(?=\d))?)+)")
+
+
+# Lots relus dans l'avis quand la phrase ne les donne pas d'un seul tenant (29/12/2026)
+OPTIONS_LUES = {"26-120568": {1, 3, 5, 7}, "26-121455": {1, 2}, "26-123603": {5, 6}, "26-124265": {17}, "26-122627": {1}, "26-112336": set(range(1, 10))}
+
+
+def options_exigees(ao: dict) -> set | None:
+    """Numéros des lots où une option doit être chiffrée ; ensemble vide si l'avis l'exige sans dire où ; None sinon."""
+    if ao.get("idweb") in OPTIONS_LUES:
+        return OPTIONS_LUES[ao["idweb"]]
+    d = ao.get("donnees")
+    try:
+        d = json.loads(d) if isinstance(d, str) else (d or {})
+    except ValueError:
+        return None
+    feuilles = list(_feuilles(d))
+    texte = " ".join(sans_accent(html.unescape(" | ".join(v for _, v in feuilles))).lower().replace("’", "'").split())
+    # « art. 6.5.2 », « 1.5 » : ces points ne finissent pas la phrase
+    texte = re.sub(r"(?<=\d)\.(?=\d)|\bart\.", " ", texte)
+    # la case officielle des variantes peut dire « required » sans un mot dans le texte
+    lots, trouve = set(), any(c.endswith("VariantConstraintCode/#text") and v == "required" for c, v in feuilles)
+    for m in OPTION_EXIGEE.finditer(texte):
+        debut = max(texte.rfind(". ", 0, m.start()), texte.rfind("| ", 0, m.start()), 0)
+        fin = min(x for x in (texte.find(". ", m.end()), texte.find(" |", m.end()), m.end() + 160) if x >= 0)
+        # « aucune variante libre n'est autorisée mais 3 variantes imposées » : le refus porte sur les variantes libres
+        avant = re.sub(r"(?:n'est|ne sont) (?:pas )?autorisee?s?", "", texte[max(debut, m.start() - 45):m.start()])
+        if OPTION_NIEE.search(avant[-25:] + m[0]):
+            continue
+        trouve = True
+        # « variante exigée pour le lot 3 et prestations supplémentaires pour le lot 7 » : le lot 7 est une autre phrase.
+        # Le lot est nommé après l'option, sinon c'est le dernier nommé avant elle.
+        apres = re.split(_OPTION, texte[m.end():fin])[0]
+        cites = _LOTS_CITES.findall(m[0] + apres) or _LOTS_CITES.findall(texte[debut:m.start()])[-1:]
+        if not cites:       # « 1 : Étanchéité. Lot 1 : prestation… » : le lot est nommé juste avant
+            avant = re.findall(r"\blot (?:n ?° ?)?0*(\d{1,2})\b|\| 0*(\d{1,2}) : ", texte[max(0, m.start() - 130):m.start()])
+            cites = [avant[-1][0] or avant[-1][1]] if avant else []
+        for c in cites:     # « lots 1 à 5 » : toute la plage
+            lots |= {int(n) for n in re.findall(r"\d+", c)}
+            for a, b in re.findall(r"(\d+)\s*au?\s*(?:lots?\s*)?(?:n\s*°\s*)?(\d+)", c):
+                lots |= set(range(int(a), int(b) + 1))
+    return lots if trouve else None
+
+
+def option_txt(ao: dict) -> str:
+    lots = ao.get("_options")
+    if lots is None:
+        return ""
+    # le numéro est lu sur l'étiquette affichée : l'intitulé brut ne le porte pas toujours
+    miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", t) for t, _ in etiquettes_utiles(ao)]
+    suite = "sans ce prix, votre offre peut être écartée</span>"
+    if (ao.get("_combien") or 1) == 1:
+        return f'<span class="tag fort">Option à chiffrer obligatoirement : {suite}'
+    if len(lots) >= ao["_combien"]:
+        return f'<span class="tag fort">Option à chiffrer obligatoirement pour chaque lot : {suite}'
+    if not lots:
+        return ('<span class="tag">Option à chiffrer obligatoirement pour certains lots, que l\'avis ne nomme pas clairement : '
+                "vérifiez pour le vôtre</span>")
+    vises = sorted({int(m[1]) for m in miens if m} & lots)
+    if not vises and miens and all(miens):
+        return ""
+    noms = lambda l: ("lots " if len(l) > 1 else "lot ") + " et ".join(", ".join(map(str, l)).rsplit(", ", 1))
+    if vises:
+        return f'<span class="tag fort">Option à chiffrer obligatoirement pour le{"s" if len(vises) > 1 else ""} {noms(vises)} : {suite}'
+    return (f'<span class="tag">Option à chiffrer obligatoirement pour le{"s" if len(lots) > 1 else ""} {noms(sorted(lots))} : '
+            "vérifiez si c'est le vôtre</span>")
+
+
 def _duree_dite(mois: float) -> str:
     rond = round(mois)
     if mois % 1 == 0.5:                 # 26-122127 : « 11 mois et 2 semaines »
@@ -2239,6 +2316,16 @@ _FOIS = re.compile(rf"(?:reconduct|recondui|renouvel)[^.|]{{0,60}}?\b{_NOMBRE}\)
 _PERIODE_RECONDUCTIBLE = re.compile(rf"(?<!\d){_NOMBRE}\)?\s*(mois|an)s?\)?,? (?:reconductible|renouvelable)")
 _EN_TOUT = re.compile(rf"duree maximale,? toutes periodes confondues,? est (?:de|fixee a) {_NOMBRE}\)? (mois|an)s?\b")
 _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susceptible d'etre (?:reconduit|renouvele)|renouvelable)")
+
+
+# Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
+DUREES_LUES = {
+    "26-116335": "jusqu'au 31/12/2027, renouvelable 2 fois 1 an, 31/12/2029 au plus tard",
+    "26-113549": "jusqu'au 07/01/2028, renouvelable une fois 12 mois",
+    "26-123855": "jusqu'au 31/12/2028, renouvelable 2 fois 12 mois, 4 ans au plus",
+    "26-115640": "jusqu'au 31/12/2027, renouvelable 3 fois 1 an",
+    "26-114886": "46 mois au plus, renouvellements compris",       # 3 reconductions de 12 mois, du 1er janvier au 31 décembre
+}
 
 
 def _an_mois(mois: float) -> str:
@@ -2297,6 +2384,13 @@ def duree_renouvelable(ao: dict) -> str | None:
         if len(en_tout) == 1 and max(en_tout) > champ:
             return f"{_an_mois(champ)}, renouvelable, {_an_mois(max(en_tout))} au plus"
         return f"{_an_mois(champ)}, renouvelable (nombre de fois non écrit)"
+    # 29/12/2026 : 48 mois dans la case et des reconductions. Un accord-cadre ne dépasse pas quatre ans (article L2125-1 du code
+    # de la commande publique) : la case porte donc le total (26-115915 : « 2 reconductions tacites de 12 mois chacune »).
+    listes = [v for c, v in feuilles if c.endswith("ContractingSystemTypeCode/@listName")]
+    codes = [v for c, v in feuilles if c.endswith("ContractingSystemTypeCode/#text")]
+    cadres = [v.startswith("fa-") for l, v in zip(listes, codes) if l == "framework-agreement"]
+    if n and not premiere and champ == 48 and len(listes) == len(codes) and cadres and all(cadres):
+        return "4 ans au plus, renouvellements compris"
     if not 1 <= n <= 4:
         return None
     if not premiere and 1 <= champ <= 12:
@@ -3354,6 +3448,35 @@ def monuments_demandes(texte: str) -> bool:
     return bool(m and not re.search(r"(?i)pour le lot \d[^|]{0,40}$", texte[max(0, m.start() - 60):m.start()]))
 
 
+# Attestations citées dans l'avis et tues par la fiche : 26 passages lus le 29/12/2026 sur les avis ouverts. {(avis, métier): phrase}
+_ATTESTATION_FLUIDES = "Attestation de capacité pour les fluides frigorigènes demandée"
+ATTESTATIONS_LUES = {
+    ("26-116631", "electricite"): "Attestation APSAD (sécurité incendie) à joindre pour le lot 8 : sans elle, votre offre n'est pas régulière",
+    ("26-115058", "electricite"): "Certification APSAD (détection) ou équivalence demandée pour le lot 2",
+    ("26-116654", "electricite"): "Certification APSAD F7 ou équivalent demandée pour la maintenance de la détection incendie",
+    ("26-118025", "cvc"): _ATTESTATION_FLUIDES,
+    ("26-113925", "cvc"): _ATTESTATION_FLUIDES + " (catégorie I) : la vôtre ou celle de votre sous-traitant déclaré",
+    ("26-122988", "cvc"): _ATTESTATION_FLUIDES + " pour le lot 1 (catégorie I)",
+    ("26-120060", "cvc"): _ATTESTATION_FLUIDES + " pour le lot 8 (chauffage, climatisation)",
+    ("26-115924", "cvc"): _ATTESTATION_FLUIDES + " pour le lot 7",
+    # contrôle n° 78
+    ("26-115803", "electricite"): "Qualifications MGTI (courants forts) et CFMGTI2 (courants faibles) : niveau minimal exigé pour le lot 17",
+    ("26-108597", None): "Un certificat de qualification, ou équivalent, est à joindre : voir l'article 2.14 du règlement de la consultation",
+}
+# Visites et rendez-vous que la lecture automatique ne voit pas : chaque phrase lue dans l'avis (contrôle n° 78, 30/12/2026)
+_VISITE_DEMANDE = "Visite du site conseillée, pas obligatoire : "
+RENDEZ_VOUS_LUS = {
+    "26-108597": "L'avis demande de prendre rendez-vous avec la mairie, sans dire si c'est obligatoire : appelez-la vite",
+    "26-118169": "Visite du site possible sur rendez-vous avec les services techniques : l'avis ne la dit pas obligatoire",
+    "26-122118": "Visite du site possible : prenez d'abord contact avec l'acheteur",
+    "26-117120": "Visite du site possible à la demande, sur rendez-vous avec l'acheteur",
+    "26-120155": _VISITE_DEMANDE + "vous la faites seul, sans rendez-vous",
+    "26-120178": _VISITE_DEMANDE + "elle sert à voir les rues et les accès, pas les logements",
+    "26-115627": "Visite du site prévue : le règlement de la consultation dit comment, et si elle est obligatoire",
+    "26-120713": "Visite du site : l'article 6.2 du règlement de la consultation dit si elle est obligatoire",
+}
+
+
 def exigences_txt(ao: dict) -> str:
     out = ""
     if ao.get("_mh"):
@@ -3367,6 +3490,10 @@ def exigences_txt(ao: dict) -> str:
                 '<span class="tag fort">Travaux annoncés sur des matériaux amiantés (sous-section 4) et du plomb : demandez à l\'acheteur si votre lot est concerné</span>'
                 if amiante is ANNONCE_AMIANTE else
                 f'<span class="tag fort">Attestation de formation amiante (sous-section 4) demandée{amiante}</span>')
+    if rendez_vous := RENDEZ_VOUS_LUS.get(ao.get("idweb")):
+        out += f'<span class="tag fort">{esc(rendez_vous)}</span>'
+    if attestation := ATTESTATIONS_LUES.get((ao.get("idweb"), ao.get("_metier")), ATTESTATIONS_LUES.get((ao.get("idweb"), None))):
+        out += f'<span class="tag fort">{esc(attestation)}</span>'
     # Qualifelec ne concerne que l'électricité (même regard : affiché sur une fiche de peinture)
     noms = [n for n in ao.get("_qualifs") or [] if n != "Qualifelec" or ao.get("_metier") in ("electricite", "cvc")]
     if noms and ao.get("_equivalent"):
@@ -3524,7 +3651,9 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
                  "Lire la modification ↗</a></span>")
     if ao.get("_restreinte"):       # la visite ne concerne que les entreprises retenues
         rect += (f'<span class="tag fort">D\'abord une candidature : l\'acheteur retient {ao["_restreinte"]}, '
-                 "qui remettront ensuite une offre</span>")
+                 "qui remettront ensuite une offre"
+                 # Toulon, lu le 29/12/2026 : « Une visite sera obligatoire dans le cadre de la phase offres pour chacun des lots »
+                 + (". Une visite du site sera alors obligatoire" if ao.get("idweb") == "26-120060" else "") + "</span>")
     else:
         if not lim and ao.get("_candidatures"):     # avis européens sans date d'offre : 6 avis lus, tous en deux temps
             rect += ('<span class="tag fort">D\'abord une candidature : l\'acheteur invite ensuite les entreprises retenues '
@@ -3553,7 +3682,8 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     # Regard extérieur du 25/12 (couvreur, Isère) : rénovation d'école sans montant, « trop gros pour moi ». Le nombre de lots
     # dit la taille du chantier, et qu'on n'en prend qu'un. En dessous de 8, les chantiers sont de toutes tailles.
     # « dans cet avis » : 8 avis sur 36 ne reprennent pas tous les lots du marché (26-105760 : 9 sur 13).
-    if (ao.get("_combien") or 1) >= 8:
+    # Décines (26-122131) : huit lots écrits, « il n'est plus possible de candidater » aux six premiers
+    if (ao.get("_combien") or 1) >= 8 and ao.get("idweb") != "26-122131":
         rect += f'<span class="tag">{ao["_combien"]} lots dans cet avis : vous pouvez répondre pour un seul</span>'
     if limite := ao.get("_limite_lots"):
         rect += f'<span class="tag fort">{limite}</span>'
@@ -3561,6 +3691,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         rect += RELANCE_TAG
     if part_absente:
         rect += '<span class="tag">L\'avis ne donne pas le montant de chaque lot</span>'
+    rect += option_txt(ao)
     rect += exigences_txt(ao)
     ici = lots_du_dep(ao["lots_elec"], dep)
     lots = "".join(f'<span class="tag lot">{esc(courants(t))}{f" <b>{prix}</b>" if prix else ""}</span>' for t, prix in etiquettes_utiles({**ao, "lots_elec": ici}))
@@ -3582,8 +3713,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
                  "pensez au groupement ou à la sous-traitance</span>")
     if cadre:
         lots += CADRE_TAG
-    # un avis rectifié change de numéro sans être nouveau : il n'a pas de repère
-    repere = "" if ao.get("etat") == "RECTIFICATIF" else f' data-id="{esc(ao.get("idweb") or "")}"'
+    # un avis rectifié change de numéro sans être nouveau : son repère porte aussi les numéros des avis qu'il remplace
+    lies = ao.get("annonce_lie") or [] if ao.get("etat") == "RECTIFICATIF" else []
+    ids = [ao.get("idweb") or "", *([lies] if isinstance(lies, str) else lies)]
+    repere = "" if ao.get("etat") == "RECTIFICATIF" and len(ids) < 2 else f' data-id="{esc(" ".join(ids))}"'
     return avec_sigles(f"""<li class="c"{repere}{ferme}{' data-paru' if paru else ''}><p class="quoi">{esc(titre)}</p>
 <p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
 {travaux}<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
@@ -3690,6 +3823,12 @@ def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:
 
 # ---------- données ----------
 
+# Titres finis par « … » alors que la source les donne en entier (48 lus le 29/12/2026, 10 complets) : SIREN|référence
+OBJETS_ENTIERS = {"272000027|242023CS612", "264403072|202301092301", "216902569|202316_L01", "216902569|202508_L2",
+                  "216902569|202316_L0300", "216902569|202316_L0400", "244500468|2023M23164GR", "216204131|2023910523fx00",
+                  "130012354|2023130018963500", "393448881|2023250000000001"}
+
+
 def charger_fin() -> dict:
     src = Path(__file__).parent / "out" / "echeances.json"
     groups: dict = defaultdict(list)
@@ -3714,6 +3853,8 @@ def charger_fin() -> dict:
                 # déjà coupé (« …RELATIF-SOCIETE NOUVELLE IMHOFF-LOT 11-AUX … ET D’AME », contrôle n° 26).
                 if r["objet"][-30:] in coupes and not r["objet_lisible"].endswith("…"):
                     r["objet_lisible"] = r["objet_lisible"].rstrip(" ,;:-–/'’") + "…"
+                if (r["acheteur_siret"] or "")[:9] + "|" + r["reference"] in OBJETS_ENTIERS:
+                    r["objet_lisible"] = r["objet_lisible"].rstrip("… ").replace("mer et Pins", "Mer et Pins")
                 r["acheteur_lisible"] = ville_dans_nom(nom_acheteur(corriger(r["acheteur"], table)), r.get("ville"))
                 for d in deps_contrat(r):
                     groups[(r["metier"], d)].append(r)
@@ -4638,7 +4779,8 @@ def charger_ouverts(sources: list) -> dict:
         totaux = {a.get("idweb"): total_avis(a) for a in aos}
         sieges = {a.get("idweb"): standard_avis(a) for a in aos}
         joindre = {a.get("idweb"): CONTACTS_LUS.get(a.get("idweb")) or contact_avis(a) for a in aos}
-        durees = {a.get("idweb"): duree_avis(a) or duree_renouvelable(a) for a in aos}
+        options = {a.get("idweb"): options_exigees(a) for a in aos}
+        durees = {a.get("idweb"): DUREES_LUES.get(a.get("idweb")) or duree_avis(a) or duree_renouvelable(a) for a in aos}
         dossiers = {a.get("idweb"): adresse_dossier(a) for a in aos}
         numeros = {a.get("idweb"): numeros_lots(a) for a in aos}
         combien = {a.get("idweb"): nb_lots(a) for a in aos}
@@ -4725,6 +4867,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_standard"] = sieges.get(a.get("idweb"))
             a["_dossier"] = dossiers.get(a.get("idweb"))
             a["_duree"] = durees.get(a.get("idweb"))
+            a["_options"] = options.get(a.get("idweb"))
             a["_limite_lots"] = lots_permis.get(a.get("idweb"))
             a["_lots_dep"] = lots_deps.get(a.get("idweb"))
             a["_numeros"] = numeros.get(a.get("idweb"))
@@ -4843,6 +4986,9 @@ def main() -> None:
         except Exception as e:      # l'ancien dessin plutôt qu'une page absente : le contenu reste juste
             sans_dessin.append(fichier)
             print(f"ATTENTION : {fichier} garde l'ancien dessin ({type(e).__name__} : {e})")
+        # Safari (essai du 29/12/2026) coupait la ligne après « : espace insécable, hors balises, styles et scripts
+        texte = re.sub(r"(?s)(<(script|style)\b.*?</\2>|<[^>]*>)|« | »",
+                       lambda m: m[1] or m[0].replace(" ", "\u00a0"), texte)
         (out / fichier).write_text(texte)
         if index:
             indexables.append(fichier)

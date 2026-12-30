@@ -536,7 +536,7 @@ DESSINS = {     # traits droits, sans émoji : ampoule en éclair, radiateur, to
 CSS_ACCUEIL = """
 .choix{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;border:var(--trait);padding:14px;margin:16px 0 8px}
 .choix label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
-.choix select{width:100%;border:var(--trait);border-radius:0;background:var(--papier);color:var(--encre);font:400 17px/1.3 Barlow,sans-serif;padding:10px 8px}
+.choix select{width:100%;border:var(--trait);border-radius:0;background:var(--papier);color:var(--encre);font:400 17px/1.3 Barlow,sans-serif;padding:10px 34px 10px 10px;min-height:46px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--encre) 50%),linear-gradient(135deg,var(--encre) 50%,transparent 50%);background-size:7px 7px;background-position:right 18px center,right 11px center;background-repeat:no-repeat}
 main h1{margin-top:16px}
 .choix .btn,.suite .btn{font-family:Barlow,sans-serif;border-color:var(--encre);background:var(--jaune);color:#161513;font-size:17px;padding:11px 18px;border-radius:0;cursor:pointer}
 .choix .btn:hover,.suite .btn:hover{background:var(--encre);color:var(--papier)}
