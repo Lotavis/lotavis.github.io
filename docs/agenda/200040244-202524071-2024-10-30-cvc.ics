@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200040244-202524071-2024-10-30-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Communauté d'Agglomération du Bocage Bressuirais : contr
+ at bientôt fini
+DESCRIPTION:Contrat : Entretien et maintenance Equipt CVC\nAcheteur : Comm
+ unauté d'Agglomération du Bocage Bressuirais\nFin estimée : vers 12/20
+ 27\, à confirmer avec l'acheteur\nRéférence à citer : 202524071\nDema
+ ndez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel 
+ site.\nFiche : https://lotavis.fr/fin-cvc-79.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'Agglomération du Bocage Bressuirais : c
+ ontrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

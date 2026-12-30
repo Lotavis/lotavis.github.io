@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:534037254-2023-698-00200-2023-12-30-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Caisse d'allocations familiales du Rhône (CAF 69) : contr
+ at bientôt fini
+DESCRIPTION:Contrat : Entretien\, dépannage et travaux des installations 
+ de plomberie des bâtiments de la Caisse d’allocations familiales du Rh
+ ône\nAcheteur : Caisse d'allocations familiales du Rhône (CAF 69)\nFin 
+ estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à ci
+ ter : 2023-698_00200\nDemandez si l'appel d'offres est paru\, sinon quand
+  il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-69.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse d'allocations familiales du Rhône (CAF 69) : c
+ ontrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
