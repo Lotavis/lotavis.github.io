@@ -91,7 +91,7 @@ def _sans_accent(t: str) -> str:
 EXPRESSIONS = {
     "cvc": re.compile(r"\bchaudieres?\b|\bpompes a chaleur|\b(?:installations?|equipements?) (?:thermiques?|energetiques?)\b|\beau glacee\b"
                       r"|\bgroupes? (?:froids?|de froid|frigorifiques?)\b|\bproduction (?:de froid|froide|frigorifique)\b"
-                      r"|\bcta\b|\bcentrales? de traitement d.air\b"        # Basse-Terre, 26-114615, lot 2 (contrôle n° 74)
+                      r"|\bcta\b|\btraitements? (?:d|de l).air\b"        # Basse-Terre, 26-114615, lot 2 (contrôle n° 74)
                       r"|\brafraichissement (?:thermique|d.air)|\bsystemes? de rafraichissement"),
     "electricite": re.compile(r"\bhta\b|\btgbt|\bhaute tension\b|\bpostes? hta?\b|\bpostes? de (?:livraisons?|transformation)\b(?! (?:de |du |en )?gaz)|\bsystemes? de securite incendie\b|\bappels? malades?\b"
                               r"|\bbrasseurs? d.air\b"
@@ -111,7 +111,8 @@ def a_cle(metier: str, texte: str) -> bool:
 
 # Contrôle n° 36 (26-122131, Décines) : l'avis liste 8 lots, et la note des lots 1 à 6 dit « Il n'est pas plus possible
 # de candidater à ce lot ». Trois pages invitaient à répondre à un lot fermé. Lu lot par lot sur 1 330 avis : 3 avis.
-LOT_FERME = re.compile(r"(?i)\b(?:plus|pas)\s+possible\s+de\s+candidater\s+[àa]\s+ce\s+lot"
+LOT_FERME = re.compile(r"(?i)\(\s*lot r[ée]serv[ée] (?:aux|à des) (?:structures|entreprises|ateliers|ESAT)"       # 26-122769, lot 11 : insertion
+                       r"|\b(?:plus|pas)\s+possible\s+de\s+candidater\s+[àa]\s+ce\s+lot"
                        r"|\bnon\s+concern[ée]e?s?\s+par\s+la\s+(?:pr[ée]sente\s+)?consultation")
 
 

@@ -982,6 +982,9 @@ def titre_clair(t: str) -> tuple[str, bool]:
     t = re.sub(r"(?i)[ ,]+décomposée?s? en (?:\d+|\w+) lots ?: ?- ?lot .*$", "", t)
     t = re.sub(r"(?i)\bprocédure de MAPA (?=petits lots$)", "", t)
     t = re.sub(r"(?i)\s*[-–(]*\s*(?:procédure (?:de )?)?\bMAPA\)?$", "", t)
+    # contrôle n° 82 : « mairie de Braine-. », « et d'un d'un plateau », « maintenance de de climatiseurs » viennent de la source
+    t = re.sub(r"\.?\s*-\.\s*$", "", t)
+    t = re.sub(r"(?i)(?<![\w'’-])(d['’]une?|de|des|du|le|la|les|et) \1(?= )", r"\1", t)
     t = sans_doublon_titre(courants(t))
     t = t[:1].upper() + t[1:]
     return (t, cadre) if t else (entier, False)
@@ -1683,6 +1686,22 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
+    # avis entrés par la lecture des lots, lus le 30/12/2026
+    ("26-115641", "electricite"): ("Au plus 200 000 € par an", (200000,), None), ("26-115641", "couverture"): ("Au plus 200 000 € par an", (200000,), None),
+    ("26-115641", "cvc"): ("Au plus 180 000 € par an", (180000,), None), ("26-115641", "peinture"): ("Au plus 180 000 € par an", (180000,), None),
+    ("26-115641", "menuiserie"): ("Au plus 300 000 € par an", (300000,), None),
+    ("26-121736", "electricite"): ("Un forfait, plus des commandes : au plus 200 000 € de commandes (électricité), 110 000 € (photovoltaïque)", (200000, 110000), None),
+    ("26-121736", "couverture"): ("Un forfait, plus des commandes : au plus 975 000 € de commandes", (975000,), None),
+    ("26-121736", "peinture"): ("Un forfait, plus des commandes : au plus 60 000 € de commandes", (60000,), None),
+    ("26-121736", "cvc"): ("Un forfait, plus des commandes : au plus 65 000 € de commandes", (65000,), None),
+    ("26-121293", "electricite"): ("Un forfait, plus des commandes : au plus 60 000 € de commandes (lot 6)", (60000,), None),
+    ("26-121293", "cvc"): ("Un forfait, plus des commandes : au plus 38 000 € de commandes", (38000,), None),
+    ("26-121293", "peinture"): ("Un forfait, plus des commandes : au plus 19 000 € de commandes", (19000,), None),
+    ("26-124893", "electricite"): ("Un forfait, plus des commandes : au plus 50 000 € de commandes", (50000,), None),
+    ("26-120177", "cvc"): ("Au plus 100 000 € par an", (100000,), None), ("26-120177", "menuiserie"): ("Au plus 100 000 € par an et par lot", (100000,), None),
+    ("26-120580", "couverture"): ("Au plus 330 000 € par an ; la ville en prévoit 150 000 €", (330000, 150000), None),
+    ("26-120580", "peinture"): ("Au plus 70 000 € par an ; la ville en prévoit 30 000 €", (70000, 30000), None),
+    ("26-120580", "menuiserie"): ("Au plus 70 000 € par an ; la ville en prévoit 50 000 €", (70000, 50000), None),
     # avis entrés le 30/12, lus en entier
     ("26-125317", "electricite"): ("Un forfait, plus des dépannages sur commande : au plus 160 000 € par an", (150000, 10000), None),   # ville 150 000, CCAS 10 000
     ("26-125417", "cvc"): ("Un forfait, plus des commandes : au plus 150 000 € de commandes, toute la durée", (150000,), None),
@@ -1763,7 +1782,7 @@ MONTANTS_ECRITS = {
 # au soir (contrôle n° 54).
 # 26-122523 (Gardanne, 26/12) : 16,6 M€ pour 1 an renouvelable 3 fois, l'avis ne dit pas si c'est par an ou en tout.
 # 26-118873 (Annecy) : minimum et maximum « hors prestations à prix forfaitaires »
-MONTANTS_SANS_OBJET = {"26-112972", "26-114432", "26-114585", "26-118873", "26-122127", "26-122523", "26-122627", "26-122945", "26-123715"}
+MONTANTS_SANS_OBJET = {"26-125526", "26-120610", "26-120086", "26-112972", "26-114432", "26-114585", "26-118873", "26-122127", "26-122523", "26-122627", "26-122945", "26-123715"}
 SOMME_ECRITE = re.compile(r"\d[\d .,\u202f\xa0]{3,} ?(?:€|euros?\b|EUR\b)", re.I)
 
 
@@ -2065,11 +2084,12 @@ TELS_TRIBUNAUX = set("""
 
 # Contacts écrits ailleurs que dans la case de l'acheteur (contrôle n° 65, 28/12/2026) : « l'avis n'en donne pas » était faux.
 # Lus un par un : la boîte ou le numéro d'un service, sinon une personne, que la fiche ne recopie pas.
-CONTACTS_LUS = {"26-112848": ("03 21 10 36 36", ""), "26-115978": ("", "contact@ehpadvivre.fr"), "26-118225": ("", "assemblees@unilys.fr"),
+CONTACTS_LUS = {"26-116060": ("04 70 58 85 80", ""),        # secrétariat du SIVOM (contrôle n° 82)
+                "26-112848": ("03 21 10 36 36", ""), "26-115978": ("", "contact@ehpadvivre.fr"), "26-118225": ("", "assemblees@unilys.fr"),
                 **{i: ("", "") for i in ("26-112899 26-113817 26-113985 26-115780 26-115846 26-116805 26-117591 26-118169 26-119343").split()}}
 # Sommes de l'avis qui ne sont pas le montant du marché, lues une par une : fournitures de moins de 150 €, indemnité de 40 €,
 # chiffre d'affaires exigé, loyer d'un appartement
-MONTANTS_AUTRES = {"26-112972", "26-121824", "26-122127", "26-122945", "26-124675"}
+MONTANTS_AUTRES = {"26-112362", "26-112972", "26-121824", "26-122127", "26-122945", "26-124675"}
 
 
 def contact_avis(ao: dict) -> tuple | None:
@@ -2246,7 +2266,8 @@ _LOTS_CITES = re.compile(r"\blots?\s*(?:n\s*°?s?\s*)?((?:\d{1,2}[a-z]?\b(?:\s*(
 
 
 # Lots relus dans l'avis quand la phrase ne les donne pas d'un seul tenant (29/12/2026)
-OPTIONS_LUES = {"26-120568": {1, 3, 5, 7}, "26-121455": {1, 2}, "26-123603": {5, 6}, "26-124265": {17}, "26-122627": {1}, "26-112336": set(range(1, 10)),
+OPTIONS_LUES = {"26-122929": {5}, "26-124565": set(range(1, 100)), "26-116371": {2},        # contrôle n° 82, phrases lues
+                "26-120568": {1, 3, 5, 7}, "26-121455": {1, 2}, "26-123603": {5, 6}, "26-124265": {17}, "26-122627": {1}, "26-112336": set(range(1, 10)),
                 # contrôle n° 80, avis lus en entier : obligation pour tout le marché (120007, 118480, 121451, 113985) ou pour les lots écrits
                 **dict.fromkeys(("26-120007", "26-118480", "26-121451", "26-113985"), set(range(1, 100))),
                 "26-123500": {2}, "26-113598": {1, 3, 4}, "26-122945": {5, 6, 10, 14}, "26-123638": {1, 7}}
@@ -2340,6 +2361,17 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 
 # Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
 DUREES_LUES = {
+    # contrôle n° 82 : durée écrite dans une phrase, absente de la fiche ; phrases lues le 30/12/2026
+    "26-125541": "3 mois, préparation comprise",
+    "26-125021": "14 mois",
+    "26-113952": "18 mois et demi, préparation comprise",
+    "26-121736": "29 mois de travaux, préparation comprise",
+    "26-121293": "18 mois de travaux",
+    "26-121833": "11 mois environ, préparation comprise",
+    "26-120297": "6 mois environ, préparation comprise",
+    "26-113821": "19 mois pour vos lots, préparation comprise",       # lots 2 à 12 ; le lot 1 (3,5 mois) n'est pas de nos métiers
+    "26-123500": "25 semaines pour le lot 2, préparation comprise",
+    "26-102749": "8 ans pour les lots 1 et 3, 7,7 ans pour les lots 2 et 4",
     "26-122023": "16 semaines au maximum, préparation comprise",       # contrôle n° 81 : écrite dans une phrase
     # contrôle n° 80 : la case et le texte ne disent pas la même chose, la fiche se taisait ; textes lus le 30/12/2026
     "26-111512": "19 mois et 3 semaines, préparation comprise",
@@ -3440,6 +3472,16 @@ def siege(ao: dict, nom: str, lieu: str) -> str:
 # Ce que l'avis exige de l'entreprise. Regard extérieur du 25/12 (électricien de Melun) : « je suis seul, est-ce pour moi ? »
 # Chiffre d'affaires minimum : lu avis par avis, avec le lot du métier ; un avis nouveau est signalé dans le journal.
 CA_LUS = {
+    # contrôle n° 82 (Pitié-Salpêtrière) : écrit « CA annuel minimum », lot par lot
+    ("26-112362", "electricite"): "1 800 000 € par an pour le lot 8, 100 000 € pour le lot 9 (deux lots d'électricité)",
+    ("26-112362", "cvc"): "1 800 000 € par an pour le traitement d'air (lot 6), 650 000 € pour la plomberie (lot 7)",
+    ("26-112362", "peinture"): "650 000 € par an pour la peinture (lot 5)",
+    ("26-112362", "menuiserie"): "1 500 000 € par an pour les menuiseries extérieures (lot 3), 1 200 000 € pour les intérieures (lot 4)",
+    # avis entrés par la lecture des lots, passages lus le 30/12/2026
+    ("26-125526", "electricite"): "45 000 € par an en moyenne pour l'électricité (lot 4)",
+    ("26-125526", "cvc"): "405 000 € par an en moyenne pour le chauffage et la plomberie (lot 3)",
+    ("26-118179", "electricite"): "par an, 120 000 € pour le lot 3, 500 000 € pour le lot 4, seul ou en groupement",
+    ("26-116184", "couverture"): "au moins le montant des travaux",
     ("26-117290", None): "350 000 € par an en travaux électriques haute tension et courants forts",
     ("26-108806", None): "1 500 000 €",
     ("26-124925", None): "1 500 000 €",       # rectificatif complet du précédent, même exigence
@@ -3462,20 +3504,21 @@ CA_LUS = {
 # lus le 25/12/2026 : le mot « minimum » ou « exigé » y parle d'autre chose, ou d'un lot d'un autre métier
 # lu : l'avis l'exige pour d'autres lots seulement (26-116187 : lots 14, plomberie et chauffage, et 16, fluides médicaux)
 CA_SANS_OBJET = {("26-116187", m) for m in ("electricite", "couverture", "peinture", "menuiserie")}
-CA_ECARTES = {"26-125259", "26-120259", "26-120490", "26-121536", "26-122198", "26-116187", "26-122127", "26-120060", "26-112607"}
+CA_ECARTES = {"26-125763", "26-122412", "26-125259", "26-120259", "26-120490", "26-121536", "26-122198", "26-116187", "26-122127", "26-120060", "26-112607"}
 # Attestation de formation amiante « sous-section 4 » demandée aux entreprises de ces lots, lue dans l'avis le 29/12/2026 (11 avis ouverts
 # la citent, les autres la réservent au désamianteur ou en font un critère de note) : (avis, métier ou None pour tous) -> précision, ou "".
 CAPACITE_AMIANTE = "capacité"      # à justifier, sans attestation imposée
 ANNONCE_AMIANTE = "annonce"
-AMIANTE_LUS = {("26-115859", None): ANNONCE_AMIANTE,        # Terres de Loire Habitat : annoncé pour tout le marché, aucune attestation citée (contrôle n° 77)
+AMIANTE_LUS = {("26-122495", None): "",
+               ("26-115859", None): ANNONCE_AMIANTE,        # Terres de Loire Habitat : annoncé pour tout le marché, aucune attestation citée (contrôle n° 77)
                ("26-115924", None): "", ("26-117390", None): "", ("26-118023", None): ", ou équivalent", ("26-120178", None): "", ("26-123169", None): CAPACITE_AMIANTE,
                ("26-116631", "menuiserie"): "", ("26-116631", "peinture"): "", ("26-116631", "cvc"): "", ("26-123912", "menuiserie"): CAPACITE_AMIANTE}
 # lus, sans étiquette : lots non montrés (26-119824, 26-122131, 26-111556 désamiantage), critère de note (26-114585)
-AMIANTE_ECARTES = {"26-119824", "26-122131", "26-111556", "26-114585"}
+AMIANTE_ECARTES = {"26-117024", "26-114990", "26-119824", "26-122131", "26-111556", "26-114585"}
 _SOUS_SECTION_4 = re.compile(r"(?i)sous[-\s]*section\s*(?:n°\s*)?4|\bSS ?4\b")
 # un point entre deux chiffres (« 1.5 », « 1.500.000 ») ne finit pas la phrase
 _PHRASE = r"(?:[^.]|(?<=\d)\.(?=\d))"
-_CA_EXIGE = re.compile(rf"(?i)chiffres?\s+d.affaires?{_PHRASE}{{0,160}}?(?:minim|exig|au moins|sup[ée]rieur)"
+_CA_EXIGE = re.compile(rf"(?i)\bCA\s+(?:annuel|moyen|global)?\s*(?:minim|exig)|chiffres?\s+d.affaires?{_PHRASE}{{0,160}}?(?:minim|exig|au moins|sup[ée]rieur)"
                        rf"|(?:minim\w*|exig\w*){_PHRASE}{{0,60}}chiffres?\s+d.affaires?")
 _ORGANISMES = (("Qualibat", r"(?i:qualibat)"), ("Qualifelec", r"(?i:qualif[ée]lec)"), ("QualiPAC", r"(?i:qualipac)"),
                ("QualiPV", r"(?i:qualipv)"), ("RGE", r"\bRGE\b"))
@@ -3545,6 +3588,10 @@ def visite_autrement(texte: str) -> bool:
 _VISITE_DEMANDE = "Visite du site conseillée, pas obligatoire : "
 # Visites et rendez-vous que la lecture automatique ne voit pas : chaque phrase lue dans l'avis (contrôle n° 78, 30/12/2026)
 RENDEZ_VOUS_LUS = {
+    # rectificatif 26-121916 : obligatoire pour les lots 1, 2, 3, 11 et 12, alors que l'avis disait le contraire
+    ("26-120231", "electricite"): "Visite du site obligatoire pour ce lot, corrigé par l'acheteur : l'attestation de visite est à joindre à l'offre",
+    ("26-120231", "cvc"): "Visite du site obligatoire pour ce lot, corrigé par l'acheteur : l'attestation de visite est à joindre à l'offre",
+    ("26-120231", "couverture"): "Visite du site obligatoire pour la charpente (lot 3), corrigé par l'acheteur : l'attestation de visite est à joindre à l'offre",
     "26-108597": "L'avis demande de prendre rendez-vous avec la mairie, sans dire si c'est obligatoire : appelez-la vite",
     "26-118169": "Visite du site possible sur rendez-vous avec les services techniques : l'avis ne la dit pas obligatoire",
     "26-122118": "Visite du site possible : prenez d'abord contact avec l'acheteur",
@@ -3712,7 +3759,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     qui = re.sub(r"^Maire (?=de |du |d.)", "Mairie ", ao.get("_acheteur") or acheteur_avis(ao))
     lieu_txt = f"<div><dt>Lieu</dt><dd>{esc(sans_faute(lieu.replace('LIBOUNRE', 'LIBOURNE')))}</dd></div>" if lieu else ""
     # même regard : « 9 mois : tout en bas, on m'apprend que c'est tout le marché, pas la peinture »
-    tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 and not re.search(r"selon le lot|certains lots", ao.get("_duree") or "") else ""
+    tous_lots = "<small>pour l'ensemble des lots</small>" if (ao.get("_combien") or 1) > 1 and not re.search(r"selon le lot|certains lots|pour les? lots? \d|pour vos lots", ao.get("_duree") or "") else ""
     # l'option en dernier : lues à la suite, « en option » puis « pour l'ensemble des lots » disaient que tous les lots sont en option
     duree = ao.get("_duree") or ""
     option = EN_OPTION if duree.endswith(EN_OPTION) else ""
@@ -4506,6 +4553,8 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
         if not re.search(r"\bnon obligatoire|(?:pas|aucun) (?:de |un )?(?:caractere )?obligatoire|facultative|conseillee|"
                          r"inscription[^.]{0,30}obligatoire|reservation obligatoire|equipements?\b|recommandee(?! mais non)",
                          m.group(0)) or re.search(r"mais (?:elle )?est obligatoire", m.group(0))]
+    # contrôle n° 82 (Billy, 26-116060) : « Pas de visite obligatoire », le refus est écrit avant le mot « visite »
+    oblige = [m for m in oblige if not re.search(r"\b(?:pas|aucune?) (?:de )?$", texte[max(0, m.start() - 12):m.start()])]
     # Contrôle n° 43 : 9 avis imposaient la visite avec d'autres mots. Les 114 avis affichés qui parlent de visite sans
     # étiquette ont été parcourus. Une attestation à joindre ne compte que si l'avis ne dit pas la visite conseillée.
     oblige += [m for m in re.finditer(
@@ -4727,6 +4776,12 @@ def pose_nommee(ao: dict, lots: list) -> bool:
 
 
 # Avis lus en entier, sans travail pour nos métiers malgré leurs codes. 26-124903 (Paris) : clôtures, tentes et bungalows à monter
+LOTS_HORS_METIER = {       # le lot porte un mot du métier, le chantier est d'un autre : lus le 30/12/2026, à l'ouverture de la lecture par lot
+    ("26-119292", "couverture"), ("26-121791", "couverture"), ("26-125660", "couverture"),      # réservoirs et château d'eau potable
+    ("26-124853", "couverture"),                                       # fond de bassin de piscine
+    ("26-125434", "couverture"), ("26-125434", "peinture"),            # arches d'un pont de la RN 19
+    ("26-109264", "electricite"), ("26-124327", "electricite"),        # clôtures et portails ; entretien de voirie
+}
 AVIS_HORS_SUJET = {"26-124903",
                    "26-124172",      # Lyon, pont de l'Université : charpente métallique et plomb sous confinement, 13 M€ en un lot (contrôle n° 76)
                    "26-119974",      # INRAE Theix : logiciel de supervision Panorama et bases SQL, un travail d'informaticien
@@ -4750,7 +4805,7 @@ RECTIFS_LUS = set("""
     26-120907 26-121598 26-121973 26-122544 26-122261 26-118935 26-119690 26-115756 26-116976 26-122339 26-120022 26-121899 26-123269
     26-121237 26-119499 26-122447 26-112787 26-117821 26-116848 26-120057 26-122736 26-122761 26-122935 26-117836 26-117701 26-118413
     26-122466 26-122474 26-122897 26-123154 26-120889 26-120024 26-119785 26-119290 26-119521 26-119750 26-122977 26-123447 26-123562
-    26-123533 26-124834 26-125123 26-125272 26-125306
+    26-123533 26-124834 26-125123 26-125272 26-125306 26-116868 26-120026 26-120501 26-121916 26-123287 26-125444
 """.split())
 _PIECES = r"(?:\bcctp\b|\bdpgf\b|\bdce\b|dossier de consultation|\bpieces\b|\bcriteres|reglement de (?:la )?consultation|\bplans?\b)"
 _CHANGE = r"(?:modifi\w*|complete[es]*|ajoute?r?|rajout|mis a jour|nouvelles? versions?)"
@@ -5000,7 +5055,8 @@ def charger_ouverts(sources: list) -> dict:
             if str(a.get("etat") or "").upper().startswith("ANNUL") or a.get("idweb") in remplaces:
                 continue
             jumeau = (sans_accent(a.get("nomacheteur") or "").lower(), sans_accent(a.get("objet") or "").lower())
-            if not a["lots_elec"] or a.get("idweb") in vus or jumeau in vus or a.get("idweb") in AVIS_HORS_SUJET:
+            if not a["lots_elec"] or a.get("idweb") in vus or jumeau in vus or a.get("idweb") in AVIS_HORS_SUJET \
+                    or (a.get("idweb"), metier) in LOTS_HORS_METIER:
                 continue
             if len(re.findall(r"[A-Za-zÀ-ÿ]{4,}", html.unescape(a.get("objet") or ""))) < 2:
                 continue        # « Bail Bat » : un titre qui ne dit pas le travail, et aucune description lisible

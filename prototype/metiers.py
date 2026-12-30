@@ -105,6 +105,11 @@ def hors_metier(metier: str, texte: str) -> bool:
                  or re.search(r"\b(carrelages?|faiences?)\b", o) and not re.search(r"\bterrasses?\b", o)) \
             and not re.search(r"couv|toit|zing|charpent", o):
         return True
+    # 30/12/2026 (26-111257, centre de stockage de déchets) : « dispositif d'étanchéité par géomembrane » est du terrassement ;
+    # l'étanchéité d'un réservoir d'eau ou d'un bassin n'est pas un travail de couvreur.
+    if metier == "couverture" and re.search(r"etanch", o) and re.search(r"geomembrane|\breservoirs?\b|chateaux? d.eau|\bbassins?\b", o) \
+            and not re.search(r"couv|toit|zing|charpent|terrasse", o):
+        return True
     # 24/12/2026 (26-124996, Isère) : « couverture de livres » d'une médiathèque, en tête des appels d'offres de couvreur.
     # Mesuré sur les 783 avis BOAMP parus depuis juin 2025 dont l'objet dit « couverture ».
     if metier == "couverture" and not re.search(r"toit|zing|charpent|etanch|bardage|tuile|ardoise|bac acier", o) and re.search(
@@ -180,7 +185,7 @@ def lot_tous_corps(lot: str) -> bool:
     Six corps d'état nommés ou plus ; à cinq, on trouve encore de vrais lots de second œuvre (« plâtrerie,
     isolation, menuiseries intérieures, peinture, carrelage »), gardés."""
     o = plat(lot)
-    return len({c for c in _CORPS if c in o}) >= 6
+    return len({c for c in _CORPS if c in o}) >= 6 or bool(re.match(r"\W*(?:lot\s*(?:n\W*)?\d+\W*)?tce\b", o))      # « TCE (démolition, … » (26-113455)
 
 
 # Familles de métiers, pour savoir combien d'autres métiers un lot demande.

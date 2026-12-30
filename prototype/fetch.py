@@ -106,6 +106,47 @@ def date_douteuse(r: dict) -> bool:
     return not re.search(r"(?i)acquisition dynamique|\bSAD\b|\"dps-(?:list|nlist)", f"{r.get('objet')} {t}")
 
 
+METIERS_LUS = ("electricite", "cvc", "couverture", "peinture", "menuiserie")
+
+
+def travaux_hors_categorie(days: int) -> list[dict]:
+    """Les avis de travaux ouverts que l'acheteur n'a rangés dans aucune de nos catégories (« Bâtiment », « Tous corps d'état », « Gros
+    oeuvre » seuls). Mesuré le 30/12/2026, en partant du journal européen : 204 avis ouverts avec un lot de nos métiers (écoles,
+    collèges, logements) n'étaient sur aucune page, pour 585 affichés. Lus une fois par jour, gardés pour les cinq métiers."""
+    garde = Path(__file__).parent / "out" / f"travaux-{dt.date.today().isoformat()}.json"
+    if garde.exists():
+        return json.loads(garde.read_text())
+    since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    today = (dt.date.today() - dt.timedelta(days=30)).isoformat()        # même marge que `fetch` : une date peut avoir été repoussée
+    nos = " OR ".join(f"search(descripteur_libelle,'{t}')" for m in METIERS_LUS for t in SEARCH.get(m, [m]))
+    where = (f"dateparution>='{since}' AND nature='APPEL_OFFRE' AND type_marche='TRAVAUX' AND NOT ({nos}) "
+             f"AND datelimitereponse>='{today}'")
+    out, offset = [], 0
+    while True:
+        data = lire(urllib.parse.urlencode({"where": where, "select": FIELDS, "limit": 100, "offset": offset,
+                                            "order_by": "datelimitereponse asc, idweb asc"}))
+        batch = data.get("results", [])
+        out += batch
+        offset += len(batch)
+        if not batch or offset >= data.get("total_count", 0):
+            break
+    garde.write_text(json.dumps(out, ensure_ascii=False))
+    return out
+
+
+def par_un_lot(metier: str, days: int, deja: set) -> list[dict]:
+    """Parmi ces avis de travaux, ceux dont un lot porte le nom du métier. Le titre seul ne suffit pas : il a sa propre règle."""
+    from score import details
+    out = []
+    for r in travaux_hors_categorie(days):
+        if r["idweb"] in deja or not details(dict(r), metier)["lots"]:
+            continue
+        r["datelimitereponse"] = date_reportee(r, r.get("donnees"))
+        if not date_douteuse(r):
+            out.append({**r, "par_lot": True})
+    return out
+
+
 def fetch(metier: str, days: int) -> list[dict]:
     since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
     recent = (dt.date.today() - dt.timedelta(days=min(days, 14))).isoformat()
@@ -368,6 +409,9 @@ if __name__ == "__main__":
         print(f"{len(rows)} rectificatifs et annulations -> {outdir / 'rectificatifs.json'}")
         sys.exit(0)
     rows = fetch(metier, days)
+    ajout = par_un_lot(metier, days, {r["idweb"] for r in rows})
+    print(f"{len(ajout)} avis ajoutés par le nom d'un de leurs lots")
+    rows += ajout
     stem = outdir / f"{metier}-{dt.date.today().isoformat()}"
     stem.with_suffix(".json").write_text(json.dumps(rows, ensure_ascii=False, indent=2))
     stem.with_suffix(".md").write_text(to_md(rows, metier))
