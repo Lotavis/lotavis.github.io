@@ -922,7 +922,7 @@ _FORMULES = [re.compile("(?i)^" + f) for f in (
     r"travaux relatifs (?:à l['’]opération de |à la |à l['’]|au )(?=re|ré|dé|con|cré|amé|ext|mis)",
     r"le projet (?:consiste en|a pour objet) (?:la |le |les |l['’]|une? )",
     r"il s['’]agit de confier à une entreprise habilitée les prestations de ",
-    r"de fixer les (?=conditions d['’]exploitation)", r"de la (?=maintenance )")]
+    r"de fixer les (?=conditions d['’]exploitation)", r"de la (?=maintenance )", r"de garantir la (?=maintenance )")]
 
 
 CADRE_TAG = '<span class="tag">Accord-cadre : travaux commandés au fur et à mesure</span>'
@@ -951,6 +951,7 @@ def typo(t: str) -> str:
     """Titre affiché seulement, en dernier (contrôle du dessin, 30/12/2026) : « mairie " commune de St Georges sur l'Aa " » et
     « installations électriques - des bâtiments du Cned ». Le message à l'acheteur et les rapprochements gardent la source."""
     t = re.sub(r'["“]\s*([^"“”]+?)\s*["”]', "«\u00a0\\1\u00a0»", t)
+    t = re.sub(r"^(Lot \d+) PTD ?- ?(travaux )(entretien .*?) \1$", r"\1 : \2d'\3", t)      # Var, menuiserie
     t = re.sub(r"^TX (?=March)", "", t)      # reste de « SGAMI33-2026-46-TX » (contrôle n° 83)
     t = re.sub(r"(?<= )([dl]) (?=[aeiouyéèêàhœ][a-zéèêàâîôûç]{2})", r"\1'", t)      # « reprise partielle d étanchéité »
     return re.sub(r"(?<=\w) - (?=(?:des|du|et) |de l['’])", " ", t)
@@ -988,6 +989,14 @@ def sans_doublon_titre(t: str) -> str:
             return queue[:1].upper() + queue[1:]
         if len(b) >= 4 and a[:len(b)] == b and not lot and "…" not in queue:
             return tete
+        # « Maintenance des installations de… de la CCI du Var - Accord-cadre de maintenance des installations… pour le Port » :
+        # la seconde partie redit la première et précise le lieu (31/12, 6 fiches). Jamais après « + » (deux contrats en un)
+        # ni après un numéro de lot, qui serait perdu.
+        reste = re.sub(r"(?i)^accord[- ]cadre (?:de |pour )(?:la |l['’])?", "", queue).strip("«»\"“” \u00a0")
+        pleins = lambda x: [w for w in x if len(w) > 3]
+        if (not lot and "+" not in m.group(0) and not re.search(r"(?i)\blot\s*(?:n\s*°\s*)?\w{1,4}$", tete) and len(reste) >= 60
+                and len(pleins(mots(reste))) >= 5 and pleins(mots(reste))[:3] == pleins(a)[:3]):
+            return reste[:1].upper() + reste[1:]
     return t
 
 
@@ -1018,7 +1027,7 @@ def titre_clair(t: str) -> tuple[str, bool]:
     t = re.sub(r"\.?\s*-\.\s*$", "", t)
     # planches du 30/12 : une phrase de procédure ou un début de liste après le vrai titre
     t = re.sub(r"(?i)[. ]+(?:- )?(?:le (?:présent )?marché (?:est (?:passé|de type)|a pour objet)|les prestations du marché se décomposent|"
-               r"cette prestation comprend|il se décompose en \w+ lots$).*$", "", t)
+               r"cette prestation comprend|les prestations et fournitures, faisant l['’]objet du présent|il se décompose en \w+ lots$).*$", "", t)
     t = re.sub(r"\. ?- ?(?=[A-ZÀ-Ý])", " - ", t)       # « Pays de la Loire. - Lot 2A »
     t = re.sub(r"\.? - \d\d-\d\d-\d{3}$", "", t)       # numéro interne de l'acheteur (contrôle n° 86, Inria)
     t = re.sub(r"(?i)(?<![\w'’-])(d['’]une?|de|des|du|le|la|les|et) \1(?= )", r"\1", t)
