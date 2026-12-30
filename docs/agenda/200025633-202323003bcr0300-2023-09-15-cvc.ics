@@ -6,16 +6,18 @@ UID:200025633-202323003bcr0300-2023-09-15-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270302
 DTEND;VALUE=DATE:20270303
-SUMMARY:Appeler SI de Restauration Collective : contrat bientôt fini
+SUMMARY:Appeler Syndicat intercommunal de Restauration Collective : contra
+ t bientôt fini
 DESCRIPTION:Contrat : Maintenance des installations frigorifiques de l’u
- nité centrale de production\nAcheteur : SI de Restauration Collective\nF
- in estimée : vers 09/2027\, à confirmer avec l'acheteur\nRéférence à
-  citer : 202323003BCR0300\nDemandez si l'appel d'offres est paru\, sinon 
- quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-
- 45.html
+ nité centrale de production\nAcheteur : Syndicat intercommunal de Restau
+ ration Collective\nFin estimée : vers 09/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 202323003BCR0300\nDemandez si l'appel d'offr
+ es est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https:/
+ /lotavis.fr/fin-cvc-45.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler SI de Restauration Collective : contrat bientôt fini
+DESCRIPTION:Appeler Syndicat intercommunal de Restauration Collective : co
+ ntrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

@@ -7,19 +7,19 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
 SUMMARY:Appeler Établissement public départemental pour l'Accueil du han
- dicap et l'Accompagnement vers… : contrat bientôt fini
+ dicap et l'Accompagnement vers l'Autonomie : contrat bientôt fini
 DESCRIPTION:Contrat : Travaux d’entretien\, de petites et grosses répar
  ations des bâtiments - Lot 2 : électricité et câblage réseau\, zone 
  1\nAcheteur : Établissement public départemental pour l'Accueil du hand
- icap et l'Accompagnement vers…\nFin estimée : vers 04/2027\, à confir
- mer avec l'acheteur\nRéférence à citer : 24-1053783-2\nTéléphone : 0
- 3 21 23 81 88\nDemandez si l'appel d'offres est paru\, sinon quand il par
- aîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-62.h
- tml
+ icap et l'Accompagnement vers l'Autonomie\nFin estimée : vers 04/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 24-1053783-2\nTélé
+ phone : 03 21 23 81 88\nDemandez si l'appel d'offres est paru\, sinon qua
+ nd il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electri
+ cite-62.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Établissement public départemental pour l'Accueil du
-  handicap et l'Accompagnement vers… : contrat bientôt fini
+  handicap et l'Accompagnement vers l'Autonomie : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

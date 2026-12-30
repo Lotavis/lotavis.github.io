@@ -6,18 +6,18 @@ UID:256204165-2023sm0300-2023-06-07-electricite@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler SM Artois mobilités (transports publics) : contrat bient
- ôt fini
+SUMMARY:Appeler Syndicat mixte Artois mobilités (transports publics) : co
+ ntrat bientôt fini
 DESCRIPTION:Contrat : Maintenance carrefours feux tricolores réseau AM62\
- nAcheteur : SM Artois mobilités (transports publics)\nFin estimée : ver
- s 06/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023SM03
- 00\nTéléphone : 03 61 48 01 39\nDemandez si l'appel d'offres est paru\,
-  sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/f
- in-electricite-62.html
+ nAcheteur : Syndicat mixte Artois mobilités (transports publics)\nFin es
+ timée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à cite
+ r : 2023SM0300\nTéléphone : 03 61 48 01 39\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.fr/fin-electricite-62.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler SM Artois mobilités (transports publics) : contrat bi
- entôt fini
+DESCRIPTION:Appeler Syndicat mixte Artois mobilités (transports publics) 
+ : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

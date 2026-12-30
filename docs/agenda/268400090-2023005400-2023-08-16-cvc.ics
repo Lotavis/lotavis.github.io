@@ -6,15 +6,18 @@ UID:268400090-2023005400-2023-08-16-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler CHS de Montfavet : contrat bientôt fini
+SUMMARY:Appeler Centre hospitalier spécialisé de Montfavet : contrat bie
+ ntôt fini
 DESCRIPTION:Contrat : Maintenance des installations de climatisation\nAche
- teur : CHS de Montfavet\nFin estimée : vers 08/2027\, à confirmer avec 
- l'acheteur\nRéférence à citer : 2023005400\nTéléphone : 04 90 03 95 
- 36\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et s
- ur quel site.\nFiche : https://lotavis.fr/fin-cvc-84.html
+ teur : Centre hospitalier spécialisé de Montfavet\nFin estimée : vers 
+ 08/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2023005400
+ \nTéléphone : 04 90 03 95 36\nDemandez si l'appel d'offres est paru\, s
+ inon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin
+ -cvc-84.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CHS de Montfavet : contrat bientôt fini
+DESCRIPTION:Appeler Centre hospitalier spécialisé de Montfavet : contrat
+  bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

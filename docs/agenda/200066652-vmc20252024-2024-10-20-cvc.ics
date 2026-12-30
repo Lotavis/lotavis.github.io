@@ -6,16 +6,18 @@ UID:200066652-vmc20252024-2024-10-20-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
-SUMMARY:Appeler CC Grand Sud Tarn-et-Garonne : contrat bientôt fini
+SUMMARY:Appeler Communauté de communes Grand Sud Tarn-et-Garonne : contra
+ t bientôt fini
 DESCRIPTION:Contrat : Maintenance des installations de chauffage\, eau cha
- ude sanitaire\, de climatisation et Ventilation.\nAcheteur : CC Grand Sud
-  Tarn-et-Garonne\nFin estimée : vers 10/2027\, à confirmer avec l'achet
- eur\nRéférence à citer : VMC20252024\nTéléphone : 05 63 30 03 31\nDe
- mandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur que
- l site.\nFiche : https://lotavis.fr/fin-cvc-82.html
+ ude sanitaire\, de climatisation et Ventilation.\nAcheteur : Communauté 
+ de communes Grand Sud Tarn-et-Garonne\nFin estimée : vers 10/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : VMC20252024\nTéléphone
+  : 05 63 30 03 31\nDemandez si l'appel d'offres est paru\, sinon quand il
+  paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-82.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CC Grand Sud Tarn-et-Garonne : contrat bientôt fini
+DESCRIPTION:Appeler Communauté de communes Grand Sud Tarn-et-Garonne : co
+ ntrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

@@ -6,16 +6,16 @@ UID:243500774-2023-30-rcu-2023-10-10-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
-SUMMARY:Appeler CC Liffré-Cormier Communauté : contrat bientôt fini
+SUMMARY:Appeler Liffré-Cormier Communauté : contrat bientôt fini
 DESCRIPTION:Contrat : Fourniture de combustible entretien et maintenance d
- es chaufferies de Liffré et la Bouexiere\nAcheteur : CC Liffré-Cormier 
- Communauté\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\n
- Référence à citer : 2023_30_RCU\nTéléphone : 02 99 68 31 31\nDemande
- z si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel sit
- e.\nFiche : https://lotavis.fr/fin-cvc-35.html
+ es chaufferies de Liffré et la Bouexiere\nAcheteur : Liffré-Cormier Com
+ munauté\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRé
+ férence à citer : 2023_30_RCU\nTéléphone : 02 99 68 31 31\nDemandez s
+ i l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\
+ nFiche : https://lotavis.fr/fin-cvc-35.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CC Liffré-Cormier Communauté : contrat bientôt fini
+DESCRIPTION:Appeler Liffré-Cormier Communauté : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

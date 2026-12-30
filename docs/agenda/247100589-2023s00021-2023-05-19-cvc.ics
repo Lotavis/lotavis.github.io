@@ -6,17 +6,19 @@ UID:247100589-2023s00021-2023-05-19-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler CA le Grand Chalon : contrat bientôt fini
+SUMMARY:Appeler Communauté d'agglomération le Grand Chalon : contrat bie
+ ntôt fini
 DESCRIPTION:Contrat : Marché d’exploitation des installations de chauff
  age\, ventilation\, climatisation\, eau chaude sanitaire et ramonage - lo
- t 5 : entretien de la ventilation\nAcheteur : CA le Grand Chalon\nFin est
- imée : vers 05/2027\, à confirmer avec l'acheteur\nRéférence à citer
-  : 2023S00021\nTéléphone : 03 85 94 15 15\nDemandez si l'appel d'offres
-  est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://l
- otavis.fr/fin-cvc-71.html
+ t 5 : entretien de la ventilation\nAcheteur : Communauté d'agglomératio
+ n le Grand Chalon\nFin estimée : vers 05/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 2023S00021\nTéléphone : 03 85 94 15 15\nDe
+ mandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur que
+ l site.\nFiche : https://lotavis.fr/fin-cvc-71.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CA le Grand Chalon : contrat bientôt fini
+DESCRIPTION:Appeler Communauté d'agglomération le Grand Chalon : contrat
+  bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

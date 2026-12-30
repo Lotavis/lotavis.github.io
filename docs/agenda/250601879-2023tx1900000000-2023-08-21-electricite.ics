@@ -6,20 +6,20 @@ UID:250601879-2023tx1900000000-2023-08-21-electricite@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler SM d'Ingénierie pour les collectivités et territoires in
- novants des Alpes-Méditerranée : contrat bientôt fini
+SUMMARY:Appeler Syndicat mixte d'Ingénierie pour les collectivités et te
+ rritoires innovants des Alpes-Méditerranée : contrat bientôt fini
 DESCRIPTION:Contrat : Travaux et maintenance de l’éclairage public - Lo
  t 2 : Communes de la communauté d’agglomération de Sophia Antipolis\n
- Acheteur : SM d'Ingénierie pour les collectivités et territoires innova
- nts des Alpes-Méditerranée\nFin estimée : vers 08/2027\, à confirmer 
- avec l'acheteur\nRéférence à citer : 2023TX1900000000\nTéléphone : 0
- 4 92 96 92 92\nDemandez si l'appel d'offres est paru\, sinon quand il par
- aîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-06.h
- tml
+ Acheteur : Syndicat mixte d'Ingénierie pour les collectivités et territ
+ oires innovants des Alpes-Méditerranée\nFin estimée : vers 08/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 2023TX1900000000\nT
+ éléphone : 04 92 96 92 92\nDemandez si l'appel d'offres est paru\, sino
+ n quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-el
+ ectricite-06.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler SM d'Ingénierie pour les collectivités et territoire
- s innovants des Alpes-Méditerranée : contrat bientôt fini
+DESCRIPTION:Appeler Syndicat mixte d'Ingénierie pour les collectivités e
+ t territoires innovants des Alpes-Méditerranée : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

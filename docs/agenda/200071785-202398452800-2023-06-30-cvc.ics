@@ -6,17 +6,19 @@ UID:200071785-202398452800-2023-06-30-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler CA Chauny Tergnier la Fère : contrat bientôt fini
+SUMMARY:Appeler Communauté d'agglomération Chauny Tergnier la Fère : co
+ ntrat bientôt fini
 DESCRIPTION:Contrat : Marché d’entretien de Chauffage\, ventilation et 
  climatisation (CVC) des installations de la communauté d’Agglomératio
- n Chauny - Tergnier - la Fère\nAcheteur : CA Chauny Tergnier la Fère\nF
- in estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéférence à
-  citer : 202398452800\nTéléphone : 03 23 39 94 94\nDemandez si l'appel 
- d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
- ttps://lotavis.fr/fin-cvc-02.html
+ n Chauny - Tergnier - la Fère\nAcheteur : Communauté d'agglomération C
+ hauny Tergnier la Fère\nFin estimée : vers 06/2027\, à confirmer avec 
+ l'acheteur\nRéférence à citer : 202398452800\nTéléphone : 03 23 39 9
+ 4 94\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et
+  sur quel site.\nFiche : https://lotavis.fr/fin-cvc-02.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CA Chauny Tergnier la Fère : contrat bientôt fini
+DESCRIPTION:Appeler Communauté d'agglomération Chauny Tergnier la Fère 
+ : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

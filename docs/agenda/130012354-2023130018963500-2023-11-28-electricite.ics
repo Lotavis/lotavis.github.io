@@ -7,21 +7,21 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270503
 DTEND;VALUE=DATE:20270504
 SUMMARY:Appeler Direction régionale et Interdépartementale de l'Équipem
- ent et de l'Aménagement… : contrat bientôt fini
+ ent et de l'Aménagement Île-de-France : contrat bientôt fini
 DESCRIPTION:Contrat : Entretien et maintenance des équipements d’éclai
  rage public sur le Réseau Routier National non concédé géré par la D
  iRIF - Entretien\, maintenance et dépose des équipements d’éclairage
   public sur le Réseau Routier National non concédé géré par l’AGER
   Ouest\nAcheteur : Direction régionale et Interdépartementale de l'Équ
- ipement et de l'Aménagement…\nFin estimée : vers 11/2027\, à confirm
- er avec l'acheteur\nRéférence à citer : 2023130018963500\nTéléphone 
- : 01 40 61 80 80\nDemandez si l'appel d'offres est paru\, sinon quand il 
- paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-7
- 8.html
+ ipement et de l'Aménagement Île-de-France\nFin estimée : vers 11/2027\
+ , à confirmer avec l'acheteur\nRéférence à citer : 2023130018963500\n
+ Téléphone : 01 40 61 80 80\nDemandez si l'appel d'offres est paru\, sin
+ on quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-e
+ lectricite-78.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Direction régionale et Interdépartementale de l'Équ
- ipement et de l'Aménagement… : contrat bientôt fini
+ ipement et de l'Aménagement Île-de-France : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

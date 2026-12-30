@@ -6,18 +6,19 @@ UID:200070365-20240301009302-2024-05-30-electricite@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler CC Corbières Salanque Méditerranée : contrat bientôt f
- ini
+SUMMARY:Appeler Communauté de communes Corbières Salanque Méditerranée
+  : contrat bientôt fini
 DESCRIPTION:Contrat : Rénovation énergétique du parc d’éclairage pub
- lique de la C3SM - Lot 2 secteur Corbières\nAcheteur : CC Corbières Sal
- anque Méditerranée\nFin estimée : vers 05/2027\, à confirmer avec l'a
- cheteur\nRéférence à citer : 20240301009302\nTéléphone : 04 68 28 10
-  37\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et 
- sur quel site.\nFiche : https://lotavis.fr/fin-electricite-66.html
+ lique de la C3SM - Lot 2 secteur Corbières\nAcheteur : Communauté de co
+ mmunes Corbières Salanque Méditerranée\nFin estimée : vers 05/2027\, 
+ à confirmer avec l'acheteur\nRéférence à citer : 20240301009302\nTél
+ éphone : 04 68 28 10 37\nDemandez si l'appel d'offres est paru\, sinon q
+ uand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-elect
+ ricite-66.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CC Corbières Salanque Méditerranée : contrat bient
- ôt fini
+DESCRIPTION:Appeler Communauté de communes Corbières Salanque Méditerra
+ née : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

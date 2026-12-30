@@ -6,16 +6,19 @@ UID:200066124-2021-22-aos00000-2021-10-04-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
-SUMMARY:Appeler CA Gaillac-Graulhet : contrat bientôt fini
+SUMMARY:Appeler Communauté d'agglomération Gaillac-Graulhet : contrat bi
+ entôt fini
 DESCRIPTION:Contrat : Marché d’exploitation : maintenance des installat
  ions CVC des bâtiments de la communauté d’agglomération\nAcheteur : 
- CA Gaillac-Graulhet\nFin estimée : vers 10/2027\, à confirmer avec l'ac
- heteur\nRéférence à citer : 2021-22-AOS00000\nTéléphone : 05 63 83 6
- 1 61\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et
-  sur quel site.\nFiche : https://lotavis.fr/fin-cvc-81.html
+ Communauté d'agglomération Gaillac-Graulhet\nFin estimée : vers 10/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 2021-22-AOS00000
+ \nTéléphone : 05 63 83 61 61\nDemandez si l'appel d'offres est paru\, s
+ inon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin
+ -cvc-81.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CA Gaillac-Graulhet : contrat bientôt fini
+DESCRIPTION:Appeler Communauté d'agglomération Gaillac-Graulhet : contra
+ t bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

@@ -7,20 +7,20 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
 SUMMARY:Appeler Institut national d'Enseignement supérieur pour l'Agricul
- ture l'Alimentation et… : contrat bientôt fini
+ ture l'Alimentation et l'Environnement : contrat bientôt fini
 DESCRIPTION:Contrat : Travaux\, l’exploitation et la maintenance de chau
  ffage des installations de chauffage\, d’eau chaude sanitaire\, de clim
  atisation et de traitement d’air sur les sites de l’Institut Agro Dij
  on. - Sites de Dijon en contrats P0 et P2 type…\nAcheteur : Institut na
- tional d'Enseignement supérieur pour l'Agriculture l'Alimentation et…\
- nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence 
- à citer : 20232023S1995500\nDemandez si l'appel d'offres est paru\, sino
- n quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cv
- c-21.html
+ tional d'Enseignement supérieur pour l'Agriculture l'Alimentation et l'E
+ nvironnement\nFin estimée : vers 10/2027\, à confirmer avec l'acheteur\
+ nRéférence à citer : 20232023S1995500\nDemandez si l'appel d'offres es
+ t paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://lota
+ vis.fr/fin-cvc-21.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Institut national d'Enseignement supérieur pour l'Agr
- iculture l'Alimentation et… : contrat bientôt fini
+ iculture l'Alimentation et l'Environnement : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

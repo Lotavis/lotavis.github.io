@@ -6,16 +6,16 @@ UID:200066918-202323mf0025500-2023-11-13-electricite@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270503
 DTEND;VALUE=DATE:20270504
-SUMMARY:Appeler CA Alès Agglomération : contrat bientôt fini
+SUMMARY:Appeler Alès Agglomération : contrat bientôt fini
 DESCRIPTION:Contrat : Lot1 - travaux entretien éclairage public commune A
- lès\nAcheteur : CA Alès Agglomération\nFin estimée : vers 11/2027\, 
- à confirmer avec l'acheteur\nRéférence à citer : 202323MF0025500\nTé
- léphone : 04 66 55 84 00\nDemandez si l'appel d'offres est paru\, sinon 
- quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-elec
- tricite-30.html
+ lès\nAcheteur : Alès Agglomération\nFin estimée : vers 11/2027\, à c
+ onfirmer avec l'acheteur\nRéférence à citer : 202323MF0025500\nTélép
+ hone : 04 66 55 84 00\nDemandez si l'appel d'offres est paru\, sinon quan
+ d il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electric
+ ite-30.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CA Alès Agglomération : contrat bientôt fini
+DESCRIPTION:Appeler Alès Agglomération : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

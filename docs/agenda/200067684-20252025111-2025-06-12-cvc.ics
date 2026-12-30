@@ -6,18 +6,18 @@ UID:200067684-20252025111-2025-06-12-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler CA Épernay\, Côteaux et Plaine de Champagne : contrat bi
- entôt fini
+SUMMARY:Appeler Communauté d'agglomération Épernay\, Côteaux et Plaine
+  de Champagne : contrat bientôt fini
 DESCRIPTION:Contrat : Exploitation/ maintenance des installations de chauf
- fage des espaces aquatiques\nAcheteur : CA Épernay\, Côteaux et Plaine 
- de Champagne\nFin estimée : vers 06/2027\, à confirmer avec l'acheteur\
- nRéférence à citer : 20252025111\nTéléphone : 03 26 56 47 10\nDemand
- ez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel si
- te.\nFiche : https://lotavis.fr/fin-cvc-51.html
+ fage des espaces aquatiques\nAcheteur : Communauté d'agglomération Épe
+ rnay\, Côteaux et Plaine de Champagne\nFin estimée : vers 06/2027\, à 
+ confirmer avec l'acheteur\nRéférence à citer : 20252025111\nTéléphon
+ e : 03 26 56 47 10\nDemandez si l'appel d'offres est paru\, sinon quand i
+ l paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-51.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CA Épernay\, Côteaux et Plaine de Champagne : contra
- t bientôt fini
+DESCRIPTION:Appeler Communauté d'agglomération Épernay\, Côteaux et Pl
+ aine de Champagne : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

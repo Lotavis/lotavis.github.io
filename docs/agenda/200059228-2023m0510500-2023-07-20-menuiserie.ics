@@ -6,19 +6,19 @@ UID:200059228-2023m0510500-2023-07-20-menuiserie@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
-SUMMARY:Appeler CA Grand Paris Sud Seine Essonne Sénart : contrat bientô
- t fini
+SUMMARY:Appeler Communauté d'agglomération Grand Paris Sud Seine Essonne
+  Sénart : contrat bientôt fini
 DESCRIPTION:Contrat : Travaux d’entretien\, de réparation et de rénova
  tion des bâtiments de Grand Paris Sud - Lot 5 : menuiserie métallique\,
-  vitrerie\, stores\nAcheteur : CA Grand Paris Sud Seine Essonne Sénart\n
- Fin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence 
- à citer : 2023M0510500\nTéléphone : 01 69 91 58 58\nDemandez si l'appe
- l d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche :
-  https://lotavis.fr/fin-menuiserie-91.html
+  vitrerie\, stores\nAcheteur : Communauté d'agglomération Grand Paris S
+ ud Seine Essonne Sénart\nFin estimée : vers 07/2027\, à confirmer avec
+  l'acheteur\nRéférence à citer : 2023M0510500\nTéléphone : 01 69 91 
+ 58 58\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.fr/fin-menuiserie-91.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CA Grand Paris Sud Seine Essonne Sénart : contrat bie
- ntôt fini
+DESCRIPTION:Appeler Communauté d'agglomération Grand Paris Sud Seine Ess
+ onne Sénart : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

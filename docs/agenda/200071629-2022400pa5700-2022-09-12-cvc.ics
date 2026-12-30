@@ -6,16 +6,16 @@ UID:200071629-2022400pa5700-2022-09-12-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270302
 DTEND;VALUE=DATE:20270303
-SUMMARY:Appeler CC Challans-Gois Communauté : contrat bientôt fini
+SUMMARY:Appeler Challans-Gois Communauté : contrat bientôt fini
 DESCRIPTION:Contrat : Exploitation des installations de chauffage\, de cli
- matisation\nAcheteur : CC Challans-Gois Communauté\nFin estimée : vers 
- 09/2027\, à confirmer avec l'acheteur\nRéférence à citer : 2022400PA5
- 700\nTéléphone : 02 51 49 79 73\nDemandez si l'appel d'offres est paru\
- , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/
- fin-cvc-85.html
+ matisation\nAcheteur : Challans-Gois Communauté\nFin estimée : vers 09/
+ 2027\, à confirmer avec l'acheteur\nRéférence à citer : 2022400PA5700
+ \nTéléphone : 02 51 49 79 73\nDemandez si l'appel d'offres est paru\, s
+ inon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin
+ -cvc-85.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CC Challans-Gois Communauté : contrat bientôt fini
+DESCRIPTION:Appeler Challans-Gois Communauté : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT

@@ -6,16 +6,16 @@ UID:200066918-202323mf0025700-2023-11-13-electricite@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270503
 DTEND;VALUE=DATE:20270504
-SUMMARY:Appeler CA Alès Agglomération : contrat bientôt fini
+SUMMARY:Appeler Alès Agglomération : contrat bientôt fini
 DESCRIPTION:Contrat : Lot3 - travaux entretien éclairage public EX Com Co
- m Mont bouquet\nAcheteur : CA Alès Agglomération\nFin estimée : vers 1
- 1/2027\, à confirmer avec l'acheteur\nRéférence à citer : 202323MF002
- 5700\nTéléphone : 04 66 55 84 00\nDemandez si l'appel d'offres est paru
- \, sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr
- /fin-electricite-30.html
+ m Mont bouquet\nAcheteur : Alès Agglomération\nFin estimée : vers 11/2
+ 027\, à confirmer avec l'acheteur\nRéférence à citer : 202323MF002570
+ 0\nTéléphone : 04 66 55 84 00\nDemandez si l'appel d'offres est paru\, 
+ sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fi
+ n-electricite-30.html
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Appeler CA Alès Agglomération : contrat bientôt fini
+DESCRIPTION:Appeler Alès Agglomération : contrat bientôt fini
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT
