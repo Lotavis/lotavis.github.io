@@ -7,12 +7,12 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270402
 DTEND;VALUE=DATE:20270403
 SUMMARY:Appeler Commune de Petit-Bourg (mairie) : contrat bientôt fini
-DESCRIPTION:Contrat : Fourniture pose et maintenance de de climatiseurs da
- ns les bâtiments communaux\nAcheteur : Commune de Petit-Bourg (mairie)\n
- Fin estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence 
- à citer : 20252025-71-AM\nTéléphone : 05 90 95 38 00\nDemandez si l'ap
- pel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche
-  : https://lotavis.fr/fin-cvc-971.html
+DESCRIPTION:Contrat : Fourniture pose et maintenance de climatiseurs dans 
+ les bâtiments communaux\nAcheteur : Commune de Petit-Bourg (mairie)\nFin
+  estimée : vers 10/2027\, à confirmer avec l'acheteur\nRéférence à c
+ iter : 20252025-71-AM\nTéléphone : 05 90 95 38 00\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.fr/fin-cvc-971.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Commune de Petit-Bourg (mairie) : contrat bientôt fin
