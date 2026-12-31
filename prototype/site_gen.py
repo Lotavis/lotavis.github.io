@@ -3048,6 +3048,9 @@ def montant_annuel(ao: dict) -> str | None:
     t = " ".join(sans_accent(html.unescape(html.unescape(t))).lower().split())
     if re.search(r"montants? (?:mentionnes?|indiques?|estimes?)[^.]{0,60}correspond[^.]{0,30}maxim\w+ annuel", t):
         return "an"
+    # contrôle n° 93 (Corse-du-Sud, 26-116655) : « maximum annuel HT par lot de 500.000 euros », et 500000 dans la case « estimation »
+    if (m := re.search(r"maxim\w+ annuel (?:ht )?par lot de (\d[\d .]*\d)", t)) and f'"{re.sub(r"[ .]", "", m[1])}"' in t:
+        return "an"
     if re.search(r"pour chaque lot,? un montant maxim\w+ annuel", t):
         return "flou"
     return None
@@ -3187,7 +3190,7 @@ def reperes_avis(ao: dict) -> tuple[str | None, str | None]:
                 ville, cp = adr.get("cbc:CityName"), adr.get("cbc:PostalZone")
                 lieux.add(f"{ville} ({cp})" if ville and cp else "")
     # regard extérieur du 23/12 (menuisier) : « Marché 2027XXXX », « 2026PB_TRVX_CIS_ROU...(voir DCE) » ne retrouvent rien
-    if not ref_utile(ref):
+    if not ref_utile(ref) or re.fullmatch(r"\d{14}", ref or ""):       # contrôle n° 93 (26-124378) : le SIRET de l'acheteur
         ref = None
     if ao.get("idweb") in LIEUX_DITS:
         return ref, LIEUX_DITS[ao["idweb"]]
@@ -3568,6 +3571,8 @@ def periode_montant(ao: dict, texte: str) -> str:
     celui de Nice (26-115215) vaut pour 12 mois quand les 7 autres couvrent toutes les reconductions."""
     if re.search(r"(?i)estimation[^.;]{0,60}\b(?:[^.;]|(?<=\d)\.(?=\d)){0,60}\(établie sur une durée de 12 mois\)", texte):
         return "pour 12 mois"
+    if re.search(r"(?i)valeur estimée correspond à l.estimation du montant annuel", texte):      # contrôle n° 93 (Gers, 26-119578)
+        return "par an"
     if re.search(r"(?i)montants? estimatifs? [^.;]{0,60}comprennent la totalité des périodes de reconduction|"
                  r"valeur estimée [^.;]{0,140}pour la durée totale maximale", texte):
         return "pour toute la durée"
@@ -3948,6 +3953,8 @@ _VISITE_DEMANDE = "Visite du site conseillée, pas obligatoire : "
 _SENSIBLE = ("Marché « sensible » : l'État contrôle d'abord les candidats, seuls ceux sans réserve remettent une offre. "
              "La visite du site est alors obligatoire, sur rendez-vous")
 RENDEZ_VOUS_LUS = {
+    # contrôle n° 93 : case « visite » cochée, « En phase offre uniquement »
+    "26-110350": "La visite du site vient après cette sélection, avec l'offre : le règlement de la consultation dit comment",
     "26-122263": _SENSIBLE, "26-122310": _SENSIBLE,       # contrôle n° 83, les deux avis lus
     # rectificatif 26-121916 : obligatoire pour les lots 1, 2, 3, 11 et 12, alors que l'avis disait le contraire
     ("26-120231", "electricite"): "Visite du site obligatoire pour ce lot, corrigé par l'acheteur : l'attestation de visite est à joindre à l'offre",
@@ -4560,6 +4567,7 @@ LIEUX_AVIS_LUS = {
     "26-123242": ["92", "93", "94"],    # Sipperec, siège à Paris : communes de la périphérie (Sceaux, Livry-Gargan, Orly…)
     # Région Auvergne-Rhône-Alpes, siège à Lyon : 13 lots « 1 - ALLIER » … « 13 - HAUTE SAVOIE », tous dans le seul Rhône
     "26-111095": ["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"],
+    "26-125397": ["30"],                # DRAC Occitanie, siège à Montpellier : Villeneuve-lez-Avignon, dans le Gard (contrôle n° 93)
     "26-120042": ["92"],                # AP-HP Nord, siège à Paris : hôpitaux Beaujon (Clichy) et Louis-Mourier (Colombes)
 }
 
@@ -4904,7 +4912,7 @@ def _lots_visite(texte: str, oblige: list) -> list | None:
     out = set()
     for m in oblige:
         debut = texte[max(0, m.start() - 70):m.start()]
-        avant = re.search(r"\blots?\s*(?:n\s*°?s?\s*)?\d[\d\s,°a-et-]*:?\s*(?:la\s*)?$", debut)
+        avant = re.search(r"\blots?\s*(?:n\s*°?s?\s*)?\d[\d\s,°a-et-]*:?\s*(?:la\s*|(?:devront|devra|doivent|doit)\s*)?$", debut)
         suite = texte[m.start():m.end() + 330]
         if re.search(r"\bsauf\b|exception", suite[:len(m.group(0)) + 90]):
             return None
@@ -5017,7 +5025,7 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     lots = any(re.match(r"[^.|]{0,130}?\b(?:pour|sauf)\b[^.|]{0,20}?\blots?\b(?! concern)", texte[m.end():m.end() + 170])
                and not re.match(r"[^.|]{0,130}?pour (?:tous les|les differents|chaque|chacun des|l'ensemble des) lots?", texte[m.end():m.end() + 170])
                or re.search(r"obligatoire pour les? lots?$|mais (?:elle )?est obligatoire", m.group(0))
-               or re.search(r"\blots?\s*(?:n\s*°?s?\s*)?\d[\d\s,°net-]*:?\s*(?:la\s*)?$", texte[max(0, m.start() - 70):m.start()])
+               or re.search(r"\blots?\s*(?:n\s*°?s?\s*)?\d[\d\s,°net-]*:?\s*(?:la\s*|(?:devront|devra|doivent|doit)\s*)?$", texte[max(0, m.start() - 70):m.start()])
                for m in oblige)
     quels = _lots_visite(texte, oblige) if lots else None
     # « non obligatoire pour le lot 8, mais obligatoire pour tous les autres » (Limoges, 26-122547) : tous sauf le 8
@@ -5134,6 +5142,9 @@ def visite_libre(a: dict) -> tuple | None:
     conseil = r"conseill|recommand|preconis|\brecom"
     if any(re.search(rf"(?:{conseil})\w*[^.|]{{0,60}}\bvisites?\b|\bvisites?\b[^.|]{{0,110}}(?:{conseil})", z) for z in autour):
         mot = "conseillée, pas obligatoire"
+        # contrôle n° 93 (Saint-Omer, 26-114743) : « préconisée pour le lot 5 », et l'électricien du lot 2 la lisait pour lui
+        if seul := re.search(rf"\bvisites?\b[^.|]{{0,60}}(?:{conseil})\w* pour le lot (\d{{1,2}})\b(?! ?(?:,|et|a) ?\d)", t):
+            mot = f"conseillée pour le lot {seul[1]} seulement"
     elif any(re.search(r"\bvisites?\b[^.|]{0,60}(?:facultati|(?:non|pas) obligatoire)|facultati\w*[^.|]{0,40}\bvisites?\b", z) for z in autour):
         mot = "possible, pas obligatoire"
     else:
@@ -5423,7 +5434,7 @@ def charger_ouverts(sources: list) -> dict:
             # le montant de chaque lot affiché, pour dire de quoi parle « Montant estimé » (à un seul lot : du marché)
             a["_par_lot"] = {l: estime_metier({**a, "lots_elec": [l]}, par_lot.get(a.get("idweb")))
                              for l in a.get("lots_elec") or []} if combien.get(a.get("idweb"), 1) > 1 else {}
-            if a["_annuel"] == "an" and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
+            if (a["_annuel"] == "an" or a["_periode"] == "par an") and a["_estime"][0]:      # le rangement « gros marché » se juge aussi par an
                 a["_estime"] = (a["_estime"][0], a["_estime"][0], a["_estime"][2])
             if (a.get("idweb"), metier) in PLAFONDS_LUS:
                 a["_estime"] = (PLAFONDS_LUS[a["idweb"], metier],) * 2 + (True,)

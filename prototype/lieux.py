@@ -8,8 +8,8 @@ def dep_cp(cp: str | None) -> str | None:
     cp = re.sub(r"\D", "", cp or "")
     if len(cp) != 5:
         return None
-    if cp.startswith("20"):            # Corse : le code postal commence par 20, le département est 2A ou 2B
-        return "2A" if cp[:3] in ("200", "201") else "2B"
+    if cp.startswith("20"):            # Corse : le code postal commence par 20, le département est 2A ou 2B (207xx : cedex d'Ajaccio)
+        return "2A" if cp[:3] in ("200", "201", "207") else "2B"
     if cp == "97133":                  # Saint-Barthélemy a un code postal de Guadeloupe
         return "977"
     if cp == "97150":                  # Saint-Martin aussi

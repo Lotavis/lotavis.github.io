@@ -346,6 +346,7 @@ LOTS_NUMEROTES = {"26-125514": 1,      # Saint-Chély-d'Apcher : les quatre lots
                   "26-121606": 2,      # Morbihan : « Lot 2 gros œuvre, Lot 3 charpente métallique, Lot 14 CVC », treize lots
                   "26-119824": 1,      # Région BFC : lots 1 (désamiantage), 10 (électricité) et 11 (VRD) nommés, onze lots
                   "26-118459": 1,      # Nord : lot 6 (fluides médicaux, ISO 13485), « sauf le lot 7 », sept lots
+                  "26-116187": 1,      # Trévoux : lots 3, 4, 5, 9, 14, 15 et 16 nommés avec leur numéro, seize lots
                   "26-121455": 1}      # Challans : visite obligatoire pour 1, 2, 5, 6, conseillée pour 3 et 4, six lots
 
 
