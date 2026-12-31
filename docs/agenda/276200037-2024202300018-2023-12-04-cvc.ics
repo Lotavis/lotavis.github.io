@@ -2,7 +2,7 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Lotavis//Rappel//FR
 BEGIN:VEVENT
-UID:276200037-2024202300018-2023-12-04-electricite@lotavis
+UID:276200037-2024202300018-2023-12-04-cvc@lotavis
 DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270602
 DTEND;VALUE=DATE:20270603
@@ -13,7 +13,7 @@ DESCRIPTION:Contrat : Maintenance des installations de climatisation et de
   public de l'Habitat\nFin estimée : vers 12/2027\, à confirmer avec l'a
  cheteur\nRéférence à citer : 2024202300018\nDemandez si l'appel d'offr
  es est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https:/
- /lotavis.fr/fin-electricite-62.html
+ /lotavis.fr/fin-cvc-62.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Terre d'Opale Habitat- Office public de l'Habitat : co
