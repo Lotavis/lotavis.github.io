@@ -233,6 +233,8 @@ LIEUX_LUS = {("268000148", "20192019F2155100"): "62",    # CHU d'Amiens pour les
 # Contrôle n° 37 (Sénat) : relances publiées au BOAMP que la comparaison des titres ne voit pas. 196 paires lues le
 # 23/12/2026 sur le texte des avis : {(SIREN, référence): (avis, sûr)}. Avis clos : contrat retiré. Avis ouvert : signalé.
 RELANCES_BOAMP_LUES = {
+    # Ronchin, VMC et climatisations : mêmes bâtiments, mêmes lots 2 et 3, réponse avant le 05/02/2027 (lu le 31/12/2026)
+    ("215905076", "2023S00017"): ("26-125670", True), ("215905076", "2023S00018"): ("26-125670", True),
     ("217604750", "2019CHAUFFAGE00"): ("26-61329", True),        # Franqueville-Saint-Pierre : tous les bâtiments, réponses closes le 23/07/2026
     # Chartres et Dreux, groupes électrogènes : même titre, publié par le GHT d'Eure-et-Loir, réponse avant le 07/01/2027 (lu le 29/12/2026)
     ("262800048", "202323113900"): ("26-113497", True),
@@ -979,6 +981,9 @@ DISTINCTS_LUS = {("314684960", "202121M8900600"), ("314684960", "202121SEB200500
                  ("262600133", "20240135"), ("262600133", "20240136")}      # Valence, lots 5 et 6 : même prix, deux hôpitaux
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # Contrôle n° 88 (31/12) : sigle expliqué par l'avis 23-304 (« Pôle Technique De Toulon Ouest ») ; phrase à tirets répétée trois fois
+    ("228300018", "202320221707"): "Maintenance des installations de contrôle d’accès des bâtiments, pôle technique de Toulon Ouest (lot 2)",
+    ("219400819", "2026T08683"): "Entretien préventif et correctif, réfection des toitures terrasses, des chêneaux et des lignes de vie des bâtiments",
     # Vouvray : « DE CHAUFFAGE, D.E C S, DE VENTILATION DE TRAITEMENT DE L’AIR ET CONNEXES … TYPE PF/ P2 ET PF AVEC GARANTIE TOTALE/P3 » (30/12)
     ("213702814", "20214ENGIE"): "Contrat d’exploitation des installations de chauffage, d’eau chaude sanitaire, de ventilation et de traitement "
                                  "de l’air des bâtiments communaux - P2 et P3 avec garantie totale",

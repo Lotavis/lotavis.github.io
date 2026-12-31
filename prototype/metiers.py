@@ -75,6 +75,9 @@ def hors_metier(metier: str, texte: str) -> bool:
         # (26-122110) sont des lots d'électricien ; la vidéosurveillance seule reste dehors.
         if re.search(r"eclairage|electri|courants? f|interphon|controles? d.acces|\balarmes?\b", o):
             o = re.sub(r"\bvideo ?(?:protection|surveillance)\b", " ", o)
+        # 31/12/2026 : même règle pour « électricité CFO/CFA, télécommunications, VDI, fibre optique, SSI » (Forcalquier, 26-119925)
+        if re.search(r"electricite|courants? f", o):
+            o = re.sub(r"\bfibres? optiques?\b|\btelephonie\b", " ", o)
     # contrôle n° 45 : signalétique de chantier, d'hôpital et balisage de pistes VTT codés en électricité (3 contrats)
     if metier == "electricite" and re.search(r"signaletique|panneautique|\bpistes? (?:de )?vtt\b", o) \
             and not re.search(r"electri|eclairage|lumineu|tricolore|courants? f", o):

@@ -930,6 +930,27 @@ _FORMULES = [re.compile("(?i)^" + f) for f in (
 
 
 CADRE_TAG = '<span class="tag">Accord-cadre : travaux commandés au fur et à mesure</span>'
+# Case officielle « accord-cadre » des avis FNSimple (`techAchat`), lue le 31/12/2026 (contrôle n° 87, Triel). Certains acheteurs la
+# cochent pour un chantier unique (hôtel de ville de Bouillante) : chaque avis est lu, le journal de la mise à jour signale les autres.
+CADRES_LUS = set("""
+26-107925 26-108542 26-110398 26-113020 26-114300 26-114302 26-114722 26-116913 26-117120 26-117458 26-117980 26-118133 26-118149 26-118288
+26-119111 26-119135 26-120042 26-120148 26-120580 26-121327 26-121343 26-121731 26-122506 26-122804 26-123064 26-123169 26-123842 26-124231
+26-124583 26-124692 26-125823 26-125870 26-125924
+""".split())
+# Un seul chantier, ou un forfait mêlé de commandes, ou rien dans le texte pour le confirmer
+CADRES_ECARTES = set("""
+26-111451 26-113925 26-115715 26-115866 26-116809 26-117728 26-117753 26-118376 26-119343 26-119436 26-119575 26-119646 26-119950 26-120659
+26-121914 26-122198 26-123008 26-125259 26-125494
+""".split())
+
+
+_CADRES_DITS: set = set()      # un avis paraît sur plusieurs pages : signalé une fois
+
+
+def case_cadre(a: dict) -> bool:
+    """La case « accord-cadre » de l'avis est cochée (deux formes de `donnees` : texte ou objet)."""
+    d = a.get("donnees")
+    return bool(re.search(r'"techAchat":\s*\{[^}]*"accordCadre"', d if isinstance(d, str) else json.dumps(d or {})))
 
 
 # Regard extérieur du 26/12 (couvreur, Hérault) : « Relance lots 05 et 09, je ne sais pas ce que ça veut dire ». La raison n'est
@@ -2165,7 +2186,7 @@ TELS_PERSONNES = set("""
     0164147324 0189684330 0223352196 0223352584 0231571254 0232962291 0238339268 0240167815 0247527048 0297620750 0298930489
     0299023007 0388197942 0426318896 0426734118 0463669263 0466657762 0466685633 0466875041 0467330392 0472004442 0474065975
     0478023096 0473396490 0492794191 0493022390 0493036011 0494189620 0495565112 0555707708
-    0483772011 0490499811 0492531175 0492541804 0546013865 0557851566 0558721511 0561658837 0562517678 0563928960 0596553592
+    0483772011 0490499811 0493764401 0492531175 0492541804 0546013865 0557851566 0558721511 0561658837 0562517678 0563928960 0596553592
 """.split())
 TELS_TRIBUNAUX = set("""
     0130173400 0139205400 0144325151 0144594400 0149202000 0160566630 0223212820 0223212828 0231707272 0232081270
@@ -4015,8 +4036,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     if ao.get("_metier") and siens and all(plusieurs_metiers(ao["_metier"], l) for l in siens):
         lots += (f'<span class="tag">{"Ces lots réunissent chacun" if len(siens) > 1 else "Ce lot réunit"} plusieurs métiers : '
                  "pensez au groupement ou à la sous-traitance</span>")
-    if cadre:
+    if cadre or ao.get("idweb") in CADRES_LUS:
         lots += CADRE_TAG
+    elif ao.get("_case_cadre") and ao.get("idweb") not in CADRES_ECARTES and ao["idweb"] not in _CADRES_DITS:
+        _CADRES_DITS.add(ao["idweb"])
+        print(f"  case accord-cadre à relire : {ao['idweb']} {titre[:90]}")
     # un avis rectifié change de numéro sans être nouveau : son repère porte aussi les numéros des avis qu'il remplace
     lies = ao.get("annonce_lie") or [] if ao.get("etat") == "RECTIFICATIF" else []
     ids = [ao.get("idweb") or "", *([lies] if isinstance(lies, str) else lies)]
@@ -4445,6 +4469,8 @@ def _titre_avis(a: dict) -> str | None:
 
 # Contrôle n° 66 : l'objet est coupé dans l'avis lui-même, l'intitulé entier n'y est nulle part.
 OBJETS_COUPES = {
+    # Contrôle n° 88 : le titre n'était qu'une adresse (« 11 RUE DU PROLETARIAT-ANCIEN COUVENT DES TRINITAIRES »), l'objet est dans la description
+    "26-116184": "Consolidation structurelle de l'immeuble du 11 rue du Prolétariat, ancien couvent des Trinitaires",
     "26-121731": "Travaux d'entretien, de maintenance et de réparation des bâtiments de la CAF du Val-d'Oise, accords-cadres à bons de commande",
     # Contrôle n° 68 : titres corrigés par l'acheteur (rectificatifs 26-122736 et 26-118004)
     "26-121324": "Remplacement des installations de rafraîchissement de l'unité de neurochirurgie (rez-de-chaussée) de l'hôpital neurologique",
@@ -5116,6 +5142,7 @@ def charger_ouverts(sources: list) -> dict:
                  if not visites.get(a.get("idweb")) and not libres.get(a.get("idweb")) and not visite_au_statut_trouble(a)}
         ou_visites = {a.get("idweb"): ou_visiter(a) for a in aos if (visites.get(a.get("idweb")) or (0, 1))[1] is None}
         cases_non = {a.get("idweb"): case_visite_non(a) for a in aos}
+        cases_cadre = {a.get("idweb") for a in aos if case_cadre(a)}
         fluides = {a.get("idweb"): fluides_avis(a) for a in aos}
         qualifs = {a.get("idweb"): qualifications_avis(a) for a in aos}
         ca_vus = {a.get("idweb") for a in aos if _CA_EXIGE.search(texte_avis(a))}
@@ -5192,6 +5219,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_inscription"] = (visite_sur_inscription(textes[a.get("idweb")])     # ou son rectificatif (26-125272 : visites ajoutées)
                                  or any(visite_sur_inscription(c) for c in corrections_de.get(a.get("idweb"), ())))
             a["_case_non"] = cases_non.get(a.get("idweb"))
+            a["_case_cadre"] = a.get("idweb") in cases_cadre
             a["_relance"] = est_relance(a, textes[a.get("idweb")])
             a["_fluides"] = fluides.get(a.get("idweb"))
             a["_qualifs"] = QUALIFS_LUES[a["idweb"]].get(metier, []) if a.get("idweb") in QUALIFS_LUES else qualifs.get(a.get("idweb"))

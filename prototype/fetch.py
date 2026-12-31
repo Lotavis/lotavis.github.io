@@ -367,11 +367,12 @@ _CLE = re.compile(r"(?:remise|r[ée]ception|d[ée]p[oô]t)s?\s+des\s+(?:offres|p
                   # 26-125057 (école de Mayotte) : « La date de clôture de la présente consultation a été modifié au 22 janvier »
                   r"date\s+(?:et\s+heure\s+)?(?:limite\s+)?de\s+cl[oô]ture(?!\s+des\s+(?:questions|candidatures|inscriptions))", re.I)    # « La date de remise est offre est repoussée » (26-122761)
 # ce qui suit la date limite des offres et parle d'autre chose : questions, visites, renseignements, pièces
-_FIN = re.compile(r"questions|visite|renseignements|\bDCE\b|\bRC\b|num[ée]ro|candidats\s+devront|[.;]\s+(?!lire\b)[A-ZÉ]|\"\s*[,}\]]", re.I)
+_FIN = re.compile(r"questions|visite|renseignements|\bDCE\b|\bRC\b|num[ée]ro|candidats\s+devront|[.;]\s+(?!lire\b)[A-ZÉ]|\"\s*[,}\]](?!\s*(?:il\s+(?:faut|convient\s+de)\s+)?lire\b)", re.I)
 _DATE = re.compile(r"(?:(\d{1,2})/(\d{1,2})/(\d{2,4})|(1er|\d{1,2})\s+(" + "|".join(MOIS) + r")(?:\s+(\d{4}))?)"
                    r"(?:[^\d]{0,12}?(\d{1,2})\s*(?:h|H|:|heures?)\s*(\d\d)?)?", re.I)
 _ANCIENNE = re.compile(r"(?:au\s+lieu\s+d[ue]s?|initial\w*(?:\s+(?:fix[ée]e|pr[ée]vue))?(?:\s+(?:au|le|:))?|"
-                       r"pr[ée]vue\s+le)\s*(?:\w+\s+)?$", re.I)
+                       # contrôle n° 88 (Tarascon, 26-119347) : « au lieu de "vendredi 8 janvier 2027 à 12h", lire "Vendredi 15 janvier" »
+                       r"pr[ée]vue\s+le)[\s\\\"“«:]*(?:\w+\s+)?$", re.I)
 
 
 def date_en_phrase(texte: str, parution: str | None = None) -> str | None:

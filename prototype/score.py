@@ -151,6 +151,9 @@ def nom_de_lot(description: str) -> str:
     """Le nom écrit en tête de la description d'un lot (avis nationaux). CAF de l'Ariège (26-123735) : « Le LOT 2 Electricité
     Générale CFO - CFa / Le présent lot définit… » était jeté car trop long. Sert au nom affiché et au montant du lot."""
     n = description.split(". ")[0]
+    # Cayenne et Forcalquier (26-123045, 26-119925, 31/12) : « 7 : Lot 7. Electricite » rendait « 7 : Lot 7 », et l'avis n'était nulle part
+    if re.fullmatch(r"(?i)\s*(?:\d+\s*:\s*)?lot\s*(?:n\s*°\s*)?\d+[a-z]?\s*", n) and ". " in description:
+        n = re.sub(r"^\s*\d+\s*:\s*(?=(?i:lot))", "", n).strip() + " : " + description.split(". ")[1].strip()
     # INRAE de Theix (26-113972, 29/12) : « Le présent dossier de consultation a pour objet … - lot Menuiseries métalliques » ;
     # l'avis, ouvert, n'était sur aucune page
     if (m := re.match(r"(?is)\s*le pr[ée]sent (?:dossier|march[ée])\b.*\s[-–—]\s*(lot\s+\w.{3,})$", n)):
@@ -174,6 +177,14 @@ def details(r: dict, metier: str = "electricite") -> dict:
     if len(allotis) > 1:
         titres = {text(v.get("intitule")) for v in walk(d, {"natureMarche"}, []) if isinstance(v, dict) and v.get("intitule")}
         names = [n for n in names if n not in titres]
+    # Moûtiers (26-117028, 31/12) : le lot s'appelle « Lot n°13 », et le métier (« Electricité ») n'est que dans sa description
+    for l in [x for v in walk(d, {"cac:ProcurementProjectLot"}, []) for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)]:
+        projet = l.get("cac:ProcurementProject") or {}
+        nom, dit = text(projet.get("cbc:Name", "")).strip(), text(projet.get("cbc:Description", ""))
+        if re.fullmatch(r"(?i)lot\s*(?:n\s*°?\s*)?\d+[a-z]?", nom):
+            dit = " ".join(re.sub(r"<[^>]*>", " ", html.unescape(html.unescape(html.unescape(dit)))).split())
+            if 3 <= len(dit) < 100:
+                names.append(f"{nom} : {dit}")
     objet = html.unescape(r.get("objet") or "").strip().lower()
     # Avis nationaux (FNSimple) : les lots sont sous "lot" → "description" (ex. « 06 : Electricité… »)
     for lot_list in walk(d, {"lot"}, []):
