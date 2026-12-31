@@ -40,7 +40,7 @@ TITRES = {
                     r"eclairages? (?:public|sportif|de (?:la|securite)|des? (?:stades?|terrains?|tranchees?|tunnels?))"
                     r"|systemes? d.eclairage|installations? electriques?|systemes electriques|reseaux? electriques?"
                     r"|dominante electricite|onduleurs?\b|groupes? electrogenes?|signalisation (?:lumineuse )?tricolore"
-                    r"|\birve\b|bornes? de recharge|courants? (?:forts?|faibles?)"),
+                    r"|\birve\b|travaux electriques|infrastructures? de recharges?|bornes? de recharge|courants? (?:forts?|faibles?)"),
     "cvc": (["chauffage", "plomberie", "climatisation", "ventilation", "génie climatique", "cvc", "chaudière", "chaufferie",
              "pompe à chaleur", "vmc"],
             r"\bchauffage\b|\bplomberie|climatisation|\bventilation\b|genie climatique|\bcvc\b|chaudieres?\b|chaufferies?\b"
@@ -50,7 +50,8 @@ TITRES = {
     "menuiserie": (["menuiserie", "volet roulant"],   # stores et vitrerie : hors métier, comme pour les contrats (CPV_ECLUS)
                    r"\bmenuiseries?\b|volets? roulants?"),
 }
-_ACTE = re.compile(r"\b(?:travaux|maintenances?|entretien|exploitation|renovation|refection|remplacement|modernisation"
+# 31/12/2026 : « Réhabilitation de l'éclairage public » (Bailleul) et « chaufferie collective et réseau de chaleur » (Donjeux) manquaient
+_ACTE = re.compile(r"\b(?:travaux|rehabilitation|creation|simplification|modifications?|relance|reseau de chaleur|maintenances?|entretien|exploitation|renovation|refection|remplacement|modernisation"
                    r"|extension|installation|pose|depannage|reparation|mise en (?:place|oeuvre)|renouvellement)\b")
 # Ce que le titre nomme sans être un chantier d'artisan : études, nettoyage, combustible, contrôle seul, ouvrages d'art.
 _PAS_CHANTIER = re.compile(r"maitrise d.{0,3}oeuvre|\bmoe\b|\bamo\b|assistan(?:ce|t)\b|nettoyage|combustible|pellet|granule"

@@ -28,7 +28,7 @@ METIERS = {
     "electricite": {
         "label": "électricité",
         "keywords": ["électri", "electri", "éclairage", "eclairage", "irve", "borne", "photovolta",
-                     "courant", "cfo", "cfa", "alarme", "vidéoprotection", "videoprotection", "sssi",
+                     "cfo", "cfa", "alarme", "vidéoprotection", "videoprotection", "sssi",
                      "onduleur", "groupe électrogène", "groupes électrogènes"],
         "cpv": ["4531"], "quals": ["qualifelec", "qualibat", "rge"],
     },
@@ -93,7 +93,8 @@ EXPRESSIONS = {
                       r"|\bgroupes? (?:froids?|de froid|frigorifiques?)\b|\bproduction (?:de froid|froide|frigorifique)\b"
                       r"|\bcta\b|\btraitements? (?:d|de l).air\b"        # Basse-Terre, 26-114615, lot 2 (contrôle n° 74)
                       r"|\brafraichissement (?:thermique|d.air)|\bsystemes? de rafraichissement"),
-    "electricite": re.compile(r"\bhta\b|\btgbt|\bhaute tension\b|\bpostes? hta?\b|\bpostes? de (?:livraisons?|transformation)\b(?! (?:de |du |en )?gaz)|\bsystemes? de securite incendie\b|\bappels? malades?\b"
+    # 31/12/2026 : « courant » seul prenait « entretien courant des chaussées » et « main courante » pour de l'électricité
+    "electricite": re.compile(r"\bcourants? (?:forts?|faibles?)\b|\bsignalisation (?:lumineuse )?tricolore\b|\bhta\b|\btgbt|\bhaute tension\b|\bpostes? hta?\b|\bpostes? de (?:livraisons?|transformation)\b(?! (?:de |du |en )?gaz)|\bsystemes? de securite incendie\b|\bappels? malades?\b"
                               r"|\bbrasseurs? d.air\b"
                               # gestion technique du bâtiment seule (26-119741) ; « plomberie, chauffage (yc GTB) » reste au chauffagiste
                               r"|^(?!.*(?:chauff|plomb|cvc|ventil|climat)).*(?:\bgt[bc]\b|gestion technique (?:du |des |de )?(?:batiments?|centralisee))"),
@@ -163,6 +164,31 @@ def nom_de_lot(description: str) -> str:
     return n
 
 
+def renommer_homonymes(d: dict) -> bool:
+    """Avis européens où plusieurs lots portent le même nom, celui du marché : le travail n'est que dans leur description. Musée
+    Dubouché de Limoges (26-124924), hôpitaux de Cornouaille (26-121818), base de défense de Tours (26-123760) n'étaient nulle part
+    (31/12/2026). Le nom devient la description, sans la suite (« comprennent notamment : … »). Rend vrai si un nom a changé."""
+    projets = [x.get("cac:ProcurementProject") for v in walk(d, {"cac:ProcurementProjectLot"}, [])
+               for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)]
+    familles: dict = {}
+    for p in projets:
+        if isinstance(p, dict) and p.get("cbc:Name"):
+            familles.setdefault(text(p["cbc:Name"]).strip(), []).append(p)
+    change = False
+    for memes in familles.values():
+        dits = []
+        for p in memes:
+            dit = html.unescape(html.unescape(html.unescape(text(p.get("cbc:Description") or ""))))
+            dit = " ".join(re.sub(r"<[^>]*>", " ", dit).split())
+            dits.append(re.split(r"(?i),?\s*(?:qui )?compren(?:ne)?nt\b|,?\s*(?:qui )?comprend\b", dit)[0].strip(" ;:."))
+        if len(memes) < 2 or len(set(dits)) < len(dits) or not all(3 <= len(x) < 200 for x in dits):
+            continue
+        for p, dit in zip(memes, dits):
+            p["cbc:Name"] = {**p["cbc:Name"], "#text": dit} if isinstance(p["cbc:Name"], dict) else dit
+        change = True
+    return change
+
+
 def details(r: dict, metier: str = "electricite") -> dict:
     """CPV codes and electrical lot names from the full notice (eForms or FNSimple)."""
     try:
@@ -170,6 +196,7 @@ def details(r: dict, metier: str = "electricite") -> dict:
     except json.JSONDecodeError:
         d = {}
     sans_lots_fermes(d, lots_reserves(r.get("donnees")))
+    renommer_homonymes(d)
     cpv = {text(v)[:8] for v in walk(d, {"cbc:ItemClassificationCode", "classPrincipale"}, [])}
     names = [text(v) for v in walk(d, {"cbc:Name", "intitule"}, [])]
     # L'intitulé du marché n'est pas un lot quand l'avis en liste plusieurs (Andlau, 26-115880 : « reconsultation lots men intérieures et agencements »)
@@ -191,6 +218,9 @@ def details(r: dict, metier: str = "electricite") -> dict:
         for lot in lot_list if isinstance(lot_list, list) else [lot_list]:
             if isinstance(lot, dict) and lot.get("description"):
                 names.append(nom_de_lot(str(lot["description"])))
+    # Agen (26-119753, 31/12) : le titre dit « Reprise de réseaux en sous-stations », et la description « Lot UNIQUE : CVC. »
+    names += [f"Lot unique : {m[1].strip()}" for v in walk(d, {"description"}, [])
+              if not a_cle(metier, objet) and (m := re.search(r"(?i)\blot unique\s*:\s*([^.:\n]{3,80})(?:\.|$)", html.unescape(text(v))))]
     lots = sorted({n.strip() for n in names
                    # 200 : « Lot n°17 Electricité courant fort (CFO) et courants faibles (Cfa), système de… »
                    # faisait 130 caractères et le lot disparaissait (contrôle n° 19, CHU Dijon)
@@ -310,10 +340,12 @@ LOTS_NOMMES = {
 
 def nommer_lots(r: dict) -> None:
     """Écrit le nom lu à la main devant la description du lot, dans l'avis brut : le tri, les montants et la fiche lisent le même texte."""
-    noms = LOTS_NOMMES.get(r.get("idweb"))
-    if not noms or not isinstance(r.get("donnees"), str):
+    noms = LOTS_NOMMES.get(r.get("idweb")) or {}
+    if not isinstance(r.get("donnees"), str) or not (noms or "cac:ProcurementProjectLot" in r["donnees"]):
         return
     d = json.loads(r["donnees"])
+    if not renommer_homonymes(d) and not noms:
+        return
     lots = [x for v in walk(d, {"lot"}, []) for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)]
     for rang, nom in noms.items():
         l = lots[rang - 1] if rang <= len(lots) else {}

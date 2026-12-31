@@ -1800,6 +1800,10 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
+    # Université Paris 1, maximum annuel écrit pour chaque lot (contrôle n° 89) : lots 1, 2, 4, 6 et 7
+    ("26-114585", "electricite"): ("Au plus 350 000 € par an", (350000,), None), ("26-114585", "cvc"): ("Au plus 300 000 € par an", (300000,), None),
+    ("26-114585", "peinture"): ("Au plus 250 000 € par an", (250000,), None), ("26-114585", "couverture"): ("Au plus 200 000 € par an", (200000,), None),
+    ("26-114585", "menuiserie"): ("Au plus 350 000 € par an", (350000,), None),
     ("26-125823", "electricite"): ("Au plus 30 000 € par an", (30000,), None),        # Épagny Metz-Tessy, feux tricolores, 12 mois renouvelable 3 fois
     # avis entrés par la lecture des lots, lus le 30/12/2026
     ("26-115641", "electricite"): ("Au plus 200 000 € par an", (200000,), None), ("26-115641", "couverture"): ("Au plus 200 000 € par an", (200000,), None),
@@ -1897,7 +1901,7 @@ MONTANTS_ECRITS = {
 # au soir (contrôle n° 54).
 # 26-122523 (Gardanne, 26/12) : 16,6 M€ pour 1 an renouvelable 3 fois, l'avis ne dit pas si c'est par an ou en tout.
 # 26-118873 (Annecy) : minimum et maximum « hors prestations à prix forfaitaires »
-MONTANTS_SANS_OBJET = {"26-125526", "26-120610", "26-120086", "26-112972", "26-114432", "26-114585", "26-118873", "26-122127", "26-122523", "26-122627", "26-122945", "26-123715"}
+MONTANTS_SANS_OBJET = {"26-125526", "26-120610", "26-120086", "26-112972", "26-114432", "26-118873", "26-122127", "26-122523", "26-122627", "26-122945", "26-123715"}
 SOMME_ECRITE = re.compile(r"\d[\d .,\u202f\xa0]{3,} ?(?:€|euros?\b|EUR\b)", re.I)
 
 
@@ -2476,6 +2480,10 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 
 # Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
 DUREES_LUES = {
+    # Contrôle n° 89 : une durée par lot (Ramonchamp), délai de travaux et durée jusqu'à la fin de la garantie (Saint-Leu)
+    ("26-116499", "couverture"): "5 mois pour le lot 5", ("26-116499", "menuiserie"): "3 mois pour le lot 6",
+    ("26-116499", "peinture"): "5 mois pour le lot 7",
+    "26-122657": "7 mois, dont 2 de préparation", "26-118379": "30 mois, garantie comprise, dont 10 mois de travaux",
     # Durée écrite pour chaque lot, que la fiche taisait ; cases et phrases lues le 30/12/2026
     "26-114743": "13 mois, préparation comprise", "26-122959": "22 mois, préparation comprise", "26-123560": "33 mois, préparation comprise",
     "26-120177": "jusqu'au 21/02/2028, renouvelable une fois 1 an",
@@ -3026,6 +3034,8 @@ VILLES_ECARTEES = {"26-118480", "26-121988", "26-122574"}
 # La source ne donne que l'adresse de l'acheteur, alors que les travaux couvrent un département (regard extérieur du 28/12, Nord :
 # « on irait à Lille ou dans tout le Nord ? »). Les 4 avis de ce genre sur 30 lieux relus, d'après leurs lots ou leur objet.
 LIEUX_DITS = {
+    "26-114585": "Bâtiments de l'université à Paris et en Île-de-France",      # contrôle n° 89 : la case ne donne que le siège
+    "26-121818": "Quimper, Concarneau et autres sites des hôpitaux de Cornouaille",
     "26-116689": "Plérin (22), site de l'Urssaf",
     "26-116654": "Tout le département, un secteur par lot",
     "26-117887": "Plusieurs sites du Morbihan, secteurs Ouest et Est",
@@ -4328,6 +4338,7 @@ def apprendre_nuts(aos: list) -> None:
 
 # Lieu lu dans l'avis quand la source ne donne que le siège de l'acheteur (contrôle n° 41 : 77 avis relus, 3 mal placés).
 LIEUX_AVIS_LUS = {
+    "26-123760": ["37", "41"],          # ministère des Armées, siège à Rennes : base de défense de Tours, « départements 37 et 41 »
     "26-116689": ["22"],                # Urssaf Bretagne, siège à Rennes : site de Plérin, « cotes d armor » (contrôle n° 83)
     "26-119851": ["78", "92"],          # SID Île-de-France : « Yvelines (78) et Hauts-de-Seine (92) » (contrôle n° 79)
     "26-123242": ["92", "93", "94"],    # Sipperec, siège à Paris : communes de la périphérie (Sceaux, Livry-Gargan, Orly…)
@@ -4469,6 +4480,11 @@ def _titre_avis(a: dict) -> str | None:
 
 # Contrôle n° 66 : l'objet est coupé dans l'avis lui-même, l'intitulé entier n'y est nulle part.
 OBJETS_COUPES = {
+    # 31/12/2026 : titres réduits à un nom de quartier ou à un code (« GOURGAN », « DTEM2026-303AO_TX_ST_NICOLAS2CHU »), sur aucune page
+    "26-123760": "Base de défense de Tours : travaux et entretien des bâtiments militaires d'Indre-et-Loire et de Loir-et-Cher, accord-cadre",
+    "26-122657": "Réhabilitation de l'éclairage public de la zone d'activité Blanche Maison à Bailleul",
+    "26-121936": "Construction de trois immeubles collectifs, quartier de Gourgan à Rodez",
+    "26-120891": "Restructuration et reconstruction de l'EHPAD et de l'USLD Saint-Nicolas du CHU d'Angers, lots 5, 7, 8, 14 et 22",
     # Contrôle n° 88 : le titre n'était qu'une adresse (« 11 RUE DU PROLETARIAT-ANCIEN COUVENT DES TRINITAIRES »), l'objet est dans la description
     "26-116184": "Consolidation structurelle de l'immeuble du 11 rue du Prolétariat, ancien couvent des Trinitaires",
     "26-121731": "Travaux d'entretien, de maintenance et de réparation des bâtiments de la CAF du Val-d'Oise, accords-cadres à bons de commande",
@@ -4484,10 +4500,10 @@ def _objet_complet(a: dict) -> str | None:
     """Contrôle n° 26 : BOAMP coupe le champ `objet` vers 180 ou 200 caractères (« 8d rue de Ballen »), alors que
     l'intitulé entier est dans l'avis. Rend cet intitulé quand il commence par l'objet affiché et le prolonge."""
     objet = " ".join(html.unescape(a.get("objet") or "").split())
-    if len(objet) < 20:
-        return None
     if a.get("idweb") in OBJETS_COUPES:
         return OBJETS_COUPES[a["idweb"]]
+    if len(objet) < 20:
+        return None
     d = a.get("donnees")
     try:
         d = json.loads(d) if isinstance(d, str) else (d or {})
@@ -5287,7 +5303,9 @@ def charger_ouverts(sources: list) -> dict:
                     or (a.get("idweb"), metier) in LOTS_HORS_METIER:
                 continue
             if len(re.findall(r"[A-Za-zÀ-ÿ]{4,}", html.unescape(a.get("objet") or ""))) < 2:
-                continue        # « Bail Bat » : un titre qui ne dit pas le travail, et aucune description lisible
+                # « Bail Bat » : un titre qui ne dit pas le travail, et aucune description lisible. Signalé : Gourgan (26-121936) manquait
+                print(f"  titre trop court à relire : {a.get('idweb')} ({metier}) « {html.unescape(a.get('objet') or '')} » (OBJETS_COUPES)")
+                continue
             # Pas un chantier d'artisan : choisir un exploitant ou un concessionnaire (contrôle n° 16 : Apt,
             # opérateur de bornes de recharge ; 5 avis sur tout le fichier, relus un par un)
             if re.search(r"\b(selection d un operateur|appel a manifestation d interet|concessions?)\b",
