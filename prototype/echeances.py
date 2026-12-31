@@ -392,6 +392,7 @@ MONTANTS_ANNUELS = {
 # Montant et durée de la version à jour, quand la source garde deux copies d'un même contrat et que la moins bonne passe
 # nos filtres : {(SIREN, référence, signature): (montant, mois)}. Contrôle n° 40, chaque paire lue.
 CONTRATS_LUS = {
+    ("218707503", "2023A01", "2023-06-16"): (800000, 48),      # Isle, éclairage : 200 000 € par an, « identiques pour chaque période de reconduction » (23-85125) ; la source varie
     # Joué-lès-Tours (contrôle n° 68) : 347 490 € pour 83 mois dans l'attribution 20-96852 ; la source compte 8 années au lieu de 7
     ("213701220", "2020jQD4jPj6Ko00", "2020-07-07"): (347490, 83),
     # Promocil : total du lot pour toutes ses entreprises (202137-2024) ; la source porte la part de chacune
@@ -1594,7 +1595,9 @@ def metier_objet(objet: str | None) -> str | None:
 
 
 # Métier lu dans l'avis quand le code de la source est faux.
-METIERS_LUS = {("200029320", "20240264"): "menuiserie",       # lot 4, menuiserie PVC et aluminium, codé « électricité » (23-147237)
+METIERS_LUS = {
+    ("276200037", "2024202300018"): "cvc",      # Terre d'Opale Habitat : climatisation et VMC, codées électricité (780087-2023)
+    ("200029320", "20240264"): "menuiserie",       # lot 4, menuiserie PVC et aluminium, codé « électricité » (23-147237)
                ("778600114", "20232023S2017500"): "cvc"}      # CPAM : ventilation codée « électricité » (23-150744)
 
 # Codes trop larges pour le métier (contrôle qualité n° 2 du 21/12/2026) : ascenseurs, câblage informatique,

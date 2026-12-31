@@ -922,7 +922,11 @@ _FORMULES = [re.compile("(?i)^" + f) for f in (
     r"travaux relatifs (?:à l['’]opération de |à la |à l['’]|au )(?=re|ré|dé|con|cré|amé|ext|mis)",
     r"le projet (?:consiste en|a pour objet) (?:la |le |les |l['’]|une? )",
     r"il s['’]agit de confier à une entreprise habilitée les prestations de ",
-    r"de fixer les (?=conditions d['’]exploitation)", r"de la (?=maintenance )", r"de garantir la (?=maintenance )")]
+    r"de fixer les (?=conditions d['’]exploitation)", r"de la (?=maintenance )", r"de garantir la (?=maintenance )",
+    # 31/12 : « L'opération consiste en la construction… », « Les travaux portent des travaux d'entretien… » (sic), « La fourniture de prestations de travaux »
+    r"l['’]opération (?:consiste (?:à |en )|porte sur )(?:(?:la|le|les|une?) |l['’])?", r"les travaux portent (?:sur )?(?:des |les |la |le |l['’])",
+    r"la fourniture de prestations de (?=travaux)", r"les (?=travaux de )",
+    r"prestations suivantes ?: ?(?:- ?)?(?=entretien )")]
 
 
 CADRE_TAG = '<span class="tag">Accord-cadre : travaux commandés au fur et à mesure</span>'
@@ -954,6 +958,15 @@ def typo(t: str) -> str:
     t = re.sub(r"^(Lot \d+) PTD ?- ?(travaux )(entretien .*?) \1$", r"\1 : \2d'\3", t)      # Var, menuiserie
     t = re.sub(r"^TX (?=March)", "", t)      # reste de « SGAMI33-2026-46-TX » (contrôle n° 83)
     t = re.sub(r"(?<= )([dl]) (?=[aeiouyéèêàhœ][a-zéèêàâîôûç]{2})", r"\1'", t)      # « reprise partielle d étanchéité »
+    # titres maladroits relevés sur les planches (31/12) ; chaque motif ne vise qu'une forme lue dans la source
+    t = re.sub(r"^A\d{4} (?=EPSM )", "", t)                                       # numéro interne (Carhaix)
+    t = re.sub(r"\b\d\df\d{3} (?:\d\df\d{3} )?(?=prestations )", "", t)          # « 23f117 23f118 prestations… »
+    t = re.sub(r"^Travaux de pour (?=l['’])", "Travaux pour ", t)
+    t = re.sub(r"^Travaux (Lot \d+) (?=travaux )", r"\1 : ", t)
+    t = re.sub(r"^Travaux, l['’]exploitation et la maintenance de chauffage (?=des installations de chauffage)", "Travaux, exploitation et maintenance ", t)
+    t = re.sub(r"(Plomberie, chauffage, ventilation, climatisation \(CVC\)) - relance - \1 (?=pour )", r"\1 ", t, flags=re.I)
+    t = re.sub(r"^La commune de (\S+) possède des (.+) qui nécessitent une maintenance préventive et un entretien régulier\.?$",
+               r"Maintenance préventive et entretien régulier des \2 de la commune de \1", t)
     return re.sub(r"(?<=\w) - (?=(?:des|du|et) |de l['’])", " ", t)
 
 
@@ -1027,7 +1040,7 @@ def titre_clair(t: str) -> tuple[str, bool]:
     t = re.sub(r"\.?\s*-\.\s*$", "", t)
     # planches du 30/12 : une phrase de procédure ou un début de liste après le vrai titre
     t = re.sub(r"(?i)[. ]+(?:- )?(?:le (?:présent )?marché (?:est (?:passé|de type)|a pour objet)|les prestations du marché se décomposent|"
-               r"cette prestation comprend|les prestations et fournitures, faisant l['’]objet du présent|il se décompose en \w+ lots$).*$", "", t)
+               r"cette prestation comprend|la présente consultation concerne|les prestations et fournitures, faisant l['’]objet du présent|il se décompose en \w+ lots$).*$", "", t)
     t = re.sub(r"\. ?- ?(?=[A-ZÀ-Ý])", " - ", t)       # « Pays de la Loire. - Lot 2A »
     t = re.sub(r"\.? - \d\d-\d\d-\d{3}$", "", t)       # numéro interne de l'acheteur (contrôle n° 86, Inria)
     t = re.sub(r"(?i)(?<![\w'’-])(d['’]une?|de|des|du|le|la|les|et) \1(?= )", r"\1", t)
@@ -3257,7 +3270,7 @@ def visite_txt(ao: dict) -> str:
                     + (f"Si vous visez {quels}" if len(lots) == 1 else "Si votre lot est l'un de ceux où elle est obligatoire")
                     + ", demandez à l'acheteur avant de répondre</span>")
     # même regard : « quel numéro de lot est le mien ? » quand l'étiquette du lot n'en porte pas
-    sans_numero = (isinstance(lots, list) and bool(ao.get("lots_elec"))
+    sans_numero = (isinstance(lots, list) and isinstance(lots[0], int) and bool(ao.get("lots_elec"))
                    and not all(re.search(r"(?i)\blot\s*(?:n\s*°\s*)?\d", etiquette_lot(l, ao)) for l in ao["lots_elec"]))
     if not fin and not rects and ao.get("_visite_an"):
         # contrôle n° 64 : « le 6 janvier 2026 » dans un avis de décembre 2026 (Bordeaux, 26-119034)
@@ -4796,6 +4809,12 @@ VISITES_LUES = {("26-116335", "electricite"): (date(2027, 1, 8), " inclus"),    
                 ("26-116184", "couverture"): (date(2026, 10, 7), " à 09h00"),       # Tarascon, contrôle n° 86
                 ("26-118158", "cvc"): (date(2027, 1, 7), " à 10h00"), ("26-118158", "electricite"): (date(2027, 1, 5), " à 10h00"),
                 ("26-118158", "menuiserie"): (date(2027, 1, 8), " à 10h00"), ("26-118158", "peinture"): (date(2027, 1, 8), " à 10h00")}
+# Besançon (contrôle n° 87) : six vendredis, du 08/01 au 19/02, à 9h30 ; obligatoire pour les lots 02b, 03a, 03b, 10, 11 et 12
+VISITES_LUES |= {("26-116967", m): (date(2027, 2, 19), " à 09h30, à condition de prévenir l'acheteur avant") for m in ("couverture", "cvc", "electricite", "menuiserie")}
+# Lots du métier concernés, écrits comme dans l'avis, quand la fiche mêle un lot à visite obligatoire et un lot à visite facultative
+VISITES_LOTS_METIER = {("26-116967", "menuiserie"): ["03a (façade courbe)", "03b (mur rideau)"]}
+# Visite facultative pour ce métier alors qu'elle est obligatoire pour d'autres : (mot, dernière date, heure)
+VISITES_LIBRES_LUES = {("26-116967", "peinture"): ("conseillée, pas obligatoire", date(2027, 2, 19), " à 09h30, à condition de prévenir l'acheteur avant")}
 
 
 # Visite obligatoire certains jours de la semaine, sans date : la phrase de l'avis (contrôle n° 86, Toulouse)
@@ -4804,6 +4823,7 @@ VISITES_JOURS = {"26-120985": "le mardi ou le jeudi, de 10h à 12h et de 14h à 
 
 # Lots concernés par la visite obligatoire, quand l'avis le dit loin du mot « visite ». Flers (contrôle n° 74) : lot 1 seulement.
 VISITE_LOTS_LUS = {"26-122627": [1],
+                   "26-119061": [1],         # Shom, Brest : « pour le lot 1 …, la visite est obligatoire […] pour les autres lots, facultative » (n° 87)
                    "26-119741": [2, 3]}      # « seuls les candidats répondant aux lots 2 et 3 » (contrôle n° 76)
 
 
@@ -4846,7 +4866,7 @@ def visite_libre(a: dict) -> tuple | None:
     # imposée à certains lots, ou plus tard : ni « conseillée », ni « pas obligatoire »
     if re.search(r"\bvisite\b[^|]{0,120}(?:libre acces|par eux.memes)|par eux.memes une visite", t):     # rien à organiser
         return None
-    if re.search(r"visites?\b[^.|]{0,80}?(?<!non )(?<!pas )\b(?:sera|est|sont) obligatoires?\b|\bvisites? obligatoires?\b|\bobligatoire pour les? lots?\b", t):
+    if re.search(r"visites?\b[^.|]{0,80}?(?<!non )(?<!pas )\b(?:sera|est|sont) obligatoires?\b|(?<!pas de )\bvisites? obligatoires?\b|\bobligatoire pour les? lots?\b", t):
         return None
     autour = [t[max(0, m.start() - 70):m.end() + 130] for m in re.finditer(r"\bvisites? ?(?!de chantier|preventive|annuelle|periodique)", t)]
     conseil = r"conseill|recommand|preconis|\brecom"
@@ -5164,7 +5184,10 @@ def charger_ouverts(sources: list) -> dict:
             a["_heure_visite"] = heure_visite(textes[a.get("idweb")], jour_visite) if jour_visite else ""
             if (a.get("idweb"), metier) in VISITES_LUES:        # une date par lot
                 jour_visite, a["_heure_visite"] = VISITES_LUES[a["idweb"], metier]
-                a["_visite"] = (False, jour_visite)
+                a["_visite"] = (VISITES_LOTS_METIER.get((a["idweb"], metier), False), jour_visite)
+            if (a.get("idweb"), metier) in VISITES_LIBRES_LUES:
+                mot, jour_visite, a["_heure_visite"] = VISITES_LIBRES_LUES[a["idweb"], metier]
+                a["_visite"], a["_visite_libre"], a["_visite_autres"] = None, (mot, jour_visite), ""
             a["_muet"] = a.get("idweb") in MONTANTS_AUTRES or not UN_MONTANT.search(textes[a.get("idweb")] or "1 €")
             a["_inscription"] = (visite_sur_inscription(textes[a.get("idweb")])     # ou son rectificatif (26-125272 : visites ajoutées)
                                  or any(visite_sur_inscription(c) for c in corrections_de.get(a.get("idweb"), ())))
