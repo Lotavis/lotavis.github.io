@@ -1255,6 +1255,19 @@ def fil(*etapes: tuple) -> str:
             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
 
 
+def menu_haut(fichier: str) -> str:
+    """Le menu du haut garde le métier et le département de la page. Regard extérieur du 31/12/2026 (chauffagiste, Loiret) :
+    « Appels d'offres » ramenait à l'accueil, il fallait tout choisir à nouveau. Chaque page de contrats a sa page d'appels d'offres."""
+    m = re.fullmatch(rf"(fin-|ouverts-)?({'|'.join(METIERS)})(-\w+)?\.html", fichier)
+    fin, ouverts, ici = "./#renouveler", "./#ouverts", None
+    if m:
+        fin, ouverts = f"fin-{m[2]}{m[3] or ''}.html", f"{m[2]}{m[3]}.html" if m[3] else f"ouverts-{m[2]}.html"
+        ici = fin if m[1] == "fin-" else ouverts
+    liens = "".join(f'<a href="{h}"{" aria-current=page" if h in (ici, fichier) else ""}>{t}</a>\n'
+                    for h, t in ((fin, "Contrats à renouveler"), (ouverts, "Appels d'offres"), ("guide.html", "Guide")))
+    return f'<nav aria-label="Menu principal">{liens.strip()}</nav>'
+
+
 def page(fichier: str, title: str, desc: str, body: str, index: bool = True, extra_head: str = "") -> str:
     url = f"{BASE}/{'' if fichier == 'index.html' else fichier}"
     robots = "" if index else '<meta name="robots" content="noindex,follow">'
@@ -1271,8 +1284,7 @@ def page(fichier: str, title: str, desc: str, body: str, index: bool = True, ext
 <style>{CSS}</style></head><body>
 <a class="saut" href="#contenu">Aller au contenu</a>
 <header><a class="brand" href="./">Lotavis<span>.</span></a>
-<nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
-<a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
+{menu_haut(fichier)}</header>
 <main id="contenu">{body}</main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
 commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : {date.today():%d/%m/%Y}.
@@ -3092,6 +3104,8 @@ VILLES_ECARTEES = {"26-118480", "26-121988", "26-122574"}
 # La source ne donne que l'adresse de l'acheteur, alors que les travaux couvrent un département (regard extérieur du 28/12, Nord :
 # « on irait à Lille ou dans tout le Nord ? »). Les 4 avis de ce genre sur 30 lieux relus, d'après leurs lots ou leur objet.
 LIEUX_DITS = {
+    # Regard extérieur du 31/12 (couvreur) : « où est le chantier ? » L'avis ne donne que le code postal, l'acheteur est à Veyre-Monton (63960)
+    "26-115320": "Le Cendre, Orcet ou La Roche-Blanche (63670)",      # les trois communes de ce code postal (geo.api.gouv.fr)
     "26-114585": "Bâtiments de l'université à Paris et en Île-de-France",      # contrôle n° 89 : la case ne donne que le siège
     "26-121818": "Quimper, Concarneau et autres sites des hôpitaux de Cornouaille",
     "26-116689": "Plérin (22), site de l'Urssaf",
@@ -4228,9 +4242,14 @@ def voisins(metier: str, dep: str, prefixe: str, data: dict, mot: str, mots: str
     """Le même métier et la même liste dans les départements qui touchent celui-ci, les plus fournis d'abord. Demandé par
     deux regards extérieurs, puis par celui du 25/12 (Drôme : 1 avis, et l'Ardèche à côté trouvée par hasard)."""
     n = {d: len(data.get((metier, d), [])) for d in VOISINS.get(dep, ())}
+    titre = "dans les départements voisins"
+    if VOISINS.get(dep) and not any(n.values()) and not data.get((metier, dep)):
+        # Regard extérieur du 31/12 (couvreur, Puy-de-Dôme) : page vide, voisins vides aussi, rien ne le disait. On va un département plus loin.
+        n = {d: len(data.get((metier, d), [])) for v in VOISINS[dep] for d in VOISINS[v] if d != dep and d not in VOISINS[dep]}
+        titre = "un peu plus loin (rien dans les départements voisins)"
     liens = [f'<li><a href="{prefixe}{metier}-{d}.html">{esc(dep_nom(d))} : {pluriel(n[d], mot, mots)}</a></li>'
              for d in sorted(n, key=lambda d: (-n[d], dep_tri(d))) if n[d]]
-    return f'<h2>{COURT[metier]}, dans les départements voisins</h2><ul class="liens">{"".join(liens)}</ul>' if liens else ""
+    return f'<h2>{COURT[metier]}, {titre}</h2><ul class="liens">{"".join(liens)}</ul>' if liens else ""
 
 
 def autres(dep: str, fin: dict, ouv: dict, courant: str) -> str:

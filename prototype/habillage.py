@@ -39,6 +39,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 24px;padding-top:1
 .logo i{display:block;width:14px;height:26px;background:var(--jaune);border:var(--trait)}
 header nav{display:flex;flex-wrap:wrap;gap:0 18px;font-weight:600;font-size:16px}
 header nav a{display:inline-block;padding:7px 0;text-decoration:none}header nav a:hover{text-decoration:underline}
+header nav [aria-current]{box-shadow:inset 0 -3px var(--jaune)}
 .fil ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;font-size:15px;color:var(--gris)}
 .fil li{padding:4px 0}.fil li+li:before{content:"›";margin:0 8px}
 h1{font-size:42px;line-height:1;margin:8px 0 10px}h1 i{font-style:normal;display:inline-block}h1 span{display:block;font-size:26px;line-height:1.1;margin-top:4px}
