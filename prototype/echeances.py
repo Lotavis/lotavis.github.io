@@ -875,6 +875,8 @@ TITULAIRES_LUS = {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    # Fort de Romainville, aux Lilas (TED 296844-2019) : début le 01/10/2019, 93 mois (contrôle n° 93)
+    ("582008728", "2019pjNlt5OJ6H00"): "2027-06-30",
     # Ardèche, chauffage : « au maximum le 30/06/2027 » (23-52659, contrôle n° 92) ; le suivant commence le 01/07/2027 (26-124850)
     **{("220700017", f"2023B0{n}"): "2027-06-30" for n in (58, 61, 62)},
     ("212400378", "2023MA230071"): "2027-06-30",         # Bergerac : 3 ans et 9 mois à compter du 1er octobre 2023 (23-55029, contrôle n° 86)
@@ -983,6 +985,9 @@ DISTINCTS_LUS = {("314684960", "202121M8900600"), ("314684960", "202121SEB200500
                  ("262600133", "20240135"), ("262600133", "20240136")}      # Valence, lots 5 et 6 : même prix, deux hôpitaux
 # Objet coupé par la source, complété après lecture des déclarations voisines : {(SIREN, référence): objet}.
 OBJETS_LUS = {
+    # Contrôle n° 93 : noms écrits en entier dans les avis TED 296844-2019 et BOAMP 23-9569
+    ("582008728", "2019pjNlt5OJ6H00"): "Contrat d’exploitation de chauffage collectif pour l’ensemble immobilier Fort de Romainville, situé aux Lilas",
+    ("219740156", "2023147"): "Réparation et gros entretien des installations électriques des établissements communaux de Saint-Paul",
     # Contrôle n° 88 (31/12) : sigle expliqué par l'avis 23-304 (« Pôle Technique De Toulon Ouest ») ; phrase à tirets répétée trois fois
     ("228300018", "202320221707"): "Maintenance des installations de contrôle d’accès des bâtiments, pôle technique de Toulon Ouest (lot 2)",
     ("219400819", "2026T08683"): "Entretien préventif et correctif, réfection des toitures terrasses, des chêneaux et des lignes de vie des bâtiments",
