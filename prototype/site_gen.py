@@ -5972,8 +5972,9 @@ relancés près de chez eux.</p>
 <h2 id="qui">Qui fait Lotavis</h2>
 <p>Hugo, un particulier, avec l'aide d'un agent IA. Le site a ouvert en décembre 2026. L'agent IA lit les données
 publiques, trie les contrats et écrit les fiches.</p>
-<p>Il se trompe parfois. À chaque changement important, vingt fiches tirées au hasard sont comparées à leur source officielle : fin décembre
-2026, chaque contrôle trouvait de zéro à quatre fiches fausses, et quelques autres incomplètes ou peu claires. Ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
+<p>Il se trompe parfois. À chaque changement important, vingt fiches tirées au hasard sont comparées à leur source officielle, et les erreurs
+trouvées sont corrigées. Les 30 et 31 décembre 2026, sur 200 fiches contrôlées, 13 étaient fausses, soit environ une sur quinze ;
+31 autres étaient incomplètes ou peu claires. Il en reste donc sûrement : ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
 <h2>Pourquoi c'est gratuit</h2>
 <p>Les données sont publiques, et le site coûte peu à tenir : son hébergement est gratuit. Aucun acheteur et aucune entreprise
 ne paie pour y figurer. Il n'y a pas de publicité, aucun compte à créer, aucune carte bancaire demandée.</p>
