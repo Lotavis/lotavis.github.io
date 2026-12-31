@@ -100,7 +100,7 @@ ul.fiches{list-style:none;margin:0;padding:0}
 .tag{display:block;border-left:2px solid var(--gris);padding:0 0 0 10px;margin:0 0 7px;font-size:15px;line-height:1.35;color:var(--gris)}
 .tag.fort{border-left:6px solid var(--encre);padding-left:8px;color:var(--encre);font-weight:600}
 .tag.agir{border:var(--trait);background:var(--jaune);color:#161513;padding:7px 10px}
-.avis .eph .m{font-size:32px}.avis .eph .a{font-size:19px}.eph small{font-size:12px;line-height:1.2;margin-top:8px}
+.avis .eph .m{font-size:32px}.avis .eph .a{font-size:19px}.eph small{font-size:12px;line-height:1.2;margin-top:8px;text-wrap:wrap}
 .travaux{margin:0 0 10px;font-size:16px}.travaux .dit{color:var(--gris);font-size:14px}
 .tag.lot{border:0;padding:0;margin:2px 0 0;color:var(--encre);font-weight:600;font-size:17px;line-height:1.3}.tag.lot b{display:block}
 .faits .rien dd small{font-size:16px;margin-top:3px}.faits .long dd{font:600 17px/1.3 Barlow,sans-serif}

@@ -5319,7 +5319,8 @@ def main() -> None:
             sans_dessin.append(fichier)
             print(f"ATTENTION : {fichier} garde l'ancien dessin ({type(e).__name__} : {e})")
         # Safari (essai du 29/12/2026) coupait la ligne après « : espace insécable, hors balises, styles et scripts
-        texte = re.sub(r"(?s)(<(script|style)\b.*?</\2>|<[^>]*>)|« | »",
+        # et une ligne ne commence pas par « : », « ? » ou le tiret qui sépare deux parties d'un titre (31/12, planches ordinateur)
+        texte = re.sub(r"(?s)(<(script|style)\b.*?</\2>|<[^>]*>)|« | »| (?=[:;?!](?:\s|$|<))| (?=[-–] )",
                        lambda m: m[1] or m[0].replace(" ", "\u00a0"), texte)
         (out / fichier).write_text(texte)
         if index:
