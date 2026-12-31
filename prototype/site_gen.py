@@ -1803,6 +1803,9 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
+    # SDE 22, un lot par département, case « estimation » de chaque lot lue le 31/12/2026
+    ("26-121776", "electricite"): ("Estimé : Finistère 2 600 000 €, Côtes-d'Armor 5 100 000 €, Ille-et-Vilaine 2 500 000 €, Loire-Atlantique 4 400 000 €, Maine-et-Loire 10 000 000 €",
+                                   (2600000, 5100000, 2500000, 4400000, 10000000), None),
     # Université Paris 1, maximum annuel écrit pour chaque lot (contrôle n° 89) : lots 1, 2, 4, 6 et 7
     ("26-114585", "electricite"): ("Au plus 350 000 € par an", (350000,), None), ("26-114585", "cvc"): ("Au plus 300 000 € par an", (300000,), None),
     ("26-114585", "peinture"): ("Au plus 250 000 € par an", (250000,), None), ("26-114585", "couverture"): ("Au plus 200 000 € par an", (200000,), None),
@@ -2803,13 +2806,20 @@ def une_seule_fois(corps: str) -> str:
 PLATEFORMES = re.compile(r"(?:^|\.)(?:marches-publics\.gouv\.fr|marches-publics\.info|aws-achat\.info|e-marchespublics\.com|marches\.maximilien\.fr|marchespublics596280\.fr|"
                          r"marches\.megalis\.bretagne\.bzh|demat-ampa\.fr|marches\.ternum-bfc\.fr|webmarche\.solaere\.recia\.fr|klekoon\.com|"
                          r"marchespublics\.paysdelaloire\.fr|mpe\.mairie-marseille\.fr|marchespublics\.nantesmetropole\.fr|eguadeloupe\.com|"
-                         r"profilacheteur\.meuse\.fr|plateforme\.alsacemarchespublics\.eu)$")
+                         r"profilacheteur\.meuse\.fr|plateforme\.alsacemarchespublics\.eu|xmarches\.fr)$")      # xmarches.fr : 13 liens sur 13 ouverts le 31/12/2026
 # Contrôle n° 78 : 42 avis sans adresse affichée, lus un par un le 30/12/2026 ; 40 en donnent une, sur ces plateformes
 PLATEFORMES_SANS_LIEN = re.compile(r"(?:^|\.)(?:achatpublic\.com|marches-securises\.fr|safetender\.com|megalis\.bretagne\.bzh|bretagne-marchespublics\.com|"
                                    r"marchesonline\.com|centreofficielles\.com|centraledesmarches\.com|alsacemarchespublics\.eu|maximilien\.fr|"
-                                   r"eadministration\.lafibre64\.fr|ariarepro\.fr|amf28\.org|coyelaforet\.com)$|^marchespublics[.-]")
+                                   r"eadministration\.lafibre64\.fr|ariarepro\.fr|amf28\.org|coyelaforet\.com|marches-publics\.regionreunion\.com)$|^marchespublics[.-]")
 # adresse mal écrite dans la case (« marches-public.gouv.fr », « gouv..fr »), juste dans le texte de l'avis
-DOSSIERS_LUS = {"26-111299": ("", "marches-publics.gouv.fr"), "26-121811": ("", "marches-publics.gouv.fr")}
+DOSSIERS_LUS = {"26-111299": ("", "marches-publics.gouv.fr"), "26-121811": ("", "marches-publics.gouv.fr"),
+                # Caussade : l'adresse de l'avis, marchespublics82.com, est devenue un blog ; page ouverte le 31/12/2026, même référence, même date
+                "26-116627": ("https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematent.login&type=Dce&Idm=1909451", "marches-publics.info"),
+                "26-123547": ("", "marches-publics.gouv.fr"),      # « www.marchepublics.gouv.fr »
+                "26-119011": ("", "klekoon.com"), "26-121324": ("", "marches-publics.gouv.fr"),      # même CHU de Lyon
+                "26-124605": ("", "marches-publics.gouv.fr")}      # la case donne chu-lyon.fr, le texte « notre profil acheteur : Place »
+# L'avis de Saint-Denis ne donne que le site de la ville ; dossier trouvé le 31/12/2026 sur une plateforme, sous un autre numéro (contrôle n° 91)
+DOSSIERS_AUTRE_NUMERO = {"26-123742": ("marches.maximilien.fr", "2600064")}
 CASES_DOSSIER = ("/urlDocConsul", "cac:CallForTendersDocumentReference/cac:Attachment/cac:ExternalReference/cbc:URI", "/urlProfilAch",
                  "/urlProfilAcheteur", "cbc:BuyerProfileURI")
 
@@ -3342,7 +3352,8 @@ def visite_txt(ao: dict) -> str:
                      + (". Il faut s'inscrire ou prendre rendez-vous avant de venir" if ao.get("_inscription") else ""))
             lot = ". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else ""
             return f'<span class="tag{fort}">{debut} : {suite}{lot}{serre}</span>'
-        return f'<span class="tag{fort}">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier{serre}</span>'
+        return (f'<span class="tag{fort}">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier'
+                + (". Il faut s'inscrire ou prendre rendez-vous avant de venir" if ao.get("_inscription") else "") + f"{serre}</span>")      # Crolles, 26-119095
     if fin < date.today():
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                 "Demandez à l'acheteur avant de répondre</span>")
@@ -3361,6 +3372,8 @@ def visite_sur_inscription(texte: str) -> bool:
     """L'avis demande de s'inscrire ou de prendre rendez-vous pour la visite. Regard extérieur du 26/12 (peinture,
     Saint-Denis, 26-123742) : « je pourrais rater la visite ». Lu le 26/12/2026 sur 78 avis ; « lieu du rendez-vous » et
     « rendez-vous à l'école » ne sont pas une inscription."""
+    # contrôle n° 91 (Cœur Essonne, 26-121736) : « aucune inscription préalable n'est requise » était lu à l'envers
+    texte = re.sub(r"(?i)\b(?:aucune?|pas d['’e]) ?(?:prise de |demande de )?(?:inscription|rendez.?vous|rdv)[^.;:)]{0,30}?(?:requise?|nécessaire|demandée?|exigée?|obligatoire)", " ", texte)
     return any(_INSCRIPTION.search(texte[max(0, m.start() - 120):m.end() + 420]) for m in re.finditer(r"(?i)\bvisites?(?:Detail)?\b", texte))
 
 
@@ -3696,6 +3709,7 @@ def qualifications_avis(a: dict) -> list:
 # Qualification demandée lot par lot, lue dans l'avis : elle s'affichait sur les fiches de tous les métiers (contrôle n° 86, 61 avis
 # relus le 30/12/2026). {avis: {métier: noms}} ; un métier absent n'a rien à fournir, d'après l'avis.
 QUALIFS_LUES = {
+    "26-115805": {},          # dit en entier dans ATTESTATIONS_LUES
     "26-112149": {"cvc": ["Qualibat"], "electricite": ["Qualifelec"], "peinture": ["Qualibat"]},
     "26-114990": {"cvc": ["Qualifelec"], "electricite": ["Qualifelec"]},         # lot 8, CVC et plomberie : « Qualifelec Mgti », écrit tel quel
     "26-115058": {"cvc": ["Qualibat"], "electricite": ["Qualifelec"], "peinture": ["Qualibat"]},
@@ -3746,6 +3760,9 @@ def monuments_demandes(texte: str) -> bool:
 _ATTESTATION_FLUIDES = "Attestation de capacité pour les fluides frigorigènes demandée"
 _QUALIF_ANGOULEME = "Qualifications Qualifelec et APSAD obligatoires pour le lot d'électricité, dit l'avis"
 ATTESTATIONS_LUES = {
+    # contrôle n° 91
+    ("26-121736", "electricite"): "Qualification RGE photovoltaïque (SPV3 ou PSPV3) demandée pour le lot 6",
+    ("26-115805", "cvc"): "L'avis exige la Qualibat 5232 (pompe à chaleur, groupe froid) ou une preuve équivalente pour le lot 18",
     ("26-116631", "electricite"): "Attestation APSAD (sécurité incendie) à joindre pour le lot 8 : sans elle, votre offre n'est pas régulière",
     ("26-115058", "electricite"): "Certification APSAD (détection) ou équivalence demandée pour le lot 2",
     ("26-116654", "electricite"): "Certification APSAD F7 ou équivalent demandée pour la maintenance de la détection incendie",
@@ -3767,6 +3784,8 @@ ATTESTATIONS_LUES = {
     # contrôle n° 84
     ("26-124655", None): "Au moins un chantier de menuiseries extérieures sur monument historique, en site occupé, dans les cinq dernières années : c'est le minimum exigé",
     ("26-121566", None): "Le contrat comprend des documents « en diffusion restreinte » : le dossier dit quelles précautions prendre",
+    ("26-123760", None): "Le contrat comprend des documents « en diffusion restreinte » : le dossier dit quelles précautions prendre",
+    ("26-111564", None): "Le contrat peut comprendre des documents « en diffusion restreinte » : le dossier dit quelles précautions prendre",
     ("26-124328", None): "Le marché comprend aussi le désamiantage, les faux plafonds, la peinture, les sols et les cloisons",       # contrôle n° 79
     ("26-108597", None): "Un certificat de qualification, ou équivalent, est à joindre : voir l'article 2.14 du règlement de la consultation",
 }
@@ -3976,9 +3995,11 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     lien, hote = ao.get("_dossier") or ("", "")
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>.' if ref else "")
     if hote and not lien:
-        ref_txt = (ref_txt or '<p class="note">') + f" Le dossier se télécharge sur {esc(hote)} : le lien est dans l'avis officiel."
+        ref_txt = (ref_txt or '<p class="note">') + f" Le dossier se télécharge sur {esc(hote)} : " + (
+            "cherchez-y cette référence." if ref and ao.get("idweb") in DOSSIERS_LUS else "le lien est dans l'avis officiel.")
     elif ref and not lien:
-        ref_txt += REPETEES[0]
+        autre = DOSSIERS_AUTRE_NUMERO.get(ao.get("idweb"))
+        ref_txt += f" Le dossier se télécharge sur {autre[0]}, sous le numéro {autre[1]}." if autre else REPETEES[0]
     ref_txt += "</p>" if ref_txt else ""
     # l'acheteur a publié une nouvelle version : le lien mène à la consultation, qui porte la dernière
     dossier = f'<a href="{esc(lien)}" target="_blank" rel="noopener nofollow">Dossier sur {esc(hote)} ↗</a>' if lien else ""
@@ -4350,6 +4371,7 @@ def apprendre_nuts(aos: list) -> None:
 
 # Lieu lu dans l'avis quand la source ne donne que le siège de l'acheteur (contrôle n° 41 : 77 avis relus, 3 mal placés).
 LIEUX_AVIS_LUS = {
+    "26-111564": ["50", "14"],          # Manche et Calvados, écrit dans l'avis (contrôle n° 91)
     "26-123760": ["37", "41"],          # ministère des Armées, siège à Rennes : base de défense de Tours, « départements 37 et 41 »
     "26-116689": ["22"],                # Urssaf Bretagne, siège à Rennes : site de Plérin, « cotes d armor » (contrôle n° 83)
     "26-119851": ["78", "92"],          # SID Île-de-France : « Yvelines (78) et Hauts-de-Seine (92) » (contrôle n° 79)
