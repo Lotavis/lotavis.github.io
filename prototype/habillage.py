@@ -114,7 +114,7 @@ ul.fiches{list-style:none;margin:0;padding:0}
 .source{font-size:14px;line-height:1.4;color:var(--gris);margin:8px 0 0}
 details>summary{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 .prep{margin-top:6px}.prep[open]{padding-bottom:4px}.prep>summary{font-size:16px}.prep>summary small{display:inline-block;width:100%;text-decoration:none;padding-left:18px;font-weight:400;font-size:14px;color:var(--gris)}
-.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}
+.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}.gestes+.note{margin-top:10px}
 .modele{white-space:pre-wrap;font-size:15px;border:1px dashed var(--gris);padding:12px;margin:6px 0 10px}
 .c.lots .fiches .c{border-width:2px 0 0;grid-template-columns:minmax(0,1fr)}
 .lots .fiches .eph{border-right:0;padding:7px 0;background:none!important;color:inherit!important}.lots .fiches .corps{padding:4px 0 12px}

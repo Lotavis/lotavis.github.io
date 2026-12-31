@@ -1709,7 +1709,7 @@ def card_fin(c: dict, place: str = "fiche") -> str:
     titre = re.sub(r"\bsis (?=du (?:Haut|Bas)-Rhin)", "SIS ", titre)      # service d'incendie et de secours (contrôle n° 58)
     if cadre and "Accord-cadre" not in tags:
         tags += CADRE_TAG
-    # Trois regards extérieurs (23, 29 et 31/12) : le montant est en gros, la réserve en petit plus bas. Elle est écrite sous le montant.
+    # Deux regards extérieurs (23 et 31/12) : le montant est en gros, la réserve en petit plus bas. Elle est écrite sous le montant.
     if "Le montant est en général un maximum" in tags and not c.get("montant_flou") and not c.get("montant_autre"):
         par_an += ("" if par_an else "<br>") + "<small>en général un maximum</small>"      # deux <small> de suite : un <br> ferait une ligne vide
         tags = tags.replace("Le montant est en général un maximum, pas une somme garantie", "Le montant n'est pas garanti")
@@ -2810,8 +2810,12 @@ def lots_du_dep(lots: list, dep: str) -> list:
     return siens if siens and all(codes) else lots
 
 
+# Regard extérieur du 31/12/2026 (menuiserie, Maine-et-Loire) : « une image à recopier et des identifiants, je me suis arrêtée là. Rien ne m'avait
+# prévenue. » Page ouverte le même jour : le retrait sans compte existe, tout en bas. Dit une fois par page (263 dossiers y mènent).
+AIDE_AWS = ('<p class="note">Sur marches-publics.info, il faut recopier une image. Pas de compte ? Touchez « retirer le DCE en mode anonyme », '
+            "tout en bas : le DCE, c'est le dossier. Mais sans compte, vous n'êtes pas prévenu s'il change.</p>")
 REPETEES = (" Elle sert à retrouver le dossier sur la plateforme de téléchargement, dont l'adresse est dans l'avis.",
-            " Pour une question sur le dossier, écrivez plutôt sur la plateforme où il se télécharge : l'acheteur y répond en général.")
+            " Pour une question sur le dossier, écrivez plutôt sur la plateforme où il se télécharge : l'acheteur y répond en général.", AIDE_AWS)      # le rang 0 est lu ailleurs : ajouter à la fin
 
 
 def annonce_deja_vue(contrats: list) -> bool:
@@ -4185,7 +4189,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
 <p class="qui">{esc(qui + siege(ao, qui, lieu))}</p>
 {travaux}<dl class="faits"><div><dt>{lim_titre}</dt><dd>{lim_txt}</dd></div>{montant_txt}{duree_txt}{lieu_txt}</dl>
 <div class="tags">{lots}{rect}</div>{ref_txt}{ligne_contact(ao)}
-<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a>{dossier}</div></li>""")
+<div class="actions"><a href="{esc(ao.get('url_avis', ''))}" target="_blank" rel="noopener">Voir l'avis officiel ↗</a>{dossier}</div>{AIDE_AWS if lien and hote == "marches-publics.info" else ""}</li>""")
 
 
 def liste_deps(prefixe: str, comptes: dict, mot: str, acheteurs: dict = {}, autres: dict = {}) -> str:
@@ -5914,9 +5918,11 @@ REPONDRE = f"""
 micro-entreprise peut répondre aussi.</p>
 
 <h2>1. Téléchargez le dossier, c'est gratuit</h2>
-<p>Ouvrez l'avis officiel depuis la fiche Lotavis. Il donne l'adresse du site où l'acheteur met son dossier : on appelle ce
-site le « profil d'acheteur ». Le dossier décrit le travail demandé et contient les papiers à remplir.</p>
-<p>Le lien s'arrête parfois à l'accueil de ce site, au milieu de centaines d'annonces. Cherchez alors avec la référence de
+<p>Sur la fiche Lotavis, touchez « Dossier sur… » quand il y est. Sinon, ouvrez l'avis officiel : il donne l'adresse du site où
+l'acheteur met son dossier. On appelle ce site le « profil d'acheteur ». Le dossier décrit le travail demandé et contient les papiers à remplir.</p>
+<p>Le site propose de vous inscrire, et demande parfois de recopier une image. Pour seulement regarder, cherchez le téléchargement « anonyme » :
+il se fait sans compte. Si vous comptez répondre, inscrivez-vous : sans cela, vous n'êtes pas prévenu quand l'acheteur change le dossier ou la date.</p>
+<p>Le lien donné par l'avis s'arrête parfois à l'accueil de ce site, au milieu de centaines d'annonces. Cherchez alors avec la référence de
 l'acheteur, écrite dans l'avis officiel et, le plus souvent, sur la fiche Lotavis. Toujours introuvable ? L'avis officiel indique souvent un
 contact : <span style="white-space:nowrap">appelez-le</span>.</p>
 
