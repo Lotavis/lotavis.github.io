@@ -7,12 +7,12 @@ DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270202
 DTEND;VALUE=DATE:20270203
 SUMMARY:Appeler Département du Var : contrat bientôt fini
-DESCRIPTION:Contrat : PTTO maintenance installations contrôle accès bât
- iments Lot 2\nAcheteur : Département du Var\nFin estimée : vers 06/2027
- \, à confirmer avec l'acheteur\nRéférence à citer : 202320221707\nTé
- léphone : 04 83 95 00 00\nDemandez si l'appel d'offres est paru\, sinon 
- quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-elec
- tricite-83.html
+DESCRIPTION:Contrat : Maintenance des installations de contrôle d’accè
+ s des bâtiments\, pôle technique de Toulon Ouest (lot 2)\nAcheteur : D
+ épartement du Var\nFin estimée : vers 06/2027\, à confirmer avec l'ach
+ eteur\nRéférence à citer : 202320221707\nTéléphone : 04 83 95 00 00\
+ nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur 
+ quel site.\nFiche : https://lotavis.fr/fin-electricite-83.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler Département du Var : contrat bientôt fini
