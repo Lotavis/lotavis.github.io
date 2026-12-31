@@ -561,13 +561,33 @@ def rappel_agenda(c: dict, titre: str, acheteur: str) -> str:
             f'{", six mois avant la fin" if six else ""}, pour voir si l\'appel d\'offres est paru.</p>')
 
 
-def fichier_agenda(cle: str, jour: date, resume: str, notes: str) -> bytes:
+def rappel_page(metier: str, dep: str, fin: bool) -> str:
+    """« Rien ne me dit quand repasser » (deux regards extérieurs le 31/12/2026). Un rappel qui se répète dans l'agenda du visiteur, sans
+    compte ni e-mail. Appels d'offres : un lundi sur deux (1 882 avis mesurés : 34 jours pour répondre au milieu, plus de 21 pour 9 sur 10).
+    Contrats : le premier lundi du mois."""
+    auj = date.today()
+    lundi = auj + timedelta(days=7 - auj.weekday())
+    if fin:
+        mois = auj.year * 12 + auj.month
+        premier = date(mois // 12, mois % 12 + 1, 1)
+        lundi = premier + timedelta(days=-premier.weekday() % 7)
+    f = f"{'fin-' if fin else ''}{metier}-{dep}"
+    quoi = "les contrats à renouveler" if fin else "les appels d'offres"
+    AGENDAS.setdefault(f"page-{f}", fichier_agenda(
+        f"page-{f}", lundi, f"Lotavis : {quoi}, {COURT[metier].lower()}, {dep_nom(dep)}", f"Voir ce qui est nouveau : {BASE}/{f}.html",
+        "FREQ=MONTHLY;BYDAY=1MO" if fin else "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"))
+    return (f'<p class="rappel">Cette liste est refaite chaque jour. Pour penser à repasser : <a href="agenda/page-{f}.ics">un rappel dans mon agenda</a>, '
+            f'{"le premier lundi du mois" if fin else "un lundi sur deux"}. Sans compte ni e-mail.</p>')
+
+
+def fichier_agenda(cle: str, jour: date, resume: str, notes: str, repete: str = "") -> bytes:
     """Fichier iCalendar (RFC 5545) : lignes de 75 octets au plus, fins de ligne CRLF, virgules et points-virgules protégés."""
     def dit(x):
         return x.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
     out = []
     for ligne in ("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lotavis//Rappel//FR", "BEGIN:VEVENT", f"UID:{cle}@lotavis",
                   "DTSTAMP:20261228T000000Z", f"DTSTART;VALUE=DATE:{jour:%Y%m%d}", f"DTEND;VALUE=DATE:{jour + timedelta(days=1):%Y%m%d}",
+                  *([f"RRULE:{repete}"] if repete else []),
                   f"SUMMARY:{dit(resume)}", f"DESCRIPTION:{dit(notes)}", "BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{dit(resume)}",
                   "TRIGGER:PT9H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"):
         morceau = ""
@@ -4199,8 +4219,13 @@ def confiance(source: str) -> str:
 
 def resume_fin(items: list) -> str:
     """Quelques chiffres propres à la page : principaux acheteurs, montant médian, mois le plus chargé."""
-    if len(items) < MIN_INDEX:
-        return ""
+    # regard extérieur du 23/12 (couvreur) : « rien pour vérifier le contrat ». Cherché le même jour : le site du
+    # ministère (data.economie.gouv.fr) n'ouvre pas un contrat précis, et 8 contrats sur 20 n'y sont pas.
+    verifier = ('<p class="sous">Montants, dates de signature et durées viennent des données publiques de la commande '
+                "publique (data.gouv.fr), parfois corrigées d'après l'avis officiel. Nous ne connaissons pas de page officielle à ouvrir pour chaque contrat : pour vérifier, "
+                "demandez à l'acheteur en citant la référence.</p>")
+    if len(items) < MIN_INDEX:      # la phrase manquait sur 139 pages de peu de contrats (regard extérieur du 31/12, menuiserie, Maine-et-Loire)
+        return verifier
     par_acheteur: dict = defaultdict(int)
     par_mois: dict = defaultdict(int)
     for c in items:
@@ -4214,12 +4239,7 @@ def resume_fin(items: list) -> str:
     acheteurs = ", ".join(f"{esc(a)} ({n})" for a, n in top)
     # « Mois le plus chargé (1 contrat) » ne dit rien quand chaque mois n'en a qu'un (contrôle n° 23)
     charge = f" Mois le plus chargé : {MOIS[mo - 1]} {an} ({pluriel(n_mois, 'contrat')})." if n_mois > 1 and len(par_mois) > 1 else ""
-    # regard extérieur du 23/12 (couvreur) : « rien pour vérifier le contrat ». Cherché le même jour : le site du
-    # ministère (data.economie.gouv.fr) n'ouvre pas un contrat précis, et 8 contrats sur 20 n'y sont pas.
-    return (f'<p class="sous">Principaux acheteurs : {acheteurs}.{charge}</p>'
-            '<p class="sous">Montants, dates de signature et durées viennent des données publiques de la commande '
-            "publique (data.gouv.fr), parfois corrigées d'après l'avis officiel. Nous ne connaissons pas de page officielle à ouvrir pour chaque contrat : pour vérifier, "
-            "demandez à l'acheteur en citant la référence.</p>")
+    return f'<p class="sous">Principaux acheteurs : {acheteurs}.{charge}</p>' + verifier
 
 
 # Départements qui se touchent, une seule fois par paire (l'autre sens est déduit). L'outre-mer n'a pas de voisin.
@@ -5588,7 +5608,7 @@ def main() -> None:
                fil(("Accueil", "./"), (m, f"fin-{metier}.html"), (nom, None))
                + f"<h1>{m} : contrats publics à renouveler — {esc(nom)}</h1>"
                + confiance("données publiques de l'État (data.gouv.fr)") + une_seule_fois(corps)
-               + voisins(metier, dep, "fin-", fin, "contrat à renouveler", "contrats à renouveler")
+               + rappel_page(metier, dep, True) + voisins(metier, dep, "fin-", fin, "contrat à renouveler", "contrats à renouveler")
                + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
         # --- appels d'offres ouverts ---
         items, f = ouv.get((metier, dep), []), f"{metier}-{dep}.html"
@@ -5690,7 +5710,7 @@ def main() -> None:
                fil(("Accueil", "./"), (m, f"ouverts-{metier}.html"), (nom, None))
                + f"<h1>{m} : appels d'offres ouverts — {esc(nom)}</h1>"
                + confiance("BOAMP, bulletin officiel") + une_seule_fois(corps)
-               + voisins(metier, dep, "", ouv, "appel d'offres ouvert", "appels d'offres ouverts")
+               + rappel_page(metier, dep, False) + voisins(metier, dep, "", ouv, "appel d'offres ouvert", "appels d'offres ouverts")
                + autres(dep, fin, ouv, f), index=len(items) >= MIN_INDEX)
 
     # --- pages métier + cartes d'accueil (compteurs = fiches réellement affichées) ---
