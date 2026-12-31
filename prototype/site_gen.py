@@ -1317,13 +1317,13 @@ def coordonnees_contrat(c: dict) -> dict | None:
     if (c.get("acheteur_siret") or "")[:9] in ("445520398", "446320285") and "secteur Caudry" in (c.get("objet_lisible") or c["objet"]):
         return {"courriel": "caudry@groupe-sai.fr", "lieu": "de l'agence de Caudry", "nom": "Avesnoise Promocil", "paru": "2026-12-30",
                 "site": "https://www.groupe-sai.fr/contact", "telephone": "03 27 75 71 00"}       # contrôle n° 83 : l'agence du secteur
+    if _MELS_MARCHES is None:
+        f = Path(__file__).parent / "mels_marches.json"
+        _MELS_MARCHES = json.loads(f.read_text()) if f.exists() else {}
     co = coordonnees_annuaire(c)
     if co and (co.get("telephone") or co.get("courriel")):
         # Contrôle n° 68 (Vélizy, Castelnau-le-Lez) : l'annuaire donne l'e-mail de l'accueil, parfois celui de la communication,
         # quand les avis de l'acheteur donnent celui du service des marchés. Cherché par outils/contacts_marches.py, relu à la main.
-        if _MELS_MARCHES is None:
-            f = Path(__file__).parent / "mels_marches.json"
-            _MELS_MARCHES = json.loads(f.read_text()) if f.exists() else {}
         mel = _MELS_MARCHES.get(c.get("acheteur_siret"))
         return {**co, "courriel": mel["courriel"], "mel_avis": mel} if mel else co
     if _AVIS_CONTACTS is None:
@@ -1333,7 +1333,9 @@ def coordonnees_contrat(c: dict) -> dict | None:
         # un par un dans les avis européens (outils/ted_contacts.py) ou au BOAMP par le nom ; ils passent après contacts_avis.json.
         f = Path(__file__).parent / "contacts_ted.json"
         _AVIS_CONTACTS = {**(json.loads(f.read_text()) if f.exists() else {}), **_AVIS_CONTACTS}
-    return _AVIS_CONTACTS.get(c.get("acheteur_siret")) or co
+    co = _AVIS_CONTACTS.get(c.get("acheteur_siret")) or co
+    mel = _MELS_MARCHES.get(c.get("acheteur_siret"))       # l'avis lu ne donnait qu'un téléphone (hôpital de Valence, Var Habitat)
+    return {**co, "courriel": mel["courriel"], "mel_avis": mel} if co and mel and not co.get("courriel") else co
 
 
 def contact_verifie(nom_source: str, ville: str | None) -> str | None:
@@ -1457,9 +1459,14 @@ def bloc_contact(c: dict, place: str = "fiche") -> str:
         lien = (f'mailto:{courriel}?subject={urllib.parse.quote(sujet.removeprefix("Objet : "))}'
                 f'&body={urllib.parse.quote(corps)}')
         boutons += f'<a class="joindre" href="{esc(lien)}">Écrire un e-mail déjà rédigé</a>'
+    mel_avis = co.get("mel_avis") if courriel else None
+    du_service = (f'{"E-mail de l’acheteur" if mel_avis.get("autre") else "E-mail du service des marchés"}, lu dans <a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(mel_avis["idweb"])}" '
+                  f'target="_blank" rel="noopener">un de ses avis officiels ↗</a>, paru le '
+                  f'{datetime.fromisoformat(mel_avis["paru"]):%d/%m/%Y}.' if mel_avis else "")
     out = f'<div class="actions contact">{boutons}</div>' if boutons else ""
     if place == "lot":
         return out + ('<p class="source">Le téléphone est le même pour tous : il est au-dessus de cette liste.'
+                      + (" " + du_service if du_service else "")
                       + (" Avant d'envoyer l'e-mail, complétez les mots entre [crochets]." if courriel else "") + "</p>")
     if tel and (cle := cle_contact(c)) in CONTACTS_DITS:
         return out + ('<p class="source">Cet acheteur a une autre fiche sur cette page : un seul appel suffit.'
@@ -1467,7 +1474,6 @@ def bloc_contact(c: dict, place: str = "fiche") -> str:
     if tel:
         CONTACTS_DITS.add(cle)
     if boutons:
-        mel_avis = co.get("mel_avis") if courriel else None
         quoi = ("Numéro et e-mail de l'accueil" if tel and courriel and not mel_avis else "Numéro de l'accueil" if tel else
                 "E-mail de l'accueil")
         source = (f'<a href="{esc(fiche)}" target="_blank" rel="noopener">annuaire officiel ↗</a>' if fiche
@@ -1485,9 +1491,6 @@ def bloc_contact(c: dict, place: str = "fiche") -> str:
             quoi = quoi.replace("de l'accueil", "de l'acheteur")
             source = (f'<a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(co["idweb"])}" target="_blank" rel="noopener">'
                       f'un de ses avis officiels ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
-        du_service = (f'E-mail du service des marchés, lu dans <a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(mel_avis["idweb"])}" '
-                      f'target="_blank" rel="noopener">un de ses avis officiels ↗</a>, paru le '
-                      f'{datetime.fromisoformat(mel_avis["paru"]):%d/%m/%Y}.' if mel_avis else "")
         out += ('<p class="source">'
                 + (f'{quoi} : demandez le service technique ou le service des marchés. Source : {source}{quand}.' if tel or not mel_avis else "")
                 + (" " if tel and mel_avis else "") + du_service
@@ -2186,6 +2189,7 @@ TELS_FAUX = {"26-116805"}
 # affichés les standards cités à côté du maire, du président ou du directeur, et les mairies à ligne unique. Contrôle n° 67 : huit de plus,
 # dont le numéro diffère du standard que donne l'annuaire de l'administration (Simandres, Péone, Aixe-sur-Vienne...).
 TELS_PERSONNES = set("""
+0327999675
     0130736356 0139213109 0139702269 0140058065 0140979805 0142343719 0144065692 0145213007 0145663421 0153146952 0161031932
     0164147324 0189684330 0223352196 0223352584 0231571254 0232962291 0238339268 0240167815 0247527048 0297620750 0298930489
     0299023007 0388197942 0426318896 0426734118 0463669263 0466657762 0466685633 0466875041 0467330392 0472004442 0474065975
@@ -2480,6 +2484,14 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 
 # Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
 DUREES_LUES = {
+    # 31/12/2026 : lecture des 140 avis affichés sans durée ; les autres n'en écrivent pas, ou se contredisent
+    # (26-111695, 26-118956 et 26-119851 : période ferme et total impossibles à démêler)
+    "26-114628": "du 31/03/2027 au 10/10/2028", "26-114990": "15 mois, dont 2 de préparation", "26-115635": "24 mois prévus, travaux en option compris",
+    "26-117144": "du 01/03/2027 au 28/02/2029, renouvelable", "26-117334": "1 an, renouvelable",
+    "26-117986": "10 mois au plus, dont 2 de préparation", "26-118651": "12 mois de travaux, dont 2 de préparation",
+    ("26-119145", "electricite"): "10 semaines pour le lot 3, dont 2 de préparation", "26-119608": "1 an, renouvelable",
+    "26-120894": "7 mois, préparation comprise", ("26-121155", "electricite"): "7 mois pour le lot 2",
+    "26-123742": "17 mois : 2 de préparation, 3 de travaux, 12 de garantie", ("26-124847", "electricite"): "61 mois pour le lot 2, travaux en option compris",
     # Contrôle n° 89 : une durée par lot (Ramonchamp), délai de travaux et durée jusqu'à la fin de la garantie (Saint-Leu)
     ("26-116499", "couverture"): "5 mois pour le lot 5", ("26-116499", "menuiserie"): "3 mois pour le lot 6",
     ("26-116499", "peinture"): "5 mois pour le lot 7",
@@ -3636,7 +3648,7 @@ CA_LUS = {
     ("26-124675", "electricite"): "1 600 000 € par an pour l'électricité (lot H)",
     ("26-124675", "menuiserie"): "3 600 000 € par an pour les menuiseries intérieures (lot D)",
     ("26-124675", "peinture"): "3 600 000 € par an pour la peinture (lot D)",
-    ("26-116187", "cvc"): "l'avis le demande pour la plomberie et le chauffage (lot 14), sans dire combien",
+    ("26-116187", "cvc"): "l'avis le demande pour vos deux lots, sans dire combien",
     ("26-122127", "cvc"): "470 000 € par an en moyenne pour la plomberie et le chauffage (lot 3), en comptant vos partenaires",
     ("26-122127", "electricite"): "300 000 € par an en moyenne pour l'électricité (lot 4), en comptant vos partenaires",
     ("26-120060", "electricite"): "80 000 € par an en moyenne pour l'électricité (lot 7), en comptant vos partenaires",
@@ -4526,7 +4538,7 @@ def _objet_complet(a: dict) -> str | None:
         if len(objet) >= 150 and not re.search(r"[.…]$", objet) and re.search(
                 r"(Notice/cac:ProcurementProject/cbc:Description(/#text)?|natureMarche/description"
                 r"|caracteristiques/principales)$", chemin):
-            fin = re.search(r"[.;:](?=\s|$)|\s-\s", v[len(objet):])
+            fin = re.search(r"[.;:](?=\s|$)|\s-\s|\s+Lot\s*(?:n°\s*)?1\s*:", v[len(objet):])      # « (4 lots) Lot 1 : … » (26-119608)
             v = v[:len(objet) + fin.start()].rstrip() if fin else v
             return v[:v.rindex("(")].rstrip() if v.count("(") > v.count(")") else v
     return None

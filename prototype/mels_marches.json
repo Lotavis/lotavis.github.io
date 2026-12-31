@@ -7,6 +7,15 @@
   "paru": "2026-12-11",
   "vus": 9
  },
+ "13000651300019": {
+  "autre": true,
+  "avis": 40,
+  "courriel": "service.juridique@chateaudefontainebleau.fr",
+  "idweb": "26-122300",
+  "nom": "EP CHATEAU DE FONTAINEBLEAU",
+  "paru": "2026-12-19",
+  "vus": 12
+ },
  "18004601300017": {
   "avis": 20,
   "courriel": "marches-publics@monuments-nationaux.fr",
@@ -198,6 +207,15 @@
   "nom": "Communauté de Communes des 2 Morin",
   "paru": "2025-12-09",
   "vus": 2
+ },
+ "20009433200018": {
+  "autre": true,
+  "avis": 40,
+  "courriel": "contact.execution@alsace.eu",
+  "idweb": "26-124627",
+  "nom": "Collectivité européenne d Alsace",
+  "paru": "2026-12-24",
+  "vus": 38
  },
  "21060004500012": {
   "avis": 20,
@@ -687,6 +705,14 @@
   "paru": "2026-11-20",
   "vus": 14
  },
+ "21920025000013": {
+  "avis": 40,
+  "courriel": "marches-publics@mairie-colombes.fr",
+  "idweb": "26-123766",
+  "nom": "Mairie de Colombes",
+  "paru": "2026-12-23",
+  "vus": 10
+ },
  "21920076300015": {
   "avis": 10,
   "courriel": "marches-publics@mairie-vaucresson.fr",
@@ -815,6 +841,15 @@
   "paru": "2026-11-18",
   "vus": 4
  },
+ "22350001800013": {
+  "autre": true,
+  "avis": 40,
+  "courriel": "dafsam@ille-et-vilaine.fr",
+  "idweb": "26-124276",
+  "nom": "Conseil Départemental d'Ille et Vilaine",
+  "paru": "2026-12-24",
+  "vus": 6
+ },
  "22370001400010": {
   "avis": 20,
   "courriel": "commande-publique@departement-touraine.fr",
@@ -822,6 +857,14 @@
   "nom": "Conseil départemental d'Indre et Loire",
   "paru": "2026-10-12",
   "vus": 5
+ },
+ "22380001200013": {
+  "avis": 40,
+  "courriel": "marches-publics@isere.fr",
+  "idweb": "26-125905",
+  "nom": "Département de l'Isère",
+  "paru": "2026-12-31",
+  "vus": 14
  },
  "22490001900015": {
   "avis": 20,
@@ -831,6 +874,14 @@
   "paru": "2026-12-24",
   "vus": 19
  },
+ "22590001801244": {
+  "avis": 40,
+  "courriel": "pap-travaux@lenord.fr",
+  "idweb": "26-125674",
+  "nom": "Conseil Départemental du Nord",
+  "paru": "2026-12-31",
+  "vus": 2
+ },
  "22640001800876": {
   "avis": 20,
   "courriel": "missionmarches@le64.fr",
@@ -838,6 +889,14 @@
   "nom": "Département des Pyrénées-Atlantiques",
   "paru": "2026-12-20",
   "vus": 16
+ },
+ "22650001500012": {
+  "avis": 40,
+  "courriel": "commandepublique@ha-py.fr",
+  "idweb": "26-122170",
+  "nom": "Département des Hautes Pyrénées",
+  "paru": "2026-12-18",
+  "vus": 13
  },
  "22700001500015": {
   "avis": 20,
@@ -847,6 +906,14 @@
   "paru": "2026-12-28",
   "vus": 17
  },
+ "22760540900019": {
+  "avis": 40,
+  "courriel": "service-marches-publics@seinemaritime.fr",
+  "idweb": "26-123364",
+  "nom": "Département de la Seine-Maritime",
+  "paru": "2026-12-22",
+  "vus": 13
+ },
  "22870851700989": {
   "avis": 20,
   "courriel": "marches-publics@haute-vienne.fr",
@@ -854,6 +921,14 @@
   "nom": "Conseil Départemental Haute-Vienne",
   "paru": "2026-12-02",
   "vus": 8
+ },
+ "22950127500015": {
+  "avis": 40,
+  "courriel": "marchescg@valdoise.fr",
+  "idweb": "26-124758",
+  "nom": "Conseil départemental du Val-d'Oise",
+  "paru": "2026-12-25",
+  "vus": 24
  },
  "23130002100012": {
   "avis": 20,
@@ -974,6 +1049,39 @@
   "nom": "Mairie de lannion",
   "paru": "2026-06-24",
   "vus": 3
+ },
+ "26260013300082": {
+  "autre": true,
+  "avis": 40,
+  "courriel": "secdatel@ch-valence.fr",
+  "idweb": "26-125417",
+  "nom": "Centre Hospitalier de Valence - Etablissement support GHT DAV",
+  "paru": "2026-12-30",
+  "vus": 6
+ },
+ "47990473200019": {
+  "avis": 40,
+  "courriel": "service-marches@varhabitat.com",
+  "idweb": "26-123484",
+  "nom": "OPH Var Habitat",
+  "paru": "2026-12-22",
+  "vus": 3
+ },
+ "78359503600014": {
+  "avis": 40,
+  "courriel": "achatsmarches@portdedunkerque.fr",
+  "idweb": "26-84315",
+  "nom": "GRAND PORT MARITIME DE DUNKERQUE",
+  "paru": "2026-09-01",
+  "vus": 4
+ },
+ "89961480400024": {
+  "avis": 40,
+  "courriel": "haropaportlehavremarches@haropaport.com",
+  "idweb": "26-124907",
+  "nom": "Grand port fluvio maritime de l'axe Seine - Direction territoriale du Havre",
+  "paru": "2026-12-26",
+  "vus": 11
  },
  "92993941100013": {
   "avis": 20,
