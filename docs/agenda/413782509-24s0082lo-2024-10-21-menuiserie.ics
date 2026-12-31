@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:413782509-24s0082lo-2024-10-21-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Lille Métropole Habitat OPH de la Métropole européenne 
+ de Lille : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien courant des logements de Lille
+  Métropole Habitat : menuiserie\, Lille Filature\nAcheteur : Lille Métr
+ opole Habitat OPH de la Métropole européenne de Lille\nFin estimée : v
+ ers 12/2027\, à confirmer avec l'acheteur\nRéférence à citer : 24S008
+ 2LO\nTéléphone : 09 70 24 92 49\nDemandez si l'appel d'offres est paru\
+ , sinon quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/
+ fin-menuiserie-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Lille Métropole Habitat OPH de la Métropole europée
+ nne de Lille : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:349338111-2023000112312800-2023-11-29-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Office public de l'Habitat de Loir-et-Cher : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux d’électricité dans le cadre de l’entre
+ tien du patrimoine de Terres de Loire Habitat\nAcheteur : Office public d
+ e l'Habitat de Loir-et-Cher\nFin estimée : vers 12/2027\, à confirmer a
+ vec l'acheteur\nRéférence à citer : 2023000112312800\nTéléphone : 02
+  54 52 29 00\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-41.ht
+ ml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office public de l'Habitat de Loir-et-Cher : contrat b
+ ientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

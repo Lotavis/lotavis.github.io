@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:276200037-2024202300018-2023-12-04-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Terre d'Opale Habitat- Office public de l'Habitat : contra
+ t bientôt fini
+DESCRIPTION:Contrat : Maintenance des installations de climatisation et de
+  VMC de terre d’Opale Habitat\nAcheteur : Terre d'Opale Habitat- Office
+  public de l'Habitat\nFin estimée : vers 12/2027\, à confirmer avec l'a
+ cheteur\nRéférence à citer : 2024202300018\nDemandez si l'appel d'offr
+ es est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https:/
+ /lotavis.fr/fin-electricite-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Terre d'Opale Habitat- Office public de l'Habitat : co
+ ntrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

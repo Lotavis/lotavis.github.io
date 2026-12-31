@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:778600114-20232023s2143400-2023-10-23-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Caisse primaire d'assurance maladie : contrat bientôt fin
+ i
+DESCRIPTION:Contrat : Maintenance des installations de climatisation des C
+ aisses primaires d'assurance maladie de Bourgogne-Franche-Comté (lot 3)\
+ nAcheteur : Caisse primaire d'assurance maladie\nFin estimée : vers 12/2
+ 027\, à confirmer avec l'acheteur\nRéférence à citer : 20232023S21434
+ 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et s
+ ur quel site.\nFiche : https://lotavis.fr/fin-cvc-71.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Caisse primaire d'assurance maladie : contrat bientôt
+  fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
