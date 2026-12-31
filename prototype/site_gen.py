@@ -3372,7 +3372,8 @@ def visite_txt(ao: dict) -> str:
                            + (", à condition de prévenir l'acheteur avant" if ao.get("_inscription") else "") + "</span>"))
             return ""
         mot, fin = ao["_visite_libre"]
-        quand = ("pour la faire, voir l'avis ou le dossier" if not fin else
+        quand = (("prenez rendez-vous ou inscrivez-vous avant d'y aller, voir l'avis ou le dossier" if ao.get("_inscription") else
+                          "pour la faire, voir l'avis ou le dossier") if not fin else
                  f"la dernière date écrite dans l'avis, le {fin:%d/%m/%Y}, est passée" if fin < date.today() else
                  f"dernière date écrite dans l'avis, le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}"
                  # contrôle n° 75 (Blainville, 26-115978) : rendez-vous à demander par écrit 48 h avant
@@ -3400,7 +3401,8 @@ def visite_txt(ao: dict) -> str:
         if noms and all(miens) and not rects and not {int(m.group(1)) for m in miens} & set(lots):
             autres = visite_du_lot(ao.get("_visite_autres") or "", {int(m.group(1)) for m in miens})
             if autres:      # contrôle n° 66 (Chermignac, 26-116231) : visite facultative à venir, tue sur la fiche du couvreur
-                quand = ("pour la faire, voir l'avis ou le dossier" if not fin else
+                quand = (("prenez rendez-vous ou inscrivez-vous avant d'y aller, voir l'avis ou le dossier" if ao.get("_inscription") else
+                          "pour la faire, voir l'avis ou le dossier") if not fin else
                          f"la dernière date écrite dans l'avis, le {fin:%d/%m/%Y}, est passée" if fin < date.today() else
                          f"dernière date écrite dans l'avis, le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}"
                          + (", à condition de prévenir l'acheteur avant" if ao.get("_inscription") else ""))
