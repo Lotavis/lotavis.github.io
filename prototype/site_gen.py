@@ -4030,8 +4030,16 @@ HEURES_MANQUANTES = {"26-101615": ("2027-01-11", 12, 0),        # Clichy, marche
                      "26-115546": ("2027-01-20", 12, 0),        # Finistère, marches.megalis.bretagne.bzh
                      "26-117884": ("2027-01-15", 23, 59)}       # Bazoches-les-Gallerandes, marches-publics.info
 # La plateforme affiche une date plus tardive, sans avis de report au BOAMP ni au TED. La plus tôt reste affichée, l'autre est dite.
-# Clé, date et heure de la fiche, date de la plateforme. Nevers : 32 jours au lieu de 4 (31/12/2026).
-REPORTS_PLATEFORME = {"26-115915": ("2027-01-04T12:00", "01/02/2027 à 12h00"), "26-113295": ("2027-01-19T12:00", "26/01/2027 à 12h00")}
+# Clé, date et heure de la fiche, date de la plateforme, jour de lecture. Nevers : 32 jours au lieu de 4.
+REPORTS_PLATEFORME = {"26-115915": ("2027-01-04T12:00", "01/02/2027 à 12h00", "31/12/2026"), "26-113295": ("2027-01-19T12:00", "26/01/2027 à 12h00", "31/12/2026"),
+                      "26-118407": ("2027-01-08T12:00", "18/01/2027 à 12h00", "31/12/2026")}      # Capbreton, demat-ampa.fr
+
+
+def reporter(a: dict, maintenant: datetime) -> None:
+    """La date de l'avis est passée, celle de la plateforme non : l'appel reste, à la date de la plateforme, et la fiche dit d'où elle vient."""
+    tard = REPORTS_PLATEFORME.get(a.get("idweb"))
+    if tard and (a.get("datelimitereponse") or "").startswith(tard[0]) and _clos(a, maintenant):
+        a["datelimitereponse"] = datetime.strptime(tard[1], "%d/%m/%Y à %Hh%M").replace(tzinfo=_fuseau(a)).isoformat()
 
 
 def decalage_ecrit(texte: str) -> int | None:
@@ -4133,6 +4141,9 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     tard = REPORTS_PLATEFORME.get(ao.get("idweb"))
     if tard and h and f"{h:%Y-%m-%dT%H:%M}" == tard[0]:
         lim_txt += f"<small>La plateforme de dépôt affiche le {tard[1]} : c'est peut-être reporté, vérifiez-y</small>"
+    elif tard and h and f"{h:%d/%m/%Y à %Hh%M}" == tard[1]:
+        lim_txt += (f"<small>Date lue le {tard[2]} sur la plateforme de dépôt. L'avis disait le {datetime.fromisoformat(tard[0]):%d/%m/%Y} : "
+                    "vérifiez sur la plateforme avant de préparer votre offre</small>")
     # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
     ferme = ""
     if h and h.date() <= date.today():
@@ -5337,6 +5348,8 @@ def charger_ouverts(sources: list) -> dict:
                     if a.get("idweb") in ([lie] if isinstance(lie, str) else lie):
                         a["datelimitereponse"] = r["datelimitereponse"]
         maintenant = datetime.now(timezone.utc)
+        for a in aos:
+            reporter(a, maintenant)
         aos = [a for a in aos if not _clos(a, maintenant) and not _candidatures_closes(a, maintenant)]
         lieux = {a.get("idweb"): lieu_deps(a) for a in aos}   # lu AVANT : la notation retire `donnees`
         chez = {a.get("idweb"): dep_acheteur(a) for a in aos}
