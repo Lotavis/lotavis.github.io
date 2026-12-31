@@ -114,7 +114,7 @@ ul.fiches{list-style:none;margin:0;padding:0}
 .source{font-size:14px;line-height:1.4;color:var(--gris);margin:8px 0 0}
 details>summary{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 .prep{margin-top:6px}.prep[open]{padding-bottom:4px}.prep>summary{font-size:16px}.prep>summary small{display:inline-block;width:100%;text-decoration:none;padding-left:18px;font-weight:400;font-size:14px;color:var(--gris)}
-.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}.gestes+.note{margin-top:10px}
+.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}.gestes+.note{margin-top:10px}#rappel{scroll-margin-top:90px}#rappel:target{border-left:6px solid var(--jaune);padding-left:12px}
 .modele{white-space:pre-wrap;font-size:15px;border:1px dashed var(--gris);padding:12px;margin:6px 0 10px}
 .c.lots .fiches .c{border-width:2px 0 0;grid-template-columns:minmax(0,1fr)}
 .lots .fiches .eph{border-right:0;padding:7px 0;background:none!important;color:inherit!important}.lots .fiches .corps{padding:4px 0 12px}
@@ -142,6 +142,8 @@ h1{font-size:33px;margin:4px 0 7px}h1 span{font-size:22px;margin-top:2px}.lead{f
 
 # Demandé par tous les regards extérieurs du 29/12/2026 : « qui est derrière, et pourquoi c'est gratuit ? »
 QUI = ' <a href="a-propos.html#qui">Qui fait Lotavis, et pourquoi c’est gratuit</a>'
+# Deux regards extérieurs du 31/12/2026 : le rappel d'agenda est « tout en bas de la page, après toutes les fiches ». Le lien y descend.
+RAPPEL_HAUT = '. <a href="#rappel">Un rappel d’agenda pour revenir</a>'
 
 
 def rang(an: int, mois: int) -> int:
@@ -364,7 +366,7 @@ def transformer_avis(s) -> None:
         x.replace_with(x.replace("Pour un autre, la visite", "Pour un autre marché, la visite"))
     preuve = main.select_one(".preuve").extract()
     preuve.string = f"Gratuit, sans inscription. Bulletin officiel (BOAMP), {re.search(r'[0-9/]{10}', preuve.get_text()).group(0)}."
-    preuve.append(BeautifulSoup(QUI, "html.parser"))
+    preuve.append(BeautifulSoup(QUI + (RAPPEL_HAUT if main.select_one("#rappel") else ""), "html.parser"))
     lead.insert_after(preuve)
 
 
@@ -427,7 +429,7 @@ def transformer_fin(s) -> None:
     lead.insert_after(morceau(listes + "</nav>"))
     preuve = main.select_one(".preuve").extract()
     preuve.string = f"Gratuit, sans inscription. Données de l'État, {re.search(r'[0-9/]{10}', preuve.get_text()).group(0)}."
-    preuve.append(BeautifulSoup(QUI, "html.parser"))
+    preuve.append(BeautifulSoup(QUI + (RAPPEL_HAUT if main.select_one("#rappel") else ""), "html.parser"))
     lead.insert_after(preuve)
     if case := main.select_one(".outil.petits label span"):
         k = re.search(r"\((\d+) sur (\d+)\)", case.get_text())

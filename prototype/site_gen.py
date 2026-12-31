@@ -576,7 +576,7 @@ def rappel_page(metier: str, dep: str, fin: bool) -> str:
     AGENDAS.setdefault(f"page-{f}", fichier_agenda(
         f"page-{f}", lundi, f"Lotavis : {quoi}, {COURT[metier].lower()}, {dep_nom(dep)}", f"Voir ce qui est nouveau : {BASE}/{f}.html",
         "FREQ=MONTHLY;BYDAY=1MO" if fin else "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"))
-    return (f'<p class="rappel">Cette liste est refaite chaque jour. Pour penser à repasser : <a href="agenda/page-{f}.ics">un rappel dans mon agenda</a>, '
+    return (f'<p class="rappel" id="rappel">Cette liste est refaite chaque jour. Pour penser à repasser : <a href="agenda/page-{f}.ics">un rappel dans mon agenda</a>, '
             f'{"le premier lundi du mois" if fin else "un lundi sur deux"}. Sans compte ni e-mail.</p>')
 
 
@@ -5768,11 +5768,10 @@ def main() -> None:
                         f'<p class="note">Ordre des fiches : {ordre}.</p>' if ordre and (len(items) > PEU_DE_FICHES or not ordre.startswith("par date")) else "")
                      + groupes
                      + (f'<h2 id="gros">{"Gros marchés" if len(grands) > 1 else "Gros marché"} ({len(grands)})</h2>'
-                        f'<p class="aide">Plus de {euro(GROS_MARCHE)}, par an pour un contrat qui dure ou au total pour un chantier, d\'après le montant '
+                        f'<p class="aide">Plus de {euro(GROS_MARCHE)}, par an ou pour tout le chantier, d\'après le montant '
                         "estimé par l'acheteur. Difficile à prendre seul : à viser en groupement ou en sous-traitance."
                         # regard extérieur (24/12, Eybens) : « aucun montant : d'où ça sort ? » 31 avis rangés sur une moyenne
-                        + (" Quand la fiche ne donne pas le montant de votre lot, le classement repose sur une moyenne par lot ou un plafond : "
-                           "votre lot peut être plus petit."
+                        + (" Sans montant pour votre lot, nous comptons une moyenne ou un plafond : il peut être plus petit."
                            if any(not re.search(MONTANT_AFFICHE, card_ouvert(a)) for a in grands) else "") + "</p>"
                         '<ul class="fiches">' + "".join(card_ouvert(a, dep) for a in grands) + "</ul>" if grands else "")
                      + ("<p class=\"note\">« Au plus » et « Maximum » : l'acheteur commande selon ses besoins, sans dépasser cette somme. "
