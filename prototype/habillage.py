@@ -248,7 +248,7 @@ def habiller(li) -> None:
     noms = [n for n, oui in dit if oui] or ["adresse de l'acheteur"]
     if a_ranger:
         tete = (noms[0].capitalize() if len(noms) == 1 else
-                f'{"Préparer l’appel" if gestes else "Joindre l’acheteur"}<small>{", ".join(noms).capitalize()}</small>')
+                f'{"Joindre l’acheteur" if not gestes else "Préparer l’appel" if gestes.select_one("a[href^=tel]") else "Préparer l’e-mail"}<small>{", ".join(noms).capitalize()}</small>')
         prep = morceau(f'<details class="prep"><summary>{tete}</summary></details>')
         # regard extérieur (29/12, électricien) : « les conseils sont cachés sous deux ouvertures, je risque d'appeler sans les lire »
         dire = lambda x: x.name == "details" and "Que dire" in x.summary.get_text()
@@ -456,7 +456,7 @@ CSS_CARTE = """
 .p0{--p:var(--gris);color:var(--gris);border-width:1px!important}
 .p1{--p:var(--p1);background:var(--p);color:var(--encre)}.p2{--p:var(--p2);background:var(--p);color:var(--encre)}
 .p3{--p:var(--p3);background:var(--p);color:var(--papier)}.p4{--p:var(--p4);background:var(--p);color:var(--papier)}
-@media(prefers-color-scheme:dark){.carte,.paliers{--p1:#35322c!important;--p2:#5a554b!important;--p3:#b3ad9f!important;--p4:#F4F1EA!important}}
+@media(prefers-color-scheme:dark){.carte,.paliers{--p1:#4a463d!important;--p2:#726b5e!important;--p3:#b3ad9f!important;--p4:#F4F1EA!important}}
 .mer a:hover{background:var(--jaune);color:#161513;border-color:var(--encre)}
 /* une recherche tapée remplace la carte par ses résultats, juste dessous */
 main:has(#q:not(:placeholder-shown)) .bloc-carte{display:none}
@@ -608,7 +608,7 @@ def transformer_accueil(page: str) -> str:
                                                                         ("", "n", "6 mois et plus")) if cl in couleurs)
     main.select_one("#go").find_next_sibling("p").insert_after(morceau(
         f'<h2>Le planning des contrats qui finissent</h2><div class="pays"><div class="frise" role="img" aria-label="Contrats qui se terminent, par mois. {dit}.">'
-        f'{"".join(cases)}</div><p class="legende"><span>Nombre de contrats d\'entretien par mois de fin, toute la France, cinq métiers.</span>{legende}</p></div>'))
+        f'{"".join(cases)}</div><p class="legende"><span>Nombre de contrats d\'entretien par mois de fin, toute la France, cinq métiers. Ceux qui finissent dans moins de deux mois n\'y sont pas : l\'appel d\'offres est en général déjà paru.</span>{legende}</p></div>'))
     del pays["data-mois"]
     main.select_one("p > a.btn").parent["class"] = "suite"
     haut(s)

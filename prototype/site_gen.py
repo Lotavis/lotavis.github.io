@@ -453,6 +453,9 @@ def texte_message(c: dict) -> str:
     return texte
 
 
+AUTRES_CONTRATS = "Cet acheteur a d'autres contrats sur cette page : parlez-en dans le même coup de téléphone."
+
+
 def quoi_dire(c: dict) -> str:
     """Regard extérieur du 23/12 (couvreur, Saumur) : « j'appelle, et je dis quoi ? » Le message écrit ne se lit pas
     à voix haute."""
@@ -478,7 +481,7 @@ def quoi_dire(c: dict) -> str:
             "termine-t-il ? Comptez-vous le relancer, et sur quelle plateforme ? »\n\n"
             + ("" if (coordonnees_contrat(c) or {}).get("mel_avis") else
                "Demandez aussi un e-mail direct : vous y enverrez le message prêt, plus bas. ") +
-            "Cet acheteur a d'autres contrats sur cette page ? Parlez-en dans le même coup de téléphone.</p></details>")
+            AUTRES_CONTRATS + "</p></details>")
 
 
 def deja_ouvert(c: dict) -> bool:
@@ -554,7 +557,7 @@ def rappel_agenda(c: dict, titre: str, acheteur: str) -> str:
     AGENDAS.setdefault(cle, fichier_agenda(cle, jour, f"Appeler {acheteur} : contrat bientôt fini", notes))
     # même regard : « j'appelle maintenant, comme dit le haut de page, ou j'attends avril ? » Le rappel vient après l'appel.
     six = (premiere_fin(c) - jour).days > 170
-    return (f'<p class="rappel">Déjà appelé ? <a href="agenda/{cle}.ics">Mettre un rappel dans mon agenda</a> : le {jour:%d/%m/%Y}'
+    return (f'<p class="rappel">{"Déjà appelé" if tel else "Déjà écrit"} ? <a href="agenda/{cle}.ics">Mettre un rappel dans mon agenda</a> : le {jour:%d/%m/%Y}'
             f'{", six mois avant la fin" if six else ""}, pour voir si l\'appel d\'offres est paru.</p>')
 
 
@@ -579,7 +582,7 @@ def fichier_agenda(cle: str, jour: date, resume: str, notes: str) -> bytes:
 
 # Fautes de frappe recopiées des avis (regard extérieur du 24/12 : « textes mal relus »). Trouvées en comparant chaque mot
 # rare des fiches aux mots fréquents, puis relues une par une.
-FAUTES = {"plublic": "public", "industtriel": "industriel", "chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
+FAUTES = {"focntionnement": "fonctionnement", "plublic": "public", "industtriel": "industriel", "chmabres": "chambres", "aluminuim": "aluminium", "aluminum": "aluminium", "batiement": "bâtiment", "bâtiement": "bâtiment",
           "bâtimiments": "bâtiments", "batimiments": "bâtiments", "cimatisation": "climatisation",
           "climatisaiton": "climatisation", "extention": "extension", "maintenace": "maintenance",
           "ventilaiton": "ventilation", "revêtemets": "revêtements", "ravaux": "travaux",
@@ -1492,7 +1495,7 @@ def bloc_contact(c: dict, place: str = "fiche") -> str:
             source = (f'<a href="https://www.boamp.fr/pages/avis/?q=idweb:{esc(co["idweb"])}" target="_blank" rel="noopener">'
                       f'un de ses avis officiels ↗</a>, paru le {datetime.fromisoformat(co["paru"]):%d/%m/%Y}')
         out += ('<p class="source">'
-                + (f'{quoi} : demandez le service technique ou le service des marchés. Source : {source}{quand}.' if tel or not mel_avis else "")
+                + (f'{quoi} : {"demandez" if tel else "adressez-vous au"} {"le " if tel else ""}service technique ou {"le" if tel else "au"} service des marchés. Source : {source}{quand}.' if tel or not mel_avis else "")
                 + (" " if tel and mel_avis else "") + du_service
                 + (" Avant d'envoyer l'e-mail, complétez les mots entre [crochets]." if courriel else "") + "</p>")
         if tel and not deja_ouvert(c):
@@ -2782,6 +2785,13 @@ def annonce_deja_vue(contrats: list) -> bool:
 def une_seule_fois(corps: str) -> str:
     """Les deux phrases sur la plateforme restent sur la première fiche de la page seulement (regard extérieur du 24/12 :
     « répétée à chaque fiche » ; mesuré : 1 797 fois sur 396 pages, jusqu'à 21 fois sur une page)."""
+    # deux regards extérieurs (29 et 31/12) : « d'autres contrats sur cette page ? » alors que l'acheteur n'en a qu'un
+    morceaux = re.split(rf"({re.escape(AUTRES_CONTRATS)})", corps)
+    for i in range(1, len(morceaux), 2):
+        tels = re.findall(r'href="(tel:\d+)"', "".join(morceaux[:i]))
+        if not tels or len(re.findall(rf'href="{tels[-1]}"', corps)) < 2:
+            morceaux[i] = ""
+    corps = "".join(morceaux)
     for phrase in REPETEES:
         tete, sep, suite = corps.partition(phrase)
         corps = tete + sep + suite.replace(phrase, "")
@@ -2806,20 +2816,32 @@ def une_seule_fois(corps: str) -> str:
 PLATEFORMES = re.compile(r"(?:^|\.)(?:marches-publics\.gouv\.fr|marches-publics\.info|aws-achat\.info|e-marchespublics\.com|marches\.maximilien\.fr|marchespublics596280\.fr|"
                          r"marches\.megalis\.bretagne\.bzh|demat-ampa\.fr|marches\.ternum-bfc\.fr|webmarche\.solaere\.recia\.fr|klekoon\.com|"
                          r"marchespublics\.paysdelaloire\.fr|mpe\.mairie-marseille\.fr|marchespublics\.nantesmetropole\.fr|eguadeloupe\.com|"
-                         r"profilacheteur\.meuse\.fr|plateforme\.alsacemarchespublics\.eu|xmarches\.fr)$")      # xmarches.fr : 13 liens sur 13 ouverts le 31/12/2026
+                         r"profilacheteur\.meuse\.fr|plateforme\.alsacemarchespublics\.eu|xmarches\.fr|achatpublic\.com)$")      # ouverts le 31/12/2026 : xmarches.fr, 13 bons liens sur 13 ; achatpublic.com, 42 sur 42
 # Contrôle n° 78 : 42 avis sans adresse affichée, lus un par un le 30/12/2026 ; 40 en donnent une, sur ces plateformes
-PLATEFORMES_SANS_LIEN = re.compile(r"(?:^|\.)(?:achatpublic\.com|marches-securises\.fr|safetender\.com|megalis\.bretagne\.bzh|bretagne-marchespublics\.com|"
+PLATEFORMES_SANS_LIEN = re.compile(r"(?:^|\.)(?:marches-securises\.fr|safetender\.com|megalis\.bretagne\.bzh|bretagne-marchespublics\.com|"
                                    r"marchesonline\.com|centreofficielles\.com|centraledesmarches\.com|alsacemarchespublics\.eu|maximilien\.fr|"
                                    r"eadministration\.lafibre64\.fr|ariarepro\.fr|amf28\.org|coyelaforet\.com|marches-publics\.regionreunion\.com)$|^marchespublics[.-]")
 # adresse mal écrite dans la case (« marches-public.gouv.fr », « gouv..fr »), juste dans le texte de l'avis
-DOSSIERS_LUS = {"26-111299": ("", "marches-publics.gouv.fr"), "26-121811": ("", "marches-publics.gouv.fr"),
+DOSSIERS_LUS = {     # pages ouvertes le 31/12/2026, sauf adresse vide
+                # Région Auvergne-Rhône-Alpes : l'adresse n'est que dans la case « EndpointID » (contrôle n° 92)
+                "26-111095": ("https://www.achatpublic.com/sdm/ent2/gen/ficheCsl.action?PCSLID=CSL_2026_QktnGQFEzm", "achatpublic.com"),
+                # Pantin : l'avis cite aussi une consultation close le 21/12 ; celle-ci est ouverte jusqu'au 26/01/2027
+                "26-124877": ("https://www.achatpublic.com/sdm/ent2/gen/ficheCsl.action?PCSLID=CSL_2026_ray4oBu7_F", "achatpublic.com"),
+                "26-119329": ("https://marchespublics.ampmetropole.fr/entreprise/consultation/510482?orgAcronyme=t5y", "marchespublics.ampmetropole.fr"),
+                "26-113821": ("https://marchespublics.ampmetropole.fr/entreprise/consultation/510879?orgAcronyme=t5y", "marchespublics.ampmetropole.fr"),
+                "26-120977": ("https://api.publication.marchesonline.com/externe/apc-consultation-access?consultation_id=4105440", "marchesonline.com"),
+                "26-118325": ("https://www.klekoon.com/detail-consultation/93902/1", "klekoon.com"),
+                "26-118344": ("https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematent.login&type=Dce&Idm=1914062", "marches-publics.info"),
                 # Caussade : l'adresse de l'avis, marchespublics82.com, est devenue un blog ; page ouverte le 31/12/2026, même référence, même date
                 "26-116627": ("https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematent.login&type=Dce&Idm=1909451", "marches-publics.info"),
-                "26-123547": ("", "marches-publics.gouv.fr"),      # « www.marchepublics.gouv.fr »
                 "26-119011": ("", "klekoon.com"), "26-121324": ("", "marches-publics.gouv.fr"),      # même CHU de Lyon
-                "26-124605": ("", "marches-publics.gouv.fr")}      # la case donne chu-lyon.fr, le texte « notre profil acheteur : Place »
+                "26-124605": ("", "marches-publics.gouv.fr"),      # la case donne chu-lyon.fr, le texte « notre profil acheteur : Place »
+                }
 # L'avis de Saint-Denis ne donne que le site de la ville ; dossier trouvé le 31/12/2026 sur une plateforme, sous un autre numéro (contrôle n° 91)
 DOSSIERS_AUTRE_NUMERO = {"26-123742": ("marches.maximilien.fr", "2600064")}
+# L'avis ne donne que l'accueil de la plateforme : lien vers la recherche de sa référence. {avis: [site, référence]}, écrit après avoir
+# vérifié que la recherche rend une seule consultation, du même titre (outils/dossiers_recherche.py, 31/12/2026).
+DOSSIERS_CHERCHES = json.loads((Path(__file__).parent / "dossiers_recherche.json").read_text())
 CASES_DOSSIER = ("/urlDocConsul", "cac:CallForTendersDocumentReference/cac:Attachment/cac:ExternalReference/cbc:URI", "/urlProfilAch",
                  "/urlProfilAcheteur", "cbc:BuyerProfileURI")
 
@@ -2837,6 +2859,9 @@ def adresse_dossier(ao: dict) -> tuple | None:
     # « www.marches-securises.fr » sans « https:// » (7 avis)
     feuilles = [(c, re.sub(r"(?i)^www\.", "https://www.", html.unescape(v.strip()))) for c, v in _feuilles(d)
                 if v and re.match(r"\s*(?:https?://|www\.)", v, re.I)]
+    # achatpublic.com : deux écritures du même dossier dans un avis (« ent_detail.do », « ficheCsl.action ») ne font qu'un lien
+    feuilles = [(c, "https://www.achatpublic.com/sdm/ent2/gen/ficheCsl.action?PCSLID=" + m[1])
+                if (m := re.match(r"https?://(?:[\w-]+\.)*achatpublic\.com/.*[?&]PCSLID=([\w-]+)", v)) else (c, v) for c, v in feuilles]
     liens, noms = [], []
     for case in CASES_DOSSIER:
         for u in (v for c, v in feuilles if c.endswith(case)):
@@ -2852,6 +2877,17 @@ def adresse_dossier(ao: dict) -> tuple | None:
                 noms.append(hote)
     if len({u for u, _ in liens}) == 1:
         return liens[0]
+    if not liens:
+        # l'adresse n'est que dans une autre case ou dans une phrase de l'avis (marches-publics.gouv.fr, 8 avis ouverts le 31/12/2026)
+        numeros = set(re.findall(r"(?i)marches-publics\.(?:finances\.rie\.)?gouv\.fr/\S{0,60}?AllCons&id=(\d{5,})&orgAcronyme=(\w+)",
+                                 html.unescape(html.unescape(json.dumps(d, ensure_ascii=False)))))
+        if len(numeros) == 1:
+            numero, sigle = numeros.pop()
+            return (f"https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&id={numero}&orgAcronyme={sigle}",
+                    "marches-publics.gouv.fr")
+        if ao.get("idweb") in DOSSIERS_CHERCHES:
+            site, ref = DOSSIERS_CHERCHES[ao["idweb"]]
+            return (f"https://{site}/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&keyWord={urllib.parse.quote(ref)}", site.removeprefix("www."))
     return ("", noms[0]) if noms else None
 
 
@@ -3188,11 +3224,17 @@ _MOIS_SIMPLES = "janvier fevrier mars avril mai juin juillet aout septembre octo
 _H = r"(\d{1,2}) ?(?:h(?:eures?)?|:) ?(\d\d)?(?!\d)"
 
 
+# L'heure est dite une fois pour toutes les dates de visite (contrôle n° 92)
+HEURES_VISITE_LUES = {"26-125526": " à 14h00",      # « Heure : 14h00 pour les deux visites »
+                      "26-123219": " à 10h00"}      # « 4 visites : 04/01/2027, 11/01/2027, 18/01/2027, 25/01/2027. Rendez-vous à 10h00 »
+
+
 def heure_visite(texte: str, fin) -> str:
     """« à 14h00 », « de 10h00 à 12h00 », « heures dans l'avis » ou rien, pour la dernière date de visite. Regard extérieur du
     27/12 (électricien, Simandres) : « pas d'heure, alors que la plateforme donne 14h : je peux venir le matin pour rien »."""
     t = re.sub(r"\s+", " ", sans_accent(_texte_visite(texte))).lower()
-    jour = (rf"(?<![\d/])(?:{fin:%d}/{fin:%m}/(?:{fin:%Y}|{fin:%y})(?!\d)|0?{fin.day}(?:er)? {_MOIS_SIMPLES[fin.month - 1]}(?: {fin:%Y})?)")
+    # « 5/01/2027 à 10h00 » (26-118482) et « vendredi 08/01 de 13h30 à 15h00 » (26-117390) n'étaient pas lus (contrôle n° 92)
+    jour = (rf"(?<![\d/])(?:0?{fin.day}/0?{fin.month}(?:/(?:{fin:%Y}|{fin:%y}))?(?![\d/])|0?{fin.day}(?:er)? {_MOIS_SIMPLES[fin.month - 1]}(?: {fin:%Y})?)")
     lues, vagues = set(), False
     for m in re.finditer(jour, t):
         if re.search(r"(?:au plus tard|avant|jusqu.au|limite[^.|]{0,20}|inscri[^.|]{0,40}) (?:le |au )?(?:\w+ )?$", t[max(0, m.start() - 60):m.start()]):
@@ -3204,7 +3246,7 @@ def heure_visite(texte: str, fin) -> str:
         g = [x or "00" if i % 2 else x for i, x in enumerate(h.groups())]
         def dit(i): return f"{int(g[i]):02d}h{g[i + 1]}"
         lues.add(f"à partir de {dit(0)}" if g[0] else f"de {dit(2)} à {dit(4)}" if g[2] else f"à {dit(6)}")
-        vagues |= bool(re.match(r"[ ,]*(?:/|-|ou\b|et (?:a |de )?\d|et/ou|puis|pour le|a (?!l|la)\w* ?\d)", suite[h.end():]))
+        vagues |= bool(re.match(r"[ ,]*(?:/|-(?! ?\d{1,3},? (?:bis |ter )?(?:rue|avenue|place|bd|boulevard|route|chemin|allee))|ou\b|et (?:a |de )?\d|et/ou|puis|pour le|a (?!l|la)\w* ?\d)", suite[h.end():]))
     if not lues:
         return ""
     return f" {lues.pop()}" if len(lues) == 1 and not vagues else " (heures dans l'avis)"
@@ -3362,6 +3404,8 @@ def visite_txt(ao: dict) -> str:
             + (". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else "") + "</span>")
 
 
+# Visite obligatoire, sauf si l'offre établit « par tout autre moyen » qu'on connaît le site (contrôle n° 92) : 2 avis, lus en entier
+VISITES_DISPENSE = {"26-113152", "26-116696"}
 _INSCRIPTION = re.compile(r"(?i)à l['’]improviste|\bs['’]\s?(?:inscri|enregistr)|\binscriptions?\b(?! (?:au|sur (?:un|le|l.un des)|à (?:un|l.un des)) (?:registre|r[ôo]le|tableau|ordre|répertoire))|contacter préalablement|\bdemandes? de visite|"
                           r"(?:confirm|indiqu)er (?:leur|votre|sa) (?:présence|venue|participation)|confirmation de (?:leur |votre |sa )?présence|prévenir au moins|"
                           r"(?:prise|prendre|prendront|fixer|demand\w*)(?: \w+){0,2} (?:de |d['’])?(?:un )?(?:rendez.?vous|rdv)|"
@@ -3996,7 +4040,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     ref_txt = (f'<p class="note">Référence de l\'acheteur : <strong>{esc(ref)}</strong>.' if ref else "")
     if hote and not lien:
         ref_txt = (ref_txt or '<p class="note">') + f" Le dossier se télécharge sur {esc(hote)} : " + (
-            "cherchez-y cette référence." if ref and ao.get("idweb") in DOSSIERS_LUS else "le lien est dans l'avis officiel.")
+            f"cherchez-y {'cette référence ou ' if ref else ''}le nom de l’acheteur.")
     elif ref and not lien:
         autre = DOSSIERS_AUTRE_NUMERO.get(ao.get("idweb"))
         ref_txt += f" Le dossier se télécharge sur {autre[0]}, sous le numéro {autre[1]}." if autre else REPETEES[0]
@@ -4022,6 +4066,8 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
             rect += ('<span class="tag fort">D\'abord une candidature : l\'acheteur invite ensuite les entreprises retenues '
                      "à remettre une offre</span>")
         visite = visite_txt(ao)
+        if visite and ao.get("idweb") in VISITES_DISPENSE:
+            visite += '<span class="tag">Vous connaissez déjà le site ? L\'avis accepte que vous le prouviez dans votre offre à la place de la visite</span>'
         rect += visite
         if visite and ao.get("_visite") and ao.get("_case_non"):
             rect += '<span class="tag">Une case de l\'avis dit « non » pour la visite, son texte la dit obligatoire : suivez le texte</span>'
@@ -4520,6 +4566,7 @@ OBJETS_COUPES = {
     "26-121936": "Construction de trois immeubles collectifs, quartier de Gourgan à Rodez",
     "26-120891": "Restructuration et reconstruction de l'EHPAD et de l'USLD Saint-Nicolas du CHU d'Angers, lots 5, 7, 8, 14 et 22",
     # Contrôle n° 88 : le titre n'était qu'une adresse (« 11 RUE DU PROLETARIAT-ANCIEN COUVENT DES TRINITAIRES »), l'objet est dans la description
+    "26-125966": "Quai de transfert de Teghime : couverture métallique, alvéoles de stockage et génie civil pour le tri des déchets",
     "26-116184": "Consolidation structurelle de l'immeuble du 11 rue du Prolétariat, ancien couvent des Trinitaires",
     "26-121731": "Travaux d'entretien, de maintenance et de réparation des bâtiments de la CAF du Val-d'Oise, accords-cadres à bons de commande",
     # Contrôle n° 68 : titres corrigés par l'acheteur (rectificatifs 26-122736 et 26-118004)
@@ -4881,7 +4928,9 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
 
 
 # Visite obligatoire dont le jour change selon le lot, lue dans l'avis : (avis, métier) -> (jour, heure). CHU de Clermont-Ferrand.
-VISITES_LUES = {("26-116335", "electricite"): (date(2027, 1, 8), " inclus"),        # Antibes : « jusqu'au vendredi 08 janvier 2027 inclus » (n° 76)
+VISITES_LUES = {# Teghime : sur rendez-vous, « au moins 48h00 avant la date limite », qui est le 28/01/2027 à 13h00 ; lu le 31/12/2026
+                ("26-125966", "couverture"): (date(2027, 1, 26), " à 13h00, à condition de prévenir l'acheteur avant"),
+                ("26-116335", "electricite"): (date(2027, 1, 8), " inclus"),        # Antibes : « jusqu'au vendredi 08 janvier 2027 inclus » (n° 76)
                 ("26-116184", "couverture"): (date(2026, 10, 7), " à 09h00"),       # Tarascon, contrôle n° 86
                 ("26-118158", "cvc"): (date(2027, 1, 7), " à 10h00"), ("26-118158", "electricite"): (date(2027, 1, 5), " à 10h00"),
                 ("26-118158", "menuiserie"): (date(2027, 1, 8), " à 10h00"), ("26-118158", "peinture"): (date(2027, 1, 8), " à 10h00")}
@@ -5054,6 +5103,7 @@ LOTS_HORS_METIER = {       # le lot porte un mot du métier, le chantier est d'u
     ("26-124853", "couverture"),                                       # fond de bassin de piscine
     ("26-125434", "couverture"), ("26-125434", "peinture"),            # arches d'un pont de la RN 19
     ("26-109264", "electricite"), ("26-124327", "electricite"),        # clôtures et portails ; entretien de voirie
+    ("26-123443", "electricite"),                                      # Meyzieu, lot 2 : chauffage « gaz, électrique, aérothermie » ; reste en chauffage
 }
 AVIS_HORS_SUJET = {"26-124903",
                    "26-124172",      # Lyon, pont de l'Université : charpente métallique et plomb sous confinement, 13 M€ en un lot (contrôle n° 76)
@@ -5258,7 +5308,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_visite_an_debut"] = debuts_visite.get(a.get("idweb"))
             a["_visite_an_heure"] = heure_visite(textes[a.get("idweb")], a["_visite_an"]) if a["_visite_an"] else ""
             jour_visite = (a["_visite"] or a["_visite_libre"] or (None, a["_visite_dite"]))[1]
-            a["_heure_visite"] = heure_visite(textes[a.get("idweb")], jour_visite) if jour_visite else ""
+            a["_heure_visite"] = (HEURES_VISITE_LUES.get(a.get("idweb")) or heure_visite(textes[a.get("idweb")], jour_visite)) if jour_visite else ""
             if (a.get("idweb"), metier) in VISITES_LUES:        # une date par lot
                 jour_visite, a["_heure_visite"] = VISITES_LUES[a["idweb"], metier]
                 a["_visite"] = (VISITES_LOTS_METIER.get((a["idweb"], metier), False), jour_visite)
@@ -5779,7 +5829,7 @@ GUIDE = """
 l'annuaire officiel de l'administration ou un avis récent de l'acheteur les donne : demandez l'un de ces deux services. Dans une petite commune, écrivez au secrétariat de mairie.</p>
 
 <h2 id="message">2. Présentez-vous en quelques lignes</h2>
-<p>Sur presque toutes les fiches de contrats, ce message est déjà rempli : dépliez « Préparer l'appel » ou « Joindre l'acheteur », puis « Lire ou copier le message prêt ».
+<p>Sur presque toutes les fiches de contrats, ce message est déjà rempli : dépliez « Préparer l'appel », « Préparer l'e-mail » ou « Joindre l'acheteur », puis « Lire ou copier le message prêt ».
 Complétez les mots entre [crochets] : votre nom, votre ville, deux chantiers comparables (un chantier
 chez un particulier ou une entreprise convient, si vous n'avez jamais travaillé pour une mairie). Gardez à portée de main vos
 qualifications (Qualibat, Qualifelec, RGE…) et votre attestation d'assurance : l'acheteur peut vous les demander.</p>

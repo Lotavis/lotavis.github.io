@@ -243,7 +243,7 @@ def texte_corrige(donnees) -> str:
         elif isinstance(o, list):
             for v in o:
                 lire_(v, cle)
-        elif cle in ("infosRectif", "rubrique", "auLieuDe", "lire", "efbc:ChangeDescription") and o:
+        elif cle in ("infosRectif", "rubrique", "auLieuDe", "lire", "ajouter", "efbc:ChangeDescription") and o:
             out.append(re.sub(r"\s+", " ", html.unescape(str(o))).strip())
     lire_(d)
     return " | ".join(out)[:3000]

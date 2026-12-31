@@ -875,6 +875,8 @@ TITULAIRES_LUS = {
 # Date de fin écrite dans l'avis, quand elle tombe un autre mois que signature + durée (contrôle n° 50 : le contrat commence
 # souvent après la signature). 420 contrats comparés à leur avis.
 FINS_LUES = {
+    # Ardèche, chauffage : « au maximum le 30/06/2027 » (23-52659, contrôle n° 92) ; le suivant commence le 01/07/2027 (26-124850)
+    **{("220700017", f"2023B0{n}"): "2027-06-30" for n in (58, 61, 62)},
     ("212400378", "2023MA230071"): "2027-06-30",         # Bergerac : 3 ans et 9 mois à compter du 1er octobre 2023 (23-55029, contrôle n° 86)
     ("362801011", "2022umvpp0000000"): "2027-12-31",     # Vivest : 3 ans fermes « à compter du 1er janvier 2023 », puis 2 ans (471714-2022, contrôle n° 84)
     ("413782509", "24S"): "2027-06-30",                  # Vallon Vert (626112-2024)
@@ -1447,6 +1449,7 @@ FINS_LUES.update({**{("217806405", r): "2027-05-01" for r in "20232023082 202320
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
+    ("2023_033", "26-125967"),      # SDIS 06 : travaux d'électricité sans suite ; le contrat affiché porte sur les onduleurs
     # Lus le 28/12/2026 : extension et climatiseurs de l'IRD, pas le chauffage ; chaudières individuelles et réhabilitation, pas la ventilation
     ("20232023S1291800", "26-36403"), ("20232023S1291800", "26-108824"),
     ("2023-9162", "26-20993"), ("2023-9163-01", "26-20993"), ("2023-9163-01", "26-99442"),
