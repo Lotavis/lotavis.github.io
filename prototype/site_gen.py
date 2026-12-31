@@ -2830,7 +2830,9 @@ def une_seule_fois(corps: str) -> str:
     morceaux = re.split(rf"({re.escape(AUTRES_CONTRATS)})", corps)
     for i in range(1, len(morceaux), 2):
         tels = re.findall(r'href="(tel:\d+)"', "".join(morceaux[:i]))
-        if not tels or len(re.findall(rf'href="{tels[-1]}"', corps)) < 2:
+        # Nord, 31/12/2026 : l'agence d'un groupe répond pour deux bailleurs, qui ont chacun un autre contrat sous un autre numéro
+        qui = [m[1].split(" · ")[0] for x in re.split('<li class="c[ "]', corps)[1:] if tels and f'href="{tels[-1]}"' in x and (m := re.search(r'class="qui">([^<]*)', x))]
+        if not tels or len(re.findall(rf'href="{tels[-1]}"', corps)) < 2 or len(set(qui)) == len(qui) > 1:
             morceaux[i] = ""
     corps = "".join(morceaux)
     for phrase in REPETEES:
