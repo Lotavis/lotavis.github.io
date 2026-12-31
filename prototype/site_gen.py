@@ -3272,6 +3272,7 @@ _H = r"(\d{1,2}) ?(?:h(?:eures?)?|:) ?(\d\d)?(?!\d)"
 # L'heure est dite une fois pour toutes les dates de visite (contrôle n° 92)
 HEURES_VISITE_LUES = {# Pleyel : « en confirmant leur présence […] via le portail Maximilien au plus tard 5 jours avant »
                       "26-122495": " à 09h00, à condition de confirmer sur la plateforme au moins 5 jours avant",
+                      "26-122535": " à 10h30",      # « le mardi 12 janvier 2027 à 10h30 et le mardi 19 janvier 2027 à 10h30 »
                       "26-125526": " à 14h00",      # « Heure : 14h00 pour les deux visites »
                       "26-123219": " à 10h00"}      # « 4 visites : 04/01/2027, 11/01/2027, 18/01/2027, 25/01/2027. Rendez-vous à 10h00 »
 
@@ -3367,7 +3368,8 @@ def visite_txt(ao: dict) -> str:
                 fin = ao["_visite_dite"]
                 return ('<span class="tag">Visite du site annoncée, l\'avis ne dit pas si elle est obligatoire : '
                         + (f"la dernière date écrite, le {fin:%d/%m/%Y}, est passée. Demandez à l'acheteur avant de répondre</span>"
-                           if fin < date.today() else f"dernière date le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}</span>"))
+                           if fin < date.today() else f"dernière date le {fin:%d/%m/%Y}{ao.get('_heure_visite') or ''}"
+                           + (", à condition de prévenir l'acheteur avant" if ao.get("_inscription") else "") + "</span>"))
             return ""
         mot, fin = ao["_visite_libre"]
         quand = ("pour la faire, voir l'avis ou le dossier" if not fin else
@@ -3455,8 +3457,11 @@ def visite_txt(ao: dict) -> str:
 VISITES_DISPENSE = {"26-113152", "26-116696"}
 _INSCRIPTION = re.compile(r"(?i)à l['’]improviste|\bs['’]\s?(?:inscri|enregistr)|\binscriptions?\b(?! (?:au|sur (?:un|le|l.un des)|à (?:un|l.un des)) (?:registre|r[ôo]le|tableau|ordre|répertoire))|contacter préalablement|\bdemandes? de visite|"
                           r"(?:confirm|indiqu)er (?:leur|votre|sa) (?:présence|venue|participation)|confirmation de (?:leur |votre |sa )?présence|prévenir au moins|"
-                          r"(?:prise|prendre|prendront|fixer|demand\w*)(?: \w+){0,2} (?:de |d['’])?(?:un )?(?:rendez.?vous|rdv)|"
-                          r"(?:sur|par) (?:prise de )?(?:rendez.?vous|rdv)|(?:prendre|prendront) (?:contact|attache)")
+                          r"(?:prise|prendre|prendront|prennent|fixer|demand\w*)(?: \w+){0,2} (?:de |d['’])?(?:un )?(?:rendez.?vous|rdv)|"
+                          r"(?:sur|par) (?:prise de )?(?:rendez.?vous|rdv)|(?:prendre|prendront|prennent) (?:contact|attache)|"
+                          # lus le 31/12/2026 : Drancy, Saint-Cyprien, Vénissieux, Angoulême, Toulouse
+                          r"confirmation préalable|(?:rendez.?vous|rdv)[^.:;]{0,25}(?:à prendre|(?:être|sera|seront) pris)|"
+                          r"contact (?:doit|devra) être pris|visite (?:devra|doit) être programmée avec")
 
 
 # Regard extérieur du 31/12/2026 (IEP de Rennes, 26-122291) : « Attestation de visite signée à joindre à l'offre », que la fiche
@@ -4849,7 +4854,8 @@ _JOUR_SEMAINE = r"(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi)s?\s+)?"
 _DATES_VISITE = re.compile(
     r"(?<![\d/])(?P<jn>\d{1,2})/(?P<mn>\d{1,2})/(?P<an>\d{4}|\d{2})(?!\d)|"
     r"(?:\ble |\bles |\bet |di )(?P<jc>\d{1,2})/(?P<mc>\d{1,2})(?![\d/])|"        # « PSE 1/2 » n'est pas une date
-    r"(?<!\d)(?P<js>\d{1,2}(?:er)?(?:\s*(?:,|/|et/ou|et|ou|et/ ou)\s*(?:le\s+)?" + _JOUR_SEMAINE + r"\d{1,2}(?:er)?)*)\s+"
+    # « à 10h30 et le mardi 19 janvier » (26-122535) : 30 sont des minutes, pas un jour
+    r"(?<!\d)(?<!\dh)(?<!\dh )(?<!\d h )(?<!\d:)(?P<js>\d{1,2}(?:er)?(?:\s*(?:,|/|et/ou|et|ou|et/ ou)\s*(?:le\s+)?" + _JOUR_SEMAINE + r"\d{1,2}(?:er)?)*)\s+"
     r"(?P<ml>janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\b(?:\s+(?P<al>\d{4}))?")
 # ce qui suit une phrase sur la visite et date autre chose
 _FIN_VISITE = re.compile(r"question|demarrage|debut des travaux|periode de preparation|remise des offres|reception des offres|"
