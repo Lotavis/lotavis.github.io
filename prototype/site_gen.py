@@ -3270,7 +3270,9 @@ _H = r"(\d{1,2}) ?(?:h(?:eures?)?|:) ?(\d\d)?(?!\d)"
 
 
 # L'heure est dite une fois pour toutes les dates de visite (contrôle n° 92)
-HEURES_VISITE_LUES = {"26-125526": " à 14h00",      # « Heure : 14h00 pour les deux visites »
+HEURES_VISITE_LUES = {# Pleyel : « en confirmant leur présence […] via le portail Maximilien au plus tard 5 jours avant »
+                      "26-122495": " à 09h00, à condition de confirmer sur la plateforme au moins 5 jours avant",
+                      "26-125526": " à 14h00",      # « Heure : 14h00 pour les deux visites »
                       "26-123219": " à 10h00"}      # « 4 visites : 04/01/2027, 11/01/2027, 18/01/2027, 25/01/2027. Rendez-vous à 10h00 »
 
 
@@ -3455,6 +3457,50 @@ _INSCRIPTION = re.compile(r"(?i)à l['’]improviste|\bs['’]\s?(?:inscri|enreg
                           r"(?:confirm|indiqu)er (?:leur|votre|sa) (?:présence|venue|participation)|confirmation de (?:leur |votre |sa )?présence|prévenir au moins|"
                           r"(?:prise|prendre|prendront|fixer|demand\w*)(?: \w+){0,2} (?:de |d['’])?(?:un )?(?:rendez.?vous|rdv)|"
                           r"(?:sur|par) (?:prise de )?(?:rendez.?vous|rdv)|(?:prendre|prendront) (?:contact|attache)")
+
+
+# Regard extérieur du 31/12/2026 (IEP de Rennes, 26-122291) : « Attestation de visite signée à joindre à l'offre », que la fiche
+# taisait. Sans elle, l'offre est souvent écartée. Une soixantaine d'avis en parlent.
+_PREUVE_VISITE = (r"(?:attestations?|certificats?|bons?|r[ée]c[ée]piss[ée]s?|justificatifs?) (?:de|d.une|des|de la) "
+                  r"(?:la )?(?:visite|passage)\b")
+
+
+# Pleyel, 26-122495 : le rectificatif reporte tout au 27/01/2027, la plateforme aussi (lue le 31/12/2026) ; un lot garde le 20 par oubli
+LIMITE_UNIQUE = {"26-122495"}
+
+# L'attestation figure dans la liste des pièces de l'offre, sans verbe à côté. Avis lus le 31/12/2026.
+ATTESTATIONS_VISITE_LUES = {"26-119824": "jointe", "26-120928": "jointe", "26-122365": "jointe"}
+
+
+def attestation_visite_txt(ao: dict, visite: str) -> str:
+    """Seulement sous une visite dite obligatoire pour ce lot : ailleurs, l'avis ne demande pas l'attestation à tous."""
+    quoi = ao.get("_attestation_visite")
+    if not quoi or "Visite du site obligatoire" not in visite or "est passée" in visite or "attestation de visite" in visite:
+        return ""
+    if any(cle in ATTESTATIONS_LUES and "attestation de visite" in ATTESTATIONS_LUES[cle]
+           for cle in ((ao.get("idweb"), ao.get("_metier")), (ao.get("idweb"), None))):
+        return ""
+    return ('<span class="tag fort">Faites signer l\'attestation de visite sur place : elle est à joindre à votre offre</span>' if quoi == "jointe" else
+            '<span class="tag">L\'acheteur remet une attestation de visite : gardez-la pour votre offre</span>')
+
+
+def attestation_visite(texte: str) -> str:
+    """« jointe » si l'avis veut l'attestation de visite dans l'offre, « remise » s'il dit seulement qu'elle est donnée, sinon « »."""
+    texte = re.sub(r"\\[nrt]|\s+", " ", texte or "")
+    vu = ""
+    for m in re.finditer(r"(?i)" + _PREUVE_VISITE, texte):
+        avant, apres = texte[max(0, m.start() - 130):m.start()], texte[m.end():m.end() + 230]
+        if re.search(r"(?i)(?:aucune?|pas d.une?|pas d.|sans (?:remise|d[ée]livrance) d.une?|dispens\w+[^.]{0,90}) ?$", avant):
+            continue
+        if re.search(r"(?i)pourr?a? joindre (?:le|la|une?|son|l.) ?$", avant):       # 26-120402 : « pourra joindre »
+            continue
+        if (re.search(r"(?i)\b(?:join\w+\b[^.]{0,45}?\b(?:offre|plis?|dossier|candidature|r[ée]ponse|pi[èe]ces)|inclu[rs]e?\w*|ins[ée]r\w+|irr[ée]guli\w+|[ée]liminatoire|obligatoire pour pr[ée]senter)\b"
+                      r"|(?:remise?|d[ée]pos[ée]e?|fournie?|produite?)s? (?:lors|dans|avec|[àa]) (?:l.|du |le |son |leur )(?:appui de l.)?(?:offre|d[ée]p[ôo]t|dossier|pli|r[ée]ponse)", apres)
+                or re.search(r"(?i)(?:sans|joindre (?:une?|leur|son|l.|le)|n.a pas fourni l.|absence d.|non accompagn\w+ (?:de l.|d.une?)) ?$", avant)):
+            return "jointe"
+        if re.search(r"(?i)remis|d[ée]livr|sign|fourni", avant[-60:] + apres[:90]):
+            vu = "remise"
+    return vu
 
 
 def visite_sur_inscription(texte: str) -> bool:
@@ -3907,6 +3953,9 @@ RENDEZ_VOUS_LUS = {
     ("26-122547", "electricite"): "Visite des lieux pas obligatoire pour votre lot, le lot 8 : pour la faire, voir l'avis",
     "26-119616": "Visite du site pas obligatoire : le terrain est nu et en libre accès",
     "26-115627": "Visite du site prévue : le règlement de la consultation dit comment, et si elle est obligatoire",
+    "26-123560": "Visite du site possible sur rendez-vous : les dates sont à l'article 4-4 du règlement de la consultation",
+    "26-124684": "Visite du site prévue : le règlement de la consultation dit comment, et si elle est obligatoire",
+    "26-124973": "Visite du site : l'article 1 du règlement de la consultation dit comment, et si elle est obligatoire",
     "26-120713": "Visite du site : l'article 6.2 du règlement de la consultation dit si elle est obligatoire",
 }
 
@@ -4130,7 +4179,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         visite = visite_txt(ao)
         if visite and ao.get("idweb") in VISITES_DISPENSE:
             visite += '<span class="tag">Vous connaissez déjà le site ? L\'avis accepte que vous le prouviez dans votre offre à la place de la visite</span>'
-        rect += visite
+        rect += visite + attestation_visite_txt(ao, visite)
         if visite and ao.get("_visite") and ao.get("_case_non"):
             rect += '<span class="tag">Une case de l\'avis dit « non » pour la visite, son texte la dit obligatoire : suivez le texte</span>'
     paru = paru_recent(ao)
@@ -4930,7 +4979,7 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
     # Contrôle n° 43 : 9 avis imposaient la visite avec d'autres mots. Les 114 avis affichés qui parlent de visite sans
     # étiquette ont été parcourus. Une attestation à joindre ne compte que si l'avis ne dit pas la visite conseillée.
     oblige += [m for m in re.finditer(
-        r"\b(?:devra|devront|doit|doivent|tenus? de)\b[^.|]{0,50}?\b(?:effectuer|participer a|realiser|proceder a|faire) "
+        r"\b(?:devra|devront|doit|doivent|tenus? d[e'])[^.|]{0,50}?\b(?:effectuer|participer a|realiser|proceder a|faire) "
         r"(?:une|la) visite\b|obligatoirement s'etre rendue?s? sur|\bdevr(?:a|ont) se rendre sur (?:place|(?:le )?site) pour visiter|"
         r"\bvisite\b[^.|]{0,40}?\best imposee|mais (?:elle )?est obligatoire pour (?:tous )?les autres lots", texte)
         if not any(m.start() < o.end() and o.start() < m.end() for o in oblige)
@@ -5364,7 +5413,7 @@ def charger_ouverts(sources: list) -> dict:
             a["_dep_acheteur"] = chez.get(a.get("idweb"))
             a["_ville"] = villes.get(a.get("idweb"))
             a["_reperes"] = reperes.get(a.get("idweb"))
-            a["_limites"] = limites.get(a.get("idweb"))
+            a["_limites"] = None if a.get("idweb") in LIMITE_UNIQUE else limites.get(a.get("idweb"))
             a["_decalage"] = decalage_ecrit(textes[a.get("idweb")] or "")
             a["_visite"] = visites.get(a.get("idweb"))
             a["_visite_autres"] = visite_des_autres(textes[a.get("idweb")], (a["_visite"] or (None,))[0])
@@ -5383,6 +5432,8 @@ def charger_ouverts(sources: list) -> dict:
                 mot, jour_visite, a["_heure_visite"] = VISITES_LIBRES_LUES[a["idweb"], metier]
                 a["_visite"], a["_visite_libre"], a["_visite_autres"] = None, (mot, jour_visite), ""
             a["_muet"] = a.get("idweb") in MONTANTS_AUTRES or not UN_MONTANT.search(textes[a.get("idweb")] or "1 €")
+            a["_attestation_visite"] = (ATTESTATIONS_VISITE_LUES.get(a.get("idweb")) or attestation_visite(textes[a.get("idweb")])
+                                        or next(filter(None, map(attestation_visite, corrections_de.get(a.get("idweb"), ()))), ""))
             a["_inscription"] = (visite_sur_inscription(textes[a.get("idweb")])     # ou son rectificatif (26-125272 : visites ajoutées)
                                  or any(visite_sur_inscription(c) for c in corrections_de.get(a.get("idweb"), ())))
             a["_case_non"] = cases_non.get(a.get("idweb"))
