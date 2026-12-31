@@ -1709,6 +1709,10 @@ def card_fin(c: dict, place: str = "fiche") -> str:
     titre = re.sub(r"\bsis (?=du (?:Haut|Bas)-Rhin)", "SIS ", titre)      # service d'incendie et de secours (contrôle n° 58)
     if cadre and "Accord-cadre" not in tags:
         tags += CADRE_TAG
+    # Trois regards extérieurs (23, 29 et 31/12) : le montant est en gros, la réserve en petit plus bas. Elle est écrite sous le montant.
+    if "Le montant est en général un maximum" in tags and not c.get("montant_flou") and not c.get("montant_autre"):
+        par_an += ("" if par_an else "<br>") + "<small>en général un maximum</small>"      # deux <small> de suite : un <br> ferait une ligne vide
+        tags = tags.replace("Le montant est en général un maximum, pas une somme garantie", "Le montant n'est pas garanti")
     return avec_sigles(f"""<li class="c" data-m="{PETIT_MARCHE if symbolique(c) or c.get("montant_flou") else int(par_annee(c))}"><p class="quoi">{esc(typo(titre))}</p>
 <p class="qui">{esc(acheteur)}{ville}</p>
 <dl class="faits"><div><dt>Fin estimée</dt><dd>vers {d:%m/%Y}</dd></div>
@@ -2477,21 +2481,22 @@ def option_txt(ao: dict) -> str:
         return ""
     # le numéro est lu sur l'étiquette affichée : l'intitulé brut ne le porte pas toujours
     miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", t) for t, _ in etiquettes_utiles(ao)]
-    suite = "sans ce prix, votre offre peut être écartée</span>"
+    # regard extérieur du 31/12 : « Option à chiffrer obligatoirement : une option obligatoire, ça me fait relire deux fois »
+    suite = "donnez aussi leur prix, sinon votre offre peut être écartée</span>"
     if (ao.get("_combien") or 1) == 1:
-        return f'<span class="tag fort">Option à chiffrer obligatoirement : {suite}'
+        return f'<span class="tag fort">Options demandées : {suite}'
     if len(lots) >= ao["_combien"]:
-        return f'<span class="tag fort">Option à chiffrer obligatoirement pour chaque lot : {suite}'
+        return f'<span class="tag fort">Options demandées pour chaque lot : {suite}'
     if not lots:
-        return ('<span class="tag">Option à chiffrer obligatoirement pour certains lots, que l\'avis ne nomme pas clairement : '
+        return ('<span class="tag">Options demandées, avec leur prix, pour certains lots que l\'avis ne nomme pas clairement : '
                 "vérifiez pour le vôtre</span>")
     vises = sorted({int(m[1]) for m in miens if m} & lots)
     if not vises and miens and all(miens):
         return ""
     noms = lambda l: ("lots " if len(l) > 1 else "lot ") + " et ".join(", ".join(map(str, l)).rsplit(", ", 1))
     if vises:
-        return f'<span class="tag fort">Option à chiffrer obligatoirement pour le{"s" if len(vises) > 1 else ""} {noms(vises)} : {suite}'
-    return (f'<span class="tag">Option à chiffrer obligatoirement pour le{"s" if len(lots) > 1 else ""} {noms(sorted(lots))} : '
+        return f'<span class="tag fort">Options demandées pour le{"s" if len(vises) > 1 else ""} {noms(vises)} : {suite}'
+    return (f'<span class="tag">Options demandées, avec leur prix, pour le{"s" if len(lots) > 1 else ""} {noms(sorted(lots))} : '
             "vérifiez si c'est le vôtre</span>")
 
 
@@ -2828,8 +2833,8 @@ def une_seule_fois(corps: str) -> str:
         tete, sep, suite = corps.partition(phrase)
         corps = tete + sep + suite.replace(phrase, "")
     # regard extérieur (29/12, Rhône) : « Vaulx-en-Velin y revient six fois, avec les mêmes phrases ». Mesuré : 607 et 913 fois.
-    for longue, courte in (("Accord-cadre : l'acheteur commande les travaux au fur et à mesure. Le montant est en général un maximum, "
-                            "pas une somme garantie</span>", "Accord-cadre : en général, le montant est un maximum</span>"),
+    for longue, courte in (("Accord-cadre : l'acheteur commande les travaux au fur et à mesure. Le montant n'est pas garanti</span>",
+                            "Accord-cadre : travaux commandés au fur et à mesure</span>"),
                            (", pour voir si l'appel d'offres est paru.</p>", ".</p>")):
         tete, sep, suite = corps.partition(longue)
         corps = tete + sep + suite.replace(longue, courte)
