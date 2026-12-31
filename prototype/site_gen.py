@@ -3961,12 +3961,21 @@ FUSEAUX = {"971": "America/Guadeloupe", "972": "America/Martinique", "973": "Ame
 # le champ et le texte se contredisent : le champ dit le 20, le texte le 21 à midi, heure locale
 # 26-116051 : « 12h00, heure de la Guadeloupe (UTC-4) », dans une phrase de l'avis (contrôle n° 70)
 # 26-106996 : « heure de la Réunion (GTM+4) » (contrôle n° 86)
-HEURES_LUES = {"26-116051": "Heure locale", "26-106996": "Heure locale", "26-118108": "L'avis écrit aussi le 21/01/2027 à 12h00, heure locale : vérifiez dans le dossier"}
+HEURES_LUES = {"26-116051": "Heure locale", "26-106996": "Heure locale", "26-108597": "Heure lue sur la plateforme de dépôt, qui ne dit pas si c'est l'heure locale ou celle de Paris", "26-118108": "L'avis écrit aussi le 21/01/2027 à 12h00, heure locale : vérifiez dans le dossier"}
 
 # Contrôle n° 72 : l'avis et la plateforme où l'offre se dépose ne donnent pas la même heure. On montre la plus tôt, et on le dit.
 # 26-124685 (Nuits-Saint-Georges) : 17h30 dans l'avis, 12h00 sur marches.ternum-bfc.fr, page lue le 29/12/2026.
 # 26-114337 (Nogent-le-Rotrou) : 13h00 dans l'avis, 12h00 sur marches-publics.gouv.fr, page lue le 31/12/2026 (outils/dates_plateforme.py).
 HEURES_PLATEFORME = {"26-124685": ("2027-02-05T17:30", 12, 0), "26-114337": ("2027-01-05T13:00", 12, 0)}
+# L'avis, ou son rectificatif, ne donne pas d'heure ; la plateforme l'affiche. Pages lues le 31/12/2026. Clé, jour, heure.
+HEURES_MANQUANTES = {"26-101615": ("2027-01-11", 12, 0),        # Clichy, marches.maximilien.fr
+                     "26-115234": ("2027-01-15", 16, 0),        # Montfavet, e-marchespublics.com
+                     "26-108597": ("2027-01-07", 12, 0),        # Saint-Laurent-du-Maroni, e-marchespublics.com
+                     "26-115546": ("2027-01-20", 12, 0),        # Finistère, marches.megalis.bretagne.bzh
+                     "26-117884": ("2027-01-15", 23, 59)}       # Bazoches-les-Gallerandes, marches-publics.info
+# La plateforme affiche une date plus tardive, sans avis de report au BOAMP ni au TED. La plus tôt reste affichée, l'autre est dite.
+# Clé, date et heure de la fiche, date de la plateforme. Nevers : 32 jours au lieu de 4 (31/12/2026).
+REPORTS_PLATEFORME = {"26-115915": ("2027-01-04T12:00", "01/02/2027 à 12h00"), "26-113295": ("2027-01-19T12:00", "26/01/2027 à 12h00")}
 
 
 def decalage_ecrit(texte: str) -> int | None:
@@ -4052,6 +4061,10 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         lim_txt = f"{ao['_candidatures']:%d/%m/%Y}" + (f" à {h:%H}h{h:%M}" if h else ", heure dans l'avis")
     if ao.get("_restreinte"):       # contrôle n° 45 (26-120060) : la date du champ « offres » est celle des candidatures
         lim_titre = "Candidater avant le"
+    manque = HEURES_MANQUANTES.get(ao.get("idweb"))
+    if manque and h and f"{h:%Y-%m-%d}" == manque[0] and ", heure à vérifier dans l'avis" in lim_txt:
+        h = h.replace(hour=manque[1], minute=manque[2])
+        lim_txt = lim_txt.replace(", heure à vérifier dans l'avis", f" à {h:%H}h{h:%M}") + ("" if dep in FUSEAUX else "<small>Heure lue sur la plateforme de dépôt</small>")
     if dep in FUSEAUX and h and f"{h:%d/%m/%Y} à {h:%H}h{h:%M}" in lim_txt:      # sinon : heure inconnue, ou premier lot affiché
         avant = f"{h:%d/%m/%Y} à {h:%H}h{h:%M}"
         h, precision = heure_outre_mer(ao, dep, h)
@@ -4061,6 +4074,9 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
         dit = f"{h:%H}h{h:%M}"
         h = h.replace(hour=tot[1], minute=tot[2])
         lim_txt = lim_txt.replace(dit, f"{h:%H}h{h:%M}") + f"<small>La plateforme de dépôt donne {h:%H}h{h:%M}, l'avis {dit} : retenez {h:%H}h{h:%M}</small>"
+    tard = REPORTS_PLATEFORME.get(ao.get("idweb"))
+    if tard and h and f"{h:%Y-%m-%dT%H:%M}" == tard[0]:
+        lim_txt += f"<small>La plateforme de dépôt affiche le {tard[1]} : c'est peut-être reporté, vérifiez-y</small>"
     # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
     ferme = ""
     if h and h.date() <= date.today():
