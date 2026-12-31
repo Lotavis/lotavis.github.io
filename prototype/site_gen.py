@@ -2709,7 +2709,8 @@ def numeros_lots(ao: dict) -> dict:
         if not m or not nom or nom in numeros or m.group(1) in numeros.values() or (ecrit and ecrit.group(1) != m.group(1)):
             return {}
         numeros[nom] = m.group(1)
-    return numeros if len(numeros) > 1 else {}
+    # Aime-la-Plagne (26-119478) : « turbine &amp; éclairage » dans l'avis, « turbine & éclairage » sur la fiche, numéro perdu
+    return {**numeros, **{html.unescape(nom): n for nom, n in numeros.items()}} if len(numeros) > 1 else {}
 
 
 # Un lot nommé « Fluides » ne dit pas le travail (regard extérieur du 25/12, plombière de Toulon : « rien ne dit ce qu'il y a
@@ -3397,7 +3398,7 @@ def visite_txt(ao: dict) -> str:
         quels = (f"le lot {lots[0]}" if len(lots) == 1 else
                  f"les lots {', '.join(str(n) for n in lots[:-1])} et {lots[-1]}")
         noms = [l for l in ao.get("lots_elec") or [] if not l.startswith("Marché entier")]
-        miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", l) for l in noms]
+        miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", etiquette_lot(l, ao)) for l in noms]
         if noms and all(miens) and not rects and not {int(m.group(1)) for m in miens} & set(lots):
             autres = visite_du_lot(ao.get("_visite_autres") or "", {int(m.group(1)) for m in miens})
             if autres:      # contrôle n° 66 (Chermignac, 26-116231) : visite facultative à venir, tue sur la fiche du couvreur
@@ -3443,16 +3444,17 @@ def visite_txt(ao: dict) -> str:
                      "l'avis ne donne pas les dates. Cherchez-les dans le dossier à télécharger, au « règlement de la consultation » (les règles pour répondre)"
                      # contrôle n° 85 (Bouilly, 26-125541 : « visite OBLIGATOIRE sur RDV ») : 25 avis lus le 30/12/2026
                      + (". Il faut s'inscrire ou prendre rendez-vous avant de venir" if ao.get("_inscription") else ""))
-            lot = ". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else ""
+            lot = ". Le numéro de votre lot est à chercher dans le dossier" if sans_numero else ""
             return f'<span class="tag{fort}">{debut} : {suite}{lot}{serre}</span>'
-        return (f'<span class="tag{fort}">{debut} : dates {"et numéro de votre lot " if sans_numero else ""}dans l\'avis ou le dossier'
+        ou_dates = "et numéro de votre lot dans le dossier" if sans_numero else "dans l'avis ou le dossier"
+        return (f'<span class="tag{fort}">{debut} : dates {ou_dates}'
                 + (". Il faut s'inscrire ou prendre rendez-vous avant de venir" if ao.get("_inscription") else "") + f"{serre}</span>")      # Crolles, 26-119095
     if fin < date.today():
         return (f'<span class="tag fort">{debut} : la dernière date écrite dans l\'avis, le {fin:%d/%m/%Y}, est passée. '
                 "Demandez à l'acheteur avant de répondre</span>")
     return (f'<span class="tag fort">{debut} : dernière date le {fin:%d/%m/%Y}' + (heure if rects else ao.get("_heure_visite") or "")
             + (", à condition de prévenir l'acheteur avant : inscription ou rendez-vous, voir l'avis" if ao.get("_inscription") else "")
-            + (". Le numéro de votre lot est dans l'avis ou le dossier" if sans_numero else "") + "</span>")
+            + (". Le numéro de votre lot est à chercher dans le dossier" if sans_numero else "") + "</span>")
 
 
 # Visite obligatoire, sauf si l'offre établit « par tout autre moyen » qu'on connaît le site (contrôle n° 92) : 2 avis, lus en entier
@@ -4161,7 +4163,7 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     duree = ao.get("_duree") or ""
     option = EN_OPTION if duree.endswith(EN_OPTION) else ""
     if option and (seuls := OPTION_LOTS_LUS.get(ao.get("idweb"))):
-        miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", l) for l in ao.get("lots_elec") or [] if not l.startswith("Marché entier")]
+        miens = [re.search(r"(?i)\blot\s*(?:n\s*°\s*)?0*(\d{1,2})(?!\d)", etiquette_lot(l, ao)) for l in ao.get("lots_elec") or [] if not l.startswith("Marché entier")]
         if miens and all(miens) and not {int(m[1]) for m in miens} & seuls:
             option = ""
     duree_txt = f"<div><dt>Durée du marché</dt><dd>{duree.replace(EN_OPTION, '')}{tous_lots}{option}</dd></div>" if duree else ""

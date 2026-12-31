@@ -338,13 +338,39 @@ LOTS_NOMMES = {
 }
 
 
+# Avis nationaux sans numéro dans leur liste de lots, lus le 31/12/2026 : numéro du premier de la liste. Le rang seul ne prouve rien
+# (faux 201 fois sur 1 756) : ici le texte nomme des lots avec leur numéro, assez pour fixer tous les autres.
+LOTS_NUMEROTES = {"26-125514": 1,      # Saint-Chély-d'Apcher : les quatre lots sont numérotés dans l'objet
+                  "26-123282": 1,      # Finistère : les quinze lots numérotés dans l'objet
+                  "26-123235": 1,      # Broglie : « 1- gros-œuvre, 13- aménagements extérieurs », treize lots
+                  "26-121606": 2,      # Morbihan : « Lot 2 gros œuvre, Lot 3 charpente métallique, Lot 14 CVC », treize lots
+                  "26-119824": 1,      # Région BFC : lots 1 (désamiantage), 10 (électricité) et 11 (VRD) nommés, onze lots
+                  "26-118459": 1,      # Nord : lot 6 (fluides médicaux, ISO 13485), « sauf le lot 7 », sept lots
+                  "26-121455": 1}      # Challans : visite obligatoire pour 1, 2, 5, 6, conseillée pour 3 et 4, six lots
+
+
+def numeroter_lots(d: dict, premier: int | None) -> bool:
+    """« Lot 5 : » devant la description, d'après la case `numLot` de l'acheteur ou la table lue à la main. Rien si un nom porte déjà
+    un numéro, ou si deux lots ont le même : la case est alors mal remplie."""
+    lots = [x for v in walk(d, {"lot"}, []) for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict) and x.get("description")]
+    nums = [str(premier + i) if premier else str(l.get("numLot") or "").strip().lstrip("0") for i, l in enumerate(lots)]
+    if len(lots) < 2 or not all(n.isdigit() for n in nums) or len(set(nums)) < len(nums) or any(
+            re.match(r"(?i)\W*(?:(?:macro[\s-]*)?lot\b|\d)", str(l["description"])) for l in lots):
+        return False
+    for l, n in zip(lots, nums):
+        l["description"] = f"Lot {n} : {l['description']}"
+    return True
+
+
 def nommer_lots(r: dict) -> None:
     """Écrit le nom lu à la main devant la description du lot, dans l'avis brut : le tri, les montants et la fiche lisent le même texte."""
     noms = LOTS_NOMMES.get(r.get("idweb")) or {}
-    if not isinstance(r.get("donnees"), str) or not (noms or "cac:ProcurementProjectLot" in r["donnees"]):
+    if not isinstance(r.get("donnees"), str) or not (noms or r.get("idweb") in LOTS_NUMEROTES or '"numLot"' in r["donnees"]
+                                                     or "cac:ProcurementProjectLot" in r["donnees"]):
         return
     d = json.loads(r["donnees"])
-    if not renommer_homonymes(d) and not noms:
+    numerotes = numeroter_lots(d, LOTS_NUMEROTES.get(r.get("idweb")))
+    if not renommer_homonymes(d) and not noms and not numerotes:
         return
     lots = [x for v in walk(d, {"lot"}, []) for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)]
     for rang, nom in noms.items():
