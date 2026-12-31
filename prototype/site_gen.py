@@ -3920,7 +3920,8 @@ HEURES_LUES = {"26-116051": "Heure locale", "26-106996": "Heure locale", "26-118
 
 # Contrôle n° 72 : l'avis et la plateforme où l'offre se dépose ne donnent pas la même heure. On montre la plus tôt, et on le dit.
 # 26-124685 (Nuits-Saint-Georges) : 17h30 dans l'avis, 12h00 sur marches.ternum-bfc.fr, page lue le 29/12/2026.
-HEURES_PLATEFORME = {"26-124685": ("2027-02-05T17:30", 12, 0)}
+# 26-114337 (Nogent-le-Rotrou) : 13h00 dans l'avis, 12h00 sur marches-publics.gouv.fr, page lue le 31/12/2026 (outils/dates_plateforme.py).
+HEURES_PLATEFORME = {"26-124685": ("2027-02-05T17:30", 12, 0), "26-114337": ("2027-01-05T13:00", 12, 0)}
 
 
 def decalage_ecrit(texte: str) -> int | None:
