@@ -3909,6 +3909,15 @@ def monuments_demandes(texte: str) -> bool:
 _ATTESTATION_FLUIDES = "Attestation de capacité pour les fluides frigorigènes demandée"
 _QUALIF_ANGOULEME = "Qualifications Qualifelec et APSAD obligatoires pour le lot d'électricité, dit l'avis"
 ATTESTATIONS_LUES = {
+    # contrôle n° 93 : minimum de références écrit dans l'avis. 805 avis cherchés, 26 parlent de références, 7 posent un minimum pour un lot affiché
+    **{("26-115803", m): "L'avis exige au moins deux références de travaux comparables, avec attestations de bonne exécution : sans elles, le candidat est éliminé"
+       for m in ("couverture", "menuiserie", "peinture")},
+    ("26-122993", None): "L'avis demande au moins trois références de travaux comparables, de moins de cinq ans",
+    ("26-117290", "electricite"): "L'avis demande au moins trois références de travaux comparables, de moins de cinq ans",
+    ("26-117315", None): "L'avis attend au moins trois chantiers de rénovation de 1 500 m² ou plus, de moins de cinq ans : "
+                         "l'un en hôpital ou clinique, l'un en site occupé, l'un avec un dossier remis en BIM",
+    ("26-124847", "electricite"): "Lot 2 : Qualifelec et trois qualifications FNTP demandées. Pour chacune qui vous manque, l'avis demande "
+                                  "trois références de moins de cinq ans, en ville dense",
     # contrôle n° 91
     ("26-121736", "electricite"): "Qualification RGE photovoltaïque (SPV3 ou PSPV3) demandée pour le lot 6",
     ("26-115805", "cvc"): "L'avis exige la Qualibat 5232 (pompe à chaleur, groupe froid) ou une preuve équivalente pour le lot 18",
