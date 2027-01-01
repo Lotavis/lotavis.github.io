@@ -341,6 +341,7 @@ LOTS_NOMMES = {
 # Avis nationaux sans numéro dans leur liste de lots, lus le 31/12/2026 : numéro du premier de la liste. Le rang seul ne prouve rien
 # (faux 201 fois sur 1 756) : ici le texte nomme des lots avec leur numéro, assez pour fixer tous les autres.
 LOTS_NUMEROTES = {"26-125514": 1,      # Saint-Chély-d'Apcher : les quatre lots sont numérotés dans l'objet
+                  "26-123603": 1,      # lycée : « lot 5 » ventilateurs et « lot 6 » électricité nommés dans les options, huit lots
                   "26-123282": 1,      # Finistère : les quinze lots numérotés dans l'objet
                   "26-123235": 1,      # Broglie : « 1- gros-œuvre, 13- aménagements extérieurs », treize lots
                   "26-121606": 2,      # Morbihan : « Lot 2 gros œuvre, Lot 3 charpente métallique, Lot 14 CVC », treize lots

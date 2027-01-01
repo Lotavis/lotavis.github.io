@@ -3953,6 +3953,9 @@ _VISITE_DEMANDE = "Visite du site conseillée, pas obligatoire : "
 _SENSIBLE = ("Marché « sensible » : l'État contrôle d'abord les candidats, seuls ceux sans réserve remettent une offre. "
              "La visite du site est alors obligatoire, sur rendez-vous")
 RENDEZ_VOUS_LUS = {
+    # contrôle n° 93 : obligatoire pour les lots 1, 2, 7, 12 à 14 et 16, « facultative » pour les autres
+    **{("26-118722", m): "Visite du site facultative pour vos lots, d'après l'avis" for m in ("couverture", "menuiserie")},
+    ("26-118722", "peinture"): "Visite du site facultative pour votre lot, d'après l'avis",
     # contrôle n° 93 : case « visite » cochée, « En phase offre uniquement »
     "26-110350": "La visite du site vient après cette sélection, avec l'offre : le règlement de la consultation dit comment",
     "26-122263": _SENSIBLE, "26-122310": _SENSIBLE,       # contrôle n° 83, les deux avis lus
