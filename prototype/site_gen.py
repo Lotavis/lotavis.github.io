@@ -1842,6 +1842,10 @@ PLAFONDS_LUS = {("26-121623", "peinture"): 325_000,     # Alpes-Maritimes, lot 2
 # 24/12/2026. (avis, métier) : (texte affiché, nombres à retrouver dans l'avis, gros marché ou non). Si un nombre n'est plus
 # dans l'avis, rien ne s'affiche et la mise à jour le signale.
 MONTANTS_ECRITS = {
+    # avis à candidature revenus le 01/01/2027, lus en entier
+    ("26-113292", "electricite"): ("Travaux au forfait, plus des commandes : au plus 2 000 000 € par an de commandes", (2000000,), True),
+    ("26-114319", "electricite"): ("De 750 000 à 3 000 000 € par an et par lot", (750000, 3000000), True),
+    ("26-118375", "cvc"): ("Un forfait, plus des commandes : au plus 200 000 € de commandes, toute la durée", (200000,), None),
     # SDE 22, un lot par département, case « estimation » de chaque lot lue le 31/12/2026
     ("26-121776", "electricite"): ("Estimé : Finistère 2 600 000 €, Côtes-d'Armor 5 100 000 €, Ille-et-Vilaine 2 500 000 €, Loire-Atlantique 4 400 000 €, Maine-et-Loire 10 000 000 €",
                                    (2600000, 5100000, 2500000, 4400000, 10000000), None),
@@ -2527,6 +2531,8 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 
 # Durées écrites en toutes lettres que les règles ne lisent pas, relues dans l'avis le 29/12/2026
 DUREES_LUES = {
+    # avis à candidature revenus le 01/01/2027 ; 26-115521 : « ne comprend pas de tranches optionnelles », la fiche disait le contraire
+    "26-113292": "12 ans, de 2028 à 2039", "26-115521": "2 ans de travaux, puis 1 an de garantie",
     # 31/12/2026 : lecture des 140 avis affichés sans durée ; les autres n'en écrivent pas, ou se contredisent
     # (26-111695, 26-118956 et 26-119851 : période ferme et total impossibles à démêler)
     "26-114628": "du 31/03/2027 au 10/10/2028", "26-114990": "15 mois, dont 2 de préparation", "26-115635": "24 mois prévus, travaux en option compris",
@@ -3790,6 +3796,7 @@ def siege(ao: dict, nom: str, lieu: str) -> str:
 # Ce que l'avis exige de l'entreprise. Regard extérieur du 25/12 (électricien de Melun) : « je suis seul, est-ce pour moi ? »
 # Chiffre d'affaires minimum : lu avis par avis, avec le lot du métier ; un avis nouveau est signalé dans le journal.
 CA_LUS = {
+    ("26-113292", None): "plus de 4 000 000 € sur l'une des trois dernières années (en groupement, celui du mandataire)",
     # contrôle n° 82 (Pitié-Salpêtrière) : écrit « CA annuel minimum », lot par lot
     ("26-112362", "electricite"): "1 800 000 € par an pour le lot 8, 100 000 € pour le lot 9 (deux lots d'électricité)",
     ("26-112362", "cvc"): "1 800 000 € par an pour le traitement d'air (lot 6), 650 000 € pour la plomberie (lot 7)",
@@ -3909,6 +3916,7 @@ def monuments_demandes(texte: str) -> bool:
 _ATTESTATION_FLUIDES = "Attestation de capacité pour les fluides frigorigènes demandée"
 _QUALIF_ANGOULEME = "Qualifications Qualifelec et APSAD obligatoires pour le lot d'électricité, dit l'avis"
 ATTESTATIONS_LUES = {
+    ("26-113292", None): "Qualifelec ME4-TN4 et certification IPMVP, ou preuves équivalentes : sans elles, la candidature est rejetée",
     # contrôle n° 93 : minimum de références écrit dans l'avis. 805 avis cherchés, 26 parlent de références, 7 posent un minimum pour un lot affiché
     **{("26-115803", m): "L'avis exige au moins deux références de travaux comparables, avec attestations de bonne exécution : sans elles, le candidat est éliminé"
        for m in ("couverture", "menuiserie", "peinture")},
@@ -5265,7 +5273,8 @@ LOTS_HORS_METIER = {       # le lot porte un mot du métier, le chantier est d'u
     ("26-109264", "electricite"), ("26-124327", "electricite"),        # clôtures et portails ; entretien de voirie
     ("26-123443", "electricite"),                                      # Meyzieu, lot 2 : chauffage « gaz, électrique, aérothermie » ; reste en chauffage
 }
-AVIS_HORS_SUJET = {"26-124903",
+AVIS_HORS_SUJET = {"26-98032",      # achat d'électricité (fourniture et acheminement), ouvert jusqu'en 2035
+                   "26-124903",
                    "26-124172",      # Lyon, pont de l'Université : charpente métallique et plomb sous confinement, 13 M€ en un lot (contrôle n° 76)
                    "26-119974",      # INRAE Theix : logiciel de supervision Panorama et bases SQL, un travail d'informaticien
                    "26-123883"}     # aspiration des poussières d'un atelier, zone ATEX : ni menuiserie ni chauffage (contrôle n° 71)

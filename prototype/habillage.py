@@ -301,7 +301,10 @@ def habiller_avis(li) -> None:
     case = next(d for d in li.select(".faits > div") if re.search(r"avant le$|aujourd'hui$", d.dt.get_text()))
     j, m, a, reste = re.match(r"(\d\d)/(\d\d)/(\d{4})(.*)", case.dd.decode_contents(), re.S).groups()
     jours = (date(int(a), int(m), int(j)) - date.today()).days
-    dans = "aujourd'hui" if jours == 0 else "demain" if jours == 1 else f"dans {jours} jours"
+    # une liste d'entreprises ouverte jusqu'en 2031 (26-113122) s'affichait « 18 SEPT, dans 1721 jours »
+    an = f" {a}" if jours > 330 else ""
+    compte = "" if jours > 365 else f' data-jour="{a}-{m}-{j}"'      # le script de la page recompte les jours
+    dans = f"dans plus de {jours // 365} an{'s' if jours >= 730 else ''}" if jours > 365 else "aujourd'hui" if jours == 0 else "demain" if jours == 1 else f"dans {jours} jours"
     heure = re.sub(r"^,? ?(?=à|heure|avant)", "", reste.partition("<small>")[0]).strip()
     precision = "".join(f"<small>{x}</small>" for x in re.findall(r"<small>(.*?)</small>", reste))
     titre = "Répondre" if "Répondre" in case.dt.get_text() else "Candidater"
@@ -337,8 +340,8 @@ def habiller_avis(li) -> None:
     corps = morceau('<div class="corps"></div>')
     for x in list(li.children):
         corps.div.append(x.extract())
-    li.append(morceau(f'<div class="eph"><span class="fin">{titre} avant le</span> <span class="m t">{int(j)} {MOIS_COURT[int(m) - 1]}</span> '
-                      f'<span class="a t">{heure}</span> <span class="dans" data-jour="{a}-{m}-{j}">{dans}</span>{precision}</div>'))
+    li.append(morceau(f'<div class="eph"><span class="fin">{titre} avant le</span> <span class="m t">{int(j)} {MOIS_COURT[int(m) - 1]}{an}</span> '
+                      f'<span class="a t">{heure}</span> <span class="dans"{compte}>{dans}</span>{precision}</div>'))
     li.append(corps)
 
 

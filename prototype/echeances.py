@@ -609,6 +609,7 @@ DUREES_DOUTEUSES |= {
 # 5 lots de 2023 font 47 932 € déclarés sur 48 mois ; le contrat d'avant, les mêmes 5 lots, 39 853 € sur 12 mois (2022S00006).
 MONTANTS_FLOUS = {("286800230", f"2023S0008{n}") for n in range(2, 7)}
 MONTANTS_FLOUS |= {("215702218", "201967400200")}  # Florange (contrôle n° 68) : 182 433 € pour 8 ans, gaz compris, de tous les bâtiments communaux
+MONTANTS_FLOUS |= {("200056943", "2025_-EP")}      # Petit-Caux, éclairage : 45 000 € à la signature, 1 045 000 € en octobre 2025, sans avis
 MONTANTS_FLOUS |= {("213805625", "2023_010")}      # Vizille : 34 389 € à la signature, le double dans la version de 2025
 # Deux montants publiés pour le même contrat, sans rien pour trancher : (autre montant, avis). Région PACA, lycées d'Allauch et
 # de Châteaurenard : 401 569 € et 220 031 € dans la source, 42 672 € et 16 043 € dans l'attribution 24-6998 (contrôle n° 58).

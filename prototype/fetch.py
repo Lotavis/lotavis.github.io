@@ -141,6 +141,16 @@ def date_douteuse(r: dict) -> bool:
 METIERS_LUS = ("electricite", "cvc", "couverture", "peinture", "menuiserie")
 
 
+def candidature_ouverte(r: dict) -> bool:
+    """Avis sans date de remise des offres (candidature d'abord) dont la date de candidature n'est pas passée. Ces avis sortaient du
+    site 14 jours après leur parution, encore ouverts (26-121345, 01/01/2027 : 12 avis de nos catégories dans ce cas)."""
+    d = r.get("donnees")
+    d = d if isinstance(d, str) else json.dumps(d or {}, ensure_ascii=False)
+    dates = re.findall(r'"cac:ParticipationRequestReceptionPeriod"\s*:\s*\{\s*"cbc:EndDate"\s*:\s*"(\d{4}-\d\d-\d\d)', d)
+    dates += re.findall(r'(?i)"(?:date\w*candidat\w*|receptioncandid\w*)"\s*:\s*"(\d{4}-\d\d-\d\d)', d)
+    return bool(dates) and max(dates) >= dt.date.today().isoformat()
+
+
 def travaux_hors_categorie(days: int) -> list[dict]:
     """Les avis de travaux ouverts que l'acheteur n'a rangés dans aucune de nos catégories (« Bâtiment », « Tous corps d'état », « Gros
     oeuvre » seuls). Mesuré le 30/12/2026, en partant du journal européen : 204 avis ouverts avec un lot de nos métiers (écoles,
@@ -152,7 +162,7 @@ def travaux_hors_categorie(days: int) -> list[dict]:
     today = (dt.date.today() - dt.timedelta(days=30)).isoformat()        # même marge que `fetch` : une date peut avoir été repoussée
     nos = " OR ".join(f"search(descripteur_libelle,'{t}')" for m in METIERS_LUS for t in SEARCH.get(m, [m]))
     where = (f"dateparution>='{since}' AND nature='APPEL_OFFRE' AND type_marche='TRAVAUX' AND NOT ({nos}) "
-             f"AND datelimitereponse>='{today}'")
+             f"AND (datelimitereponse>='{today}' OR datelimitereponse IS NULL)")
     out, offset = [], 0
     while True:
         data = lire(urllib.parse.urlencode({"where": where, "select": FIELDS, "limit": 100, "offset": offset,
@@ -162,7 +172,7 @@ def travaux_hors_categorie(days: int) -> list[dict]:
         offset += len(batch)
         if not batch or offset >= data.get("total_count", 0):
             break
-    out = uniques(out + oublies(where, FIELDS, out))
+    out = [r for r in uniques(out + oublies(where, FIELDS, out)) if r.get("datelimitereponse") or candidature_ouverte(r)]
     garde.write_text(json.dumps(out, ensure_ascii=False))
     return out
 
@@ -192,7 +202,7 @@ def fetch(metier: str, days: int) -> list[dict]:
     # c'est `site_gen` qui tranche après avoir appliqué la date rectifiée (revue de code n° 8).
     today = (dt.date.today() - dt.timedelta(days=30)).isoformat()
     where = (f"dateparution>='{since}' AND nature='APPEL_OFFRE' AND ({terms}) "
-             f"AND (datelimitereponse>='{today}' OR datelimitereponse IS NULL AND dateparution>='{recent}')")
+             f"AND (datelimitereponse>='{today}' OR datelimitereponse IS NULL)")
     out, lus, offset = [], [], 0
     while True:
         q = urllib.parse.urlencode({
@@ -206,6 +216,8 @@ def fetch(metier: str, days: int) -> list[dict]:
         if not batch or offset >= data.get("total_count", 0):
             break
     for r in uniques(lus + oublies(where, FIELDS, lus)):
+        if not r.get("datelimitereponse") and (r.get("dateparution") or "") < recent and not candidature_ouverte(r):
+            continue
         r["datelimitereponse"] = date_reportee(r, r.get("donnees"))
         if date_douteuse(r):
             print(f"date limite douteuse, avis écarté : {r['idweb']} paru le {r['dateparution']}, "
