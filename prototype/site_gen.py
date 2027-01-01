@@ -1796,6 +1796,7 @@ def _nom_sirene(ao: dict, nom: str) -> str | None:
     if re.sub(r"[^a-z]", "", sans_accent(lu).lower()) in re.sub(r"[^a-z]", "", sans_accent(nom).lower()):
         return None
     sigle = re.sub(r"\s+", " ", re.sub(r"[().]", " ", nom.replace("\xa0", " "))).strip()
+    sigle = re.sub(r"\bOph\b", "OPH", sigle)      # « Oph 05 », « Oph 65 » : écrits ainsi par la source (01/01/2027)
     propre_ = nom_acheteur(corriger(casse(lu.title()), TABLE_ACCENTS))
     return propre_ if sans_accent(sigle).lower() in sans_accent(propre_).lower() else f"{propre_} ({sigle})"
 
