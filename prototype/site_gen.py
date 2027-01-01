@@ -2533,6 +2533,8 @@ _SE_RENOUVELLE = re.compile(r"(?<!pas )(?<!non )(?<!sans )(?:reconductible|susce
 DUREES_LUES = {
     # avis à candidature revenus le 01/01/2027 ; 26-115521 : « ne comprend pas de tranches optionnelles », la fiche disait le contraire
     "26-113292": "12 ans, de 2028 à 2039", "26-115521": "2 ans de travaux, puis 1 an de garantie",
+    # la case dit 18/08/2028, le rectificatif décrit une seconde phase l'été suivant
+    "26-113162": "travaux en deux phases, étés 2028 et 2029",
     # 31/12/2026 : lecture des 140 avis affichés sans durée ; les autres n'en écrivent pas, ou se contredisent
     # (26-111695, 26-118956 et 26-119851 : période ferme et total impossibles à démêler)
     "26-114628": "du 31/03/2027 au 10/10/2028", "26-114990": "15 mois, dont 2 de préparation", "26-115635": "24 mois prévus, travaux en option compris",
