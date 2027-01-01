@@ -697,7 +697,8 @@ _CASSE = None
 
 
 _SIGLES_LUS = re.compile(r"\b(?:Chan|Cma|Epms|Arac|Uer|Pmpp|Sebl|Cavp|Stfr|Cnea|Semec|Chbt|Ngap|Aml|Aelb|Sagpc|Chdlc|Psvl|Mci|Tdlh|"
-                         r"Siemp|Cerp|Aooe|Chlv|Ghh|Driea|Macte|Dgeep|Chisc|Gbat|Pss|Cosor|Cpes|Siel|Etfe|Esh|Gs|Madd)\b")
+                         r"Siemp|Cerp|Aooe|Chlv|Ghh|Driea|Macte|Dgeep|Chisc|Gbat|Pss|Cosor|Cpes|Siel|Etfe|Esh|Gs|Madd|"
+                         r"Cvps|Oph|Btc|Eppcm|fjt)\b")      # relevés sur toutes les fiches le 01/01/2027
 
 
 def casse(t: str) -> str:
@@ -725,6 +726,7 @@ def casse(t: str) -> str:
     # contrôle n° 57 : « Sites de la Cma », « bâtiments du Min d'Angers ». Relevé sur toutes les fiches, formes exactes.
     t = _SIGLES_LUS.sub(lambda m: m.group(0).upper(), t)
     t = re.sub(r"\bdu Min (?=d['’])", "du MIN ", t)
+    t = re.sub(r"\bGpt de commandes\b", "Groupement de commandes", t)
     t = re.sub(r"\bdu [Ss]is (?=du |de |d['’])", "du SIS ", t)      # service d'incendie et de secours ; « bâtiment sis 20 rue » reste
     t = re.sub(r"\bà les[- ]Clayes-sous-[bB]ois\b", "aux Clayes-sous-Bois", t)
     return re.sub(r"\b(bois(?=-Colombes)|bras(?=-Panon)|quimper(?=-Cornouaille)|est(?=-Hérault))",
@@ -1559,6 +1561,7 @@ SIGLES_DITS = {
     "SMMAG": "syndicat mixte des mobilités de l'aire grenobloise", "TCE": "tous corps d'état",
     "UGECAM": "établissements de soins de l'assurance maladie",
     # regards extérieurs du 24 et du 26/12 : « CVC », « SSI », pas compris
+    "CVPS": "chauffage, ventilation, plomberie et sanitaire",      # regard extérieur du 01/01 (Dijon, 26-114056)
     "CVC": "chauffage, ventilation et climatisation", "CTA": "centrale de traitement d'air", "SSI": "système de sécurité incendie",
     "GTB": "gestion technique du bâtiment", "GTC": "gestion technique centralisée", "VDI": "réseau informatique et téléphone",
     "SIS": "service d'incendie et de secours", "CCAS": "centre communal d'action sociale",
