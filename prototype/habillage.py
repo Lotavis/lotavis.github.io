@@ -477,8 +477,9 @@ main:has(#q:not(:placeholder-shown)) .bloc-carte{display:none}
 .deps li{break-inside:avoid;border-bottom:1px solid var(--gris)}
 .deps a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;text-decoration:none}.deps a:hover{background:var(--jaune);color:#161513}
 .deps b{display:inline-block;min-width:38px;font:700 21px/1 "Barlow Condensed",sans-serif}
-.deps span{display:flex;align-items:baseline;flex:1 1 auto;white-space:nowrap}.deps b{flex:none}.deps em{font-style:normal;font-size:15px;line-height:1.25;color:var(--gris);text-align:right;flex:0 1 auto;max-width:58%}.deps a:hover em{color:#161513}
+.deps span{display:flex;align-items:baseline;flex:1 1 auto;white-space:nowrap}.deps b{flex:none}.deps em{font-style:normal;font-size:15px;line-height:1.25;color:var(--gris);text-align:right;flex:0 1 auto;max-width:58%}.deps a:hover em{color:#161513}.deps em i{font-style:normal;white-space:nowrap}
 @media(max-width:560px){.deps{columns:1}.carte text{font-size:34px}}
+@media(max-width:360px){.deps span{white-space:normal;min-width:0}}
 @media print{.carte,.paliers{display:none}}
 """
 

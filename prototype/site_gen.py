@@ -4317,7 +4317,7 @@ def liste_deps(prefixe: str, comptes: dict, mot: str, acheteurs: dict = {}, autr
     contrat était un cul-de-sac alors que des appels d'offres y sont ouverts : il est dans la liste, montré à la recherche."""
     def texte(d: str, n: int) -> str:
         k = acheteurs.get(d, n)
-        return pluriel(n, mot) + (f" chez {pluriel(k, 'acheteur')}" if k < n else "")
+        return pluriel(n, mot) + (f" <i>chez {pluriel(k, 'acheteur')}</i>" if k < n else "")      # <i> : ne se coupe pas entre le nombre et le mot
 
     def vide(d: str) -> str:
         k = autres.get(d, 0)
