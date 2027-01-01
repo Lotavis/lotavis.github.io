@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-fin-menuiserie-971@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+RRULE:FREQ=MONTHLY;BYDAY=1MO
+SUMMARY:Lotavis : les contrats à renouveler\, menuiserie\, Guadeloupe (97
+ 1)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/fin-menuiserie-97
+ 1.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les contrats à renouveler\, menuiserie\, Guadeloupe
+  (971)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

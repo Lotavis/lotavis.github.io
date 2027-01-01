@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:200069300-20202019aos04000-2020-01-01-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270703
+SUMMARY:Appeler Communauté d'Agglomération Tarbes-lourdes-Pyrénées : c
+ ontrat bientôt fini
+DESCRIPTION:Contrat : Services de maintenance et d’exploitation des inst
+ allations de chauffage de production d’eau chaude sanitaire\, de climat
+ isation et de ventilation\nAcheteur : Communauté d'Agglomération Tarbes
+ -lourdes-Pyrénées\nFin estimée : vers 01/2028\, à confirmer avec l'ac
+ heteur\nRéférence à citer : 20202019AOS04000\nDemandez si l'appel d'of
+ fres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https
+ ://lotavis.fr/fin-cvc-65.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'Agglomération Tarbes-lourdes-Pyrénées
+  : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

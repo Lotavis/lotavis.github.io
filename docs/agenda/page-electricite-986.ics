@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-electricite-986@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO
+SUMMARY:Lotavis : les appels d'offres\, électricité\, Wallis-et-Futuna (
+ 986)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/electricite-986.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les appels d'offres\, électricité\, Wallis-et-Futu
+ na (986)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

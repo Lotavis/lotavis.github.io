@@ -27,6 +27,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 24px;padding-top:1
 .logo i{display:block;width:14px;height:26px;background:var(--jaune);border:var(--trait)}
 header nav{display:flex;flex-wrap:wrap;gap:0 18px;font-weight:600;font-size:16px}
 header nav a{display:inline-block;padding:7px 0;text-decoration:none}header nav a:hover{text-decoration:underline}
+header nav [aria-current]{box-shadow:inset 0 -3px var(--jaune)}
 .fil ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;font-size:15px;color:var(--gris)}
 .fil li{padding:4px 0}.fil li+li:before{content:"›";margin:0 8px}
 h1{font-size:42px;line-height:1;margin:8px 0 10px}h1 i{font-style:normal;display:inline-block}h1 span{display:block;font-size:26px;line-height:1.1;margin-top:4px}
@@ -101,7 +102,7 @@ ul.fiches{list-style:none;margin:0;padding:0}
 .source{font-size:14px;line-height:1.4;color:var(--gris);margin:8px 0 0}
 details>summary{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 .prep{margin-top:6px}.prep[open]{padding-bottom:4px}.prep>summary{font-size:16px}.prep>summary small{display:inline-block;width:100%;text-decoration:none;padding-left:18px;font-weight:400;font-size:14px;color:var(--gris)}
-.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}
+.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}.gestes+.note{margin-top:10px}#rappel{scroll-margin-top:90px}#rappel:target{border-left:6px solid var(--jaune);padding-left:12px}
 .modele{white-space:pre-wrap;font-size:15px;border:1px dashed var(--gris);padding:12px;margin:6px 0 10px}
 .c.lots .fiches .c{border-width:2px 0 0;grid-template-columns:minmax(0,1fr)}
 .lots .fiches .eph{border-right:0;padding:7px 0;background:none!important;color:inherit!important}.lots .fiches .corps{padding:4px 0 12px}
@@ -134,15 +135,18 @@ main .btn{margin-top:6px}.fil li{margin:0}
 <a class="saut" href="#contenu">Aller au contenu</a>
 <header><a class="logo t" href="./"><i></i>Lotavis</a>
 <nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
-<a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
+<a href="./#ouverts">Appels d'offres</a>
+<a href="guide.html">Guide</a></nav></header>
 <main id="contenu"><nav aria-label="Fil d'Ariane" class="fil"><ol><li><a href="./">Accueil</a></li><li aria-current="page">Répondre à un appel d'offres</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.fr/"}, {"@type": "ListItem", "position": 2, "name": "Répondre à un appel d'offres"}]}</script>
 <h1>Comment répondre à un appel d'offres public</h1>
 <p class="lead">Vous avez trouvé un appel d'offres qui vous convient ? Voici quoi envoyer, et où, en 6 étapes. Une
 micro-entreprise peut répondre aussi.</p>
 <h2><span class="no">1</span> Téléchargez le dossier, c'est gratuit</h2>
-<p>Ouvrez l'avis officiel depuis la fiche Lotavis. Il donne l'adresse du site où l'acheteur met son dossier : on appelle ce
-site le « profil d'acheteur ». Le dossier décrit le travail demandé et contient les papiers à remplir.</p>
-<p>Le lien s'arrête parfois à l'accueil de ce site, au milieu de centaines d'annonces. Cherchez alors avec la référence de
+<p>Sur la fiche Lotavis, touchez « Dossier sur… » quand il y est. Sinon, ouvrez l'avis officiel : il donne l'adresse du site où
+l'acheteur met son dossier. On appelle ce site le « profil d'acheteur ». Le dossier décrit le travail demandé et contient les papiers à remplir.</p>
+<p>Le site propose de vous inscrire, et demande parfois de recopier une image. Pour seulement regarder, cherchez le téléchargement « anonyme » :
+il se fait sans compte. Si vous comptez répondre, inscrivez-vous : sans cela, vous n'êtes pas prévenu quand l'acheteur change le dossier ou la date.</p>
+<p>Le lien donné par l'avis s'arrête parfois à l'accueil de ce site, au milieu de centaines d'annonces. Cherchez alors avec la référence de
 l'acheteur, écrite dans l'avis officiel et, le plus souvent, sur la fiche Lotavis. Toujours introuvable ? L'avis officiel indique souvent un
 contact : <span style="white-space:nowrap">appelez-le</span>.</p>
 <h2><span class="no">2</span> Lisez d'abord le « règlement de la consultation »</h2>
@@ -178,7 +182,7 @@ créez votre accès au site et déposez la veille.</p>
 en cas de doute, le règlement de la consultation et les pages officielles font foi.</p>
 <p><a class="btn" href="./#ouverts">Voir les appels d'offres ouverts</a></p></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
-commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 31/12/2026.
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 01/01/2027.
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="repondre.html">Répondre à un appel d'offres</a><a href="a-propos.html">À propos</a><a href="a-propos.html#mentions">Mentions légales</a></footer>
 <script>

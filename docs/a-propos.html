@@ -27,6 +27,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 24px;padding-top:1
 .logo i{display:block;width:14px;height:26px;background:var(--jaune);border:var(--trait)}
 header nav{display:flex;flex-wrap:wrap;gap:0 18px;font-weight:600;font-size:16px}
 header nav a{display:inline-block;padding:7px 0;text-decoration:none}header nav a:hover{text-decoration:underline}
+header nav [aria-current]{box-shadow:inset 0 -3px var(--jaune)}
 .fil ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;font-size:15px;color:var(--gris)}
 .fil li{padding:4px 0}.fil li+li:before{content:"›";margin:0 8px}
 h1{font-size:42px;line-height:1;margin:8px 0 10px}h1 i{font-style:normal;display:inline-block}h1 span{display:block;font-size:26px;line-height:1.1;margin-top:4px}
@@ -101,7 +102,7 @@ ul.fiches{list-style:none;margin:0;padding:0}
 .source{font-size:14px;line-height:1.4;color:var(--gris);margin:8px 0 0}
 details>summary{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 .prep{margin-top:6px}.prep[open]{padding-bottom:4px}.prep>summary{font-size:16px}.prep>summary small{display:inline-block;width:100%;text-decoration:none;padding-left:18px;font-weight:400;font-size:14px;color:var(--gris)}
-.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}
+.prep .actions{margin-top:8px;font-size:15px}.prep .msg{border-top:1px solid var(--gris);margin-top:8px}.rappel{font-size:15px;margin:8px 0 0}.gestes+.note{margin-top:10px}#rappel{scroll-margin-top:90px}#rappel:target{border-left:6px solid var(--jaune);padding-left:12px}
 .modele{white-space:pre-wrap;font-size:15px;border:1px dashed var(--gris);padding:12px;margin:6px 0 10px}
 .c.lots .fiches .c{border-width:2px 0 0;grid-template-columns:minmax(0,1fr)}
 .lots .fiches .eph{border-right:0;padding:7px 0;background:none!important;color:inherit!important}.lots .fiches .corps{padding:4px 0 12px}
@@ -134,7 +135,8 @@ main .btn{margin-top:6px}.fil li{margin:0}
 <a class="saut" href="#contenu">Aller au contenu</a>
 <header><a class="logo t" href="./"><i></i>Lotavis</a>
 <nav aria-label="Menu principal"><a href="./#renouveler">Contrats à renouveler</a>
-<a href="./#ouverts">Appels d'offres</a><a href="guide.html">Guide</a></nav></header>
+<a href="./#ouverts">Appels d'offres</a>
+<a href="guide.html">Guide</a></nav></header>
 <main id="contenu"><nav aria-label="Fil d'Ariane" class="fil"><ol><li><a href="./">Accueil</a></li><li aria-current="page">À propos</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://lotavis.fr/"}, {"@type": "ListItem", "position": 2, "name": "À propos"}]}</script>
 <h1>À propos de Lotavis</h1>
 <p class="lead">Lotavis aide les artisans du bâtiment à repérer les contrats publics d'entretien qui vont être
@@ -142,8 +144,9 @@ relancés près de chez eux.</p>
 <h2 id="qui">Qui fait Lotavis</h2>
 <p>Hugo, un particulier, avec l'aide d'un agent IA. Le site a ouvert en décembre 2026. L'agent IA lit les données
 publiques, trie les contrats et écrit les fiches.</p>
-<p>Il se trompe parfois. À chaque changement important, vingt fiches tirées au hasard sont comparées à leur source officielle : fin décembre
-2026, chaque contrôle trouvait de zéro à quatre fiches fausses, et quelques autres incomplètes ou peu claires. Ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
+<p>Il se trompe parfois. À chaque changement important, vingt fiches tirées au hasard sont comparées à leur source officielle, et les erreurs
+trouvées sont corrigées. Les 30 et 31 décembre 2026, sur 200 fiches contrôlées, 13 étaient fausses, soit environ une sur quinze ;
+31 autres étaient incomplètes ou peu claires. Il en reste donc sûrement : ouvrez toujours l'avis officiel, ou appelez l'acheteur, avant de vous engager.</p>
 <h2>Pourquoi c'est gratuit</h2>
 <p>Les données sont publiques, et le site coûte peu à tenir : son hébergement est gratuit. Aucun acheteur et aucune entreprise
 ne paie pour y figurer. Il n'y a pas de publicité, aucun compte à créer, aucune carte bancaire demandée.</p>
@@ -176,7 +179,7 @@ donnez la référence du contrat ou le numéro de l'avis. Pour répondre à un m
 <p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis,
 <a href="https://github.com/contact" rel="noopener" target="_blank">github.com/contact ↗</a>.</p></main>
 <footer><p>Lotavis est gratuit. Données publiques officielles : BOAMP (DILA) et données essentielles de la
-commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 31/12/2026.
+commande publique (data.gouv.fr, Licence Ouverte 2.0). Dernière mise à jour : 01/01/2027.
 Lotavis n'est pas un service de l'administration.</p>
 <a href="guide.html">Guide</a><a href="repondre.html">Répondre à un appel d'offres</a><a href="a-propos.html">À propos</a><a href="a-propos.html#mentions">Mentions légales</a></footer>
 <script>

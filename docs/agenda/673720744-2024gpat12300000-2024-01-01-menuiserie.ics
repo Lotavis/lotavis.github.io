@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:673720744-2024gpat12300000-2024-01-01-menuiserie@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270703
+SUMMARY:Appeler SA d'H.L.M. France Loire : contrat bientôt fini
+DESCRIPTION:Contrat : Aubigny secteur Ouest - travaux entretien courant me
+ nuiserie pour dépannage/EDL - Accord-cadre à bons de commandes pour les
+  travaux d’entretien courant des logements en électricité\, plomberie
+  et menuiseries sur les départements du Loiret et du Cher…\nAcheteur :
+  SA d'H.L.M. France Loire\nFin estimée : vers 01/2028\, à confirmer ave
+ c l'acheteur\nRéférence à citer : 2024GPAT12300000\nDemandez si l'appe
+ l d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche :
+  https://lotavis.fr/fin-menuiserie-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler SA d'H.L.M. France Loire : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

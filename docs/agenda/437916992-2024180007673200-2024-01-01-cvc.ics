@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:437916992-2024180007673200-2024-01-01-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270703
+SUMMARY:Appeler Comité social des douanes de Nantes : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Maintenance préventive CVC région Bretagne Lot 9 A
+  dépt 35 site de la Direction de Rennes\nAcheteur : Comité social des d
+ ouanes de Nantes\nFin estimée : vers 01/2028\, à confirmer avec l'achet
+ eur\nRéférence à citer : 2024180007673200\nDemandez si l'appel d'offre
+ s est paru\, sinon quand il paraîtra et sur quel site.\nFiche : https://
+ lotavis.fr/fin-cvc-35.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Comité social des douanes de Nantes : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

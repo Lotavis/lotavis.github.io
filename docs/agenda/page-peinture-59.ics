@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-peinture-59@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO
+SUMMARY:Lotavis : les appels d'offres\, peinture\, Nord (59)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/peinture-59.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les appels d'offres\, peinture\, Nord (59)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

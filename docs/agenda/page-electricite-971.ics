@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-electricite-971@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO
+SUMMARY:Lotavis : les appels d'offres\, électricité\, Guadeloupe (971)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/electricite-971.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les appels d'offres\, électricité\, Guadeloupe (97
+ 1)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

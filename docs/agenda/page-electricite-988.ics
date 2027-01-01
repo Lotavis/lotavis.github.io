@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-electricite-988@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO
+SUMMARY:Lotavis : les appels d'offres\, électricité\, Nouvelle-Calédoni
+ e (988)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/electricite-988.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les appels d'offres\, électricité\, Nouvelle-Calé
+ donie (988)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

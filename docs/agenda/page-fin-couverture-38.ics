@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-fin-couverture-38@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+RRULE:FREQ=MONTHLY;BYDAY=1MO
+SUMMARY:Lotavis : les contrats à renouveler\, couverture\, Isère (38)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/fin-couverture-38
+ .html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les contrats à renouveler\, couverture\, Isère (38
+ )
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

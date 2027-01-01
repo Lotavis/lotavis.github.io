@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-couverture-10@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO
+SUMMARY:Lotavis : les appels d'offres\, couverture\, Aube (10)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/couverture-10.htm
+ l
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les appels d'offres\, couverture\, Aube (10)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

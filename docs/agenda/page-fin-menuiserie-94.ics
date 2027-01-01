@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-fin-menuiserie-94@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+RRULE:FREQ=MONTHLY;BYDAY=1MO
+SUMMARY:Lotavis : les contrats à renouveler\, menuiserie\, Val-de-Marne (
+ 94)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/fin-menuiserie-94
+ .html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les contrats à renouveler\, menuiserie\, Val-de-Mar
+ ne (94)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

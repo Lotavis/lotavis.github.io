@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-cvc-88@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO
+SUMMARY:Lotavis : les appels d'offres\, chauffage et plomberie\, Vosges (8
+ 8)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/cvc-88.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les appels d'offres\, chauffage et plomberie\, Vosge
+ s (88)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:page-fin-cvc-76@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+RRULE:FREQ=MONTHLY;BYDAY=1MO
+SUMMARY:Lotavis : les contrats à renouveler\, chauffage et plomberie\, Se
+ ine-Maritime (76)
+DESCRIPTION:Voir ce qui est nouveau : https://lotavis.fr/fin-cvc-76.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lotavis : les contrats à renouveler\, chauffage et plomberie\
+ , Seine-Maritime (76)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
