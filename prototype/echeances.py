@@ -1318,10 +1318,46 @@ _EPSM45 = "Travaux d’entretien et de réparation de l’EPSM Georges-Daumézon
 _VASCQ = "Travaux d’entretien des bâtiments communaux de Villeneuve-d’Ascq"
 _AMSOM = "Travaux d’entretien des couvertures des logements de l’OPH de la Somme, y compris après sinistre"
 _GIRONDE = "Accord-cadre de travaux de traitement des façades et parties communes des logements de Gironde Habitat"
+# Un seul numéro pour plusieurs lots attribués : la lecture en gardait un par métier, avec les entreprises de tous. Cherché le
+# 02/01/2027 sur tous les contrats qui finissent avant février 2028 : seul cas de nos métiers. Avis 346697-2023 (TED) : 44 lots,
+# 1 000 000 € au plus chacun, 1 an renouvelable 3 fois. Le lot 3.11 n'a pas d'entreprise dans la source : il n'est pas repris.
+# (SIREN, référence) : (code de prestation, lot, entreprises, département écrit par la source)
+LOTS_D_UN_NUMERO = {("673720744", "2024GPAT12300000"): [
+    ("45311000", "électricité, lot 1.01, Aubigny secteur Ouest", 4, "18"),
+    ("45311000", "électricité, lot 1.02, Aubigny secteur Est", 4, "18"),
+    ("45311000", "électricité, lot 1.11, secteur Montargois", 1, "45"),
+    ("45330000", "plomberie, lot 2.01, Aubigny secteur Ouest", 2, "18"),
+    ("45330000", "plomberie, lot 2.04, Bourges Turly 1", 3, "18"),
+    ("45421000", "menuiserie, lot 4.01, Aubigny secteur Ouest", 2, "18"),
+    ("45421000", "menuiserie, lot 4.06, Bourges Val d’Auron Ouest", 3, "18"),
+    ("45421000", "menuiserie, lot 4.11, secteur Montargois", 2, "45")]}
+
+
+def separer_lots(rows: list) -> list:
+    """Une ligne par lot quand la source a rangé plusieurs lots sous un seul numéro (LOTS_D_UN_NUMERO)."""
+    cle = lambda r: ((r[12] or "")[:9], r[11])
+    out = [r for r in rows if cle(r) not in LOTS_D_UN_NUMERO]
+    for k, lots in LOTS_D_UN_NUMERO.items():
+        modele = next((r for r in rows if cle(r) == k), None)
+        if not modele:
+            print(f"  à relire : {k[1]} n'est plus dans la source, ses {len(lots)} lots ne sont plus affichés")
+            continue
+        for cpv, lot, n, dep in lots:
+            r = list(modele)
+            # rang des colonnes : celui du SELECT de `main` ; pas d'entreprise nommée, le nombre suffit
+            r[0], r[3], r[9], r[10] = cpv, f"Entretien courant des logements (dépannages, états des lieux) : {lot}", dep, "Code département"
+            r[14], r[16], r[19], r[20], r[21], r[23] = None, n, None, None, None, True      # r[23] : accord-cadre, écrit dans l'avis
+            out.append(tuple(r))
+    return out
+
+
 OBJETS_LUS.update({
     # contrôle n° 89 : objet coupé par la source après « des menuise »
     ("788214963", "202397253800"): "Accord-cadre de réparation, rénovation et réfection des bâtiments de l’Institut du Cancer - Lot 2 : menuiseries, réfection et installation",
     ("264500091", "2938323"): f"{_EPSM45} : plomberie, chauffage, ventilation", **{("264500091", x): f"{_EPSM45} : électricité, courants forts et faibles" for x in ("2938333", "2938343")},     # une ligne par entreprise
+    # Secteurs lus dans l'avis 407702-2024 (TED), montants et fin confirmés par l'attribution 727426-2024
+    **{("470801168", f"2024T0004{n}"): f"Menues réparations, entretien courant et dépannages des logements : {t}, secteurs d’Ivry-sur-Seine et de Morangis (agence de Gentilly)"
+       for n, t in ((3, "plomberie"), (4, "menuiserie"))},
     ("215900093", "20240031"): f"{_VASCQ} - Lot 2 : plomberie et sanitaires", ("215900093", "202400031"): f"{_VASCQ} - Lot 3 : menuiserie bois, aluminium et PVC",
     ("315667410", "20242101"): f"{_AMSOM} - Lot 1 : secteur ouest", ("315667410", "20242102"): f"{_AMSOM} - Lot 2 : Amiens Métropole",
     ("315667410", "20242103"): f"{_AMSOM} - Lot 3 : secteur est",
@@ -2202,6 +2238,7 @@ def main() -> None:
     # première fiche vue : sans tri, la « référence à citer » d'un même contrat changeait entre deux mises à jour
     # (52 contrats sur 851 entre deux passages du 22/12/2026).
     rows.sort(key=lambda r: tuple("" if x is None else str(x) for x in r))
+    rows = separer_lots(rows)
     # Ce que le filtre « montant suspect » retire est écrit : 38 contrats affichables, dont 8 au montant confirmé par l'avis (29/12/2026)
     suspects = con.execute(f"""
         SELECT acheteur_nom, left(acheteur_id, 9), id, min(dateNotification)::VARCHAR, max(dureeMois)::INT, max(montant), min(objet)
@@ -2346,6 +2383,8 @@ def main() -> None:
     for f in out:       # deux contrats prouvés par deux avis, que rien d'autre ne distingue
         if ((f["acheteur_siret"] or "")[:9], f["reference"]) in DISTINCTS_LUS:
             f["_num"] = f["reference"]
+        if ((f["acheteur_siret"] or "")[:9], f["reference"]) in LOTS_D_UN_NUMERO:
+            f["_num"] = f["objet"]
     gardes_a: dict[tuple, list] = {}
     for f in out:
         g = gardes_a.setdefault((f["metier"], f["dep"], f["_qui"], f["_tit"], f["_mots"]), [])
@@ -2715,7 +2754,7 @@ def main() -> None:
     # B. Groupement de commandes : chaque membre déclare le même marché, avec la même référence et le même
     #    titulaire. Une seule fiche.
     avant = len(out)
-    out = garder(out, lambda f: (f["metier"], f["dep"], f["reference"], f["_tit"]) if len(f["reference"] or "") >= 6
+    out = garder(out, lambda f: (f["metier"], f["dep"], f["reference"], f["_tit"], f.get("_num")) if len(f["reference"] or "") >= 6
                  else (id(f),), lambda a, b: False)
     groupements = avant - len(out)
     # C. Un lot attribué à plusieurs entreprises : même acheteur, mêmes mots, même fin, même montant,
