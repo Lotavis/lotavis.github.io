@@ -2906,6 +2906,11 @@ def main() -> None:
     print(f"{len(ecartes)} contrats écartés par le resserrement -> out/ecartes.json")
     print(f"{lus} lignes lues : {versions} versions anciennes, {hors} hors fenêtre, "
           f"{groupements} doublons de groupement retirés")
+    # Mesuré le 01/01/2027 : un contrat de 4 ans parti le 1er janvier 2024 finit le 31 décembre 2027, la fiche disait « JAN 2028 »
+    # (41 contrats). En dernier, pour ne rien changer aux rapprochements ; une fin lue dans l'avis reste telle quelle, même un 1er.
+    for f in out:
+        if f["fin_estimee"][8:10] == "01" and ((f["acheteur_siret"] or "")[:9], f["reference"]) not in FINS_LUES:
+            f["fin_estimee"] = str(date.fromisoformat(f["fin_estimee"][:10]) - timedelta(days=1))
     out.sort(key=lambda r: (r["metier"], r["dep"], r["fin_estimee"]))
     compter_titres(con, out)
     for f in out:
