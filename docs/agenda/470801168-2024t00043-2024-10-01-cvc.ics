@@ -4,17 +4,15 @@ PRODID:-//Lotavis//Rappel//FR
 BEGIN:VEVENT
 UID:470801168-2024t00043-2024-10-01-cvc@lotavis
 DTSTAMP:20261228T000000Z
-DTSTART;VALUE=DATE:20270702
-DTEND;VALUE=DATE:20270703
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
 SUMMARY:Appeler CDC Habitat : contrat bientôt fini
-DESCRIPTION:Contrat : Mise en place d’un accord-cadre à bons de command
- e pour l’exécution de travaux dits de menues réparations\, d’entret
- ien courant\, et de dépannages pour les corps d’état techniques Plomb
- erie et Menuiserie sur les ensembles immobiliers gérés par CDC Habitat 
- Social situés en… LOT 01-1054 plomberie\nAcheteur : CDC Habitat\nFin e
- stimée : vers 01/2028\, à confirmer avec l'acheteur\nRéférence à cit
- er : 2024T00043\nDemandez si l'appel d'offres est paru\, sinon quand il p
- araîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-94.html
+DESCRIPTION:Contrat : Menues réparations\, entretien courant et dépannag
+ es des logements : plomberie\, secteurs d’Ivry-sur-Seine et de Morangis
+  (agence de Gentilly)\nAcheteur : CDC Habitat\nFin estimée : vers 12/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 2024T00043\nDema
+ ndez si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel 
+ site.\nFiche : https://lotavis.fr/fin-cvc-94.html
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Appeler CDC Habitat : contrat bientôt fini

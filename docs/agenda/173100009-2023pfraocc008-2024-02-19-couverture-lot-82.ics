@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:173100009-2023pfraocc008-2024-02-19-couverture-lot-82@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Préfecture de région Occitanie (secrétariat général a
+ ffaires régionales) : contrat bientôt fini
+DESCRIPTION:Contrat : Petits travaux d’entretien et de rénovation des b
+ âtiments de l’État\, Lozère\, lot 82 : charpente bois et couverture\
+ nAcheteur : Préfecture de région Occitanie (secrétariat général affa
+ ires régionales)\nFin estimée : vers 12/2027\, à confirmer avec l'ache
+ teur\nRéférence à citer : 2023PFRAOCC008\nTéléphone : 05 34 45 33 03
+ \nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et sur
+  quel site.\nFiche : https://lotavis.fr/fin-couverture-48.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Occitanie (secrétariat génér
+ al affaires régionales) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

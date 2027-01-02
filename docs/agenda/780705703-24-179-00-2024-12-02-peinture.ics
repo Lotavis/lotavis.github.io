@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:780705703-24-179-00-2024-12-02-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Inolya : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien courant des logements d’Inolya : peintur
+ e et revêtements de sols\, trois lots par agence (Calvados)\nAcheteur : 
+ Inolya\nFin estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéf
+ érence à citer : 24-179-00\nTéléphone : 02 31 30 36 36\nDemandez si l
+ 'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFi
+ che : https://lotavis.fr/fin-peinture-14.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Inolya : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

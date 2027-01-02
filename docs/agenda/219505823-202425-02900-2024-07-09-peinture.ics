@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219505823-202425-02900-2024-07-09-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Sannois : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien des bâtiments communaux Lot 2
+  : revêtement de sol souple - peinture\nAcheteur : Commune de Sannois\nF
+ in estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférence à
+  citer : 202425_02900\nTéléphone : 01 39 98 20 00\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.fr/fin-peinture-95.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Sannois : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

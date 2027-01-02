@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217900497-2024n133d0000000-2024-01-02-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270703
+SUMMARY:Appeler Commune de Bressuire : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien des appareils du parc logements locatifs -
+  Bressuire - entretien annuel et maintenance corrective des équipements 
+ de génie climatique des bâtiments - 5 lots\nAcheteur : Commune de Bress
+ uire\nFin estimée : vers 01/2028\, à confirmer avec l'acheteur\nRéfér
+ ence à citer : 2024n133d0000000\nTéléphone : 05 49 80 49 80\nDemandez 
+ si l'appel d'offres est paru\, sinon quand il paraîtra et sur quel site.
+ \nFiche : https://lotavis.fr/fin-cvc-79.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Bressuire : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:271927212-202323005900-2024-01-02-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270703
+SUMMARY:Appeler Office Public de l'Habitat : contrat bientôt fini
+DESCRIPTION:Contrat : Marché d’entretien des appareils individuels de c
+ hauffage et de production d’eau chaude et des installations de ventilat
+ ion individuelles et collectives du patrimoine de Corrèze Habitat\nAchet
+ eur : Office Public de l'Habitat\nFin estimée : vers 01/2028\, à confir
+ mer avec l'acheteur\nRéférence à citer : 202323005900\nTéléphone : 0
+ 5 55 29 95 04\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-19.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Office Public de l'Habitat : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

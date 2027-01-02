@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:245300447-202423-084cc-2024-01-02-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270703
+SUMMARY:Appeler Communauté de communes du Pays de Château Gontier : cont
+ rat bientôt fini
+DESCRIPTION:Contrat : Travaux et maintenance éclairage public\nAcheteur :
+  Communauté de communes du Pays de Château Gontier\nFin estimée : vers
+  01/2028\, à confirmer avec l'acheteur\nRéférence à citer : 202423_08
+ 4CC\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et 
+ sur quel site.\nFiche : https://lotavis.fr/fin-electricite-53.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté de communes du Pays de Château Gontier : 
+ contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

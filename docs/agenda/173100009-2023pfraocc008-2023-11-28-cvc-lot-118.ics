@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:173100009-2023pfraocc008-2023-11-28-cvc-lot-118@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Préfecture de région Occitanie (secrétariat général a
+ ffaires régionales) : contrat bientôt fini
+DESCRIPTION:Contrat : Petits travaux d’entretien et de rénovation des b
+ âtiments de l’État\, Tarn\, lot 118 : plomberie\, chauffage\, ventila
+ tion\, climatisation\nAcheteur : Préfecture de région Occitanie (secré
+ tariat général affaires régionales)\nFin estimée : vers 12/2027\, à 
+ confirmer avec l'acheteur\nRéférence à citer : 2023PFRAOCC008\nTélép
+ hone : 05 34 45 33 03\nDemandez si l'appel d'offres est paru\, sinon quan
+ d il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-81.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Préfecture de région Occitanie (secrétariat génér
+ al affaires régionales) : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

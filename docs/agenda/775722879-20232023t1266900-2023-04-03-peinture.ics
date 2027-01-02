@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:775722879-20232023t1266900-2023-04-03-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler OFF NAT Études Recherches Aérospatiales : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux de plâtrerie - peinture - menuiserie intér
+ ieure - sol\, au centre ONERA de Modane-Avrieux\nAcheteur : OFF NAT Étud
+ es Recherches Aérospatiales\nFin estimée : vers 04/2027\, à confirmer 
+ avec l'acheteur\nRéférence à citer : 20232023T1266900\nDemandez si l'a
+ ppel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFich
+ e : https://lotavis.fr/fin-peinture-73.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler OFF NAT Études Recherches Aérospatiales : contrat bi
+ entôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

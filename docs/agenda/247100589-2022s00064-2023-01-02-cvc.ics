@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:247100589-2022s00064-2023-01-02-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270703
+SUMMARY:Appeler Communauté d'agglomération le Grand Chalon : contrat bie
+ ntôt fini
+DESCRIPTION:Contrat : Marché d’exploitation des installations de chauff
+ age\, ventilation\, climatisation\, eau chaude sanitaire et ramonage - Lo
+ t 2 Maintenance CVC\nAcheteur : Communauté d'agglomération le Grand Cha
+ lon\nFin estimée : vers 01/2028\, à confirmer avec l'acheteur\nRéfére
+ nce à citer : 2022S00064\nTéléphone : 03 85 94 15 15\nDemandez si l'ap
+ pel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche
+  : https://lotavis.fr/fin-cvc-71.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Communauté d'agglomération le Grand Chalon : contrat
+  bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
