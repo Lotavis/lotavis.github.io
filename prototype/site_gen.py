@@ -1571,7 +1571,17 @@ SIGLES_DITS = {
     # regard extérieur du 26/12 (plombière, Nice) : « P2/P3 » pas compris, 27 fiches. P0 et P5 changent de sens selon l'acheteur.
     "ECS": "eau chaude sanitaire", "CH": "centre hospitalier",
     "P1": "fourniture de l'énergie", "P2": "entretien courant et dépannage", "P3": "gros entretien et remplacement du matériel",
+    # relevés le 02/01/2027, chaque fiche lue : lieux de soins, lycées, gares, que rien n'expliquait
+    "CATTP": "centre d'accueil thérapeutique à temps partiel", "CIS": "centre d'incendie et de secours", "CMP": "centre médico-psychologique",
+    "DIR": "direction interdépartementale des routes", "EPMS": "établissement public médico-social", "FJT": "foyer de jeunes travailleurs",
+    "LP": "lycée professionnel", "MAS": "maison d'accueil spécialisée", "MIN": "marché d'intérêt national",
+    "PASA": "pôle d'activités et de soins adaptés", "PEM": "pôle d'échanges multimodal (gare)",
+    "SSLIA": "pompiers de l'aéroport", "STEP": "station d'épuration", "USLD": "unité de soins de longue durée",
 }
+# Sigles à plusieurs sens : expliqués seulement si la fiche contient aussi ce texte (sans accents, en minuscules).
+# « CIS » est le Centre Ingénierie et Santé des Mines de Saint-Étienne, « LP » et « MIN » s'écrivent pour autre chose.
+SIGLES_CONTEXTE = {"CIS": r"incendie et de secours|pompiers", "CMP": r"cattp|psychiatri|sante mentale|centre hospitalier", "DIR": r"\bdir (?:med|so\b|ouest|est|nord|centre|ile|massif|atl)",
+                   "LP": r"\bau lp\b|\bdu lp\b|lycee", "MAS": r"\b(?:la|une) mas\b", "MIN": r"\b(?:du|au|le) min d", "PEM": r"\b(?:du|au|le) pem\b"}
 
 
 def avec_sigles(fiche: str) -> str:
@@ -1583,6 +1593,7 @@ def avec_sigles(fiche: str) -> str:
     motif = lambda k: rf"(?<![\w.]){k}(?!\w)" if re.fullmatch("P[1-3]", k) else rf"(?<![\w.-]){k}(?![\w.])"
     dits = [f"{k} = {v}" for k, v in SIGLES_DITS.items()
             if re.search(motif(k), texte) and sans_accent(v).lower() not in plat
+            and re.search(SIGLES_CONTEXTE.get(k, ""), plat)
             and not (k == "EPSM" and "epms" in plat)]       # Carhaix : « EPSM » écrit pour l'Epms, un établissement médico-social
     if not dits:
         return fiche
