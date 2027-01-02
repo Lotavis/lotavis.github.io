@@ -272,6 +272,13 @@
   "paru": "2026-12-17",
   "telephone": "02 41 81 68 00"
  },
+ "27620003700048": {
+  "courriel": null,
+  "nom": "Terre d'Opale Habitat",
+  "paru": "2026-12-23",
+  "ted": "894555-2026",
+  "telephone": "03 21 46 04 80"
+ },
  "27720003600196": {
   "courriel": "service.marches@lmmhabitat.com",
   "nom": "Le Mans Métropole Habitat",
@@ -327,6 +334,13 @@
   "paru": "2026-12-14",
   "ted": "865518-2026",
   "telephone": "03 81 99 19 24"
+ },
+ "31086359200013": {
+  "courriel": "marches@sidr.fr",
+  "nom": "SIDR (Société immobilière du département de La Réunion)",
+  "paru": "2026-12-02",
+  "ted": "837073-2026",
+  "telephone": "02 62 94 74 74"
  },
  "31566741000015": {
   "courriel": "polemarche@amsom-habitat.fr",
@@ -470,6 +484,13 @@
   "site": "https://www.fdi-habitat.fr/contact",
   "telephone": "04 67 69 66 60"
  },
+ "47080116803039": {
+  "courriel": null,
+  "nom": "CDC Habitat",
+  "paru": "2026-12-28",
+  "ted": "904591-2026",
+  "telephone": "01 55 03 30 00"
+ },
  "48241421600044": {
   "courriel": "contact@lvan.fr",
   "nom": "Société publique locale Le Voyage à Nantes",
@@ -483,6 +504,13 @@
   "paru": "2024-09-06",
   "ted": "534946-2024",
   "telephone": "02 33 31 45 45"
+ },
+ "53403725400016": {
+  "courriel": "caf69-bp-marches@caf69.caf.fr",
+  "nom": "CAF du Rhône",
+  "paru": "2026-06-29",
+  "ted": "442817-2026",
+  "telephone": null
  },
  "54585028100035": {
   "courriel": null,
