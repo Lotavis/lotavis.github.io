@@ -5108,7 +5108,7 @@ def visite_avis(a: dict, oblige_ailleurs: bool = False) -> tuple | None:
 
 # Visite obligatoire dont le jour change selon le lot, lue dans l'avis : (avis, métier) -> (jour, heure). CHU de Clermont-Ferrand.
 VISITES_LUES = {# Teghime : sur rendez-vous, « au moins 48h00 avant la date limite », qui est le 28/01/2027 à 13h00 ; lu le 31/12/2026
-                ("26-125966", "couverture"): (date(2027, 1, 26), " à 13h00, à condition de prévenir l'acheteur avant"),
+                ("26-125966", "couverture"): (date(2027, 1, 26), " à 13h00"),
                 ("26-116335", "electricite"): (date(2027, 1, 8), " inclus"),        # Antibes : « jusqu'au vendredi 08 janvier 2027 inclus » (n° 76)
                 ("26-116184", "couverture"): (date(2026, 10, 7), " à 09h00"),       # Tarascon, contrôle n° 86
                 ("26-118158", "cvc"): (date(2027, 1, 7), " à 10h00"), ("26-118158", "electricite"): (date(2027, 1, 5), " à 10h00"),
