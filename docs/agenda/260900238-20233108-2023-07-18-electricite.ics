@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:260900238-20233108-2023-07-18-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier des Vallées d'Ariège : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et travaux courants des hôpit
+ aux des Pyrénées Ariégeoises - Lot 8 : électricité\nAcheteur : Centr
+ e Hospitalier des Vallées d'Ariège\nFin estimée : vers 07/2027\, à co
+ nfirmer avec l'acheteur\nRéférence à citer : 20233108\nTéléphone : 0
+ 5 61 03 30 30\nDemandez si l'appel d'offres est paru\, sinon quand il par
+ aîtra et sur quel site.\nFiche : https://lotavis.fr/fin-electricite-09.h
+ tml
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier des Vallées d'Ariège : contrat bi
+ entôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

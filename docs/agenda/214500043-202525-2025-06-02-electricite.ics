@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:214500043-202525-2025-06-02-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune d'Amilly : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien\, d’extension des installati
+ ons et des équipements d’éclairage public\, des feux tricolores\, des
+  illuminations de Noël sur la Commune d’Amilly\nAcheteur : Commune d'A
+ milly\nFin estimée : vers 06/2027\, à confirmer avec l'acheteur\nRéfé
+ rence à citer : 202525\nTéléphone : 02 38 28 76 00\nDemandez si l'appe
+ l d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche :
+  https://lotavis.fr/fin-electricite-45.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune d'Amilly : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

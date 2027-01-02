@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216201608-20254669-2025-08-25-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Boulogne-sur-Mer : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et de rénovation dans les bâ
+ timents communaux de Boulogne-sur-Mer - Lot 3 : électricité\nAcheteur :
+  Commune de Boulogne-sur-Mer\nFin estimée : vers 08/2027\, à confirmer 
+ avec l'acheteur\nRéférence à citer : 20254669\nTéléphone : 03 21 87 
+ 80 80\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.fr/fin-electricite-62.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Boulogne-sur-Mer : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

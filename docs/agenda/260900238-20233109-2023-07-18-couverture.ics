@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:260900238-20233109-2023-07-18-couverture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier des Vallées d'Ariège : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et travaux courants des hôpit
+ aux des Pyrénées Ariégeoises - Lot 9 : couverture\nAcheteur : Centre H
+ ospitalier des Vallées d'Ariège\nFin estimée : vers 07/2027\, à confi
+ rmer avec l'acheteur\nRéférence à citer : 20233109\nTéléphone : 05 6
+ 1 03 30 30\nDemandez si l'appel d'offres est paru\, sinon quand il paraî
+ tra et sur quel site.\nFiche : https://lotavis.fr/fin-couverture-09.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier des Vallées d'Ariège : contrat bi
+ entôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

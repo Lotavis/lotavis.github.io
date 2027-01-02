@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:213000284-2023s02000000000-2023-07-07-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Bagnols-sur-Cèze (mairie) : contrat bientôt f
+ ini
+DESCRIPTION:Contrat : Gestion\, maintenance et rénovation de l’éclaira
+ ge public\, de l’éclairage sportif\, des feux tricolores et des illumi
+ nations festives\nAcheteur : Commune de Bagnols-sur-Cèze (mairie)\nFin e
+ stimée : vers 08/2027\, à confirmer avec l'acheteur\nRéférence à cit
+ er : 2023S02000000000\nTéléphone : 04 66 50 50 50\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.fr/fin-electricite-30.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Bagnols-sur-Cèze (mairie) : contrat bient
+ ôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

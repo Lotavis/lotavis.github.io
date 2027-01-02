@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:217102706-2023m23023l00-2023-05-16-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Mâcon : contrat bientôt fini
+DESCRIPTION:Contrat : Entretien\, réparation et extension du réseau d’
+ éclairage public\nAcheteur : Commune de Mâcon\nFin estimée : vers 05/2
+ 027\, à confirmer avec l'acheteur\nRéférence à citer : 2023M23023L00\
+ nTéléphone : 03 85 39 71 00\nDemandez si l'appel d'offres est paru\, si
+ non quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-
+ electricite-71.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Mâcon : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

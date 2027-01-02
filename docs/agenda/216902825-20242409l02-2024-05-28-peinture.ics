@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:216902825-20242409l02-2024-05-28-peinture@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Meyzieu : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien\, de maintenance et de réhabi
+ litation courants des bâtiments de la ville de Meyzieu - Lot 2 : peintur
+ e\, plâtrerie\nAcheteur : Commune de Meyzieu\nFin estimée : vers 12/202
+ 7\, à confirmer avec l'acheteur\nRéférence à citer : 20242409L02\nTé
+ léphone : 04 72 45 16 16\nDemandez si l'appel d'offres est paru\, sinon 
+ quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-pein
+ ture-69.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Meyzieu : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

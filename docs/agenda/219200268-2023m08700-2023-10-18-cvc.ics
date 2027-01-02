@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:219200268-2023m08700-2023-10-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Appeler Commune de Courbevoie : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’entretien\, de réparation et de rénova
+ tion des bâtiments de la ville de Courbevoie - Lot 1 : plomberie\nAchete
+ ur : Commune de Courbevoie\nFin estimée : vers 10/2027\, à confirmer av
+ ec l'acheteur\nRéférence à citer : 2023M08700\nTéléphone : 01 71 05 
+ 70 00\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra e
+ t sur quel site.\nFiche : https://lotavis.fr/fin-cvc-92.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Courbevoie : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

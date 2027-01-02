@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:268300126-2320-2023-09-19-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Appeler Centre Hospitalier intercommunal Toulon / la Seyne-sur-mer
+  : contrat bientôt fini
+DESCRIPTION:Contrat : Travaux d’aménagement\, de réparation et d’ent
+ retien courant des hôpitaux du Var - Lot 19 : chauffage\, ventilation\, 
+ climatisation\, secteur est\nAcheteur : Centre Hospitalier intercommunal 
+ Toulon / la Seyne-sur-mer\nFin estimée : vers 09/2027\, à confirmer ave
+ c l'acheteur\nDemandez si l'appel d'offres est paru\, sinon quand il para
+ îtra et sur quel site.\nFiche : https://lotavis.fr/fin-cvc-83.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier intercommunal Toulon / la Seyne-sur
+ -mer : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

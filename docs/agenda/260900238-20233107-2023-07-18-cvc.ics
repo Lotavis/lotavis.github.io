@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:260900238-20233107-2023-07-18-cvc@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Centre Hospitalier des Vallées d'Ariège : contrat bient
+ ôt fini
+DESCRIPTION:Contrat : Travaux d’entretien et travaux courants des hôpit
+ aux des Pyrénées Ariégeoises - Lot 7 : plomberie\, chauffage\, ventila
+ tion\, climatisation\nAcheteur : Centre Hospitalier des Vallées d'Arièg
+ e\nFin estimée : vers 07/2027\, à confirmer avec l'acheteur\nRéférenc
+ e à citer : 20233107\nTéléphone : 05 61 03 30 30\nDemandez si l'appel 
+ d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche : h
+ ttps://lotavis.fr/fin-cvc-09.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Centre Hospitalier des Vallées d'Ariège : contrat bi
+ entôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

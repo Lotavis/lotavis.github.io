@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:212701650-2023com11-invt00-2023-12-22-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Appeler Commune de Conches-en-Ouche (mairie) : contrat bientôt fi
+ ni
+DESCRIPTION:Contrat : Marché d’entretien et de rénovation des installa
+ tions d’éclairage public\, signalisation lumineuse et mise en valeur d
+ e la Ville de Conches\nAcheteur : Commune de Conches-en-Ouche (mairie)\nF
+ in estimée : vers 12/2027\, à confirmer avec l'acheteur\nRéférence à
+  citer : 2023COM11-INVT00\nTéléphone : 02 32 30 20 41\nDemandez si l'ap
+ pel d'offres est paru\, sinon quand il paraîtra et sur quel site.\nFiche
+  : https://lotavis.fr/fin-electricite-27.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Conches-en-Ouche (mairie) : contrat bientô
+ t fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

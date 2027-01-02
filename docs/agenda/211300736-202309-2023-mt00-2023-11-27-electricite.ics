@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:211300736-202309-2023-mt00-2023-11-27-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Appeler Commune de Peypin : contrat bientôt fini
+DESCRIPTION:Contrat : Gestion-maintenance et rénovation des installations
+  d’éclairage public et signalisation lumineuse tricolore\nAcheteur : C
+ ommune de Peypin\nFin estimée : vers 11/2027\, à confirmer avec l'achet
+ eur\nRéférence à citer : 202309-2023_MT00\nTéléphone : 04 42 82 55 5
+ 5\nDemandez si l'appel d'offres est paru\, sinon quand il paraîtra et su
+ r quel site.\nFiche : https://lotavis.fr/fin-electricite-13.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Peypin : contrat bientôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

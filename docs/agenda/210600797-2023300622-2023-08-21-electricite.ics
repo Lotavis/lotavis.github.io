@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lotavis//Rappel//FR
+BEGIN:VEVENT
+UID:210600797-2023300622-2023-08-21-electricite@lotavis
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Appeler Commune de Mandelieu-la-Napoule (mairie) : contrat bientô
+ t fini
+DESCRIPTION:Contrat : Maintenance\, entretien\, réparation et extension d
+ e la signalisation lumineuse de la Commune de Mandelieu-La Napoule\nAchet
+ eur : Commune de Mandelieu-la-Napoule (mairie)\nFin estimée : vers 08/20
+ 27\, à confirmer avec l'acheteur\nRéférence à citer : 2023300622\nTé
+ léphone : 04 92 97 30 00\nDemandez si l'appel d'offres est paru\, sinon 
+ quand il paraîtra et sur quel site.\nFiche : https://lotavis.fr/fin-elec
+ tricite-06.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Appeler Commune de Mandelieu-la-Napoule (mairie) : contrat bie
+ ntôt fini
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
