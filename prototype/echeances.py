@@ -332,7 +332,7 @@ RELANCES_TED_LUES = {(s, r): avis for s, refs, avis in (
      ("646907-2024", "2024-10-24", "2024-11-25", True, "Maintenance des VMC sanitaires sur le patrimoine de Vivest")),
     ("217300656", "202322080800", ("532239-2026", "2026-07-31", "2026-09-21", True, "Travaux sur le parc immobilier de la ville de Chambéry")),
     # Ouverts aujourd'hui
-    ("883333783", "2023202300005500 2023202300005600 2023202300005700 2023202300006000",
+    ("883333783", "2023202300005500 2023202300005600 2023202300005700 2023202300005800 2023202300006000",
      ("874269-2026", "2026-12-16", "2027-01-25T12:00:00+01:00", True, "Travaux d'entretien du patrimoine de Grand Dole Habitat")),
     ("780705703", "25-033-2 25-033-3",
      ("839434-2026", "2026-12-03", "2027-01-07T12:00:00+01:00", True, "Services d'astreinte de dépannages sur le patrimoine d'Inolya")),
@@ -834,7 +834,7 @@ SANS_ACCORD_PARENT = {(siren, r) for siren, refs in {
     "413782509": "23S0063LOT2 23S0063LOT4 24S 24S0082LO 24S0082LOT1 24S0082LOT2 24S0082LOT3 24S0082LOT4 24S0082LOT5",    # LMH ; Vallon Vert 410551-2025
     "495176158": "2023170",                                                                    # Orne Habitat, plomberie, lot 1
     "630802262": "2023202302005 2023202302006 2023202302007 2023202302008",                    # Altéal, chauffage (465832-2023, 54687-2024)
-    "780705703": "24-177-00 24-182-00 24-187-00",                                              # Inolya, une fiche par métier (758229-2024)
+    "780705703": "24-177-00 24-179-00 24-182-00 24-187-00",                                              # Inolya, une fiche par métier (758229-2024)
     # Promocil (202137-2024) et L'Avesnoise (419778-2024) : une fiche par lot, la source en a une par entreprise
     "445520398": "241009586 2410095538 24100955611 24100956116 24100956621 24-1009568-23 24100956924",
     "446320285": "249947653 249947708 2499477210 2499477311 2499477916 2499478521 2499478723 2499478824",
@@ -1351,6 +1351,57 @@ def separer_lots(rows: list) -> list:
     return out
 
 
+# Petits travaux des bâtiments de l'État en Occitanie : 130 lots (13 départements, 10 corps d'état), jusqu'au 31/12/2027, avis
+# 404022-2023 et 701554-2023 (TED). Le mot « rénovation » du titre les écartait tous, et la source a une ligne par entreprise, souvent
+# au code « 45000000 » ou au mauvais département (02/01/2027). Une fiche par lot, rangée par le nom du lot ; les lignes de juillet 2024
+# répètent une entreprise déjà déclarée, au quart du montant. Le même accord existait avant : avis 19-165137.
+OCCITANIE = ("173100009", "2023PFRAOCC008")
+OCCITANIE_DEPS = {"ariege": ("09", "Ariège"), "aude": ("11", "Aude"), "aveyron": ("12", "Aveyron"), "gard": ("30", "Gard"),
+                  "haute-garonne": ("31", "Haute-Garonne"), "gers": ("32", "Gers"), "herault": ("34", "Hérault"), "lot": ("46", "Lot"),
+                  "lozere": ("48", "Lozère"), "hautes-pyrenees": ("65", "Hautes-Pyrénées"),
+                  "pyrenees-orientales": ("66", "Pyrénées-Orientales"), "tarn": ("81", "Tarn"), "tarn et garonne": ("82", "Tarn-et-Garonne")}
+# début du nom du lot : (rang dans le département, code de prestation, nom lisible) ; maçonnerie, serrurerie et plâtrerie ne sont pas nos métiers ; les lots 48 et 68 (6 310 000 €) dépassent la limite de 5 M€
+OCCITANIE_CORPS = {"toiture": (2, "45261000", "charpente bois et couverture"), "etanche": (3, "45261000", "étanchéité"),
+                   "menuiseries bois": (4, "45421000", "menuiseries bois, intérieures et extérieures"),
+                   "menuiseries alu": (5, "45421000", "menuiseries extérieures alu, acier et PVC"), "electricite": (7, "45311000", "électricité"),
+                   "plomberie": (8, "45330000", "plomberie, chauffage, ventilation, climatisation"), "peinture": (10, "45442100", "peinture et sols souples")}
+
+
+# Lots qui n'ont que la ligne de juillet 2024, au quart : les dix lots qui portent les deux lignes donnent le total (02/01/2027)
+OCCITANIE_QUART = {25000: 100000, 40000: 150000, 80000: 310000, 120000: 460000, 230000: 920000}
+
+
+def lots_occitanie(con) -> list:
+    """Une ligne par lot de l'accord-cadre OCCITANIE, dans l'ordre des colonnes du SELECT de `main`."""
+    lus = con.execute(f"""
+        SELECT objet, montant, id, acheteur_nom, acheteur_departement_code, acheteur_id, acheteur_commune_nom, dateNotification,
+               coalesce(left(titulaire_id, 9), id), dureeMois::INT
+        FROM read_parquet('{URL}')
+        WHERE left(acheteur_id, 9) = '{OCCITANIE[0]}' AND donneesActuelles AND dateNotification BETWEEN DATE '2023-11-01' AND DATE '2024-07-31'
+          AND montant BETWEEN 1000 AND 5000000 AND lower(objet) LIKE '%corps d%état. - %' ORDER BY ALL
+    """).fetchall()
+    lots: dict[tuple, list] = {}
+    for x in lus:
+        dep, _, corps = _plat(x[0].split("tat. - ")[-1]).partition(" : ")
+        cle = next((k for k in OCCITANIE_CORPS if corps.startswith(k)), None)
+        if dep in OCCITANIE_DEPS and cle:
+            lots.setdefault((dep, cle), []).append(x)
+    out = []
+    for (dep, corps), g in sorted(lots.items()):
+        code, nom = OCCITANIE_DEPS[dep]
+        rang, cpv, dit = OCCITANIE_CORPS[corps]
+        x = min(g, key=lambda y: (y[7], y[2]))
+        n = 10 * list(OCCITANIE_DEPS).index(dep) + rang
+        objet = f"Petits travaux d’entretien et de rénovation des bâtiments de l’État, {nom}, lot {n} : {dit}"
+        montant = max(y[1] for y in g)
+        if all(f"{y[7]:%Y-%m}" >= "2024-06" for y in g):
+            montant = OCCITANIE_QUART.get(round(montant), montant)
+        out.append((cpv, x[3], x[4], objet, montant, x[9] or 48, x[7], date(2027, 12, 31), None, code, "Code département", OCCITANIE[1],
+                    x[5], x[6], None, x[7], len({y[8] for y in g}), "ACCORD-CADRE", None, None, None, None, None, True))
+    print(f"{len(out)} lots de l'accord-cadre de l'État en Occitanie" + ("" if len(out) >= 60 else " : à relire, il y en avait plus de 60"))
+    return out
+
+
 OBJETS_LUS.update({
     # contrôle n° 89 : objet coupé par la source après « des menuise »
     ("788214963", "202397253800"): "Accord-cadre de réparation, rénovation et réfection des bâtiments de l’Institut du Cancer - Lot 2 : menuiseries, réfection et installation",
@@ -1647,8 +1698,30 @@ def metier_objet(objet: str | None) -> str | None:
 
 
 # Métier lu dans l'avis quand le code de la source est faux.
+# Peinture codée « revêtements de sols » (4543), absente du site jusqu'au 02/01/2027 : 33 lignes trouvées (outils/peinture_codee_sols.py).
+# Écartés : Saint-Brieuc (un chantier), Cenon (déjà là, 202309ACTVX4), Nièvre Habitat (contrat de 2021, relancé par 364646-2024).
+PEINTURE_SOUS_SOLS = {(siren, r) for siren, refs in {
+    "200053098": "20232023T2178000 20232023T2178100 20232023T2178200",        # hôpital d'Agen, lot 5 (271288-2023)
+    "219505823": "202425_02900",                                             # Sannois, lot 2 (192222-2024)
+    "883333783": "2023202300005800",                                         # Grand Dole Habitat, lot 6 (714391-2022)
+    "780705703": "24-179-00",                                                # Inolya, lots 2.1 à 2.3 (758229-2024)
+    "788214963": "202397254300", "775722879": "20232023T1266900",            # Institut du Cancer, lot 6 ; ONERA : pas d'avis trouvé
+    "673720744": "202315qh60000000 20231xguw0000000 2023dmqp10000000 2023g3n2q0000000 2023merww0000000 2023n7kk20000000",   # 561498-2022
+}.items() for r in refs.split()}
+# France Loire : 6 000 000 € par lot, valeur de l'avis 561498-2022 ; la source divise par le nombre d'entreprises retenues
+CONTRATS_LUS.update({(s, r, "2023-03-14"): (6000000, 48) for s, r in PEINTURE_SOUS_SOLS if s == "673720744"})
+CHIFFRES_DU_TEXTE |= {k for k in PEINTURE_SOUS_SOLS if k[0] == "673720744"}
+LIEUX_LUS.update({k: "18" for k in PEINTURE_SOUS_SOLS if k[0] == "673720744" and k[1] != "2023n7kk20000000"})      # le Cher, sauf le lot « Loiret »
+TITULAIRES_LUS["780705703", "24-179-00"] = 4        # lots 2.1 à 2.3 : quatre entreprises différentes en tout
+OBJETS_LUS.update({
+    ("780705703", "24-179-00"): "Entretien courant des logements d’Inolya : peinture et revêtements de sols, trois lots par agence (Calvados)",
+    **{("673720744", r): f"Entretien courant des logements : peinture, revêtements de murs et de sols, {z}" for r, z in {
+        "202315qh60000000": "secteur de Vierzon", "20231xguw0000000": "secteur d’Aubigny", "2023dmqp10000000": "secteur Bourges Sud",
+        "2023g3n2q0000000": "secteur Bourges Nord", "2023merww0000000": "secteur de Saint-Amand", "2023n7kk20000000": "Loiret"}.items()},
+})
 METIERS_LUS = {
     ("276200037", "2024202300018"): "cvc",      # Terre d'Opale Habitat : climatisation et VMC, codées électricité (780087-2023)
+    **dict.fromkeys(PEINTURE_SOUS_SOLS, "peinture"),
     ("200029320", "20240264"): "menuiserie",       # lot 4, menuiserie PVC et aluminium, codé « électricité » (23-147237)
                ("778600114", "20232023S2017500"): "cvc"}      # CPAM : ventilation codée « électricité » (23-150744)
 
@@ -2147,7 +2220,8 @@ def main() -> None:
     fin = date.today() + timedelta(days=365)
     con = duckdb.connect()
     con.execute("INSTALL httpfs; LOAD httpfs;")
-    cpv_sql = " OR ".join(f"codeCPV LIKE '{p}%'" for ps in [*CPV.values(), CPV_LARGES] for p in ps)
+    cpv_sql = " OR ".join(f"codeCPV LIKE '{p}%'" for ps in [*CPV.values(), CPV_LARGES] for p in ps) \
+        + "".join(f" OR (left(acheteur_id, 9) = '{s}' AND id = '{r}')" for s, r in sorted(PEINTURE_SOUS_SOLS))
     rec_sql = " OR ".join(f"lower(objet) LIKE '%{m}%'" for m in RECURRENT)
     # Dans la source, une ligne par version du marché : `modification_id` 0 = signature, 1, 2… = avenants.
     # `dateNotification` d'une ligne d'avenant est la date de l'avenant. La fin se calcule donc depuis la
@@ -2238,7 +2312,7 @@ def main() -> None:
     # première fiche vue : sans tri, la « référence à citer » d'un même contrat changeait entre deux mises à jour
     # (52 contrats sur 851 entre deux passages du 22/12/2026).
     rows.sort(key=lambda r: tuple("" if x is None else str(x) for x in r))
-    rows = separer_lots(rows)
+    rows = separer_lots(rows) + lots_occitanie(con)
     # Ce que le filtre « montant suspect » retire est écrit : 38 contrats affichables, dont 8 au montant confirmé par l'avis (29/12/2026)
     suspects = con.execute(f"""
         SELECT acheteur_nom, left(acheteur_id, 9), id, min(dateNotification)::VARCHAR, max(dureeMois)::INT, max(montant), min(objet)
@@ -2284,7 +2358,7 @@ def main() -> None:
         if metier and hors_metier(metier, objet):       # le code contredit le titre (CPAM, ventilation codée « électricité »)
             metier = None if re.search(r"photovolt|solaire|\boeuvre (?:suite|d.art)\b", _plat(objet)) else metier_objet(objet)
         if not metier or hors_metier(metier, objet) or controle_seul(objet) \
-                or (ponctuel(objet) and ((siret or "")[:9], ref) not in ENTRETIEN_LU):
+                or (ponctuel(objet) and ((siret or "")[:9], ref) not in {*ENTRETIEN_LU, OCCITANIE}):
             continue
         if len(re.findall(r"[a-zà-ÿ]{4,}", (objet or "").lower())) < 1:   # objet vide ou réduit à un code
             continue
@@ -2383,7 +2457,7 @@ def main() -> None:
     for f in out:       # deux contrats prouvés par deux avis, que rien d'autre ne distingue
         if ((f["acheteur_siret"] or "")[:9], f["reference"]) in DISTINCTS_LUS:
             f["_num"] = f["reference"]
-        if ((f["acheteur_siret"] or "")[:9], f["reference"]) in LOTS_D_UN_NUMERO:
+        if ((f["acheteur_siret"] or "")[:9], f["reference"]) in {*LOTS_D_UN_NUMERO, OCCITANIE}:
             f["_num"] = f["objet"]
     gardes_a: dict[tuple, list] = {}
     for f in out:

@@ -548,8 +548,9 @@ def rappel_agenda(c: dict, titre: str, acheteur: str) -> str:
     if deja_ouvert(c) or (premiere_fin(c) - jour).days < 60:
         return ""
     cle = re.sub(r"[^a-z0-9]+", "-", f'{(c.get("acheteur_siret") or "")[:9]}-{ref}-{c["notifie_le"][:10]}-{c["metier"]}'.lower()).strip("-")
-    if lot := re.search(r"\blot (\d)\.(\d\d)\b", c["objet"]):      # France Loire : plusieurs lots d'un métier sous un seul numéro
-        cle += f"-lot-{lot[1]}-{lot[2]}"
+    # France Loire, État en Occitanie : plusieurs lots sous un seul numéro
+    if ref in ("2024GPAT12300000", "2023PFRAOCC008") and (lot := re.search(r"\blot (\d[\d.]*)", c["objet"])):
+        cle += "-lot-" + lot[1].replace(".", "-")
     tel = (coordonnees_contrat(c) or {}).get("telephone")
     notes = "\n".join(x for x in (
         f"Contrat : {titre}", f"Acheteur : {acheteur}", f"Fin estimée : vers {date.fromisoformat(c['fin_estimee'][:10]):%m/%Y}, à confirmer avec l'acheteur",
