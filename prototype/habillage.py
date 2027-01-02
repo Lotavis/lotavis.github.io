@@ -613,7 +613,7 @@ def transformer_accueil(page: str) -> str:
     couleurs = {classe(i) for i, n in par_rang.items() if n}
     legende = "".join(f'<span class="k {c}">{x}</span>' for cl, c, x in (("urgent", "r", "moins de 3 mois"), ("proche", "j", "moins de 6 mois"),
                                                                         ("", "n", "6 mois et plus")) if cl in couleurs)
-    main.select_one("#go").find_next_sibling("p").insert_after(morceau(
+    main.select_one("#go ~ p.note").insert_after(morceau(
         f'<h2>Le planning des contrats qui finissent</h2><div class="pays"><div class="frise" role="img" aria-label="Contrats qui se terminent, par mois. {dit}.">'
         f'{"".join(cases)}</div><p class="legende"><span>Nombre de contrats d\'entretien par mois de fin, toute la France, cinq métiers. Ceux qui finissent dans moins de deux mois n\'y sont pas : l\'appel d\'offres est en général déjà paru.</span>{legende}</p></div>'))
     del pays["data-mois"]

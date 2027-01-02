@@ -244,7 +244,13 @@ var vide=!ul.querySelector('li:not([hidden])');gr.hidden=vide;gr.nextElementSibl
 document.querySelectorAll('.groupe').forEach(function(g){g.hidden=!g.querySelector('li:not([hidden])')})})}
 var g=document.getElementById('go');if(g){g.addEventListener('submit',function(e){e.preventDefault();
 var m=document.getElementById('m').value,d=document.getElementById('d').value;
-location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')})}})();
+location.href=d?('fin-'+m+'-'+d+'.html'):('fin-'+m+'.html')});
+// Regard extérieur du 02/01/2027 (couvreur, Nièvre) : page vide après le clic. Le nombre est dit avant.
+var dire=function(){var m=document.getElementById('m'),d=document.getElementById('d'),p=document.getElementById('combien');if(!p)return;p.textContent='';p.hidden=!d.value;
+if(!d.value)return;var n=((' '+g.dataset[m.value]+' ').split(' '+d.value+':')[1]||'0:0').split(' ')[0].split(':'),c=+n[0],o=+n[1],nom=d.options[d.selectedIndex].text.split(' · ')[1];
+p.append(m.options[m.selectedIndex].text+', '+nom+' : '+(c?c+(c>1?' contrats':' contrat'):'aucun contrat')+' à renouveler en ce moment');
+if(o){var a=document.createElement('a');a.href=m.value+'-'+d.value+'.html';a.textContent=o+(o>1?" appels d'offres ouverts":" appel d'offres ouvert");p.append(c?', et ':'. Mais vous pouvez répondre à ',a)}p.append('.')};
+g.addEventListener('change',dire);addEventListener('pageshow',dire)}})();
 document.querySelectorAll('li[data-ferme]').forEach(function(li){if(Date.now()>+li.dataset.ferme){
 li.style.opacity='.55';var e=li.querySelector('.eph');if(e){li.classList.remove('urgent','proche');e.querySelector('.fin').textContent='Fermé';e.querySelector('.a').textContent='à '+li.dataset.heure;
 var x=e.querySelector('.dans');x.removeAttribute('data-jour');x.textContent='trop tard pour répondre';return}
@@ -5939,13 +5945,16 @@ def main() -> None:
     met_opts = "".join(f'<option value="{k}">{v}</option>' for k, v in COURT.items())
     ld_site = {"@context": "https://schema.org", "@type": "WebSite", "name": "Lotavis", "url": BASE + "/",
                "description": "Les contrats publics d'entretien qui vont être relancés, pour les artisans du bâtiment."}
+    # « 58:0:1 » : département, contrats à renouveler, appels d'offres ouverts ; les mêmes nombres que les pages. Lu par le script de la page.
+    combien = "".join(f' data-{k}="' + " ".join(f"{d}:{len(fin.get((k, d)) or ())}:{len(ouv.get((k, d)) or ())}" for d in sorted(DEPS, key=dep_tri)
+                                                if fin.get((k, d)) or ouv.get((k, d))) + '"' for k in COURT)
     body = ("<h1>Artisans : sachez quel contrat public va se libérer près de chez vous</h1>"
             '<p class="lead">Mairies, écoles, hôpitaux : leurs contrats d\'entretien ont une date de fin. '
             "Lotavis vous la donne, pour vous présenter avant l'appel d'offres.</p>"
-            '<form class="choix" id="go"><div><label for="m">Votre métier</label>'
+            f'<form class="choix" id="go"{combien}><div><label for="m">Votre métier</label>'
             f'<select id="m">{met_opts}</select></div><div><label for="d">Votre département</label>'
             f'<select id="d"><option value="">Tous les départements</option>{deps_opts}</select></div>'
-            '<button class="btn" type="submit">Voir les contrats</button></form>')
+            '<button class="btn" type="submit">Voir les contrats</button></form><p id="combien" role="status" hidden></p>')
     # un avis qui touche plusieurs métiers ne compte qu'une fois (contrôle n° 15 : 827 affichés pour 465 avis)
     tot_ouv = len({a.get("idweb") for v in ouv.values() for a in v})
     # regard extérieur du 29/12 (profil 1) : les marchés à sa taille étaient dans l'autre liste, et rien ne le disait en haut
