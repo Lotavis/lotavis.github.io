@@ -2523,7 +2523,7 @@ def option_txt(ao: dict) -> str:
     if vises:
         return f'<span class="tag fort">Options demandées pour le{"s" if len(vises) > 1 else ""} {noms(vises)} : {suite}'
     return (f'<span class="tag">Options demandées, avec leur prix, pour le{"s" if len(lots) > 1 else ""} {noms(sorted(lots))} : '
-            "vérifiez si c'est le vôtre</span>")
+            "le numéro de votre lot est à lire dans le dossier</span>")
 
 
 def _duree_dite(mois: float) -> str:
@@ -5754,7 +5754,7 @@ def main() -> None:
                        "l'acheteur. Un contrat peut être prolongé ou ne pas être relancé : seul l'acheteur "
                        "peut vous le dire."
                        # regard extérieur (29/12, Rhône) : « rien ne dit que l'information est cachée exprès ou absente »
-                       " Nous n'affichons pas le nom des entreprises en place, exprès : l'acheteur peut vous le donner.</p>")
+                       " Nous n'affichons pas le nom des entreprises en place, car c'est parfois celui d'une personne : l'acheteur peut vous le donner.</p>")
         else:
             # regard extérieur du 22/12 (couvreur, Dordogne) : page vide, il partait sans voir les 2 appels
             # d'offres ouverts du département, cités tout en bas. On les met en premier.
