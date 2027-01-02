@@ -1577,10 +1577,14 @@ SIGLES_DITS = {
     "LP": "lycée professionnel", "MAS": "maison d'accueil spécialisée", "MIN": "marché d'intérêt national",
     "PASA": "pôle d'activités et de soins adaptés", "PEM": "pôle d'échanges multimodal (gare)",
     "SSLIA": "pompiers de l'aéroport", "STEP": "station d'épuration", "USLD": "unité de soins de longue durée",
+    # sens lus dans des avis le 02/01/2027 : PFI (22-52349, 22-84073), MCI (21-18680, 21-82866), P5 (21-8412, 21-93060)
+    "PFI": "chauffage payé au forfait, avec intéressement aux économies", "MCI": "énergie payée au compteur, avec intéressement aux économies",
+    "P5": "travaux hors forfait", "ERT": "établissement recevant des travailleurs",
 }
 # Sigles à plusieurs sens : expliqués seulement si la fiche contient aussi ce texte (sans accents, en minuscules).
 # « CIS » est le Centre Ingénierie et Santé des Mines de Saint-Étienne, « LP » et « MIN » s'écrivent pour autre chose.
-SIGLES_CONTEXTE = {"CIS": r"incendie et de secours|pompiers", "CMP": r"cattp|psychiatri|sante mentale|centre hospitalier", "DIR": r"\bdir (?:med|so\b|ouest|est|nord|centre|ile|massif|atl)",
+SIGLES_CONTEXTE = {"MCI": r"chauff", "P5": r"travaux p5", "PFI": r"chauff",
+                   "CIS": r"incendie et de secours|pompiers", "CMP": r"cattp|psychiatri|sante mentale|centre hospitalier", "DIR": r"\bdir (?:med|so\b|ouest|est|nord|centre|ile|massif|atl)",
                    "LP": r"\bau lp\b|\bdu lp\b|lycee", "MAS": r"\b(?:la|une) mas\b", "MIN": r"\b(?:du|au|le) min d", "PEM": r"\b(?:du|au|le) pem\b"}
 
 
