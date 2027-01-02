@@ -1519,6 +1519,7 @@ ACCORDS_LUS |= {(s, r) for s, refs in {
     "217806405": "20232023082 20232023084 20232023085 20232023086 20232023088 202320230810", "218300986": "20232023-23AO",
     "219101227": "202304202202 202304202203 202304202204 202304202205 202304202206"}.items() for r in refs.split()}
 DOUBLONS_ECARTES.add(frozenset(("2023230251", "202323022100")))      # Roissy, lots 7 et 4 de la même entreprise
+DOUBLONS_ECARTES |= {frozenset(("2023M08700", r)) for r in ("2023M089", "2023M099")}      # Courbevoie, lots 1, 3 et 13 de la même entreprise
 # Montant d'une année saisi comme total : l'avis écrit « maximum annuel » (Miramas, Colombes), ou donne
 # exactement 3 ou 4 fois la somme de la source (Cugnaux, Les Clayes-sous-Bois).
 MONTANTS_ANNUELS.update({(s, r): n for s, n, refs in (
@@ -1539,6 +1540,81 @@ CHIFFRES_DU_TEXTE |= {k[:2] for k in CONTRATS_LUS if k[0] in ("216001750", "2183
 FINS_LUES.update({**{("217806405", r): "2027-05-01" for r in "20232023082 20232023084 20232023085 20232023086 202320230810".split()},
                   ("214401846", "2024121714MVB"): "2027-07-01",     # Saint-Nazaire, 25-3194 : effet au 1er juillet 2025 (contrôle n° 74)
                   ("218300499", "202525RL0109"): "2027-05-25", ("218300499", "202525RL0113"): "2027-05-25"})
+
+# Contrats qui reviennent, cachés par `ponctuel()` parce que leur titre dit aussi « rénovation », « réhabilitation » ou
+# « aménagement » (02/01/2027). Sans ce filtre, 115 contrats de plus : les autres sont des chantiers, ou déjà relancés :
+# Fréjus (fin au 31/12/2026, 26-98131), université Lyon 3 (nouveau contrat signé le 12/12/2025), Grand Sénonais (26-118645),
+# Rouen, lot 13, couverture des monuments historiques (25-132502, lot 2).
+# Montpellier : lot 22 (sonorisation) laissé de côté ; lots 9, 10, 15 et 16 au-dessus du plafond de 5 M€.
+_lots("219200268", "Travaux d’entretien, de réparation et de rénovation des bâtiments de la ville de Courbevoie", {     # 23-30324
+    "2023M08700": "Lot 1 : plomberie", "2023M088": "Lot 2 : peinture", "2023M08800": "Lot 2 : peinture", "2023M089": "Lot 3 : étanchéité",
+    "2023M091": "Lot 5 : chauffage, ventilation, climatisation", "2023M094": "Lot 8 : vitrerie, miroiterie",
+    "2023M09500": "Lot 9 : menuiserie bois", "2023M097": "Lot 11 : menuiseries aluminium et PVC", "2023M099": "Lot 13 : couverture"})
+_lots("260900238", "Travaux d’entretien et travaux courants des hôpitaux des Pyrénées ariégeoises", {      # 23-55106, 23-112843
+    "20233103": "Lot 3 : peinture et revêtements", "20233104": "Lot 4 : étanchéité", "20233105": "Lot 5 : menuiseries intérieures",
+    "2023310500": "Lot 5 : menuiseries intérieures", "20233107": "Lot 7 : plomberie, chauffage, ventilation, climatisation",
+    "20233108": "Lot 8 : électricité", "20233109": "Lot 9 : couverture"})
+_lots("216201608", "Travaux d’entretien et de rénovation dans les bâtiments communaux de Boulogne-sur-Mer", {       # 25-58279
+    "20254667": "Lot 1 : menuiseries aluminium et métalliques", "20254668": "Lot 2 : couverture, étanchéité",
+    "20254669": "Lot 3 : électricité", "20254671": "Lot 5 : peinture et revêtements"})
+_lots("219502770", "Travaux d’entretien, de grosses réparations et d’aménagement des bâtiments communaux de Gonesse", {     # 22-108839
+    "2022T02-0100": "Lot 1 : étanchéité, couverture", "2022T02-0200": "Lot 2 : peinture, ravalement, revêtements",
+    "2022T02-0500": "Lot 5 : menuiserie", "2022T02-0800": "Lot 8 : électricité"})
+_lots("216902825", "Travaux d’entretien, de maintenance et de réhabilitation courants des bâtiments de la ville de Meyzieu", {      # 24-6276
+    "20242409L02": "Lot 2 : peinture, plâtrerie", "20242409L03": "Lot 3 : électricité"})
+# Toulon, 23-67104 et 23-124301 : la référence « 2320 » est partagée avec le lot 21, d'où la date
+OBJETS_LUS["268300126", "2320", "2023-09-19"] = "Travaux d’aménagement, de réparation et d’entretien courant des hôpitaux du Var - " \
+    "Lot 19 : chauffage, ventilation, climatisation, secteur est"
+ENTRETIEN_LU.add(("268300126", "2320"))
+_lots("243400017", "Travaux d’entretien, de maintenance et d’aménagement des sites de la Métropole de Montpellier", {       # 23-36582, 23-178531
+    "2023M2D0043DCQ00": "Lot 17 : plomberie"})
+ENTRETIEN_LU |= {
+    ("214500043", "202525"),                # Amilly, éclairage public (25-27528)
+    ("213000284", "2023S02000000000"),      # Bagnols-sur-Cèze, éclairage public (23-32871)
+    ("212701650", "2023COM11-INVT00"),      # Conches-en-Ouche, éclairage public (23-160325)
+    ("217102706", "2023M23023L00"),         # Mâcon, éclairage public (23-27589)
+    ("210600797", "2023300622"),            # Mandelieu, signalisation lumineuse (23-56083, 23-117898)
+    ("211300736", "202309-2023_MT00"),      # Peypin, éclairage public (23-120070)
+    ("213305402", "20231100"),              # Vendays-Montalivet, éclairage public (23-121567)
+    ("215904210", "2023S00021"),            # Mouvaux, éclairage public (23-153608)
+    # Pas d'avis trouvé (BOAMP, TED) ; le titre dit « entretien » et la durée est de 36 ou 48 mois
+    ("215705914", "2024_005"), ("217604479", "202323S00300"),
+    # Versailles, 2023LQMV0pc9kh00, laissé caché : la même entreprise a signé le 05/02/2026 un contrat de menuiseries du même
+    # montant et de la même durée (2026HzEu7F81tQ00) ; aucun avis ne dit s'il remplace celui-ci (contrôle n° 95)
+}
+OBJETS_LUS.update({
+    ("217102706", "2023M23023L00"): "Entretien, réparation et extension du réseau d’éclairage public",
+    ("215705914", "2024_005"): "Entretien, maintenance et réhabilitation du réseau d’éclairage public (lot 1)",
+    ("213000284", "2023S02000000000"): "Gestion, maintenance et rénovation de l’éclairage public, de l’éclairage sportif, des feux tricolores et des illuminations festives",
+    ("213305402", "20231100"): "Travaux de maintenance, reconstruction et modernisation de l’éclairage public",
+})
+# La source les classe « marché », leur avis dit accord-cadre à bons de commande.
+ACCORDS_LUS |= {(s, r) for s, refs in {
+    "219200268": "2023M08700 2023M088 2023M08800 2023M089 2023M091 2023M094 2023M09500 2023M097 2023M099",
+    "260900238": "20233103 20233104 20233105 2023310500 20233107 20233108 20233109",
+    "210600797": "2023300622", "217102706": "2023M23023L00", "268300126": "2320", "216201608": "20254667 20254668 20254669 20254671",
+    "243400017": "2023M2D0043DCQ00", "216902825": "20242409L02 20242409L03"}.items() for r in refs.split()}
+MONTANTS_CONFIRMES |= {("219200268", "2023M088"), ("219200268", "2023M08800")}       # lot 2 : 5 000 000 € dans l'avis 23-30324
+# Une année saisie comme total. Peypin : l'avis estime 1 000 000 € pour 48 mois, la source porte 250 000 €.
+MONTANTS_ANNUELS["211300736", "202309-2023_MT00"] = 4
+_CACHES = {
+    # Gonesse : « pour la durée totale du contrat », 2 400 000 €, 1 000 000 €, 2 000 000 €, 600 000 €
+    ("219502770", "2022T02-0100", "2023-03-08"): (2400000, 48), ("219502770", "2022T02-0200", "2023-04-04"): (1000000, 47),
+    ("219502770", "2022T02-0500", "2023-06-14"): (2000000, 45), ("219502770", "2022T02-0800", "2023-06-14"): (600000, 45),
+    ("213000284", "2023S02000000000", "2023-07-07"): (2000000, 49),       # Bagnols : 49 mois et deux entreprises, version du 31/03/2026
+    ("210600797", "2023300622", "2023-08-21"): (2400000, 48),       # Mandelieu : 600 000 € par an au plus
+    ("216902825", "20242409L02", "2024-05-28"): (865529, 43), ("216902825", "20242409L03", "2024-05-28"): (990000, 43),
+}
+CONTRATS_LUS.update(_CACHES)
+CHIFFRES_DU_TEXTE |= {k[:2] for k in _CACHES} | {("211300736", "202309-2023_MT00")}
+# Gonesse : la source ramène la première année des lots 2, 5 et 8 à 11, 9 et 9 mois ; trois reconductions de 12 mois suivent. Meyzieu : « jusqu'au 31 décembre 2027 ».
+# Mouvaux : du 30/04/2024 au 29/04/2025, trois reconductions.
+FINS_LUES.update({**{("219502770", f"2022T02-0{n}00"): "2027-03-07" for n in (1, 2, 5, 8)},
+                  ("216902825", "20242409L02"): "2027-12-31", ("216902825", "20242409L03"): "2027-12-31",
+                  ("215904210", "2023S00021"): "2028-04-29"})
+TITULAIRES_LUS["213000284", "2023S02000000000"] = 2
+# Courbevoie, lot 5 : contrat de performance énergétique de la Ville, chauffage compris, en dialogue compétitif (lu le 02/01/2027)
+RELANCES_BOAMP_LUES["219200268", "2023M091"] = ("26-105965", False)
 
 # Rapprochements lus et écartés (22/12/2026) : (contrat, avis d'attribution). Ils ne reviennent pas dans la liste.
 ATTRIBUTIONS_ECARTEES = {
@@ -1708,6 +1784,10 @@ PEINTURE_SOUS_SOLS = {(siren, r) for siren, refs in {
     "788214963": "202397254300", "775722879": "20232023T1266900",            # Institut du Cancer, lot 6 ; ONERA : pas d'avis trouvé
     "673720744": "202315qh60000000 20231xguw0000000 2023dmqp10000000 2023g3n2q0000000 2023merww0000000 2023n7kk20000000",   # 561498-2022
 }.items() for r in refs.split()}
+# Code que la requête ne prend pas, métier écrit dans l'avis : Boulogne-sur-Mer, lot 2, codé 45260000 (25-58279) ;
+# Gonesse, lot 8, électricité codée « fourniture d'énergie » (22-108839).
+CODES_LARGES_LUS = {("216201608", "20254668"): "couverture",
+                    ("219502770", "2022T02-0800"): "electricite"}
 # France Loire : 6 000 000 € par lot, valeur de l'avis 561498-2022 ; la source divise par le nombre d'entreprises retenues
 CONTRATS_LUS.update({(s, r, "2023-03-14"): (6000000, 48) for s, r in PEINTURE_SOUS_SOLS if s == "673720744"})
 CHIFFRES_DU_TEXTE |= {k for k in PEINTURE_SOUS_SOLS if k[0] == "673720744"}
@@ -1721,7 +1801,7 @@ OBJETS_LUS.update({
 })
 METIERS_LUS = {
     ("276200037", "2024202300018"): "cvc",      # Terre d'Opale Habitat : climatisation et VMC, codées électricité (780087-2023)
-    **dict.fromkeys(PEINTURE_SOUS_SOLS, "peinture"),
+    **dict.fromkeys(PEINTURE_SOUS_SOLS, "peinture"), **CODES_LARGES_LUS,
     ("200029320", "20240264"): "menuiserie",       # lot 4, menuiserie PVC et aluminium, codé « électricité » (23-147237)
                ("778600114", "20232023S2017500"): "cvc"}      # CPAM : ventilation codée « électricité » (23-150744)
 
@@ -2221,7 +2301,7 @@ def main() -> None:
     con = duckdb.connect()
     con.execute("INSTALL httpfs; LOAD httpfs;")
     cpv_sql = " OR ".join(f"codeCPV LIKE '{p}%'" for ps in [*CPV.values(), CPV_LARGES] for p in ps) \
-        + "".join(f" OR (left(acheteur_id, 9) = '{s}' AND id = '{r}')" for s, r in sorted(PEINTURE_SOUS_SOLS))
+        + "".join(f" OR (left(acheteur_id, 9) = '{s}' AND id = '{r}')" for s, r in sorted(PEINTURE_SOUS_SOLS | set(CODES_LARGES_LUS)))
     rec_sql = " OR ".join(f"lower(objet) LIKE '%{m}%'" for m in RECURRENT)
     # Dans la source, une ligne par version du marché : `modification_id` 0 = signature, 1, 2… = avenants.
     # `dateNotification` d'une ligne d'avenant est la date de l'avenant. La fin se calcule donc depuis la

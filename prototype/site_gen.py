@@ -4072,6 +4072,9 @@ HEURES_MANQUANTES = {"26-101615": ("2027-01-11", 12, 0),        # Clichy, marche
 REPORTS_PLATEFORME = {"26-115915": ("2027-01-04T12:00", "01/02/2027 à 12h00", "31/12/2026"), "26-113295": ("2027-01-19T12:00", "26/01/2027 à 12h00", "31/12/2026"),
                       "26-118407": ("2027-01-08T12:00", "18/01/2027 à 12h00", "31/12/2026")}      # Capbreton, demat-ampa.fr
 
+# Le lien de l'avis mène à « L'accès à cette consultation n'est pas autorisé » : peut-être retirée, aucun avis ne le dit. {avis: jour de lecture}
+DOSSIERS_REFUSES = {"26-111924": "02/01/2027"}       # Castres, 8e RPIMa, marches-publics.gouv.fr
+
 
 def reporter(a: dict, maintenant: datetime) -> None:
     """La date de l'avis est passée, celle de la plateforme non : l'appel reste, à la date de la plateforme, et la fiche dit d'où elle vient."""
@@ -4182,6 +4185,8 @@ def card_ouvert(ao: dict, dep: str = "") -> str:
     elif tard and h and f"{h:%d/%m/%Y à %Hh%M}" == tard[1]:
         lim_txt += (f"<small>Date lue le {tard[2]} sur la plateforme de dépôt. L'avis disait le {datetime.fromisoformat(tard[0]):%d/%m/%Y} : "
                     "vérifiez sur la plateforme avant de préparer votre offre</small>")
+    if ao.get("idweb") in DOSSIERS_REFUSES:
+        lim_txt += f"<small>Le {DOSSIERS_REFUSES[ao['idweb']]}, la plateforme refusait l'accès à ce dossier. Demandez à l'acheteur si l'appel tient toujours : son contact est dans l'avis officiel</small>"
     # Le jour même, l'heure compte : un avis qui ferme à midi ne l'est plus l'après-midi (contrôle n° 11).
     ferme = ""
     if h and h.date() <= date.today():
